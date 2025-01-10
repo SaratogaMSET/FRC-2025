@@ -102,6 +102,46 @@ public class DriveCommands {
         drive);
   }
 
+  public static Command alignToFieldPose(Drive drive, Pose2d targetPose) {
+    // Create PID Controllers for X, Y, and Theta
+    ProfiledPIDController xController =
+        new ProfiledPIDController(2.0, 0.0, 0.0, new TrapezoidProfile.Constraints(3.0, 2.0));
+    ProfiledPIDController yController =
+        new ProfiledPIDController(2.0, 0.0, 0.0, new TrapezoidProfile.Constraints(3.0, 2.0));
+    ProfiledPIDController thetaController =
+        new ProfiledPIDController(
+            2.5, 0.0, 0.0, new TrapezoidProfile.Constraints(Math.PI, Math.PI / 2.0));
+
+    thetaController.enableContinuousInput(-Math.PI, Math.PI);
+
+    return Commands.run(
+            () -> {
+              Pose2d currentPose = drive.getPose();
+
+              // Calculate speeds
+              double xSpeed = xController.calculate(currentPose.getX(), targetPose.getX());
+              double ySpeed = yController.calculate(currentPose.getY(), targetPose.getY());
+              double thetaSpeed =
+                  thetaController.calculate(
+                      currentPose.getRotation().getRadians(),
+                      targetPose.getRotation().getRadians());
+
+              // Command the drivetrain
+              drive.runVelocity(
+                  ChassisSpeeds.fromFieldRelativeSpeeds(
+                      xSpeed, ySpeed, thetaSpeed, currentPose.getRotation()));
+            },
+            drive)
+        .beforeStarting(
+            () -> {
+              Pose2d currentPose = drive.getPose();
+              xController.reset(currentPose.getX());
+              yController.reset(currentPose.getY());
+              thetaController.reset(currentPose.getRotation().getRadians());
+            })
+        .finallyDo((interrupted) -> drive.stop());
+  }
+
   /**
    * Field relative drive command using joystick for linear control and PID for angular control.
    * Possible use cases include snapping to an angle, aiming at a vision target, or controlling
