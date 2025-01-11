@@ -13,14 +13,6 @@
 
 package frc.robot;
 
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.RobotBase;
 
 /**
@@ -31,6 +23,8 @@ import edu.wpi.first.wpilibj.RobotBase;
 public final class Constants {
   public static final Mode simMode = Mode.SIM;
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
+
+  public static String CANBus = "";
 
   public static enum Mode {
     /** Running on a real robot. */
@@ -43,57 +37,62 @@ public final class Constants {
     REPLAY
   }
 
-  public static class Vision {
-    // back left camera for jaws
-    public static final Transform3d jawsCamera0 =
-        new Transform3d(
-            -Units.inchesToMeters(9.25),
-            // (SwerveSubsystem.TRACK_WIDTH_Y / 2),
-            10, // temp for build
-            Units.inchesToMeters(8.25),
-            new Rotation3d(Math.PI, -Math.toRadians(17.5), Math.toRadians(210)));
-    // back right camera for jaws
-    public static final Transform3d jawsCamera1 =
-        new Transform3d(
-            new Translation3d(
-                (-Units.inchesToMeters(9.25)),
-                // (-SwerveSubsystem.TRACK_WIDTH_Y / 2),
-                10, // temp for build
-                Units.inchesToMeters(8.25)),
-            new Rotation3d(Math.PI, -Math.toRadians(17.5), Math.toRadians(150)));
-
-    public static final double distanceFactor = 0.5;
-
-    public static final Transform3d robotToCam14 =
-        new Transform3d(
-            new Translation3d(
-                Units.inchesToMeters(9.75),
-                -Units.inchesToMeters(13.5),
-                Units.inchesToMeters(10.5)),
-            new Rotation3d(
-                Math.toRadians(20),
-                0,
-                Math.toRadians(
-                    135))); // Cam mounted facing forward, half a meter forward of center, half a
-    // meter up from center.
-    public static final Transform3d robotToCam11 =
-        new Transform3d(
-            new Translation3d(
-                -Units.inchesToMeters(1), -Units.inchesToMeters(13.5), Units.inchesToMeters(11.3)),
-            new Rotation3d(
-                Math.toRadians(20),
-                0,
-                Math.toRadians(
-                    45))); // Cam mounted facing forward, 3 forward of center,15 inches left of
-    // center, 17 up from center.
-    public static final Matrix<N3, N1> stateSTD = VecBuilder.fill(0.25, 0.25, 0.01); // 0.995
-    public static final Matrix<N3, N1> visDataSTD =
-        VecBuilder.fill(0.25, 0.25, 0.25); // This gets filtered by scaling std's and whatnot.
-
-    public static final double ALIGNMENT_ALLOWED_TOLERANCE_TRANSLATIONAL = 0.1; // meters
-    public static final double ALIGNMENT_ALLOWED_TOLERANCE_ROTATIONAL = 0.122; // radians
-
-    public static double xyCoeff = 0.01; // TODO: FIX, THESE VALUES ARE NOT TUNED
-    public static double rotationCoeff = 0.01; // TODO: FIX, THESE VALUES ARE NOT TUNED
+  public static class BuildConstants {
+    public static final String MAVEN_NAME = "";
+    public static final String BUILD_DATE = "";
+    public static final String GIT_SHA = "";
+    public static final String GIT_DATE = "";
+    public static final String GIT_BRANCH = "";
+    public static final int DIRTY = 0;
   }
+
+  public static class Claw {
+    public static final double clawGearing = 0;
+    public static final double clawMOI = 0;
+
+    public static class left {
+        public static final int motorPort = 0;
+        public static final int EncoderPort = 0;
+    }
+
+    public static class right {
+        public static final int motorPort = 0;
+        public static final int EncoderPort = 0;
+    }
+  }
+
+  public static class Arm {
+    public static final double rootXInches = 7.35;
+    public static final double rootYInches = 10;
+    public static final double gearRatio = 50;
+
+    public static class LowerArm {
+        public static final double legnth = 25;
+        public static final double mass = 20;
+        public static final double minAngleDegrees = -360;
+        public static final double maxAngleDegrees = 360;
+        public static final double startingAngleDegrees = 0;
+
+        public static final int motorPort = 0;
+        public static final int EncoderPort = 0;
+
+        public static final double defaultGoalStateDegree = 45;
+
+        public static final double rootXInches = 7.35;
+        public static final double rootYInches = 10;
+    }
+
+    public static class UpperArm {
+        public static final double legnth = 25;
+        public static final double mass = 20;
+        public static final double minAngleDegrees = -360;
+        public static final double maxAngleDegrees = 360;
+        public static final double startingAngleDegrees = 0;
+
+        public static final int motorPort = 0;
+        public static final int EncoderPort = 0;
+
+        public static final double defaultGoalStateDegree = 45;
+    }
+}
 }
