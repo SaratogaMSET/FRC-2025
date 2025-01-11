@@ -42,6 +42,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants;
 import frc.robot.Constants.Mode;
+import frc.robot.Constants.VisionConstants;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Vision.Vision;
 import frc.robot.subsystems.Vision.VisionIO;
@@ -237,6 +238,8 @@ public class Drive extends SubsystemBase {
       poseEstimator.updateWithTime(sampleTimestamps[i], rawGyroRotation, modulePositions);
     }
 
+    Logger.recordOutput("Chum Camera Transform", VisionConstants.CHUM_CAMERA);
+
     isVisionTargetSeen = false;
 
     for (Vision camera : cameras) {
@@ -323,8 +326,8 @@ public class Drive extends SubsystemBase {
     double avgDistance = sumDistance / estimation.targetsUsed.size(); // R^2?
 
     var deviation =
-        Constants.Vision.visDataSTD
-            .times(avgDistance * Constants.Vision.distanceFactor)
+        Constants.VisionConstants.visDataSTD
+            .times(avgDistance * Constants.VisionConstants.distanceFactor)
             .plus(VecBuilder.fill(0, 0, 100)); // At two meters it starts trusting vision less!
 
     // Fudge rotation to not be considered.

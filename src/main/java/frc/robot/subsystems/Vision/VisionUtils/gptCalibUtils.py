@@ -18,14 +18,14 @@ class Size:
 class JsonMatOfDoubles:
     rows: int
     cols: int
-    numberType: int  # Assuming numberType follows OpenCV conventions, 6 for CV_64F
+    type: int  # Assuming numberType follows OpenCV conventions, 6 for CV_64F
     data: List[float]
 
 @dataclass
 class JsonMat:
     rows: int
     cols: int
-    numberType: int  # Assuming numberType follows OpenCV conventions
+    type: int  # Assuming numberType follows OpenCV conventions
     data: str  # Base64-encoded image data
 
 @dataclass
@@ -57,8 +57,8 @@ def __convert_mrcal_to_photon_cameramodel(cameramodel_path: str) -> CameraCalibr
     # Constructing the CameraCalibration object, ensuring all data is in a serializable form
     camera_calibration = CameraCalibration(
         resolution=Size(width=int(resolution[0]), height=int(resolution[1])),  # Convert to int
-        cameraIntrinsics=JsonMatOfDoubles(rows=3, cols=3, numberType=6, data=camera_intrinsics),
-        distCoeffs=JsonMatOfDoubles(rows=1, cols=len(dist_coeffs), numberType=6, data=dist_coeffs),
+        cameraIntrinsics=JsonMatOfDoubles(rows=3, cols=3, type=6, data=camera_intrinsics),
+        distCoeffs=JsonMatOfDoubles(rows=1, cols=len(dist_coeffs), type=6, data=dist_coeffs),
         observations=observations,
         calobjectWarp=[],  # Placeholder, as warp is not directly available from mrcal
         calobjectSize=Size(width=0, height=0),  # Placeholder
