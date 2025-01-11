@@ -96,4 +96,44 @@ public final class Constants {
     public static double xyCoeff = 0.01; // TODO: FIX, THESE VALUES ARE NOT TUNED
     public static double rotationCoeff = 0.01; // TODO: FIX, THESE VALUES ARE NOT TUNED
   }
+
+  public static class ElevatorConstants {
+    public static final int CLIMB_RIGHT_MOTOR = 46;
+    public static final int CLIMB_LEFT_MOTOR = 45;
+    public static final int LEFTSERVO_CHANNEL = 3; // TODO: CHANGE WHEN WE KNOW THE CHANNEL
+    public static final int RIGHTSERVO_CHANNEL = 4;
+    public static final int HALLEFFECT = 2;
+    public static final double SOFT_LIMIT_HEIGHT =
+        Units.inchesToMeters(31.5 + 10); // max is 1.02235
+    public static final double HARD_LIMIT_HEIGHT =
+        Units.inchesToMeters(31.5); // TODO: Height Limits are subject to change
+
+    public static final double ClimbHeight = Units.inchesToMeters(31.5 + 7);
+    // for below constant: 0.0 (going down all the way) would make this redudant so
+    // this is to a
+    // constant to help us only go down partway
+    public static final double HangHeight = Units.inchesToMeters(10);
+
+    public static final double kP = 35; // 8
+    public static final double kD = 0.0;
+    public static final double kV = 0.0; // 0.2
+    public static final double kA = 0.0; // 0.2
+    public static final double kS = 0.0;
+    public static final double kG = 0.15; // 0.1
+    public static final double maxV = 5;
+
+    public static final double carriageMassKg = 5.443;
+    public static final double drumRadiusMeters = 0.0381;
+    public static final double kMotorGearing = 25.0;
+
+    public static class Sim {
+      public static int counter = 1;
+      public static final double kP = 5;
+      public static final double kD = 0.5;
+      public static final double kV = 0.5;
+      public static final double kA = 0.5;
+      public static final double kS = 0.0;
+      public static final double kG = 0.104;
+    }
+  }
 }

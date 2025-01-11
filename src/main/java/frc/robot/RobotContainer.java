@@ -22,8 +22,12 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.Constants.ElevatorConstants;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
+import frc.robot.subsystems.Elevator.ElevatorIOReal;
+import frc.robot.subsystems.Elevator.ElevatorIOSim;
+import frc.robot.subsystems.Elevator.ElevatorSubsystem;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
@@ -44,7 +48,13 @@ public class RobotContainer {
 
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
+  private final CommandXboxController gunner = new CommandXboxController(1);
 
+  private final ElevatorSubsystem m_elevator =
+      new ElevatorSubsystem(
+          Constants.currentMode == Constants.Mode.REAL
+              ? new ElevatorIOReal()
+              : new ElevatorIOSim());
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
 
@@ -123,6 +133,50 @@ public class RobotContainer {
 
     // Switch to X pattern when X button is pressed
     controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
+
+    gunner
+        .x()
+        .whileTrue(Commands.run(() -> m_elevator.setSetpointSlower(0), m_elevator))
+        .whileFalse(
+            Commands.run(
+                () -> {
+                  m_elevator.setVoltage(ElevatorConstants.Sim.kG, ElevatorConstants.Sim.kG);
+                  ElevatorConstants.Sim.counter = 3;
+                },
+                m_elevator));
+
+    gunner
+        .b()
+        .whileTrue(Commands.run(() -> m_elevator.setSetpointSlower(1), m_elevator))
+        .whileFalse(
+            Commands.run(
+                () -> {
+                  m_elevator.setVoltage(ElevatorConstants.Sim.kG, ElevatorConstants.Sim.kG);
+                  ElevatorConstants.Sim.counter = 3;
+                },
+                m_elevator));
+
+    gunner
+        .y()
+        .whileTrue(Commands.run(() -> m_elevator.setSetpointSlower(1), m_elevator))
+        .whileFalse(
+            Commands.run(
+                () -> {
+                  m_elevator.setVoltage(ElevatorConstants.Sim.kG, ElevatorConstants.Sim.kG);
+                  ElevatorConstants.Sim.counter = 1;
+                },
+                m_elevator));
+
+    gunner
+        .a()
+        .whileTrue(Commands.run(() -> m_elevator.setSetpointSlower(0), m_elevator))
+        .whileFalse(
+            Commands.run(
+                () -> {
+                  m_elevator.setVoltage(ElevatorConstants.Sim.kG, ElevatorConstants.Sim.kG);
+                  ElevatorConstants.Sim.counter = 1;
+                },
+                m_elevator));
 
     // Reset gyro to 0° when B button is pressed
     controller
