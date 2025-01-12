@@ -1,0 +1,47 @@
+package frc.robot.subsystems.AlgaeArm;
+
+import com.ctre.phoenix6.hardware.CANcoder;
+import com.ctre.phoenix6.hardware.TalonFX;
+import frc.robot.Constants;
+import frc.robot.Constants.Arm.Hand;
+import frc.robot.Constants.Arm.LowerArm;
+import frc.robot.Constants.Arm.UpperArm;
+import frc.robot.subsystems.AlgaeArm.ArmState.InputState.handInputState;
+import frc.robot.subsystems.AlgaeArm.ArmState.InputState.lowerInputState;
+import frc.robot.subsystems.AlgaeArm.ArmState.InputState.upperInputState;
+import frc.robot.subsystems.AlgaeArm.ArmState.OutputState;
+
+public class ArmRealIO implements ArmIO {
+
+  TalonFX lowerMotor = new TalonFX(LowerArm.motorPort, Constants.CANBus);
+  CANcoder lowerEncoder = new CANcoder(LowerArm.EncoderPort, Constants.CANBus);
+
+  TalonFX upperMotor = new TalonFX(UpperArm.motorPort, Constants.CANBus);
+  CANcoder upperEncoder = new CANcoder(UpperArm.EncoderPort, Constants.CANBus);
+
+  TalonFX handMotor = new TalonFX(Hand.motorPort, Constants.CANBus);
+  CANcoder handEncoder = new CANcoder(Hand.EncoderPort, Constants.CANBus);
+
+  @Override
+  public upperInputState getUpperState() {
+    // get encoder value and reutrn it
+    return null;
+  }
+
+  @Override
+  public lowerInputState getLowerState() {
+    // get encoder value and reutrn it
+    return null;
+  }
+
+  @Override
+  public handInputState getHandState() {
+    // get encoder value and reutrn it
+    return null;
+  }
+
+  @Override
+  public void setState(OutputState output) {
+    // motor.setVoltage(output.voltage());
+  }
+}

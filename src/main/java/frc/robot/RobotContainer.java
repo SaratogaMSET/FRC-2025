@@ -19,12 +19,13 @@ import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import frc.robot.subsystems.Arm.LowerArmIOSim;
-import frc.robot.subsystems.Arm.UpperArmIOSim;
-import frc.robot.subsystems.Arm.ArmSubsystem;
-import frc.simulation.MechanismSimulator;
-
+import frc.robot.subsystems.AlgaeArm.ArmSubsystem;
+import frc.robot.subsystems.AlgaeArm.ArmVizualizer;
+import frc.robot.subsystems.AlgaeArm.HandIOSim;
+import frc.robot.subsystems.AlgaeArm.LowerArmIOSim;
+import frc.robot.subsystems.AlgaeArm.UpperArmIOSim;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /**
@@ -34,9 +35,8 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
  * subsystems, commands, and button mappings) should be declared here.
  */
 public class RobotContainer {
-  public final MechanismSimulator sim;
+  public final ArmVizualizer sim;
   private final ArmSubsystem arm;
-  
 
   // Subsystems
 
@@ -54,10 +54,7 @@ public class RobotContainer {
         break;
 
       case SIM:
-        arm = new ArmSubsystem(
-        new LowerArmIOSim(),
-        new UpperArmIOSim()
-        );
+        arm = new ArmSubsystem(new LowerArmIOSim(), new UpperArmIOSim(), new HandIOSim());
         break;
 
       default:
@@ -66,11 +63,11 @@ public class RobotContainer {
         break;
     }
 
-    sim = new MechanismSimulator(arm);
+    sim = new ArmVizualizer(arm);
 
-    SmartDashboard.putData("Arm 0", (Sendable) this.arm.setArmPosition(0,90));
-    SmartDashboard.putData("Arm 90", (Sendable) this.arm.setArmPosition(90, 180));
-    SmartDashboard.putData("Arm 135", (Sendable) this.arm.setArmPosition(135, 45));
+    SmartDashboard.putData("Arm 0-90-45", (Sendable) this.arm.setArmPosition(0, 90, 45));
+    SmartDashboard.putData("Arm 90-180-10", (Sendable) this.arm.setArmPosition(90, 180, 10));
+    SmartDashboard.putData("Arm 135-45-45", (Sendable) this.arm.setArmPosition(135, 45, 45));
 
     // Set up auto routines
 
@@ -87,7 +84,11 @@ public class RobotContainer {
    * edu.wpi.first.wpilibj2.command.button.JoystickButton}.
    */
   private void configureButtonBindings() {
-    
+    if (Constants.currentMode.equals(Constants.simMode)) {
+      controller.y().onTrue(Commands.runOnce(() -> arm.setArmPosition(0, 90, 45)));
+      controller.x().onTrue(Commands.runOnce(() -> arm.setArmPosition(90, 180, 10)));
+      controller.a().onTrue(Commands.runOnce(() -> arm.setArmPosition(135, 45, 45)));
+    }
   }
 
   public SendableChooser<Command> buildAutoChooser() {

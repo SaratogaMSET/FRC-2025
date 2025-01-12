@@ -13,6 +13,7 @@
 
 package frc.robot;
 
+import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.RobotBase;
 
 /**
@@ -47,17 +48,26 @@ public final class Constants {
   }
 
   public static class Claw {
-    public static final double clawGearing = 0;
     public static final double clawMOI = 0;
+    public static final double clawGearing = 0;
+
+    public static class Sim {
+      public static final double kP = 0;
+      public static final double ki = 0;
+      public static final double kD = 0;
+      public static final double kF = 0;
+      public static final double kV = 0;
+      public static final double kA = 0;
+    }
 
     public static class left {
-        public static final int motorPort = 0;
-        public static final int EncoderPort = 0;
+      public static final int motorPort = 0;
+      public static final int EncoderPort = 0;
     }
 
     public static class right {
-        public static final int motorPort = 0;
-        public static final int EncoderPort = 0;
+      public static final int motorPort = 0;
+      public static final int EncoderPort = 0;
     }
   }
 
@@ -67,32 +77,45 @@ public final class Constants {
     public static final double gearRatio = 50;
 
     public static class LowerArm {
-        public static final double legnth = 25;
-        public static final double mass = 20;
-        public static final double minAngleDegrees = -360;
-        public static final double maxAngleDegrees = 360;
-        public static final double startingAngleDegrees = 0;
+      public static final double legnth = 25;
+      public static final double mass = 20;
+      public static final double minAngleDegrees = -360;
+      public static final double maxAngleDegrees = 360;
+      public static final double startingAngleDegrees = 45;
 
-        public static final int motorPort = 0;
-        public static final int EncoderPort = 0;
+      public static final int motorPort = 0;
+      public static final int EncoderPort = 0;
 
-        public static final double defaultGoalStateDegree = 45;
+      public static final double defaultGoalStateDegree = 45;
 
-        public static final double rootXInches = 7.35;
-        public static final double rootYInches = 10;
+      public static final double rootXInches = 7.35;
+      public static final double rootYInches = 10;
     }
 
     public static class UpperArm {
-        public static final double legnth = 25;
-        public static final double mass = 20;
-        public static final double minAngleDegrees = -360;
-        public static final double maxAngleDegrees = 360;
-        public static final double startingAngleDegrees = 0;
+      public static final double legnth = 25;
+      public static final double mass = 20;
+      public static final double minAngleDegrees = -360;
+      public static final double maxAngleDegrees = 360;
+      public static final double startingAngleDegrees = 45;
 
-        public static final int motorPort = 0;
-        public static final int EncoderPort = 0;
+      public static final int motorPort = 0;
+      public static final int EncoderPort = 0;
 
-        public static final double defaultGoalStateDegree = 45;
+      public static final double defaultGoalStateDegree = 45;
     }
-}
+
+    public static class Hand {
+      public static final double legnth = 25;
+      public static final double mass = 20;
+      public static final double minAngleDegrees = -360;
+      public static final double maxAngleDegrees = 360;
+      public static final double startingAngleDegrees = 45;
+
+      public static final int motorPort = 0;
+      public static final int EncoderPort = 0;
+
+      public static final double defaultGoalStateDegree = 45;
+    }
+  }
 }

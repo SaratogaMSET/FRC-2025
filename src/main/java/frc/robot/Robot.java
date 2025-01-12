@@ -175,9 +175,7 @@ public class Robot extends LoggedRobot {
   @Override
   public void simulationInit() {}
 
-
-
-   @Override
+  @Override
   public void robotInit() {
     robotContainer = new RobotContainer();
   }
