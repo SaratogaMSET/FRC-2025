@@ -23,6 +23,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.drive.Drive;
@@ -90,7 +91,7 @@ public class RobotContainer {
     }
 
     // Set up auto routines
-
+    AutoPathHelper.createFactory(drive);
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", buildAutoChooser());
 
     SmartDashboard.putData(DriveCommands.joystickDrive(drive, () -> 0.2, () -> 0, () -> 0));
@@ -165,6 +166,7 @@ public class RobotContainer {
         "Drive SysId (Dynamic Forward)", drive.sysIdDynamic(SysIdRoutine.Direction.kForward));
     out.addOption(
         "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
+    out.addOption("Basic Auto", AutoPathHelper.choreoCommand(drive, "Sample Path"));
 
     return out;
   }

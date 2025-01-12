@@ -15,12 +15,14 @@ package frc.robot.subsystems.drive;
 
 import static edu.wpi.first.units.Units.*;
 
+import choreo.trajectory.SwerveSample;
 import com.ctre.phoenix6.CANBus;
 import edu.wpi.first.hal.FRCNetComm.tInstances;
 import edu.wpi.first.hal.FRCNetComm.tResourceType;
 import edu.wpi.first.hal.HAL;
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.VecBuilder;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
@@ -37,6 +39,7 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -113,6 +116,10 @@ public class Drive extends SubsystemBase {
 
   boolean isVisionTargetSeen = false;
   private boolean seeded = false;
+
+  private PIDController autoXController = new PIDController(1, 0, 0);
+  private PIDController autoYController = new PIDController(1, 0, 0);
+  private PIDController autoThetaController = new PIDController(1, 0, 0);
 
   public Drive(
       Vision[] visionIOs,
@@ -377,6 +384,27 @@ public class Drive extends SubsystemBase {
     for (int i = 0; i < 4; i++) {
       modules[i].runCharacterization(output);
     }
+  }
+
+  public void choreoController(SwerveSample sample) {
+    // Get the current pose of the robot
+    Pose2d pose = getPose();
+    Logger.recordOutput("Choreo/CurrentPose", sample.getPose());
+    Logger.recordOutput(
+        "Choreo/FlipPaths",
+        DriverStation.getAlliance().isPresent()
+            && DriverStation.getAlliance().get() == Alliance.Red);
+
+    // Generate the next speeds for the robot
+    ChassisSpeeds speeds =
+        new ChassisSpeeds(
+            sample.vx + autoXController.calculate(pose.getX(), sample.x),
+            sample.vy + autoYController.calculate(pose.getY(), sample.y),
+            sample.omega
+                + autoThetaController.calculate(pose.getRotation().getRadians(), sample.heading));
+
+    // Apply the generated speeds
+    runVelocity(speeds);
   }
 
   /** Stops the drive. */
