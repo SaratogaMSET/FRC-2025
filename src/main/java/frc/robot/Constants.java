@@ -43,8 +43,19 @@ public final class Constants {
     REPLAY
   }
 
-  public static class Vision {
+  public static class VisionConstants {
     // back left camera for jaws
+    public static final Transform3d CHUM_CAMERA =
+        new Transform3d(
+            -Units.inchesToMeters(0.75),
+            0,
+            Units.inchesToMeters(11.12),
+            new Rotation3d(0, -Units.degreesToRadians(17), 0));
+    // z =  8 + 3.12
+    // roll= 0
+    // yaw = 0
+    // pitch 17 deg
+
     public static final Transform3d jawsCamera0 =
         new Transform3d(
             -Units.inchesToMeters(9.25),

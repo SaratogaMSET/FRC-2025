@@ -26,13 +26,19 @@ public class TunerConstants {
           .withKI(0)
           .withKD(0.5)
           .withKS(0.1)
-          .withKV(1.91)
+          .withKV(2.1) // 1.9
           .withKA(0)
           .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign);
   // When using closed-loop control, the drive motor uses the control
   // output type specified by SwerveModuleConstants.DriveMotorClosedLoopOutput
   private static final Slot0Configs driveGains =
-      new Slot0Configs().withKP(0.1).withKI(0).withKD(0).withKS(0).withKV(0.124);
+      new Slot0Configs()
+          .withKP(0.03309 * 2 * Math.PI)
+          .withKI(0)
+          .withKD(0)
+          .withKS(0.11506)
+          .withKV(0.12693 * 2 * Math.PI)
+          .withKA(0.0020017 * 2 * Math.PI);
 
   // The closed-loop output type to use for the steer motors;
   // This affects the PID/FF gains for the steer motors
@@ -74,7 +80,7 @@ public class TunerConstants {
 
   // CAN bus that the devices are located on;
   // All swerve devices must share the same CAN bus
-  public static final CANBus kCANBus = new CANBus("", "./logs/example.hoot");
+  public static final CANBus kCANBus = new CANBus("rio", "./logs/example.hoot");
 
   // Theoretical free speed (m/s) at 12 V applied output;
   // This needs to be tuned to your individual robot
@@ -136,7 +142,7 @@ public class TunerConstants {
   private static final int kFrontLeftDriveMotorId = 38;
   private static final int kFrontLeftSteerMotorId = 33;
   private static final int kFrontLeftEncoderId = 47;
-  private static final Angle kFrontLeftEncoderOffset = Rotations.of(-0.221923828125);
+  private static final Angle kFrontLeftEncoderOffset = Rotations.of(-0.221923828125 + 0.005127);
   private static final boolean kFrontLeftSteerMotorInverted = true;
   private static final boolean kFrontLeftEncoderInverted = false;
 
@@ -158,7 +164,7 @@ public class TunerConstants {
   private static final int kBackLeftDriveMotorId = 35;
   private static final int kBackLeftSteerMotorId = 34;
   private static final int kBackLeftEncoderId = 43;
-  private static final Angle kBackLeftEncoderOffset = Rotations.of(0.331298828125);
+  private static final Angle kBackLeftEncoderOffset = Rotations.of(0.331298828125 - 0.006104);
   private static final boolean kBackLeftSteerMotorInverted = true;
   private static final boolean kBackLeftEncoderInverted = false;
 
@@ -169,7 +175,7 @@ public class TunerConstants {
   private static final int kBackRightDriveMotorId = 36;
   private static final int kBackRightSteerMotorId = 37;
   private static final int kBackRightEncoderId = 41;
-  private static final Angle kBackRightEncoderOffset = Rotations.of(0.2890625);
+  private static final Angle kBackRightEncoderOffset = Rotations.of(0.2890625 + 0.003);
   private static final boolean kBackRightSteerMotorInverted = true;
   private static final boolean kBackRightEncoderInverted = false;
 
