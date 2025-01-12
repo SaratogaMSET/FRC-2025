@@ -15,6 +15,7 @@ package frc.robot;
 
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.VecBuilder;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
@@ -32,6 +33,8 @@ public final class Constants {
   public static final Mode simMode = Mode.SIM;
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
 
+  public static final boolean tuningMode = true;
+
   public static enum Mode {
     /** Running on a real robot. */
     REAL,
@@ -43,60 +46,35 @@ public final class Constants {
     REPLAY
   }
 
+  public static class DriveConstants {
+    // CHOREO THEORETICALS GIVEN 90 AMP CURRENT LIMIT OF FALCON 500 WITH 150 LBS WEIGHT AND 6KGM^2
+    // MOI
+
+    /* METERS / SECOND */
+    public static final double MAX_LINEAR_VELOCITY = 4.023;
+    public static final double MAX_LINEAR_ACCELERATION = 12.355;
+
+    /* RADIANS / SECOND */
+    public static final double MAX_ANGULAR_VELOCITY = 10.180;
+    public static final double MAX_ANGULAR_ACCELERATION = 57.487;
+  }
+
   public static class VisionConstants {
-    // back left camera for jaws
+
+    /* Facing toward the tag */
+    public static final Pose3d TEST_POSE3D =
+        new Pose3d(new Translation3d(2, 0, 0), new Rotation3d(0, 0, Math.PI));
+
+    // CHUM
     public static final Transform3d CHUM_CAMERA =
         new Transform3d(
             -Units.inchesToMeters(0.75),
             0,
             Units.inchesToMeters(11.12),
-            new Rotation3d(0, -Units.degreesToRadians(17), 0));
-    // z =  8 + 3.12
-    // roll= 0
-    // yaw = 0
-    // pitch 17 deg
-
-    public static final Transform3d jawsCamera0 =
-        new Transform3d(
-            -Units.inchesToMeters(9.25),
-            // (SwerveSubsystem.TRACK_WIDTH_Y / 2),
-            10, // temp for build
-            Units.inchesToMeters(8.25),
-            new Rotation3d(Math.PI, -Math.toRadians(17.5), Math.toRadians(210)));
-    // back right camera for jaws
-    public static final Transform3d jawsCamera1 =
-        new Transform3d(
-            new Translation3d(
-                (-Units.inchesToMeters(9.25)),
-                // (-SwerveSubsystem.TRACK_WIDTH_Y / 2),
-                10, // temp for build
-                Units.inchesToMeters(8.25)),
-            new Rotation3d(Math.PI, -Math.toRadians(17.5), Math.toRadians(150)));
+            new Rotation3d(Math.PI, -Units.degreesToRadians(17), 0));
 
     public static final double distanceFactor = 0.5;
 
-    public static final Transform3d robotToCam14 =
-        new Transform3d(
-            new Translation3d(
-                Units.inchesToMeters(9.75),
-                -Units.inchesToMeters(13.5),
-                Units.inchesToMeters(10.5)),
-            new Rotation3d(
-                Math.toRadians(20),
-                0,
-                Math.toRadians(
-                    135))); // Cam mounted facing forward, half a meter forward of center, half a
-    // meter up from center.
-    public static final Transform3d robotToCam11 =
-        new Transform3d(
-            new Translation3d(
-                -Units.inchesToMeters(1), -Units.inchesToMeters(13.5), Units.inchesToMeters(11.3)),
-            new Rotation3d(
-                Math.toRadians(20),
-                0,
-                Math.toRadians(
-                    45))); // Cam mounted facing forward, 3 forward of center,15 inches left of
-    // center, 17 up from center.
     public static final Matrix<N3, N1> stateSTD = VecBuilder.fill(0.25, 0.25, 0.01); // 0.995
     public static final Matrix<N3, N1> visDataSTD =
         VecBuilder.fill(0.25, 0.25, 0.25); // This gets filtered by scaling std's and whatnot.

@@ -64,6 +64,17 @@ public class DriveCommands {
         .getTranslation();
   }
 
+  public static Command autoAlignToPose(
+      Drive drive,
+      Supplier<Pose2d> targetPoseSupplier,
+      Supplier<Translation2d> feedforwardSupplier,
+      boolean slowMode) {
+    AutoAlignController autoAlignController =
+        new AutoAlignController(targetPoseSupplier, feedforwardSupplier, slowMode);
+    return Commands.run(() -> drive.runVelocity(autoAlignController.update()), drive)
+        .until(() -> autoAlignController.atGoal());
+  }
+
   /**
    * Field relative drive command using two joysticks (controlling linear and angular velocities).
    */

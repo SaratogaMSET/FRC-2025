@@ -1,10 +1,9 @@
 package frc.robot.subsystems.Vision;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import frc.robot.Constants.VisionConstants;
+import frc.robot.FieldConstants;
 import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
 import org.photonvision.PhotonPoseEstimator.PoseStrategy;
@@ -26,17 +25,13 @@ public class VisionIOReal implements VisionIO {
     switch (index) {
       case 0:
         camera = new PhotonCamera("Chum_Camera");
-        robotToCamera = VisionConstants.jawsCamera0;
-        break;
-      case 1:
-        camera = new PhotonCamera("Arducam_9782_14_BR");
-        robotToCamera = VisionConstants.jawsCamera1;
+        robotToCamera = VisionConstants.CHUM_CAMERA;
         break;
       default:
         throw new RuntimeException("Invalid Index");
     }
 
-    var field = AprilTagFieldLayout.loadField(AprilTagFields.k2024Crescendo);
+    var field = FieldConstants.aprilTags;
 
     photonPoseEstimator =
         new PhotonPoseEstimator(field, PoseStrategy.MULTI_TAG_PNP_ON_COPROCESSOR, robotToCamera);
