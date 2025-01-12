@@ -31,6 +31,7 @@ import edu.wpi.first.wpilibj.RobotBase;
 public final class Constants {
   public static final Mode simMode = Mode.SIM;
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
+  public static String CANBus = ""; // TODO: fill in CANBus
 
   public static enum Mode {
     /** Running on a real robot. */
@@ -41,6 +42,12 @@ public final class Constants {
 
     /** Replaying from a log file. */
     REPLAY
+  }
+  
+  public static class Hang {
+    public static final int MOTOR = 0; // TODO: find CAN ID
+    public static final int ENCODER = 0; // TODO: find CAN ID
+    public static final double GEAR_RATIO = 1.0; //TODO: find rotor to sensor ratio
   }
 
   public static class VisionConstants {
