@@ -48,6 +48,8 @@ public final class Constants {
     public static final int MOTOR = 0; // TODO: find CAN ID
     public static final int ENCODER = 0; // TODO: find CAN ID
     public static final double GEAR_RATIO = 1.0; //TODO: find rotor to sensor ratio
+    public static final int MIN_ANGLE_RADIANS = 0; //TODO: min radian value
+    public static final int MAX_ANGLE_RADIANS = 0; //TODO: max radian value
   }
 
   public static class VisionConstants {

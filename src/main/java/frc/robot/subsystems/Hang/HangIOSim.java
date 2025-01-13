@@ -1,9 +1,12 @@
 package frc.robot.subsystems.Hang;
 
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import frc.robot.Constants;
 
 public class HangIOSim implements HangIO {
 
+    SingleJointedArmSim sim = new SingleJointedArmSim(DCMotor.getKrakenX60(1), Constants.Hang.GEAR_RATIO, 0.05, 0.5, Math.toRadians(Constants.Hang.MIN_ANGLE_RADIANS), Math.toRadians(Constants.Hang.MAX_ANGLE_RADIANS), true, Math.toRadians(0));
     private double positionRad = 0.0; // Simulated angular position in radians
     private double velocityRadPerSec = 0.0; // Simulated angular velocity in radians per second
     private double appliedVoltage = 0.0; // Applied motor voltage
@@ -17,6 +20,9 @@ public class HangIOSim implements HangIO {
 
     @Override
     public void updateInputs(HangIOInputs inputs) {
+        sim.update(0.02);
+
+        /** 
         // Simulate PID control for Motion Magic
         double error = targetPositionRad - positionRad; // Difference between target and current position
         double pidOutput = PID_KP * error; // Simple proportional control for simulation
@@ -27,17 +33,21 @@ public class HangIOSim implements HangIO {
 
         // Update position based on velocity
         positionRad += velocityRadPerSec * TIME_STEP;
+        */
 
         // Update inputs
-        inputs.hangRad = positionRad;
-        inputs.hangRadPerSec = velocityRadPerSec;
+        inputs.hangRad = sim.getAngleRads();
+        inputs.hangRadPerSec = sim.getVelocityRadPerSec();
         inputs.hangVoltage = appliedVoltage;
+        inputs.hangCurrent = sim.getCurrentDrawAmps();
     }
 
     @Override
     public void setVoltage(double voltage) {
         // Set the applied voltage
         appliedVoltage = Math.max(-12.0, Math.min(12.0, voltage)); // Clamp to -12V to +12V
+ 
+        sim.setInputVoltage(appliedVoltage);
     }
 
     @Override
