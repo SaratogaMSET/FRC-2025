@@ -1,11 +1,14 @@
 package frc.robot.subsystems.Elevator;
 
 import static edu.wpi.first.units.Units.Volts;
+import static edu.wpi.first.units.Units.Second;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.trajectory.ExponentialProfile;
+import edu.wpi.first.units.measure.Velocity;
+import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -81,8 +84,8 @@ public class ElevatorSubsystem extends SubsystemBase {
     sysId =
         new SysIdRoutine(
             new SysIdRoutine.Config(
-                null,
-                null,
+                Volts.of(0.5).per(Second),
+                Volts.of(4),
                 null,
                 (state) -> Logger.recordOutput("Elevator/SysIdState", state.toString())),
             new SysIdRoutine.Mechanism(
@@ -151,29 +154,7 @@ public class ElevatorSubsystem extends SubsystemBase {
     // setVoltage(pidOutput1, pidOutput2);
   }
 
-  /*
-   * public void setSetpointSlow(double goal) {
-   * goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.SOFT_LIMIT_HEIGHT);
-   *
-   * // setpoint = new ExponentialProfile.State(getAverageExtension(),
-   * // getAverageVelocity());
-   * // var goalState = new ExponentialProfile.State(goal, 0);
-   *
-   * // var next = profile.calculate(0.020, setpoint, goalState);
-   *
-   * // With the setpoint value we run PID control like normal
-   * double pidOutput1 = (pid.calculate(inputs.carriagePositionMeters[0], goal)) /
-   * 4.5;
-   * double pidOutput2 = (pid.calculate(inputs.carriagePositionMeters[1], goal)) /
-   * 4.5;
-   * double ff = Math.signum(goal) * ElevatorConstants.kG;
-   * double voltage1 = (pidOutput1 + ff);
-   * double voltage2 = (pidOutput2 + ff);
-   *
-   * setVoltage(voltage1, voltage2);
-   * // setVoltage(pidOutput1, pidOutput2);
-   * }
-   */
+  
 
   // Set Setpoint slower is basically SetSetpoint except divides pid output by
   // counter, to make it slower
@@ -222,12 +203,7 @@ public class ElevatorSubsystem extends SubsystemBase {
     io.updateInputs(inputs);
     Logger.processInputs(getName(), inputs);
 
-    // if(getHallEffectState()){
-    // io.resetLeftEncoder();
-    // io.resetRightEncoder();
-    // }
-
-    // visualizer.updateSim(getAverageExtension());
+    
   }
 
   @Override
@@ -236,11 +212,6 @@ public class ElevatorSubsystem extends SubsystemBase {
     io.updateInputs(inputs);
 
     Logger.processInputs(getName(), inputs);
-    // if(getHallEffectState()){
-    // io.resetLeftEncoder();
-    // io.resetRightEncoder();
-    // }
-    // SmartDashboard.putBoolean("Elevator Hall Effect", getHallEffectState());
-    // visualizer.updateSim(getAverageExtension());
+  
   }
 }

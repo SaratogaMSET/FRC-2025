@@ -12,7 +12,6 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
-import edu.wpi.first.wpilibj.DigitalInput;
 import frc.robot.Constants.ElevatorConstants;
 
 public class ElevatorIOReal implements ElevatorIO {
@@ -20,26 +19,28 @@ public class ElevatorIOReal implements ElevatorIO {
   public TalonFX rightMotor =
       new TalonFX(ElevatorConstants.CLIMB_RIGHT_MOTOR, "649-Robot-CANivore");
 
-  // new TalonFX(ElevatorConstants.CLIMB_RIGHT_MOTOR, "649-Robot-CANivore");
-  DigitalInput hallEffect = new DigitalInput(ElevatorConstants.HALLEFFECT);
-
   private VoltageOut leftVoltageOut = new VoltageOut(0.0).withEnableFOC(true);
   private VoltageOut rightVoltageOut = new VoltageOut(0.0).withEnableFOC(true);
 
   private final StatusSignal<Angle> leftPosition = leftMotor.getPosition();
   private final StatusSignal<AngularVelocity> leftVelocity = leftMotor.getVelocity();
   private final StatusSignal<Voltage> leftVoltage = leftMotor.getMotorVoltage();
-  private final StatusSignal<Current> leftCurrent = leftMotor.getStatorCurrent();
+  private final StatusSignal<Current> leftStatorCurrent = leftMotor.getStatorCurrent();
+  private final StatusSignal<Current> leftSupplyCurrent = leftMotor.getSupplyCurrent();
   private final StatusSignal<Temperature> leftTemp = leftMotor.getDeviceTemp();
   private final StatusSignal<Angle> rightPosition = rightMotor.getPosition();
   private final StatusSignal<AngularVelocity> rightVelocity = rightMotor.getVelocity();
   private final StatusSignal<Voltage> rightVoltage = rightMotor.getMotorVoltage();
-  private final StatusSignal<Current> rightCurrent = rightMotor.getStatorCurrent();
+  private final StatusSignal<Current> rightStatorCurrent = rightMotor.getStatorCurrent();
+  private final StatusSignal<Current> rightSupplyCurrent = rightMotor.getStatorCurrent();
+
   private final StatusSignal<Temperature> rightTemp = rightMotor.getDeviceTemp();
 
   public ElevatorIOReal() {
     var config = new TalonFXConfiguration();
-    config.CurrentLimits.StatorCurrentLimit = 100.0;
+    config.CurrentLimits.StatorCurrentLimit = 50.0;
+    config.CurrentLimits.SupplyCurrentLimit = 40.0;
+    config.CurrentLimits.SupplyCurrentLimitEnable = true;
     config.CurrentLimits.StatorCurrentLimitEnable = true;
     config.Feedback.SensorToMechanismRatio = 1;
     leftMotor.getConfigurator().apply(config);
@@ -54,12 +55,14 @@ public class ElevatorIOReal implements ElevatorIO {
         leftPosition,
         leftVelocity,
         leftVoltage,
-        leftCurrent,
+        leftStatorCurrent,
+        leftSupplyCurrent,
         leftTemp,
         rightPosition,
         rightVelocity,
         rightVoltage,
-        rightCurrent,
+        rightStatorCurrent,
+        rightSupplyCurrent,
         rightTemp);
     leftMotor.optimizeBusUtilization();
     rightMotor.optimizeBusUtilization();
@@ -91,12 +94,14 @@ public class ElevatorIOReal implements ElevatorIO {
         leftPosition,
         leftVelocity,
         leftVoltage,
-        leftCurrent,
+        leftStatorCurrent,
+        leftSupplyCurrent,
         leftTemp,
         rightPosition,
         rightVelocity,
         rightVoltage,
-        rightCurrent,
+        rightStatorCurrent,
+        rightSupplyCurrent,
         rightTemp);
 
     inputs.leftCarriagePos =
@@ -124,12 +129,11 @@ public class ElevatorIOReal implements ElevatorIO {
         new double[] {leftVelocity.getValueAsDouble(), rightVelocity.getValueAsDouble()};
     inputs.elevatorAppliedVolts =
         new double[] {leftVoltage.getValueAsDouble(), rightVoltage.getValueAsDouble()};
-    inputs.elevatorCurrentAmps =
-        new double[] {leftCurrent.getValueAsDouble(), rightCurrent.getValueAsDouble()};
-    /*
-     * inputs.hallEffectTriggered = !hallEffect.get();
-     * // inputs.elevatorTempCelsius = new double[] {.getValueAsDouble()};
-     */
+    inputs.elevatorCurrentAmpsStator =
+        new double[] {leftStatorCurrent.getValueAsDouble(), rightStatorCurrent.getValueAsDouble()};
+    inputs.elevatorCurrentAmpsSupply =
+        new double[] {leftSupplyCurrent.getValueAsDouble(), rightSupplyCurrent.getValueAsDouble()};
+
     inputs.heightLimitTriggered =
         ((inputs.carriagePositionMeters[0] + inputs.carriagePositionMeters[1]) / 2.0)
             >= ElevatorConstants.SOFT_LIMIT_HEIGHT;

@@ -21,7 +21,7 @@ public class ElevatorIOSim implements ElevatorIO {
   @Override
   public void updateInputs(ElevatorIOInputs inputs) {
     inputs.elevatorAppliedVolts = new double[] {voltage, voltage};
-    inputs.elevatorCurrentAmps = new double[] {sim.getCurrentDrawAmps()};
+    inputs.elevatorCurrentAmpsStator = new double[] {sim.getCurrentDrawAmps()};
     inputs.carriagePositionMeters = new double[] {sim.getPositionMeters(), sim.getPositionMeters()};
     inputs.secondStagePositionMeters =
         sim.getPositionMeters() > Units.inchesToMeters(11.375)

@@ -11,7 +11,9 @@ public interface ElevatorIO {
     public double secondStagePositionMeters = 0.0;
     public double[] elevatorVelocityMetersPerSec = {0.0, 0.0};
     public double[] elevatorAppliedVolts = {0.0, 0.0};
-    public double[] elevatorCurrentAmps = {0.0, 0.0};
+    public double[] elevatorCurrentAmpsStator = {0.0, 0.0};
+    public double[] elevatorCurrentAmpsSupply = {0.0, 0.0};
+
     public boolean heightLimitTriggered = false;
   }
 
