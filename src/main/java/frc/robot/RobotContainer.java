@@ -24,6 +24,10 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
+import frc.robot.subsystems.Hang.HangIO;
+import frc.robot.subsystems.Hang.HangIOReal;
+import frc.robot.subsystems.Hang.HangIOSim;
+import frc.robot.subsystems.Hang.HangSubsystem;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
@@ -41,7 +45,7 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 public class RobotContainer {
   // Subsystems
   private final Drive drive;
-
+  private final HangSubsystem hangSubsystem;
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
 
@@ -61,6 +65,7 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.FrontRight),
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
+        hangSubsystem = new HangSubsystem(new HangIOReal());
         break;
 
       case SIM:
@@ -73,6 +78,7 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.FrontRight),
                 new ModuleIOSim(TunerConstants.BackLeft),
                 new ModuleIOSim(TunerConstants.BackRight));
+        hangSubsystem = new HangSubsystem(new HangIOSim());
         break;
 
       default:
@@ -85,6 +91,7 @@ public class RobotContainer {
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {});
+        hangSubsystem = new HangSubsystem(new HangIO() {});
         break;
     }
 
