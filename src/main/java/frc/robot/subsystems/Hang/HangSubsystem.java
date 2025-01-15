@@ -1,11 +1,18 @@
 package frc.robot.subsystems.Hang;
 
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.littletonrobotics.junction.Logger;
 
 public class HangSubsystem extends SubsystemBase {
 
     private final HangIO io;
     private final HangIO.HangIOInputs inputs = new HangIO.HangIOInputs();
+
+    // PID controller for position control
+    private final PIDController pidController = new PIDController(0.1, 0.0, 0.0); // Placeholder values for kP, kI, kD
+
+    private double targetRadians = 0.0;
 
     public HangSubsystem(HangIO io) {
         this.io = io;
@@ -13,17 +20,35 @@ public class HangSubsystem extends SubsystemBase {
 
     @Override
     public void periodic() {
-        // Update inputs from the simulation or real hardware
+        // Update inputs from the hardware or simulation
         io.updateInputs(inputs);
 
-        // Example telemetry (optional)
-        System.out.println("Hang Position (rad): " + inputs.hangRad);
-        System.out.println("Hang Velocity (rad/sec): " + inputs.hangRadPerSec);
+        // Log individual telemetry values
+        Logger.recordOutput("HangSubsystem/PositionRadians", inputs.hangRad);
+        Logger.recordOutput("HangSubsystem/VelocityRadiansPerSec", inputs.hangRadPerSec);
+        Logger.recordOutput("HangSubsystem/Voltage", inputs.hangVoltage);
+        Logger.recordOutput("HangSubsystem/Current", inputs.hangCurrent);
+
+        // Example control logic: Move to a target position using PID
+        double pidOutput = pidController.calculate(inputs.hangRad, targetRadians);
+        io.setVoltage(pidOutput);
     }
 
-    public void setMotionMagic(double targetRadians, double feedForwardVoltage) {
-        // Set target position using Motion Magic
-        io.setProfiled(targetRadians, feedForwardVoltage);
+    /**
+     * Sets a target position for the hang arm in radians.
+     *
+     * @param targetRadians The desired target position in radians.
+     */
+    public void setTargetRadians(double targetRadians) {
+        this.targetRadians = targetRadians;
+    }
+
+    /**
+     * Resets the encoder to zero. Useful for calibration and establishing a home position.
+     */
+    public void resetEncoder() {
+        io.setVoltage(0.0); // Ensure motor is stopped before resetting
+        io.setProfiled(0.0, 0.0); // Reset profile targets
     }
 
     public double getPositionRadians() {
@@ -34,5 +59,12 @@ public class HangSubsystem extends SubsystemBase {
     public double getVelocityRadiansPerSecond() {
         // Get the current velocity in radians per second
         return inputs.hangRadPerSec;
+    }
+
+    @Override
+    public void simulationPeriodic() {
+        // Log simulation data manually (optional)
+        Logger.recordOutput("Simulation/HangSubsystem/PositionRadians", inputs.hangRad);
+        Logger.recordOutput("Simulation/HangSubsystem/VelocityRadiansPerSec", inputs.hangRadPerSec);
     }
 }
