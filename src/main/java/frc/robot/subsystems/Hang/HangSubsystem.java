@@ -6,65 +6,74 @@ import org.littletonrobotics.junction.Logger;
 
 public class HangSubsystem extends SubsystemBase {
 
-    private final HangIO io;
-    private final HangIO.HangIOInputs inputs = new HangIO.HangIOInputs();
+  private final HangIO io;
+  private final HangIO.HangIOInputs inputs = new HangIO.HangIOInputs();
 
-    // PID controller for position control
-    private final PIDController pidController = new PIDController(0.1, 0.0, 0.0); // Placeholder values for kP, kI, kD
+  // PID controller for position control
+  private final PIDController pidController =
+      new PIDController(0.1, 0.0, 0.0); // Placeholder values for kP, kI, kD
 
-    private double targetRadians = 0.0;
+  private double targetRadians = 0.0;
 
-    public HangSubsystem(HangIO io) {
-        this.io = io;
-    }
+  public HangSubsystem(HangIO io) {
+    this.io = io;
+  }
 
-    @Override
-    public void periodic() {
-        // Update inputs from the hardware or simulation
-        io.updateInputs(inputs);
+  @Override
+  public void periodic() {
+    // Update inputs from the hardware or simulation
+    io.updateInputs(inputs);
 
-        // Log individual telemetry values
-        Logger.recordOutput("HangSubsystem/PositionRadians", inputs.hangRad);
-        Logger.recordOutput("HangSubsystem/VelocityRadiansPerSec", inputs.hangRadPerSec);
-        Logger.recordOutput("HangSubsystem/Voltage", inputs.hangVoltage);
-        Logger.recordOutput("HangSubsystem/Current", inputs.hangCurrent);
+    // Log individual telemetry values
+    Logger.recordOutput("HangSubsystem/PositionRadians", inputs.hangRad);
+    Logger.recordOutput("HangSubsystem/VelocityRadiansPerSec", inputs.hangRadPerSec);
+    Logger.recordOutput("HangSubsystem/Voltage", inputs.hangVoltage);
+    Logger.recordOutput("HangSubsystem/Current", inputs.hangCurrent);
 
-        // Example control logic: Move to a target position using PID
-        double pidOutput = pidController.calculate(inputs.hangRad, targetRadians);
-        io.setVoltage(pidOutput);
-    }
+    // Example control logic: Move to a target position using PID
+    double pidOutput = pidController.calculate(inputs.hangRad, targetRadians);
+    io.setVoltage(pidOutput);
+  }
 
-    /**
-     * Sets a target position for the hang arm in radians.
-     *
-     * @param targetRadians The desired target position in radians.
-     */
-    public void setTargetRadians(double targetRadians) {
-        this.targetRadians = targetRadians;
-    }
+  /**
+   * Sets a target position for the hang arm in radians.
+   *
+   * @param targetRadians The desired target position in radians.
+   */
+  public void setTargetRadians(double targetRadians) {
+    this.targetRadians = targetRadians;
+  }
 
-    /**
-     * Resets the encoder to zero. Useful for calibration and establishing a home position.
-     */
-    public void resetEncoder() {
-        io.setVoltage(0.0); // Ensure motor is stopped before resetting
-        io.setProfiled(0.0, 0.0); // Reset profile targets
-    }
+  /** Resets the encoder to zero. Useful for calibration and establishing a home position. */
+  public void resetEncoder() {
+    io.setVoltage(0.0); // Ensure motor is stopped before resetting
+    io.setProfiled(0.0, 0.0); // Reset profile targets
+  }
 
-    public double getPositionRadians() {
-        // Get the current position in radians
-        return inputs.hangRad;
-    }
+  public double getPositionRadians() {
+    // Get the current position in radians
+    return inputs.hangRad;
+  }
 
-    public double getVelocityRadiansPerSecond() {
-        // Get the current velocity in radians per second
-        return inputs.hangRadPerSec;
-    }
+  public double getVelocityRadiansPerSecond() {
+    // Get the current velocity in radians per second
+    return inputs.hangRadPerSec;
+  }
 
-    @Override
-    public void simulationPeriodic() {
-        // Log simulation data manually (optional)
-        Logger.recordOutput("Simulation/HangSubsystem/PositionRadians", inputs.hangRad);
-        Logger.recordOutput("Simulation/HangSubsystem/VelocityRadiansPerSec", inputs.hangRadPerSec);
-    }
+  @Override
+  public void simulationPeriodic() {
+    // Log simulation data manually (optional)
+    Logger.recordOutput("Simulation/HangSubsystem/PositionRadians", inputs.hangRad);
+    Logger.recordOutput("Simulation/HangSubsystem/VelocityRadiansPerSec", inputs.hangRadPerSec);
+  }
+
+  public void testMotion(double voltage) {
+    io.setVoltage(voltage); // Simulate applying voltage to the motor
+  }
+
+  public void moveToAngle(double targetAngleRadians) {
+    double voltage = 12.0; // Apply a fixed voltage for testing
+    io.setVoltage(voltage);
+    System.out.println("Moving to Target Angle (Radians): " + targetAngleRadians);
+  }
 }

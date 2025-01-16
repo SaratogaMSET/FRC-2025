@@ -176,5 +176,9 @@ public class Robot extends LoggedRobot {
 
   /** This function is called periodically whilst in simulation. */
   @Override
-  public void simulationPeriodic() {}
+  public void simulationPeriodic() {
+    robotContainer.getHangSubsystem().simulationPeriodic();
+    // robotContainer.getHangSubsystem().testMotion(12.0); // Simulate applying 5V
+    robotContainer.getHangSubsystem().moveToAngle(Math.toRadians(90));
+  }
 }
