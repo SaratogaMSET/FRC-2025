@@ -13,7 +13,6 @@
 
 package frc.robot;
 
-import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.RobotBase;
 
 /**
@@ -50,6 +49,15 @@ public final class Constants {
   public static class Claw {
     public static final double clawMOI = 0;
     public static final double clawGearing = 0;
+
+    public static class Real {
+      public static final double kP = 0;
+      public static final double ki = 0;
+      public static final double kD = 0;
+      public static final double kF = 0;
+      public static final double kV = 0;
+      public static final double kA = 0;
+    }
 
     public static class Sim {
       public static final double kP = 0;
