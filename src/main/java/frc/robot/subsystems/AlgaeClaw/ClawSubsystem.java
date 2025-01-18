@@ -11,7 +11,7 @@ public class ClawSubsystem extends SubsystemBase {
   private static final double launchSpeedLeft = 1.0;
   private static final double intakeSpeedRight = -1.0;
   private static final double intakeSpeedLeft = -0.2;
-  private static final double launchDelay = 1.0;
+  // private static final double launchDelay = 1.0;
 
   private final ClawIO io;
   private final ClawIOInputsAutoLogged inputs = new ClawIOInputsAutoLogged();

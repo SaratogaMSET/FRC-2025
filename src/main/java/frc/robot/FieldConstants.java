@@ -8,4 +8,3 @@ public class FieldConstants {
     public static final Translation3d redBarge = new Translation3d(16.317, 5.55, 2.1);
   }
 }
-

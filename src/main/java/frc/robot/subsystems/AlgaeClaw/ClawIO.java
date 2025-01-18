@@ -17,6 +17,8 @@ public interface ClawIO {
     public double leftVelocityRadPerSec = 0.0;
     public double leftAppliedVolts = 0.0;
     public double[] leftCurrentAmps = new double[] {};
+
+    public boolean clawIR = false;
   }
 
   /** Updates the set of loggable inputs. */
@@ -27,4 +29,6 @@ public interface ClawIO {
 
   /** Run the left flywheel at the specified voltage. */
   public default void setLeftVoltage(double volts) {}
+
+  // abstract boolean isBeamBreakBroken();
 }

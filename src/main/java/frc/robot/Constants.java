@@ -49,6 +49,7 @@ public final class Constants {
   public static class Claw {
     public static final double clawMOI = 1;
     public static final double clawGearing = 1;
+    public static final int IR_GATE = 0;
 
     public static class Real {
       public static final double kP = 0;
