@@ -11,7 +11,6 @@ import frc.robot.subsystems.AlgaeArm.ArmState.InputState.upperInputState;
 import frc.robot.subsystems.AlgaeArm.ArmState.OutputState;
 
 public class HandIOSim implements ArmIO {
-
   private final SingleJointedArmSim sim =
       new SingleJointedArmSim(
           DCMotor.getFalcon500(1),
@@ -23,6 +22,16 @@ public class HandIOSim implements ArmIO {
           Units.degreesToRadians(Hand.maxAngleDegrees),
           true,
           Units.degreesToRadians(Hand.startingAngleDegrees));
+
+  @Override
+  public void updateHandInputs(HandIOInputs inputs) {
+    sim.update(0.02);
+    inputs.handCurrentAngleDegrees = Units.radiansToDegrees(sim.getAngleRads());
+    inputs.handCurrentVelocityDegreesPerSecond =
+        Units.rotationsToDegrees(
+            Units.radiansPerSecondToRotationsPerMinute(sim.getVelocityRadPerSec()));
+    inputs.handVoltage = sim.getCurrentDrawAmps();
+  }
 
   @Override
   public handInputState getHandState() {

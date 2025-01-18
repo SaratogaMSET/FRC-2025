@@ -25,6 +25,16 @@ public class LowerArmIOSim implements ArmIO {
           Units.degreesToRadians(LowerArm.startingAngleDegrees));
 
   @Override
+  public void updateLowerArmInputs(LowerArmIOInputs inputs) {
+    sim.update(0.02);
+    inputs.lowerCurrentAngleDegrees = Units.radiansToDegrees(sim.getAngleRads());
+    inputs.lowerCurrentVelocityDegreesPerSecond =
+        Units.rotationsToDegrees(
+            Units.radiansPerSecondToRotationsPerMinute(sim.getVelocityRadPerSec()));
+    inputs.lowerVoltage = sim.getCurrentDrawAmps();
+  }
+
+  @Override
   public lowerInputState getLowerState() {
     sim.update(0.02);
     return new ArmState.InputState.lowerInputState(

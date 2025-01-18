@@ -25,6 +25,16 @@ public class UpperArmIOSim implements ArmIO {
           Units.degreesToRadians(UpperArm.startingAngleDegrees));
 
   @Override
+  public void updateUpperArmInputs(UpperArmIOInputs inputs) {
+    sim.update(0.02);
+    inputs.upperCurrentAngleDegrees = Units.radiansToDegrees(sim.getAngleRads());
+    inputs.upperCurrentVelocityDegreesPerSecond =
+        Units.rotationsToDegrees(
+            Units.radiansPerSecondToRotationsPerMinute(sim.getVelocityRadPerSec()));
+    inputs.upperVoltage = sim.getCurrentDrawAmps();
+  }
+
+  @Override
   public upperInputState getUpperState() {
     sim.update(0.02);
     return new ArmState.InputState.upperInputState(

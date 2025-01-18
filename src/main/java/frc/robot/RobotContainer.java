@@ -26,6 +26,8 @@ import frc.robot.subsystems.AlgaeArm.ArmVizualizer;
 import frc.robot.subsystems.AlgaeArm.HandIOSim;
 import frc.robot.subsystems.AlgaeArm.LowerArmIOSim;
 import frc.robot.subsystems.AlgaeArm.UpperArmIOSim;
+import frc.robot.subsystems.AlgaeClaw.ClawIOSim;
+import frc.robot.subsystems.AlgaeClaw.ClawSubsystem;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /**
@@ -37,6 +39,7 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 public class RobotContainer {
   public final ArmVizualizer sim;
   private final ArmSubsystem arm;
+  private final ClawSubsystem claw;
 
   // Subsystems
 
@@ -51,14 +54,17 @@ public class RobotContainer {
     switch (Constants.currentMode) {
       case REAL:
         arm = null;
+        claw = null;
         break;
 
       case SIM:
         arm = new ArmSubsystem(new LowerArmIOSim(), new UpperArmIOSim(), new HandIOSim());
+        claw = new ClawSubsystem(new ClawIOSim());
         break;
 
       default:
         arm = null;
+        claw = null;
 
         break;
     }
@@ -68,6 +74,8 @@ public class RobotContainer {
     SmartDashboard.putData("Arm 0-90-45", (Sendable) this.arm.setArmPosition(0, 90, 45));
     SmartDashboard.putData("Arm 90-180-10", (Sendable) this.arm.setArmPosition(90, 180, 10));
     SmartDashboard.putData("Arm 135-45-45", (Sendable) this.arm.setArmPosition(135, 45, 45));
+    SmartDashboard.putData("Algae Visualizer", (Sendable) claw.launchCommand());
+    SmartDashboard.putData("Algae Intake", (Sendable) claw.intakeCommand());
 
     // Set up auto routines
 

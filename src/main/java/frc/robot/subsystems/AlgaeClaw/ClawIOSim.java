@@ -1,45 +1,87 @@
 package frc.robot.subsystems.AlgaeClaw;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.simulation.FlywheelSim;
+import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import frc.robot.Constants.Claw;
-import frc.robot.subsystems.AlgaeClaw.ClawStates.InputState;
-import frc.robot.subsystems.AlgaeClaw.ClawStates.OutputState;
+// import frc.robot.subsystems.AlgaeClaw.ClawStates.InputState;
+// import frc.robot.subsystems.AlgaeClaw.ClawStates.OutputState;
 
 public class ClawIOSim implements ClawIO {
-  FlywheelSim clawSim =
-      new FlywheelSim(
-          LinearSystemId.createFlywheelSystem(
-              DCMotor.getFalcon500(2), Claw.clawMOI, Claw.clawGearing),
-          DCMotor.getFalcon500(2),
-          0);
+  private DCMotorSim rightSim =
+      new DCMotorSim(
+          LinearSystemId.createDCMotorSystem(
+              DCMotor.getFalcon500(1), Claw.clawMOI, Claw.clawGearing),
+          DCMotor.getFalcon500(1));
+
+  private DCMotorSim leftSim =
+      new DCMotorSim(
+          LinearSystemId.createDCMotorSystem(
+              DCMotor.getFalcon500(1), Claw.clawMOI, Claw.clawGearing),
+          DCMotor.getFalcon500(1));
+
+  private double rightAppliedVolts = 0.0;
+  private double leftAppliedVolts = 0.0;
 
   @Override
-  public InputState getState() {
-    clawSim.update(0.02);
-    boolean currentlyIntaking = false;
-    boolean currentlyExtaking = false;
-    if (clawSim.getAngularVelocityRadPerSec() > 0) {
-      currentlyIntaking = true;
-    }
-    if (clawSim.getAngularVelocityRadPerSec() < 0) {
-      currentlyExtaking = false;
-    }
-    return new ClawStates.InputState(
-        Units.radiansToDegrees(Units.radiansToDegrees(clawSim.getAngularVelocityRPM())),
-        currentlyIntaking,
-        currentlyExtaking);
+  public void updateInputs(ClawIOInputs inputs) {
+    rightSim.update(0.02);
+    leftSim.update(0.02);
+
+    inputs.rightPositionRad = rightSim.getAngularPositionRad();
+    inputs.rightVelocityRadPerSec = rightSim.getAngularVelocityRadPerSec();
+    inputs.rightAppliedVolts = rightAppliedVolts;
+    inputs.rightCurrentAmps = new double[] {rightSim.getCurrentDrawAmps()};
+
+    inputs.leftPositionRad = leftSim.getAngularPositionRad();
+    inputs.leftVelocityRadPerSec = leftSim.getAngularVelocityRadPerSec();
+    inputs.leftAppliedVolts = leftAppliedVolts;
+    inputs.leftCurrentAmps = new double[] {leftSim.getCurrentDrawAmps()};
   }
 
   @Override
-  public void setState(OutputState output) {
-    output
-        .voltage()
-        .ifPresent(
-            (volts) -> {
-              clawSim.setInputVoltage(volts);
-            });
+  public void setRightVoltage(double volts) {
+    rightAppliedVolts = MathUtil.clamp(volts, -12.0, 12.0);
+    rightSim.setInputVoltage(rightAppliedVolts);
   }
+
+  @Override
+  public void setLeftVoltage(double volts) {
+    leftAppliedVolts = MathUtil.clamp(volts, -12.0, 12.0);
+    leftSim.setInputVoltage(leftAppliedVolts);
+  }
+  // FlywheelSim clawSim =
+  //     new FlywheelSim(
+  //         LinearSystemId.createFlywheelSystem(
+  //             DCMotor.getFalcon500(2), Claw.clawMOI, Claw.clawGearing),
+  //         DCMotor.getFalcon500(2),
+  //         0);
+
+  // @Override
+  // public InputState getState() {
+  //   clawSim.update(0.02);
+  //   boolean currentlyIntaking = false;
+  //   boolean currentlyExtaking = false;
+  //   if (clawSim.getAngularVelocityRadPerSec() > 0) {
+  //     currentlyIntaking = true;
+  //   }
+  //   if (clawSim.getAngularVelocityRadPerSec() < 0) {
+  //     currentlyExtaking = false;
+  //   }
+  //   return new ClawStates.InputState(
+  //       Units.radiansToDegrees(Units.radiansToDegrees(clawSim.getAngularVelocityRPM())),
+  //       currentlyIntaking,
+  //       currentlyExtaking);
+  // }
+
+  // @Override
+  // public void setState(OutputState output) {
+  //   output
+  //       .voltage()
+  //       .ifPresent(
+  //           (volts) -> {
+  //             clawSim.setInputVoltage(volts);
+  //           });
+  // }
 }

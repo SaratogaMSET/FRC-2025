@@ -47,8 +47,8 @@ public final class Constants {
   }
 
   public static class Claw {
-    public static final double clawMOI = 0;
-    public static final double clawGearing = 0;
+    public static final double clawMOI = 1;
+    public static final double clawGearing = 1;
 
     public static class Real {
       public static final double kP = 0;
@@ -80,7 +80,7 @@ public final class Constants {
   }
 
   public static class Arm {
-    public static final double rootXInches = 7.35;
+    public static final double rootXInches = 50;
     public static final double rootYInches = 10;
     public static final double gearRatio = 50;
 
@@ -101,7 +101,7 @@ public final class Constants {
     }
 
     public static class UpperArm {
-      public static final double legnth = 25;
+      public static final double legnth = 20;
       public static final double mass = 20;
       public static final double minAngleDegrees = -360;
       public static final double maxAngleDegrees = 360;
@@ -114,7 +114,7 @@ public final class Constants {
     }
 
     public static class Hand {
-      public static final double legnth = 25;
+      public static final double legnth = 5;
       public static final double mass = 20;
       public static final double minAngleDegrees = -360;
       public static final double maxAngleDegrees = 360;

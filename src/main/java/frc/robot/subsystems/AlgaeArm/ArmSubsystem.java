@@ -21,6 +21,10 @@ public class ArmSubsystem extends SubsystemBase {
   private final ArmIO upperArmIO;
   private final ArmIO handArmIO;
 
+  private final UpperArmIOInputsAutoLogged upperInputs = new UpperArmIOInputsAutoLogged();
+  private final LowerArmIOInputsAutoLogged lowerInputs = new LowerArmIOInputsAutoLogged();
+  private final HandIOInputsAutoLogged handInputs = new HandIOInputsAutoLogged();
+
   private final ProfiledPIDController lowerController;
   private final ArmFeedforward lowerff;
   private final ProfiledPIDController upperController;
@@ -58,6 +62,9 @@ public class ArmSubsystem extends SubsystemBase {
 
   @Override
   public void periodic() {
+    lowerArmIO.updateLowerArmInputs(lowerInputs);
+    upperArmIO.updateUpperArmInputs(upperInputs);
+    handArmIO.updateHandInputs(handInputs);
     if (DriverStation.isEnabled()) {
       lowerCurrentState = this.lowerArmIO.getLowerState();
       upperCurrentState = this.upperArmIO.getUpperState();
