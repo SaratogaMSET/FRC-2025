@@ -74,10 +74,10 @@ public class RobotContainer {
    */
   private void configureButtonBindings() {
     arm.setDefaultCommand(arm.defaultCommand());
-    controller.y().whileTrue(arm.zeroCommand());
-    controller.x().whileTrue(arm.oneCommand());
-    controller.a().whileTrue(arm.strafeOne());
-    controller.b().whileTrue(arm.strafeZero());
+    controller.y().whileTrue(arm.armZeroCommand());
+    controller.x().whileTrue(arm.armOneCommand());
+    controller.a().whileTrue(arm.threeDPrinterOneCommand());
+    controller.b().whileTrue(arm.threeDPrinterZeroCommand());
     controller.leftBumper().whileTrue(arm.openClaw());
     controller.rightBumper().whileTrue(arm.closeClaw());
   }

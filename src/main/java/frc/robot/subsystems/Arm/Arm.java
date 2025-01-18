@@ -22,71 +22,86 @@ public class Arm extends SubsystemBase {
       new PIDController(CoralStrafeConstants.Sim.kP, 0, CoralStrafeConstants.Sim.kD);
   ElevatorFeedforward strafeFF = new ElevatorFeedforward(0, 0, CoralStrafeConstants.Sim.kD);
 
-  private double armAngle = 0;
-  private double strafeDistance = 0;
-
-  private boolean claw = false;
+  private double armSetpointAngleRadians = 0;
+  private double strafeSetpointDistanceMeters = 0;
 
   public Arm(ArmIO armIO) {
     this.armIO = armIO;
   }
 
   @Override
-  public void simulationPeriodic() {
+  public void periodic() {
     armIO.updateInputs(armInputs);
     Logger.processInputs("Coral Arm", armInputs);
   }
 
-  public void setArmState(double armAngle, double strafeDistance) {
+  // this should always be run instead of setArmPID
+  public void clampedPID(double armAngle, double strafeDistance) {
     MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
     MathUtil.clamp(
         strafeDistance, CoralStrafeConstants.MIN_HEIGHT, CoralStrafeConstants.MAX_HEIGHT);
-    this.armAngle = armAngle;
-    this.strafeDistance = strafeDistance;
+    this.armSetpointAngleRadians = armAngle;
+    this.strafeSetpointDistanceMeters = strafeDistance;
     if (Robot.isReal()) {
       // armSetProfiledPID(angleRadians);
     } else if (Robot.isSimulation()) {
-      armSetSimPID(armAngle, strafeDistance);
+      armSetPID(armAngle, strafeDistance);
     }
-    Logger.recordOutput("Arm/Arm Setpoint", armAngle);
-    Logger.recordOutput("Arm/Strafe Setpoint", strafeDistance);
+    Logger.recordOutput("Arm/Arm Setpoint Radians", armAngle);
+    Logger.recordOutput("Arm/Strafe Setpoint Meters", strafeDistance);
   }
 
-  public void armSetSimPID(double armAngle, double strafeDistance) {
+  private void armSetPID(double armAngle, double strafeDistance) {
     armIO.setVoltage(
         armPID.calculate(armInputs.armRad, armAngle),
         strafePID.calculate(armInputs.strafeMeters, strafeDistance));
   }
 
-  public void setClaw(boolean claw) {
+  public void setClawState(boolean claw) {
     armIO.setClaw(claw);
   }
 
-  public Command zeroCommand() {
-    return this.run(() -> setArmState(0, strafeDistance));
+  public boolean getClawState() {
+    return armInputs.claw;
   }
 
-  public Command oneCommand() {
-    return this.run(() -> setArmState(-1, strafeDistance));
+  public Command armZeroCommand() {
+    return setArmState(0, strafeSetpointDistanceMeters).withName("Arm Zero Command");
   }
 
-  public Command strafeZero() {
-    return this.run(() -> setArmState(armAngle, 0));
+  public Command armOneCommand() {
+    return setArmState(-1, strafeSetpointDistanceMeters).withName("Arm Negative One Command");
   }
 
-  public Command strafeOne() {
-    return this.run(() -> setArmState(armAngle, 1));
+  public Command threeDPrinterZeroCommand() {
+    return setArmState(armSetpointAngleRadians, 0).withName("3d Printing Arm Zero Command");
+  }
+
+  public Command threeDPrinterOneCommand() {
+    return setArmState(armSetpointAngleRadians, 1).withName("3d Printing Arm One Command");
   }
 
   public Command defaultCommand() {
-    return this.run(() -> setArmState(armAngle, strafeDistance));
+    return setArmState(0, 0).withName("Arm and 3d Printing Arm Default Command");
   }
 
   public Command openClaw() {
-    return this.run(() -> setClaw(true));
+    return this.run(() -> setClawState(true)).withName("Claw Open Command");
   }
 
   public Command closeClaw() {
-    return this.run(() -> setClaw(false));
+    return this.run(() -> setClawState(false)).withName("Claw Close Command");
+  }
+
+  public Command setArmState(double armAngle, double strafeDistance) {
+    return this.run(() -> clampedPID(armAngle, strafeDistance));
+  }
+
+  public Command setArmState(double armAngle, double strafeDistance, boolean claw) {
+    return this.run(
+        () -> {
+          clampedPID(armAngle, strafeDistance);
+          setClawState(claw);
+        });
   }
 }
