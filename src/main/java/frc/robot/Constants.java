@@ -150,7 +150,7 @@ public final class Constants {
     public static final double DRUM_RADIUS_METERS = 0.2827; // TODO: Update later
     // simulation
     public class Sim {
-      public static final double kP = 0.5;
+      public static final double kP = 1;
       public static final double kD = 0.00;
       public static final double kV = 0.0;
     }

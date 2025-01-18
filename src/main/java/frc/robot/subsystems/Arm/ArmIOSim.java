@@ -8,6 +8,7 @@ import frc.robot.Constants.CoralArmConstants;
 import frc.robot.Constants.CoralStrafeConstants;
 
 public class ArmIOSim implements ArmIO {
+
   SingleJointedArmSim armSim =
       new SingleJointedArmSim(
           DCMotor.getFalcon500(1),
@@ -32,21 +33,38 @@ public class ArmIOSim implements ArmIO {
           false,
           0);
 
+  double strafeVoltage = 0;
+
+  boolean claw;
+
   public void updateInputs(ArmIOInputs inputs) {
     armSim.update(0.02);
+    strafeSim.update(0.02);
     inputs.armRad = armSim.getAngleRads();
     inputs.armRadPerSec = armSim.getVelocityRadPerSec();
     inputs.armVoltage = armVoltage;
     inputs.armCurrent = armSim.getCurrentDrawAmps();
+    inputs.strafeMeters = strafeSim.getPositionMeters();
+    inputs.strafeMetersPerSec = strafeSim.getVelocityMetersPerSecond();
+    inputs.strafeVoltage = strafeVoltage;
+    inputs.strafeCurrent = strafeSim.getCurrentDrawAmps();
+    inputs.claw = claw;
   }
 
   @Override
-  public void setVoltage(double armVoltage, double strafeTarget) {
+  public void setVoltage(double armVoltage, double strafeVoltage) {
     // setting voltage for simulation
     this.armVoltage = armVoltage;
+    this.strafeVoltage = strafeVoltage;
     armSim.setInputVoltage(armVoltage);
+    strafeSim.setInputVoltage(strafeVoltage);
   }
 
   @Override
   public void setProfiled(double armTarget, double strafeTarget) {}
+
+  @Override
+  public void setClaw(boolean claw) {
+    this.claw = claw;
+  }
 }

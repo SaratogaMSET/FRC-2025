@@ -5,14 +5,16 @@ import org.littletonrobotics.junction.AutoLog;
 public interface ArmIO {
   @AutoLog
   class ArmIOInputs {
+    public boolean claw;
+
     public double armRad;
     public double armRadPerSec;
 
     public double armVoltage = 0.0;
     public double armCurrent = 0.0;
 
-    public double strafeRad;
-    public double strafeRadPerSec;
+    public double strafeMeters;
+    public double strafeMetersPerSec;
 
     public double strafeVoltage = 0.0;
     public double strafeCurrent = 0.0;
@@ -29,4 +31,6 @@ public interface ArmIO {
   public default void setProfiled(double armTarget, double strafeTarget) {}
 
   public default void setVoltage(double armVoltage, double strafeTarget) {}
+
+  public default void setClaw(boolean claw) {}
 }

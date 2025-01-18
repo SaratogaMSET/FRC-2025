@@ -25,6 +25,8 @@ public class Arm extends SubsystemBase {
   private double armAngle = 0;
   private double strafeDistance = 0;
 
+  private boolean claw = false;
+
   public Arm(ArmIO armIO) {
     this.armIO = armIO;
   }
@@ -53,7 +55,11 @@ public class Arm extends SubsystemBase {
   public void armSetSimPID(double armAngle, double strafeDistance) {
     armIO.setVoltage(
         armPID.calculate(armInputs.armRad, armAngle),
-        strafePID.calculate(armInputs.strafeRad, strafeDistance));
+        strafePID.calculate(armInputs.strafeMeters, strafeDistance));
+  }
+
+  public void setClaw(boolean claw) {
+    armIO.setClaw(claw);
   }
 
   public Command zeroCommand() {
@@ -74,5 +80,13 @@ public class Arm extends SubsystemBase {
 
   public Command defaultCommand() {
     return this.run(() -> setArmState(armAngle, strafeDistance));
+  }
+
+  public Command openClaw() {
+    return this.run(() -> setClaw(true));
+  }
+
+  public Command closeClaw() {
+    return this.run(() -> setClaw(false));
   }
 }

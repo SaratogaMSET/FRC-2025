@@ -18,7 +18,6 @@ import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import frc.robot.Constants.CoralArmConstants;
 import frc.robot.subsystems.Arm.Arm;
 import frc.robot.subsystems.Arm.ArmIOSim;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
@@ -79,6 +78,8 @@ public class RobotContainer {
     controller.x().whileTrue(arm.oneCommand());
     controller.a().whileTrue(arm.strafeOne());
     controller.b().whileTrue(arm.strafeZero());
+    controller.leftBumper().whileTrue(arm.openClaw());
+    controller.rightBumper().whileTrue(arm.closeClaw());
   }
 
   public SendableChooser<Command> buildAutoChooser() {
