@@ -33,6 +33,9 @@ public class Arm extends SubsystemBase {
   public void periodic() {
     armIO.updateInputs(armInputs);
     Logger.processInputs("Coral Arm", armInputs);
+
+    if (this.getCurrentCommand() != null)
+      Logger.recordOutput("CurrentCommands/ArmCommand", this.getCurrentCommand().getName());
   }
 
   // this should always be run instead of setArmPID
