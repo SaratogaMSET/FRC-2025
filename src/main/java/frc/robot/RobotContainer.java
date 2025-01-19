@@ -34,6 +34,7 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
+import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /**
@@ -136,25 +137,17 @@ public class RobotContainer {
 
     gunner
         .x()
-        .whileTrue(Commands.run(() -> m_elevator.setSetpointSlower(0), m_elevator))
-        .whileFalse(
-            Commands.run(
+        .toggleOnTrue(
+            Commands.runOnce(
                 () -> {
-                  m_elevator.setVoltage(ElevatorConstants.Sim.kG, ElevatorConstants.Sim.kG);
-                  ElevatorConstants.Sim.counter = 3;
-                },
-                m_elevator));
+                  ElevatorConstants.Sim.step += 1.0 / 3.0;
+                  if (ElevatorConstants.Sim.step > 1) {
+                    ElevatorConstants.Sim.step = 0;
+                  }
+                  Logger.recordOutput("Step Value", ElevatorConstants.Sim.step);
+                }));
 
-    gunner
-        .b()
-        .whileTrue(Commands.run(() -> m_elevator.setSetpointSlower(1), m_elevator))
-        .whileFalse(
-            Commands.run(
-                () -> {
-                  m_elevator.setVoltage(ElevatorConstants.Sim.kG, ElevatorConstants.Sim.kG);
-                  ElevatorConstants.Sim.counter = 3;
-                },
-                m_elevator));
+    gunner.b().toggleOnTrue(Commands.run(() -> m_elevator.setSetpointVibs(), m_elevator));
 
     gunner
         .y()

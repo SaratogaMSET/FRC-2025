@@ -128,6 +128,7 @@ public final class Constants {
 
     public static class Sim {
       public static int counter = 1;
+      public static double step = 1.0 / 3.0;
       public static final double kP = 5;
       public static final double kD = 0.5;
       public static final double kV = 0.5;
