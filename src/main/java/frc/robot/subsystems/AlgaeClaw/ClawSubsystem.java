@@ -2,6 +2,7 @@ package frc.robot.subsystems.AlgaeClaw;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.ConditionalCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.littletonrobotics.junction.Logger;
 
@@ -56,11 +57,11 @@ public class ClawSubsystem extends SubsystemBase {
       return Commands.sequence(
           runOnce(
               () -> {
-                io.setRightVoltage(intakeSpeedRight);
+                io.setRightVoltage(0);
               }),
           runOnce(
               () -> {
-                io.setLeftVoltage(intakeSpeedLeft);
+                io.setLeftVoltage(0);
               }));
     }
     // return startEnd(
@@ -74,8 +75,7 @@ public class ClawSubsystem extends SubsystemBase {
     //     });
   }
 
-  /** Returns a command that launches a note. */
-  public Command launchCommand() {
+  public Command runLauncherCommand() {
     return Commands.sequence(
             runOnce(
                 () -> {
@@ -93,6 +93,24 @@ public class ClawSubsystem extends SubsystemBase {
               io.setRightVoltage(0.0);
               io.setLeftVoltage(0.0);
             });
+  }
+
+  public Command stopLauncherCommand() {
+    return Commands.sequence(
+        runOnce(
+            () -> {
+              io.setRightVoltage(0);
+            }),
+        runOnce(
+            () -> {
+              io.setLeftVoltage(0);
+            }));
+  }
+
+  /** Returns a command that launches a note. */
+  public Command launchCommand() {
+    return new ConditionalCommand(
+        runLauncherCommand(), stopLauncherCommand(), () -> AlgaeVisualizer.hasAlgae());
   }
 
   // private final ClawIO clawIO;

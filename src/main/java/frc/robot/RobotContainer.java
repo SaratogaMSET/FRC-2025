@@ -119,8 +119,7 @@ public class RobotContainer {
     SmartDashboard.putData("Show Algae", Commands.runOnce(() -> AlgaeVisualizer.showAlgae()));
     SmartDashboard.putData("Reset Algae", Commands.runOnce(() -> AlgaeVisualizer.resetAlgae()));
     SmartDashboard.putData("Clear Algae", Commands.runOnce(() -> AlgaeVisualizer.clearAlgae()));
-    // hasIntake is updating but not setting algae to null or actually shooting algae. Need to test
-    // clear algae function.
+    SmartDashboard.putData("Add Algae", Commands.runOnce(() -> AlgaeVisualizer.addAlgae()));
 
     // Set up auto routines
 

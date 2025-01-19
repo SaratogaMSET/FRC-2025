@@ -63,6 +63,21 @@ public final class Constants {
     public static final int IR_GATE = 0;
     public static double intakeTolerance = 0.4;
 
+    public static class Pneumatics{
+      public static class clamp{
+        public static final int module = 0;
+        public static final int fwd = 0;
+        public static final int rev = 0;
+
+      }
+      public static class launch{
+        public static final int module = 0;
+        public static final int fwd = 0;
+        public static final int rev = 0;
+
+      }
+    }
+
     public static class Real {
       public static final double kP = 0;
       public static final double ki = 0;

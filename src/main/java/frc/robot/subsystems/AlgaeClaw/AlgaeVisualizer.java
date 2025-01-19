@@ -64,20 +64,31 @@ public class AlgaeVisualizer {
 
   public static void clearAlgae() {
     algae.clear();
+    showAlgae();
   }
 
   public static void resetAlgae() {
     clearAlgae();
+    addAlgae();
+  }
+
+  static Translation2d temp;
+
+  public static void addAlgae() {
     for (int i = 0; i < 5; i++) {
-      algae.add(
-          new Pose3d(Math.random() * 6, Math.random() * 6, 0, new Rotation3d())
-              .getTranslation()
-              .toTranslation2d());
+      while (algae.contains(temp)) {
+        temp =
+            new Pose3d(Math.random() * 6, Math.random() * 6, 0, new Rotation3d())
+                .getTranslation()
+                .toTranslation2d();
+      }
+      algae.add(temp);
     }
   }
 
   public static void takeAlgae(int intakedAlgae) {
     algae.set(intakedAlgae, null);
+    showAlgae();
     hasAlgae = true;
   }
 

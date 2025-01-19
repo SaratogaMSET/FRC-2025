@@ -2,6 +2,8 @@ package frc.robot.subsystems.AlgaeArm;
 
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
+
+import edu.wpi.first.wpilibj.DoubleSolenoid;
 import frc.robot.Constants;
 import frc.robot.Constants.Arm.Hand;
 import frc.robot.Constants.Arm.LowerArm;
@@ -21,6 +23,18 @@ public class ArmRealIO implements ArmIO {
 
   TalonFX handMotor = new TalonFX(Hand.motorPort, Constants.CANBus);
   CANcoder handEncoder = new CANcoder(Hand.EncoderPort, Constants.CANBus);
+
+  DoubleSolenoid clampPiston = new DoubleSolenoid(null, 0, 0);
+
+
+  @Override
+  public void updateLowerArmInputs(LowerArmIOInputs inputs) {}
+
+  @Override
+  public void updateUpperArmInputs(UpperArmIOInputs inputs) {}
+
+  @Override
+  public void updateHandInputs(HandIOInputs inputs) {}
 
   @Override
   public upperInputState getUpperState() {

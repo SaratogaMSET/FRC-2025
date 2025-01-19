@@ -3,10 +3,14 @@ package frc.robot.subsystems.AlgaeClaw;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
+import edu.wpi.first.wpilibj.PneumaticsModuleType;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
+import edu.wpi.first.wpilibj.simulation.DoubleSolenoidSim;
 import frc.robot.Constants.Claw;
 // import frc.robot.subsystems.AlgaeClaw.ClawStates.InputState;
 // import frc.robot.subsystems.AlgaeClaw.ClawStates.OutputState;
+import frc.robot.Constants.Claw.Pneumatics.clamp;
+import frc.robot.Constants.Claw.Pneumatics.launch;
 
 public class ClawIOSim implements ClawIO {
   private DCMotorSim rightSim =
@@ -20,6 +24,9 @@ public class ClawIOSim implements ClawIO {
           LinearSystemId.createDCMotorSystem(
               DCMotor.getFalcon500(1), Claw.clawMOI, Claw.clawGearing),
           DCMotor.getFalcon500(1));
+  
+  DoubleSolenoidSim clampPisoton = new DoubleSolenoidSim(clamp.module, PneumaticsModuleType.REVPH, clamp.fwd, clamp.rev);
+  DoubleSolenoidSim launchPiston = new DoubleSolenoidSim(launch.module, PneumaticsModuleType.REVPH, launch.fwd, launch.fwd);
 
   private double rightAppliedVolts = 0.0;
   private double leftAppliedVolts = 0.0;
