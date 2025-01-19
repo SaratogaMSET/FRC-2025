@@ -7,6 +7,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.GroundIntakeConstants;
 import frc.robot.Robot;
+import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
 
 public class GroundIntake extends SubsystemBase {
@@ -14,15 +15,26 @@ public class GroundIntake extends SubsystemBase {
   private final GroundIntakeIOInputsAutoLogged groundIntakeInputs =
       new GroundIntakeIOInputsAutoLogged();
 
-  PIDController groundIntakePID =
-      new PIDController(GroundIntakeConstants.Sim.kP, 0, GroundIntakeConstants.Sim.kD);
-  ArmFeedforward groundIntakeFF =
-      new ArmFeedforward(0, GroundIntakeConstants.Sim.kG, GroundIntakeConstants.Sim.kV);
+  private static final LoggedTunableNumber GROUND_INTAKE_KP_SIM =
+      new LoggedTunableNumber("GroundIntake/groundIntakeKP", GroundIntakeConstants.Sim.kP);
+  private static final LoggedTunableNumber GROUND_INTAKE_KD_SIM =
+      new LoggedTunableNumber("GroundIntake/groundIntakeKD", GroundIntakeConstants.Sim.kD);
+  private static final LoggedTunableNumber GROUND_INTAKE_KG_SIM =
+      new LoggedTunableNumber("GroundIntake/groundIntakeKG", GroundIntakeConstants.Sim.kG);
+  private static final LoggedTunableNumber GROUND_INTAKE_KV_SIM =
+      new LoggedTunableNumber("GroundIntake/groundIntakeKV", GroundIntakeConstants.Sim.kV);
+
+  PIDController groundIntakePID; // = new PIDController(GroundIntakeConstants.Sim.kP, 0,
+  // GroundIntakeConstants.Sim.kD);
+  ArmFeedforward groundIntakeFF; // = new ArmFeedforward(0, GroundIntakeConstants.Sim.kG,
+  // GroundIntakeConstants.Sim.kV);
 
   double groundIntakeSetpointRads = 0;
 
   public GroundIntake(GroundIntakeIO groundIntakeIO) {
     this.groundIntakeIO = groundIntakeIO;
+    groundIntakePID = new PIDController(GROUND_INTAKE_KP_SIM.get(), 0, GROUND_INTAKE_KD_SIM.get());
+    groundIntakeFF = new ArmFeedforward(0, GROUND_INTAKE_KG_SIM.get(), GROUND_INTAKE_KV_SIM.get());
   }
 
   @Override
@@ -32,6 +44,26 @@ public class GroundIntake extends SubsystemBase {
     if (this.getCurrentCommand() != null)
       Logger.recordOutput(
           "CurrentCommands/GroundIntakeCommand", this.getCurrentCommand().getName());
+    updateControllers();
+    Logger.recordOutput("PID/kG", groundIntakeFF.getKg());
+    Logger.recordOutput("PID/kV", groundIntakeFF.getKv());
+    Logger.recordOutput("PID/kP", groundIntakePID.getP());
+  }
+
+  /* run periodically or every loop iteration */
+  private void updateControllers() {
+    LoggedTunableNumber.ifChanged(
+        hashCode(),
+        () -> groundIntakePID.setPID(GROUND_INTAKE_KP_SIM.get(), 0, GROUND_INTAKE_KD_SIM.get()),
+        GROUND_INTAKE_KP_SIM,
+        GROUND_INTAKE_KD_SIM);
+    LoggedTunableNumber.ifChanged(
+        hashCode(),
+        () ->
+            groundIntakeFF =
+                new ArmFeedforward(0, GROUND_INTAKE_KG_SIM.get(), GROUND_INTAKE_KV_SIM.get()),
+        GROUND_INTAKE_KG_SIM,
+        GROUND_INTAKE_KV_SIM);
   }
 
   public void clampedPID(double angleRads) {

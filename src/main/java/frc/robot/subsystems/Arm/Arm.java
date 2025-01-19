@@ -9,24 +9,47 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.CoralArmConstants;
 import frc.robot.Constants.CoralStrafeConstants;
 import frc.robot.Robot;
+import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
 
 public class Arm extends SubsystemBase {
   private final ArmIO armIO;
   private final ArmIOInputsAutoLogged armInputs = new ArmIOInputsAutoLogged();
 
-  PIDController armPID = new PIDController(CoralArmConstants.Sim.kP, 0, CoralArmConstants.Sim.kD);
-  ArmFeedforward armFF = new ArmFeedforward(0, CoralArmConstants.Sim.kG, CoralArmConstants.Sim.kV);
+  private static final LoggedTunableNumber ARM_KP_SIM =
+      new LoggedTunableNumber("Arm/armKP", CoralArmConstants.Sim.kP);
+  private static final LoggedTunableNumber ARM_KD_SIM =
+      new LoggedTunableNumber("Arm/armKD", CoralArmConstants.Sim.kD);
+  private static final LoggedTunableNumber ARM_KG_SIM =
+      new LoggedTunableNumber("Arm/armKG", CoralArmConstants.Sim.kG);
+  private static final LoggedTunableNumber ARM_KV_SIM =
+      new LoggedTunableNumber("Arm/armKV", CoralArmConstants.Sim.kV);
+  private static final LoggedTunableNumber STRAFE_KP_SIM =
+      new LoggedTunableNumber("Strafe/strafeKP", CoralStrafeConstants.Sim.kP);
+  private static final LoggedTunableNumber STRAFE_KD_SIM =
+      new LoggedTunableNumber("Strafe/strafeKD", CoralStrafeConstants.Sim.kD);
+  private static final LoggedTunableNumber STRAFE_KV_SIM =
+      new LoggedTunableNumber("Strafe/strafeKV", CoralStrafeConstants.Sim.kV);
 
-  PIDController strafePID =
-      new PIDController(CoralStrafeConstants.Sim.kP, 0, CoralStrafeConstants.Sim.kD);
-  ElevatorFeedforward strafeFF = new ElevatorFeedforward(0, 0, CoralStrafeConstants.Sim.kD);
+  PIDController
+      armPID; //  = new PIDController(CoralArmConstants.Sim.kP, 0, CoralArmConstants.Sim.kD);
+  ArmFeedforward
+      armFF; //  = new ArmFeedforward(0, CoralArmConstants.Sim.kG, CoralArmConstants.Sim.kV);
+
+  PIDController strafePID;
+  // new PIDController(CoralStrafeConstants.Sim.kP, 0, CoralStrafeConstants.Sim.kD);
+  ElevatorFeedforward strafeFF; // = new ElevatorFeedforward(0, 0, CoralStrafeConstants.Sim.kV);
 
   private double armSetpointAngleRadians = 0;
   private double strafeSetpointDistanceMeters = 0;
 
   public Arm(ArmIO armIO) {
     this.armIO = armIO;
+
+    armPID = new PIDController(ARM_KP_SIM.get(), 0, ARM_KD_SIM.get());
+    armFF = new ArmFeedforward(0, ARM_KG_SIM.get(), ARM_KV_SIM.get());
+    strafePID = new PIDController(STRAFE_KP_SIM.get(), 0, STRAFE_KD_SIM.get());
+    strafeFF = new ElevatorFeedforward(0, 0, STRAFE_KV_SIM.get());
   }
 
   @Override
@@ -57,7 +80,7 @@ public class Arm extends SubsystemBase {
   private void armSetPID(double armAngle, double strafeDistance) {
     armIO.setVoltage(
         armPID.calculate(armInputs.armRad, armAngle) + armFF.calculate(armAngle, 0),
-        strafePID.calculate(armInputs.strafeMeters, strafeDistance));
+        strafePID.calculate(armInputs.strafeMeters, strafeDistance) + strafeFF.calculate(0));
   }
 
   public void setClawState(boolean claw) {

@@ -13,31 +13,27 @@
 
 package frc.robot;
 
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.Constants.VisionConstants;
+import frc.robot.commands.DriveCommands;
+import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Arm.Arm;
 import frc.robot.subsystems.Arm.ArmIOSim;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.Constants.VisionConstants;
-import frc.robot.commands.DriveCommands;
-import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
-
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /**
@@ -48,7 +44,7 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
  */
 public class RobotContainer {
   // Subsystems
-
+  private final Drive drive;
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
   private final Arm arm;
@@ -63,6 +59,14 @@ public class RobotContainer {
       case REAL:
         arm = null;
         groundIntake = null;
+        drive =
+            new Drive(
+                Drive.createCamerasReal(),
+                new GyroIOPigeon2(),
+                new ModuleIOTalonFX(TunerConstants.FrontLeft),
+                new ModuleIOTalonFX(TunerConstants.FrontRight),
+                new ModuleIOTalonFX(TunerConstants.BackLeft),
+                new ModuleIOTalonFX(TunerConstants.BackRight));
         // Real robot, instantiate hardware IO implementations
         break;
 
@@ -70,6 +74,14 @@ public class RobotContainer {
         // Sim robot, instantiate physics sim IO implementations
         arm = new Arm(new ArmIOSim());
         groundIntake = new GroundIntake(new GroundIntakeIOSim());
+        drive =
+            new Drive(
+                Drive.createCamerasSim(),
+                new GyroIO() {},
+                new ModuleIOSim(TunerConstants.FrontLeft),
+                new ModuleIOSim(TunerConstants.FrontRight),
+                new ModuleIOSim(TunerConstants.BackLeft),
+                new ModuleIOSim(TunerConstants.BackRight));
 
         break;
 
@@ -77,6 +89,14 @@ public class RobotContainer {
         // Replayed robot, disable IO implementations
         arm = null;
         groundIntake = null;
+        drive =
+            new Drive(
+                Drive.createVisionIOs(),
+                new GyroIO() {},
+                new ModuleIO() {},
+                new ModuleIO() {},
+                new ModuleIO() {},
+                new ModuleIO() {});
         break;
     }
 
@@ -110,7 +130,8 @@ public class RobotContainer {
     groundIntake
         .setGroundIntakeState(Units.degreesToRadians(-90))
         .withName("Default Ground Intake Command"));*/
-    groundIntake.setDefaultCommand(groundIntake.setVoltage());
+    groundIntake.setDefaultCommand(
+        groundIntake.setVoltage().withName("Ground Intake Default Command"));
     // controller.x().whileTrue(arm.armOneCommand());
     // controller.y().whileTrue(arm.threeDPrinterOneCommand());
     controller.a().whileTrue(arm.openClaw());
