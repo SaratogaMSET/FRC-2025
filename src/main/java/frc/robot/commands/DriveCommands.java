@@ -35,6 +35,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
+import org.littletonrobotics.junction.Logger;
 
 public class DriveCommands {
   private static final double DEADBAND = 0.1;
@@ -61,6 +62,17 @@ public class DriveCommands {
     return new Pose2d(new Translation2d(), linearDirection)
         .transformBy(new Transform2d(linearMagnitude, 0.0, new Rotation2d()))
         .getTranslation();
+  }
+
+  public static Command autoAlignToPose(
+      Drive drive,
+      Supplier<Pose2d> targetPoseSupplier,
+      Supplier<Translation2d> feedforwardSupplier,
+      boolean slowMode) {
+    AutoAlignController autoAlignController =
+        new AutoAlignController(targetPoseSupplier, feedforwardSupplier, slowMode);
+    return Commands.run(() -> drive.runVelocity(autoAlignController.update()), drive)
+        .until(() -> autoAlignController.atGoal());
   }
 
   /**
@@ -237,6 +249,7 @@ public class DriveCommands {
             Commands.run(
                 () -> {
                   double speed = limiter.calculate(WHEEL_RADIUS_MAX_VELOCITY);
+                  Logger.recordOutput("wheel characterization speed", speed);
                   drive.runVelocity(new ChassisSpeeds(0.0, 0.0, speed));
                 },
                 drive)),
@@ -258,6 +271,8 @@ public class DriveCommands {
             Commands.run(
                     () -> {
                       var rotation = drive.getRotation();
+                      Logger.recordOutput("lastAngle", state.lastAngle);
+                      Logger.recordOutput("gyroDelta", state.gyroDelta);
                       state.gyroDelta += Math.abs(rotation.minus(state.lastAngle).getRadians());
                       state.lastAngle = rotation;
                     })

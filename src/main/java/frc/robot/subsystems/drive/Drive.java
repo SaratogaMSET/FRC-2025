@@ -42,6 +42,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants;
 import frc.robot.Constants.Mode;
+import frc.robot.Constants.VisionConstants;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Vision.Vision;
 import frc.robot.subsystems.Vision.VisionIO;
@@ -237,6 +238,17 @@ public class Drive extends SubsystemBase {
       poseEstimator.updateWithTime(sampleTimestamps[i], rawGyroRotation, modulePositions);
     }
 
+    frc.robot.RobotState.getInstance().setEstimatedPose(getPose());
+
+    ChassisSpeeds robotRelativeVelocity = getChassisSpeeds();
+    robotRelativeVelocity.omegaRadiansPerSecond =
+        gyroInputs.connected
+            ? gyroInputs.yawVelocityRadPerSec
+            : robotRelativeVelocity.omegaRadiansPerSecond;
+    frc.robot.RobotState.getInstance().setRobotVelocity(robotRelativeVelocity.toTwist2d(0.02));
+
+    Logger.recordOutput("Chum Camera Transform", VisionConstants.CHUM_CAMERA);
+
     isVisionTargetSeen = false;
 
     for (Vision camera : cameras) {
@@ -246,6 +258,10 @@ public class Drive extends SubsystemBase {
       double timestamp = camera.inputs.timestamp;
 
       if (!visionData.isPresent()) continue;
+
+      Logger.recordOutput(
+          "Vision/Transform to Target",
+          camera.inputs.pipelineResult.targets.get(0).getBestCameraToTarget());
 
       if (camera.inputs.pipelineResult.getMultiTagResult().isPresent())
         Logger.recordOutput(
@@ -306,7 +322,6 @@ public class Drive extends SubsystemBase {
     Logger.recordOutput("Vision/Vision Target Seen?", isVisionTargetSeen);
     Logger.recordOutput("Measured Field Relative Speeds", getFieldRelativeSpeeds());
     Logger.recordOutput("Raw Gyro Rotation", rawGyroRotation);
-
     // Update gyro alert
     gyroDisconnectedAlert.set(!gyroInputs.connected && Constants.currentMode != Mode.SIM);
   }
@@ -323,8 +338,8 @@ public class Drive extends SubsystemBase {
     double avgDistance = sumDistance / estimation.targetsUsed.size(); // R^2?
 
     var deviation =
-        Constants.Vision.visDataSTD
-            .times(avgDistance * Constants.Vision.distanceFactor)
+        Constants.VisionConstants.visDataSTD
+            .times(avgDistance * Constants.VisionConstants.distanceFactor)
             .plus(VecBuilder.fill(0, 0, 100)); // At two meters it starts trusting vision less!
 
     // Fudge rotation to not be considered.
@@ -338,7 +353,7 @@ public class Drive extends SubsystemBase {
   }
 
   /**
-   * Runs the drive at the desired velocity.
+   * Runs the drive at the desired velocity. Robot Relative
    *
    * @param speeds Speeds in meters/sec
    */
@@ -438,6 +453,7 @@ public class Drive extends SubsystemBase {
   }
 
   /** Returns the average velocity of the modules in rotations/sec (Phoenix native units). */
+  @AutoLogOutput(key = "SysID Characterization Velocity (rotations/sec)")
   public double getFFCharacterizationVelocity() {
     double output = 0.0;
     for (int i = 0; i < 4; i++) {

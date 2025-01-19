@@ -15,14 +15,17 @@ package frc.robot;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.ElevatorConstants;
+import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Elevator.ElevatorIOReal;
@@ -101,6 +104,16 @@ public class RobotContainer {
     // Set up auto routines
 
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", buildAutoChooser());
+
+    SmartDashboard.putData(DriveCommands.joystickDrive(drive, () -> 0.2, () -> 0, () -> 0));
+
+    SmartDashboard.putData(
+        DriveCommands.autoAlignToPose(
+                drive,
+                () -> VisionConstants.TEST_POSE3D.toPose2d(),
+                () -> new Translation2d(),
+                false)
+            .withName("AutoAlign"));
 
     // Configure the button bindings
     configureButtonBindings();
