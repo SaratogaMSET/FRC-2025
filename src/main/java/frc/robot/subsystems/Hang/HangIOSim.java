@@ -3,6 +3,7 @@ package frc.robot.subsystems.Hang;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import frc.robot.Constants;
+import org.littletonrobotics.junction.Logger;
 
 public class HangIOSim implements HangIO {
 
@@ -60,11 +61,16 @@ public class HangIOSim implements HangIO {
   public void setProfiled(double target, double feedForward) {
     // Simulate Motion Magic control by setting a target position
     targetPositionRad = target;
+    Logger.recordOutput("RealOutputs/Hang/TargetPositionRadians", targetPositionRad);
+
     double error = targetPositionRad - sim.getAngleRads();
+
     double pidOutput = PID_KP * error; // Simple proportional control
 
     // Combine PID output with feedforward and set voltage
     appliedVoltage = Math.max(-12.0, Math.min(12.0, pidOutput + feedForward));
+    Logger.recordOutput("RealOutputs/Hang/TargetVoltage", appliedVoltage);
+
     sim.setInputVoltage(appliedVoltage);
   }
 

@@ -1,6 +1,7 @@
 package frc.robot.subsystems.Hang;
 
 import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.littletonrobotics.junction.Logger;
 
@@ -8,6 +9,8 @@ public class HangSubsystem extends SubsystemBase {
 
   private final HangIO io;
   private final HangIO.HangIOInputs inputs = new HangIO.HangIOInputs();
+
+  private final HangVisualizer visualizer = new HangVisualizer(this::getPositionRadians);
 
   // PID controller for position control
   private final PIDController pidController =
@@ -65,15 +68,20 @@ public class HangSubsystem extends SubsystemBase {
     // Log simulation data manually (optional)
     Logger.recordOutput("Simulation/HangSubsystem/PositionRadians", inputs.hangRad);
     Logger.recordOutput("Simulation/HangSubsystem/VelocityRadiansPerSec", inputs.hangRadPerSec);
+    visualizer.updateSim();
   }
 
   public void testMotion(double voltage) {
     io.setVoltage(voltage); // Simulate applying voltage to the motor
   }
 
-  public void moveToAngle(double targetAngleRadians) {
+  public Command moveToAngle(double targetAngleRadians) {
     double voltage = 12.0; // Apply a fixed voltage for testing
-    io.setVoltage(voltage);
-    System.out.println("Moving to Target Angle (Radians): " + targetAngleRadians);
+    return this.run(() -> io.setVoltage(voltage));
+    // System.out.println("Moving to Target Angle (Radians): " + targetAngleRadians);
+  }
+
+  public Command hangDefaultCommand() {
+    return this.run(() -> io.setVoltage(0));
   }
 }

@@ -122,6 +122,9 @@ public class RobotContainer {
             () -> -controller.getLeftX(),
             () -> -controller.getRightX()));
 
+    // hang default command
+    hangSubsystem.setDefaultCommand(hangSubsystem.hangDefaultCommand().withName("DefaultCommand"));
+
     // Lock to 0° when A button is held
     controller
         .a()
@@ -145,6 +148,9 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), new Rotation2d())),
                     drive)
                 .ignoringDisable(true));
+
+    // test command for hang
+    controller.y().onTrue(hangSubsystem.moveToAngle(0));
   }
 
   public SendableChooser<Command> buildAutoChooser() {
