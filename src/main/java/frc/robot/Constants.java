@@ -106,7 +106,7 @@ public final class Constants {
     public static final double SOFT_LIMIT_HEIGHT =
         Units.inchesToMeters(31.5 + 10); // max is 1.02235
     public static final double HARD_LIMIT_HEIGHT =
-        Units.inchesToMeters(31.5); // TODO: Height Limits are subject to change
+       1; // TODO: Height Limits are subject to change
 
     public static final double ClimbHeight = Units.inchesToMeters(31.5 + 7);
     // for below constant: 0.0 (going down all the way) would make this redudant so
@@ -128,10 +128,9 @@ public final class Constants {
 
     public static class Sim {
       public static int counter = 1;
-      public static double step = 1.0 / 3.0;
-      public static final double kP = 5;
-      public static final double kD = 0.5;
-      public static final double kV = 0.5;
+      public static final double kP = 30;
+      public static final double kD = 0;
+      public static final double kV = 10;
       public static final double kA = 0.5;
       public static final double kS = 0.0;
       public static final double kG = 0.104;

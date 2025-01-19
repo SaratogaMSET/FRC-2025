@@ -28,6 +28,8 @@ public class ElevatorSubsystem extends SubsystemBase {
   // ElevatorVisualizer("ElevatorVisualizer", null);
   private final SysIdRoutine sysId;
   private ElevatorFeedforward feedforward;
+  public static double step = 0.0;
+
   // private ExponentialProfile profile;
   private PIDController pid;
   private double goal = 0;
@@ -178,8 +180,20 @@ public class ElevatorSubsystem extends SubsystemBase {
     // setVoltage(pidOutput1, pidOutput2);
   }
 
+  public void resetController() {
+    pid.reset();
+  }
+
+  public static void stepIncrement() {
+    step += 1.0 / 3.0;
+    if (step > 1) {
+      step = 0;
+    }
+    Logger.recordOutput("Step Value", step);
+  }
+
   public void setSetpointVibs() {
-    goal = MathUtil.clamp(ElevatorConstants.Sim.step, 0.0, ElevatorConstants.SOFT_LIMIT_HEIGHT);
+    goal = MathUtil.clamp(step, 0.0, ElevatorConstants.SOFT_LIMIT_HEIGHT);
 
     // setpoint = new ExponentialProfile.State(getAverageExtension(),
     // getAverageVelocity());
@@ -190,13 +204,16 @@ public class ElevatorSubsystem extends SubsystemBase {
     // With the setpoint value we run PID control like normal
     double pidOutput1 = (pid.calculate(inputs.carriagePositionMeters[0], goal));
     double pidOutput2 = (pid.calculate(inputs.carriagePositionMeters[1], goal));
+
+    Logger.recordOutput("pidOutput1", pidOutput1);
+    Logger.recordOutput("pidOut2", pidOutput2);
+    Logger.recordOutput("GOAl", goal);
+
     double ff = Math.signum(goal) * ElevatorConstants.kG;
     double voltage1 = (pidOutput1 + ff);
     double voltage2 = (pidOutput2 + ff);
 
     setVoltage(voltage1, voltage2);
-    // setVoltage(pidOutput1, pidOutput2);
-
   }
 
   /** Returns a command to run a quasistatic test in the specified direction. */
@@ -218,16 +235,13 @@ public class ElevatorSubsystem extends SubsystemBase {
   }
 
   @Override
-  public void simulationPeriodic() {
-    io.updateInputs(inputs);
-    Logger.processInputs(getName(), inputs);
-  }
-
-  @Override
   public void periodic() {
 
     io.updateInputs(inputs);
 
     Logger.processInputs(getName(), inputs);
+
+    if (this.getCurrentCommand() != null)
+      Logger.recordOutput("CurrentCommands/Elevator", this.getCurrentCommand().getName());
   }
 }

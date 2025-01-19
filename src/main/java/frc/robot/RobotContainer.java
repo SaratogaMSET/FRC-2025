@@ -34,7 +34,6 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
-import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /**
@@ -136,18 +135,16 @@ public class RobotContainer {
     controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
     gunner
-        .x()
+        .b()
         .toggleOnTrue(
             Commands.runOnce(
                 () -> {
-                  ElevatorConstants.Sim.step += 1.0 / 3.0;
-                  if (ElevatorConstants.Sim.step > 1) {
-                    ElevatorConstants.Sim.step = 0;
-                  }
-                  Logger.recordOutput("Step Value", ElevatorConstants.Sim.step);
-                }));
-
-    gunner.b().toggleOnTrue(Commands.run(() -> m_elevator.setSetpointVibs(), m_elevator));
+                  ElevatorSubsystem.stepIncrement();
+                  m_elevator.resetController();
+                }))
+        .onTrue(
+            Commands.run(() -> m_elevator.setSetpointVibs(), m_elevator)
+                .withName("Chase Step Command"));
 
     gunner
         .y()
