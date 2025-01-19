@@ -84,6 +84,7 @@ public class AlgaeVisualizer {
       }
       algae.add(temp);
     }
+    showAlgae();
   }
 
   public static void takeAlgae(int intakedAlgae) {

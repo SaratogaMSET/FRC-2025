@@ -28,7 +28,6 @@ public class ClawSubsystem extends SubsystemBase {
 
   @Override
   public void periodic() {
-    Logger.recordOutput("Has Algae", AlgaeVisualizer.hasAlgae());
     io.updateInputs(inputs);
     Logger.processInputs("AlgaeClaw", inputs);
   }
@@ -45,7 +44,11 @@ public class ClawSubsystem extends SubsystemBase {
                   () -> {
                     io.setLeftVoltage(intakeSpeedLeft);
                   }),
-              AlgaeVisualizer.takeAlgae()
+              AlgaeVisualizer.takeAlgae(),
+              runOnce(
+                  () -> {
+                    io.shootClampPiston();
+                  })
               // Commands.idle()
               )
           .finallyDo(
@@ -85,11 +88,20 @@ public class ClawSubsystem extends SubsystemBase {
                 () -> {
                   io.setLeftVoltage(launchSpeedLeft);
                 }),
+            runOnce(
+                () -> {
+                  io.resetClampPiston();
+                }),
+            runOnce(
+                () -> {
+                  io.shootLaunchPiston();
+                }),
             AlgaeVisualizer.shoot()
             // Commands.idle()
             )
         .finallyDo(
             () -> {
+              io.resetLaunchPiston();
               io.setRightVoltage(0.0);
               io.setLeftVoltage(0.0);
             });

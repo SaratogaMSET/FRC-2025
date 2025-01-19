@@ -3,6 +3,7 @@ package frc.robot.subsystems.AlgaeClaw;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
+import edu.wpi.first.wpilibj.DoubleSolenoid.Value;
 import edu.wpi.first.wpilibj.PneumaticsModuleType;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import edu.wpi.first.wpilibj.simulation.DoubleSolenoidSim;
@@ -24,9 +25,11 @@ public class ClawIOSim implements ClawIO {
           LinearSystemId.createDCMotorSystem(
               DCMotor.getFalcon500(1), Claw.clawMOI, Claw.clawGearing),
           DCMotor.getFalcon500(1));
-  
-  DoubleSolenoidSim clampPisoton = new DoubleSolenoidSim(clamp.module, PneumaticsModuleType.REVPH, clamp.fwd, clamp.rev);
-  DoubleSolenoidSim launchPiston = new DoubleSolenoidSim(launch.module, PneumaticsModuleType.REVPH, launch.fwd, launch.fwd);
+
+  DoubleSolenoidSim clampPiston =
+      new DoubleSolenoidSim(clamp.module, PneumaticsModuleType.REVPH, clamp.fwd, clamp.rev);
+  DoubleSolenoidSim launchPiston =
+      new DoubleSolenoidSim(launch.module, PneumaticsModuleType.REVPH, launch.fwd, launch.fwd);
 
   private double rightAppliedVolts = 0.0;
   private double leftAppliedVolts = 0.0;
@@ -35,6 +38,11 @@ public class ClawIOSim implements ClawIO {
   public void updateInputs(ClawIOInputs inputs) {
     rightSim.update(0.02);
     leftSim.update(0.02);
+
+    inputs.clawIR = AlgaeVisualizer.hasAlgae();
+
+    inputs.clampPistonValue = clampPiston.get();
+    inputs.launchPistonValue = launchPiston.get();
 
     inputs.rightPositionRad = rightSim.getAngularPositionRad();
     inputs.rightVelocityRadPerSec = rightSim.getAngularVelocityRadPerSec();
@@ -57,6 +65,36 @@ public class ClawIOSim implements ClawIO {
   public void setLeftVoltage(double volts) {
     leftAppliedVolts = MathUtil.clamp(volts, -12.0, 12.0);
     leftSim.setInputVoltage(leftAppliedVolts);
+  }
+
+  @Override
+  public void resetClampPiston() {
+    clampPiston.set(Value.kReverse);
+  }
+
+  @Override
+  public void shootClampPiston() {
+    clampPiston.set(Value.kForward);
+  }
+
+  @Override
+  public void clampPistonDefault() {
+    clampPiston.set(Value.kOff);
+  }
+
+  @Override
+  public void resetLaunchPiston() {
+    launchPiston.set(Value.kReverse);
+  }
+
+  @Override
+  public void shootLaunchPiston() {
+    launchPiston.set(Value.kForward);
+  }
+
+  @Override
+  public void launchPistonDefault() {
+    launchPiston.set(Value.kOff);
   }
   // FlywheelSim clawSim =
   //     new FlywheelSim(
