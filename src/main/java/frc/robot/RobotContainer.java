@@ -26,6 +26,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.VisionConstants;
+import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.AlgaeArm.ArmSubsystem;
 import frc.robot.subsystems.AlgaeArm.ArmVizualizer;
@@ -34,6 +35,12 @@ import frc.robot.subsystems.AlgaeArm.LowerArmIOSim;
 import frc.robot.subsystems.AlgaeArm.UpperArmIOSim;
 import frc.robot.subsystems.AlgaeClaw.ClawIOSim;
 import frc.robot.subsystems.AlgaeClaw.ClawSubsystem;
+import frc.robot.subsystems.drive.Drive;
+import frc.robot.subsystems.drive.GyroIO;
+import frc.robot.subsystems.drive.GyroIOPigeon2;
+import frc.robot.subsystems.drive.ModuleIO;
+import frc.robot.subsystems.drive.ModuleIOSim;
+import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /**
@@ -76,13 +83,13 @@ public class RobotContainer {
         arm = new ArmSubsystem(new LowerArmIOSim(), new UpperArmIOSim(), new HandIOSim());
         claw = new ClawSubsystem(new ClawIOSim());
         drive =
-        new Drive(
-            Drive.createCamerasSim(),
-            new GyroIO() {},
-            new ModuleIOSim(TunerConstants.FrontLeft),
-            new ModuleIOSim(TunerConstants.FrontRight),
-            new ModuleIOSim(TunerConstants.BackLeft),
-            new ModuleIOSim(TunerConstants.BackRight));
+            new Drive(
+                Drive.createCamerasSim(),
+                new GyroIO() {},
+                new ModuleIOSim(TunerConstants.FrontLeft),
+                new ModuleIOSim(TunerConstants.FrontRight),
+                new ModuleIOSim(TunerConstants.BackLeft),
+                new ModuleIOSim(TunerConstants.BackRight));
         break;
 
       default:
@@ -171,7 +178,7 @@ public class RobotContainer {
     }
   }
 
- public SendableChooser<Command> buildAutoChooser() {
+  public SendableChooser<Command> buildAutoChooser() {
     SendableChooser<Command> out = new SendableChooser<Command>();
 
     // Set up SysId routines
