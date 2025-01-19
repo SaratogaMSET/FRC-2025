@@ -13,6 +13,9 @@
 
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.util.sendable.Sendable;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
@@ -21,6 +24,9 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.Constants.VisionConstants;
+import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.AlgaeArm.ArmSubsystem;
 import frc.robot.subsystems.AlgaeArm.ArmVizualizer;
 import frc.robot.subsystems.AlgaeArm.HandIOSim;
@@ -40,6 +46,7 @@ public class RobotContainer {
   public final ArmVizualizer sim;
   private final ArmSubsystem arm;
   private final ClawSubsystem claw;
+  private final Drive drive;
 
   // Subsystems
 
@@ -55,16 +62,40 @@ public class RobotContainer {
       case REAL:
         arm = null;
         claw = null;
+        drive =
+            new Drive(
+                Drive.createCamerasReal(),
+                new GyroIOPigeon2(),
+                new ModuleIOTalonFX(TunerConstants.FrontLeft),
+                new ModuleIOTalonFX(TunerConstants.FrontRight),
+                new ModuleIOTalonFX(TunerConstants.BackLeft),
+                new ModuleIOTalonFX(TunerConstants.BackRight));
         break;
 
       case SIM:
         arm = new ArmSubsystem(new LowerArmIOSim(), new UpperArmIOSim(), new HandIOSim());
         claw = new ClawSubsystem(new ClawIOSim());
+        drive =
+        new Drive(
+            Drive.createCamerasSim(),
+            new GyroIO() {},
+            new ModuleIOSim(TunerConstants.FrontLeft),
+            new ModuleIOSim(TunerConstants.FrontRight),
+            new ModuleIOSim(TunerConstants.BackLeft),
+            new ModuleIOSim(TunerConstants.BackRight));
         break;
 
       default:
         arm = null;
         claw = null;
+        drive =
+            new Drive(
+                Drive.createVisionIOs(),
+                new GyroIO() {},
+                new ModuleIO() {},
+                new ModuleIO() {},
+                new ModuleIO() {},
+                new ModuleIO() {});
 
         break;
     }
@@ -80,6 +111,15 @@ public class RobotContainer {
     // Set up auto routines
 
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", buildAutoChooser());
+    SmartDashboard.putData(DriveCommands.joystickDrive(drive, () -> 0.2, () -> 0, () -> 0));
+
+    SmartDashboard.putData(
+        DriveCommands.autoAlignToPose(
+                drive,
+                () -> VisionConstants.TEST_POSE3D.toPose2d(),
+                () -> new Translation2d(),
+                false)
+            .withName("AutoAlign"));
 
     // Configure the button bindings
     configureButtonBindings();
@@ -92,6 +132,38 @@ public class RobotContainer {
    * edu.wpi.first.wpilibj2.command.button.JoystickButton}.
    */
   private void configureButtonBindings() {
+    // Default command, normal field-relative drive
+    drive.setDefaultCommand(
+        DriveCommands.joystickDrive(
+            drive,
+            () -> -controller.getLeftY(),
+            () -> -controller.getLeftX(),
+            () -> -controller.getRightX()));
+
+    // Lock to 0° when A button is held
+    controller
+        .a()
+        .whileTrue(
+            DriveCommands.joystickDriveAtAngle(
+                drive,
+                () -> -controller.getLeftY(),
+                () -> -controller.getLeftX(),
+                () -> new Rotation2d()));
+
+    // Switch to X pattern when X button is pressed
+    controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
+
+    // Reset gyro to 0° when B button is pressed
+    controller
+        .b()
+        .onTrue(
+            Commands.runOnce(
+                    () ->
+                        drive.setPose(
+                            new Pose2d(drive.getPose().getTranslation(), new Rotation2d())),
+                    drive)
+                .ignoringDisable(true));
+
     if (Constants.currentMode.equals(Constants.simMode)) {
       controller.y().onTrue(Commands.runOnce(() -> arm.setArmPosition(0, 90, 45)));
       controller.x().onTrue(Commands.runOnce(() -> arm.setArmPosition(90, 180, 10)));
@@ -99,8 +171,25 @@ public class RobotContainer {
     }
   }
 
-  public SendableChooser<Command> buildAutoChooser() {
+ public SendableChooser<Command> buildAutoChooser() {
     SendableChooser<Command> out = new SendableChooser<Command>();
+
+    // Set up SysId routines
+    out.addOption(
+        "Drive Wheel Radius Characterization", DriveCommands.wheelRadiusCharacterization(drive));
+    out.addOption(
+        "Drive Simple FF Characterization", DriveCommands.feedforwardCharacterization(drive));
+    out.addOption(
+        "Drive SysId (Quasistatic Forward)",
+        drive.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
+    out.addOption(
+        "Drive SysId (Quasistatic Reverse)",
+        drive.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
+    out.addOption(
+        "Drive SysId (Dynamic Forward)", drive.sysIdDynamic(SysIdRoutine.Direction.kForward));
+    out.addOption(
+        "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
+
     return out;
   }
 
