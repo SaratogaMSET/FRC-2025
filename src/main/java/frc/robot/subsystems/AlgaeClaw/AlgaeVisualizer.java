@@ -13,6 +13,7 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.ScheduleCommand;
+import frc.robot.Constants;
 import frc.robot.FieldConstants;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,7 +43,7 @@ public class AlgaeVisualizer {
   }
 
   /** Show all staged notes for alliance */
-  public static void showAutoNotes() {
+  public static void showAlgae() {
     if (algae.isEmpty()) {
       Logger.recordOutput("AlgaeVisualizer/StagedAlgae", new Pose3d[] {});
     }
@@ -56,7 +57,7 @@ public class AlgaeVisualizer {
                     new Pose3d(
                         translation.getX(),
                         translation.getY(),
-                        Units.inchesToMeters(1.0),
+                        Units.inchesToMeters(8),
                         new Rotation3d()))
             .toArray(Pose3d[]::new)); // 3d Poses for Visualization on 3d Field
   }
@@ -65,32 +66,13 @@ public class AlgaeVisualizer {
     algae.clear();
   }
 
-  static Translation2d temp;
-
-  public static void checker() {
-    for (int x = 0; x < algae.size(); x++) {
-      if (temp.equals(algae.get(x))) {
-        temp =
-            new Pose3d(Math.random() * 11, Math.random() * 11, 0, new Rotation3d())
-                .getTranslation()
-                .toTranslation2d();
-      }
-    }
-  }
-
-  public static void resetAutoNotes() {
+  public static void resetAlgae() {
     clearAlgae();
-    for (int i = 5; i >= 0; i--) {
-      for (int x = 0; x < algae.size(); x++) {
-        if (temp.equals(algae.get(x))) {
-          temp =
-              new Pose3d(Math.random() * 11, Math.random() * 11, 0, new Rotation3d())
-                  .getTranslation()
-                  .toTranslation2d();
-          checker();
-        }
-      }
-      algae.add(temp);
+    for (int i = 0; i < 5; i++) {
+      algae.add(
+          new Pose3d(Math.random() * 6, Math.random() * 6, 0, new Rotation3d())
+              .getTranslation()
+              .toTranslation2d());
     }
   }
 
@@ -99,15 +81,19 @@ public class AlgaeVisualizer {
     hasAlgae = true;
   }
 
-  public static void takeAlgae() {
-    for (int i = 0; i < algae.size(); i++) {
-      if (algae.get(i) != null
-          && algae.get(i).getDistance(robotPoseSupplier.get().getTranslation()) < 0.4) {
-        takeAlgae(i);
-        hasAlgae = true;
-        break;
-      }
-    }
+  public static Command takeAlgae() {
+    return Commands.runOnce(
+        () -> {
+          for (int i = 0; i < algae.size(); i++) {
+            if (algae.get(i) != null
+                && algae.get(i).getDistance(robotPoseSupplier.get().getTranslation())
+                    < Constants.Claw.intakeTolerance) {
+              takeAlgae(i);
+              hasAlgae = true;
+              break;
+            }
+          }
+        });
   }
 
   public static void ejectAlgae() {
@@ -142,6 +128,7 @@ public class AlgaeVisualizer {
                       .finallyDo(
                           () -> {
                             Logger.recordOutput("AlgaeVisualizer", new Pose3d[] {});
+                            ejectAlgae();
                           });
                 },
                 Set.of())
