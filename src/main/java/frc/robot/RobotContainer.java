@@ -33,6 +33,7 @@ import frc.robot.subsystems.AlgaeArm.ArmVizualizer;
 import frc.robot.subsystems.AlgaeArm.HandIOSim;
 import frc.robot.subsystems.AlgaeArm.LowerArmIOSim;
 import frc.robot.subsystems.AlgaeArm.UpperArmIOSim;
+import frc.robot.subsystems.AlgaeClaw.AlgaeVisualizer;
 import frc.robot.subsystems.AlgaeClaw.ClawIOSim;
 import frc.robot.subsystems.AlgaeClaw.ClawSubsystem;
 import frc.robot.subsystems.drive.Drive;
@@ -90,6 +91,7 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.FrontRight),
                 new ModuleIOSim(TunerConstants.BackLeft),
                 new ModuleIOSim(TunerConstants.BackRight));
+        AlgaeVisualizer.setRobotPoseSupplier(() -> drive.getPose());
         break;
 
       default:

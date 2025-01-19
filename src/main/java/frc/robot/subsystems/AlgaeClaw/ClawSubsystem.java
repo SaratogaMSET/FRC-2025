@@ -1,6 +1,5 @@
 package frc.robot.subsystems.AlgaeClaw;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -17,7 +16,6 @@ public class ClawSubsystem extends SubsystemBase {
   private final ClawIOInputsAutoLogged inputs = new ClawIOInputsAutoLogged();
 
   public ClawSubsystem(ClawIO io) {
-    AlgaeVisualizer.setRobotPoseSupplier(() -> fakePoseSupplier());
     this.io = io;
     setDefaultCommand(
         run(
@@ -31,10 +29,6 @@ public class ClawSubsystem extends SubsystemBase {
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs("AlgaeClaw", inputs);
-  }
-
-  public Pose2d fakePoseSupplier() {
-    return new Pose2d();
   }
 
   /** Returns a command that intakes a note. */
