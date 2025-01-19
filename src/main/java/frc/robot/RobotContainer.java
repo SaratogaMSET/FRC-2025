@@ -13,13 +13,17 @@
 
 package frc.robot;
 
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.subsystems.Arm.Arm;
 import frc.robot.subsystems.Arm.ArmIOSim;
+import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
+import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /**
@@ -34,6 +38,7 @@ public class RobotContainer {
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
   private final Arm arm;
+  private final GroundIntake groundIntake;
 
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
@@ -43,18 +48,21 @@ public class RobotContainer {
     switch (Constants.currentMode) {
       case REAL:
         arm = null;
+        groundIntake = null;
         // Real robot, instantiate hardware IO implementations
         break;
 
       case SIM:
         // Sim robot, instantiate physics sim IO implementations
         arm = new Arm(new ArmIOSim());
+        groundIntake = new GroundIntake(new GroundIntakeIOSim());
 
         break;
 
       default:
         // Replayed robot, disable IO implementations
         arm = null;
+        groundIntake = null;
         break;
     }
 
@@ -74,10 +82,25 @@ public class RobotContainer {
    */
   private void configureButtonBindings() {
     arm.setDefaultCommand(arm.defaultCommand());
-    controller.x().whileTrue(arm.armOneCommand());
-    controller.y().whileTrue(arm.threeDPrinterOneCommand());
+    /*groundIntake.setDefaultCommand(
+    groundIntake
+        .setGroundIntakeState(Units.degreesToRadians(-90))
+        .withName("Default Ground Intake Command"));*/
+    groundIntake.setDefaultCommand(groundIntake.setVoltage());
+    // controller.x().whileTrue(arm.armOneCommand());
+    // controller.y().whileTrue(arm.threeDPrinterOneCommand());
     controller.a().whileTrue(arm.openClaw());
     controller.b().whileTrue(arm.closeClaw());
+    SmartDashboard.putData("Ground Intake Down", this.groundIntake.setGroundIntakeState(0));
+    controller
+        .y()
+        .whileTrue(groundIntake.setGroundIntakeState(0).withName("Down Ground Intake Command"));
+    controller
+        .x()
+        .whileTrue(
+            groundIntake
+                .setGroundIntakeState(Units.degreesToRadians(-90))
+                .withName("Up Ground Intake Command"));
   }
 
   public SendableChooser<Command> buildAutoChooser() {

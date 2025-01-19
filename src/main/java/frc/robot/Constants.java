@@ -162,4 +162,34 @@ public final class Constants {
       public static final double kV = 0.0;
     }
   }
+
+  public static class GroundIntakeConstants {
+    public static final double K_MOTOR_GEARING = 20; // TODO: GET VALUE FROM HARDWARE
+    public static final double ARM_LENGTH = Units.inchesToMeters(14); // This is in meters
+    public static final double JKG_METERS_SQUARED =
+        ARM_LENGTH
+            * ARM_LENGTH
+            * Units.lbsToKilograms(6.49)
+            * 1
+            / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
+
+    public static final double MIN_ANGLE =
+        -Units.degreesToRadians(135); // TODO: Get actual min angle
+    public static final double MAX_ANGLE = Units.degreesToRadians(45); // TODO: Get actual max angle
+    // simulation
+    public class Sim {
+      public static final double kP = 1;
+      public static final double kD = 0.00;
+      public static final double kV = 0.0;
+      public static final double kG = 0.656;
+    }
+
+    // real
+    public class Real {
+      public static final double kP = 1;
+      public static final double kD = 0.00;
+      public static final double kV = 0.0;
+      public static final double kG = 0.051;
+    }
+  }
 }

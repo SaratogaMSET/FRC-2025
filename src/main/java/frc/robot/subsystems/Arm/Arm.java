@@ -56,7 +56,7 @@ public class Arm extends SubsystemBase {
 
   private void armSetPID(double armAngle, double strafeDistance) {
     armIO.setVoltage(
-        armPID.calculate(armInputs.armRad, armAngle),
+        armPID.calculate(armInputs.armRad, armAngle) + armFF.calculate(armAngle, 0),
         strafePID.calculate(armInputs.strafeMeters, strafeDistance));
   }
 
