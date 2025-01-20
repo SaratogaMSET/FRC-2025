@@ -18,6 +18,11 @@ public class EqualsUtil {
     return epsilonEquals(a, b, 1e-9);
   }
 
+  /* Epsilon = 1e-3 */
+  public static boolean epsilonEqualsLoose(double a, double b) {
+    return epsilonEquals(a, b, 1e-3);
+  }
+
   /** Extension methods for wpi geometry objects */
   public static class GeomExtensions {
     public static boolean epsilonEquals(Twist2d twist, Twist2d other) {
