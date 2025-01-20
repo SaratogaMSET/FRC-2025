@@ -12,10 +12,12 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Robot;
+import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
 
 public class ElevatorSubsystem extends SubsystemBase {
   // Device number and CAN ID can only be entered later
+
   ElevatorIO io;
   /*
    * private final Servo leftFlipOut =
@@ -24,6 +26,15 @@ public class ElevatorSubsystem extends SubsystemBase {
    * new Servo(ElevatorConstants.RIGHTSERVO_CHANNEL); // TODO: CHANGE CONSTANTSs
    */
   public static final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
+  private static final LoggedTunableNumber ELEVATOR_KP_SIM =
+      new LoggedTunableNumber("Elevator/ElevatorKP", ElevatorConstants.Sim.kP);
+  private static final LoggedTunableNumber ELEVATOR_KD_SIM =
+      new LoggedTunableNumber("Elevator/ElevatorKD", ElevatorConstants.Sim.kD);
+  private static final LoggedTunableNumber ELEVATOR_KG_SIM =
+      new LoggedTunableNumber("Elevator/ElevatorKG", ElevatorConstants.Sim.kG);
+  private static final LoggedTunableNumber ELEVATOR_KV_SIM =
+      new LoggedTunableNumber("Elevator/ElevatorKV", ElevatorConstants.Sim.kV);
+
   // private ElevatorVisualizer visualizer= new
   // ElevatorVisualizer("ElevatorVisualizer", null);
   private final SysIdRoutine sysId;
