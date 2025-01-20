@@ -23,6 +23,8 @@ import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.RobotBase;
+import java.io.IOException;
+import org.photonvision.simulation.SimCameraProperties;
 
 /**
  * This class defines the runtime mode used by AdvantageKit. The mode is always "real" when running
@@ -72,6 +74,26 @@ public final class Constants {
             0,
             Units.inchesToMeters(11.12),
             new Rotation3d(Math.PI, -Units.degreesToRadians(17), 0));
+
+    /*public static final Matrix<N3, N3> camIntrinsics = MatBuilder.fill(Nat.N3(), Nat.N3(),
+      908.7462877, 0, 691.4241425,
+        0, 907.8447524, 358.590463,
+        0, 0, 1
+    );
+    public static final Matrix<N8, N1> distCoeffs = MatBuilder.fill(Nat.N8(), Nat.N1(),
+    0.0328609075, -0.05971439258, 0.0007405181398,
+    -0.001287680115, -0.01398320239, -0.002770247924,
+    -0.01337334355, -0.00965834347
+    );*/
+    public static SimCameraProperties CHUM_CAMERA_SIM_CONSTANTS;
+
+    static {
+      try {
+        CHUM_CAMERA_SIM_CONSTANTS = new SimCameraProperties("chum-9782.json", 1280, 800);
+      } catch (IOException e) {
+        throw new RuntimeException(e.getMessage(), e);
+      }
+    }
 
     public static final double distanceFactor = 0.5;
 

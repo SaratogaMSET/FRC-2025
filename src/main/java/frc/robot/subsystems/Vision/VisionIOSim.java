@@ -43,6 +43,7 @@ public class VisionIOSim implements VisionIO {
         case 0:
           camera = new PhotonCamera("SimCam1");
           cameraProperties = SimCameraProperties.LL2_640_480();
+          ;
           cameraSim = new PhotonCameraSim(camera, cameraProperties);
           robotToCam =
               new Transform3d(
@@ -62,6 +63,38 @@ public class VisionIOSim implements VisionIO {
                   Units.inchesToMeters(6.5),
                   new Rotation3d(Math.toRadians(15), 0, Math.toRadians(125)));
           break;
+        case 2:
+          camera = new PhotonCamera("SimCam3");
+          cameraProperties = SimCameraProperties.LL2_640_480();
+          cameraSim = new PhotonCameraSim(camera, cameraProperties);
+          robotToCam =
+              new Transform3d(
+                  -Units.inchesToMeters(12),
+                  -Units.inchesToMeters(11),
+                  Units.inchesToMeters(6.5),
+                  new Rotation3d(Math.toRadians(15), 0, Math.toRadians(90)));
+          break;
+        case 3:
+          camera = new PhotonCamera("SimCam4");
+          cameraProperties = SimCameraProperties.LL2_640_480();
+          cameraSim = new PhotonCameraSim(camera, cameraProperties);
+          robotToCam =
+              new Transform3d(
+                  -Units.inchesToMeters(12),
+                  -Units.inchesToMeters(11),
+                  Units.inchesToMeters(6.5),
+                  new Rotation3d(Math.toRadians(15), 0, Math.toRadians(25)));
+          break;
+        case 4:
+          camera = new PhotonCamera("SimCam5");
+          cameraProperties = SimCameraProperties.LL2_640_480();
+          cameraSim = new PhotonCameraSim(camera, cameraProperties);
+          robotToCam =
+              new Transform3d(
+                  -Units.inchesToMeters(12),
+                  -Units.inchesToMeters(11),
+                  Units.inchesToMeters(6.5),
+                  new Rotation3d(Math.toRadians(15), 0, 0));
         default:
           throw new RuntimeException("Invalid Camera Index");
       }
