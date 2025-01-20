@@ -14,7 +14,7 @@ public class HangSubsystem extends SubsystemBase {
 
   // PID controller for position control
   private final PIDController pidController =
-      new PIDController(0.1, 0.0, 0.0); // Placeholder values for kP, kI, kD
+      new PIDController(1, 0.0, 0); // Placeholder values for kP, kI, kD
 
   private double targetRadians = 0.0;
 
@@ -76,9 +76,11 @@ public class HangSubsystem extends SubsystemBase {
   }
 
   public Command moveToAngle(double targetAngleRadians) {
-    double voltage = 12.0; // Apply a fixed voltage for testing
-    return this.run(() -> io.setVoltage(voltage));
-    // System.out.println("Moving to Target Angle (Radians): " + targetAngleRadians);
+    // if (Constants.Hang.MIN_ANGLE_RADIANS >= targetAngleRadiansn && targetAngleRadians >=
+    // Constants.Hang.MAX_ANGLE_RADIANS) {
+    return this.run(
+        () -> io.setVoltage(pidController.calculate(inputs.hangRad, targetAngleRadians)));
+    // return this.run(() -> io.setVoltage(0));
   }
 
   public Command hangDefaultCommand() {
