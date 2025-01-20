@@ -20,6 +20,8 @@ public interface ClawIO {
     public double[] leftCurrentAmps = new double[] {};
 
     public boolean clawIR = false;
+    public boolean hasAlgae;
+    
     public Value clampPistonValue;
     public Value launchPistonValue;
   }

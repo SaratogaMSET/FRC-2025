@@ -27,7 +27,9 @@ public class ArmVizualizer {
     this.panel = new LoggedMechanism2d(Units.inchesToMeters(100), Units.inchesToMeters(100));
     this.root =
         panel.getRoot(
-            "arm", Units.inchesToMeters(Arm.ROOT_X_INCHES), Units.inchesToMeters(Arm.ROOT_Y_INCHES));
+            "arm",
+            Units.inchesToMeters(Arm.ROOT_X_INCHES),
+            Units.inchesToMeters(Arm.ROOT_Y_INCHES));
     this.lowerArm =
         root.append(
             new LoggedMechanismLigament2d(

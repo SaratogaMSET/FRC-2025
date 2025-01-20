@@ -63,7 +63,7 @@ public class ArmSubsystem extends SubsystemBase {
   @Override
   public void periodic() {
     lowerArmIO.updateLowerArmInputs(lowerInputs);
-    upperArmIO.updateUpperArmInputs(upperInputs); //Update for not triple joint
+    upperArmIO.updateUpperArmInputs(upperInputs); // Update for not triple joint
     handArmIO.updateHandInputs(handInputs);
 
     if (DriverStation.isEnabled()) {

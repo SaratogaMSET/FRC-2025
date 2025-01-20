@@ -39,7 +39,8 @@ public class ClawIOSim implements ClawIO {
     rightSim.update(0.02);
     leftSim.update(0.02);
 
-    inputs.clawIR = AlgaeVisualizer.hasAlgae();
+    inputs.hasAlgae = AlgaeVisualizer.hasAlgae();
+    inputs.clawIR = !AlgaeVisualizer.hasAlgae();
 
     inputs.clampPistonValue = clampPiston.get();
     inputs.launchPistonValue = launchPiston.get();
