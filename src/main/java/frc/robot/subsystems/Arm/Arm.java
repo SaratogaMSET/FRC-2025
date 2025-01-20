@@ -162,12 +162,12 @@ public class Arm extends SubsystemBase {
 
   /** Returns a command to run a quasistatic test in the specified direction. */
   public Command sysIdQuasistaticStrafe(SysIdRoutine.Direction direction) {
-    return sysIdArm.quasistatic(direction);
+    return sysIdStrafe.quasistatic(direction);
   }
 
   /** Returns a command to run a dynamic test in the specified direction. */
   public Command sysIdDynamicStrafe(SysIdRoutine.Direction direction) {
-    return sysIdArm.dynamic(direction);
+    return sysIdStrafe.dynamic(direction);
   }
 
   public Command forwardCommandStrafe(SysIdRoutine.Direction direction) {
