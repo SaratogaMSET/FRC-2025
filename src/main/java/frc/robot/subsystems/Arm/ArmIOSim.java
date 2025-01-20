@@ -67,4 +67,16 @@ public class ArmIOSim implements ArmIO {
   public void setClaw(boolean claw) {
     this.claw = claw;
   }
+
+  @Override
+  public void setArmVoltage(double armVoltage) {
+    this.armVoltage = armVoltage;
+    armSim.setInputVoltage(armVoltage);
+  }
+
+  @Override
+  public void setStrafeVoltage(double strafeVoltage) {
+    this.strafeVoltage = strafeVoltage;
+    strafeSim.setInputVoltage(strafeVoltage);
+  }
 }

@@ -156,10 +156,10 @@ public final class Constants {
     public static final double MAX_ANGLE = Units.degreesToRadians(45); // TODO: Get actual max angle
     // simulation
     public class Sim {
-      public static final double kP = 1;
+      public static final double kP = 1.5;
       public static final double kD = 0.00;
-      public static final double kV = 0.0;
-      public static final double kG = 0.656;
+      public static final double kV = 3;
+      public static final double kG = 0.65625;
     }
 
     // real

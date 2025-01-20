@@ -1,15 +1,20 @@
 package frc.robot.subsystems.Arm;
 
+import static edu.wpi.first.units.Units.Second;
+import static edu.wpi.first.units.Units.Volts;
+
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ArmFeedforward;
 import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.CoralArmConstants;
 import frc.robot.Constants.CoralStrafeConstants;
 import frc.robot.Robot;
 import frc.robot.util.LoggedTunableNumber;
+
 import org.littletonrobotics.junction.Logger;
 
 public class Arm extends SubsystemBase {
@@ -31,6 +36,10 @@ public class Arm extends SubsystemBase {
   private static final LoggedTunableNumber STRAFE_KV_SIM =
       new LoggedTunableNumber("Strafe/strafeKV", CoralStrafeConstants.Sim.kV);
 
+  private final SysIdRoutine sysIdArm;
+
+  private final SysIdRoutine sysIdStrafe;
+
   PIDController
       armPID; //  = new PIDController(CoralArmConstants.Sim.kP, 0, CoralArmConstants.Sim.kD);
   ArmFeedforward
@@ -50,6 +59,8 @@ public class Arm extends SubsystemBase {
     armFF = new ArmFeedforward(0, ARM_KG_SIM.get(), ARM_KV_SIM.get());
     strafePID = new PIDController(STRAFE_KP_SIM.get(), 0, STRAFE_KD_SIM.get());
     strafeFF = new ElevatorFeedforward(0, 0, STRAFE_KV_SIM.get());
+    sysIdArm = new SysIdRoutine(new SysIdRoutine.Config(Volts.of(0.5).per(Second), Volts.of(4), null, (state) -> Logger.recordOutput("Arm/SysIdState", state.toString())), new SysIdRoutine.Mechanism((voltage) -> armIO.setArmVoltage(voltage.in(Volts)), null, this));
+    sysIdStrafe = new SysIdRoutine(new SysIdRoutine.Config(Volts.of(0.5).per(Second), Volts.of(4), null, (state) -> Logger.recordOutput("Strafe/SysIdState", state.toString())), new SysIdRoutine.Mechanism((voltage) -> armIO.setStrafeVoltage(voltage.in(Volts)), null, this));
   }
 
   @Override
@@ -129,5 +140,41 @@ public class Arm extends SubsystemBase {
           clampedPID(armAngle, strafeDistance);
           setClawState(claw);
         });
+  }
+
+  /** Returns a command to run a quasistatic test in the specified direction. */
+  public Command sysIdQuasistaticArm(SysIdRoutine.Direction direction) {
+    return sysIdArm.quasistatic(direction);
+  }
+
+  /** Returns a command to run a dynamic test in the specified direction. */
+  public Command sysIdDynamicArm(SysIdRoutine.Direction direction) {
+    return sysIdArm.dynamic(direction);
+  }
+
+  public Command forwardCommandArm(SysIdRoutine.Direction direction) {
+    return sysIdQuasistaticArm(SysIdRoutine.Direction.kForward);
+  }
+
+  public Command reverseCommandArm(SysIdRoutine.Direction direction) {
+    return sysIdQuasistaticArm(SysIdRoutine.Direction.kReverse);
+  }
+
+  /** Returns a command to run a quasistatic test in the specified direction. */
+  public Command sysIdQuasistaticStrafe(SysIdRoutine.Direction direction) {
+    return sysIdArm.quasistatic(direction);
+  }
+
+  /** Returns a command to run a dynamic test in the specified direction. */
+  public Command sysIdDynamicStrafe(SysIdRoutine.Direction direction) {
+    return sysIdArm.dynamic(direction);
+  }
+
+  public Command forwardCommandStrafe(SysIdRoutine.Direction direction) {
+    return sysIdQuasistaticStrafe(SysIdRoutine.Direction.kForward);
+  }
+
+  public Command reverseCommandStrafe(SysIdRoutine.Direction direction) {
+    return sysIdQuasistaticStrafe(SysIdRoutine.Direction.kReverse);
   }
 }
