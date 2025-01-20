@@ -111,11 +111,11 @@ public class RobotContainer {
 
     sim = new ArmVizualizer(arm);
 
-    SmartDashboard.putData("Arm 0-90-45", (Sendable) this.arm.setArmPosition(0, 90, 45));
-    SmartDashboard.putData("Arm 90-180-10", (Sendable) this.arm.setArmPosition(90, 180, 10));
-    SmartDashboard.putData("Arm 135-45-45", (Sendable) this.arm.setArmPosition(135, 45, 45));
-    SmartDashboard.putData("Algae Launcher", (Sendable) claw.launchCommand());
-    SmartDashboard.putData("Algae Intake", (Sendable) claw.intakeCommand());
+    SmartDashboard.putData("Arm 0-90-45", arm.setArmPosition(0, 90, 45)); //TODO: add WithName
+    SmartDashboard.putData("Arm 90-180-10", arm.setArmPosition(90, 180, 10));
+    SmartDashboard.putData("Arm 135-45-45", arm.setArmPosition(135, 45, 45));
+    SmartDashboard.putData("Algae Launcher", claw.launchCommand());
+    SmartDashboard.putData("Algae Intake", claw.intakeCommand());
     SmartDashboard.putData("Show Algae", Commands.runOnce(() -> AlgaeVisualizer.showAlgae()));
     SmartDashboard.putData("Reset Algae", Commands.runOnce(() -> AlgaeVisualizer.resetAlgae()));
     SmartDashboard.putData("Clear Algae", Commands.runOnce(() -> AlgaeVisualizer.clearAlgae()));

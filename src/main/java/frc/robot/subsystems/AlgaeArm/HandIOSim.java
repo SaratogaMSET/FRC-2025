@@ -14,14 +14,14 @@ public class HandIOSim implements ArmIO {
   private final SingleJointedArmSim sim =
       new SingleJointedArmSim(
           DCMotor.getFalcon500(1),
-          Arm.gearRatio,
+          Arm.GEAR_RATIO,
           SingleJointedArmSim.estimateMOI(
-              Units.inchesToMeters(Hand.legnth), Units.lbsToKilograms(Hand.mass)),
-          Units.inchesToMeters(Hand.legnth),
-          Units.degreesToRadians(Hand.minAngleDegrees),
-          Units.degreesToRadians(Hand.maxAngleDegrees),
+              Units.inchesToMeters(Hand.LENGTH), Units.lbsToKilograms(Hand.MASS)),
+          Units.inchesToMeters(Hand.LENGTH),
+          Units.degreesToRadians(Hand.MIN_ANGLE_DEGREES),
+          Units.degreesToRadians(Hand.MAX_ANGLE_DEGREES),
           true,
-          Units.degreesToRadians(Hand.startingAngleDegrees));
+          Units.degreesToRadians(Hand.STARTING_ANGLE_DEGREES));
 
   @Override
   public void updateHandInputs(HandIOInputs inputs) {

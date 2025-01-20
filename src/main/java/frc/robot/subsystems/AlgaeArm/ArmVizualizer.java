@@ -27,29 +27,29 @@ public class ArmVizualizer {
     this.panel = new LoggedMechanism2d(Units.inchesToMeters(100), Units.inchesToMeters(100));
     this.root =
         panel.getRoot(
-            "arm", Units.inchesToMeters(Arm.rootXInches), Units.inchesToMeters(Arm.rootYInches));
+            "arm", Units.inchesToMeters(Arm.ROOT_X_INCHES), Units.inchesToMeters(Arm.ROOT_Y_INCHES));
     this.lowerArm =
         root.append(
             new LoggedMechanismLigament2d(
                 "lowerArm",
-                Units.inchesToMeters(LowerArm.legnth),
-                LowerArm.startingAngleDegrees,
+                Units.inchesToMeters(LowerArm.LEGNTH),
+                LowerArm.STARTING_ANGLE_DEGREES,
                 6,
                 new Color8Bit(Color.kYellow)));
     this.upperArm =
         lowerArm.append(
             new LoggedMechanismLigament2d(
                 "UpperArm",
-                Units.inchesToMeters(UpperArm.legnth),
-                UpperArm.startingAngleDegrees,
+                Units.inchesToMeters(UpperArm.LEGNTH),
+                UpperArm.STARTING_ANGLE_DEGREES,
                 6,
                 new Color8Bit(Color.kAzure)));
     this.arm =
         upperArm.append(
             new LoggedMechanismLigament2d(
                 "Hand",
-                Units.inchesToMeters(Hand.legnth),
-                Hand.startingAngleDegrees,
+                Units.inchesToMeters(Hand.LENGTH),
+                Hand.STARTING_ANGLE_DEGREES,
                 6,
                 new Color8Bit(Color.kHotPink)));
   }

@@ -38,9 +38,9 @@ public class ArmSubsystem extends SubsystemBase {
 
   private ArmState.GoalState goal =
       new ArmState.GoalState(
-          LowerArm.defaultGoalStateDegree,
-          UpperArm.defaultGoalStateDegree,
-          Hand.defaultGoalStateDegree);
+          LowerArm.DEFAULT_GOAL_STATE_DEGREES,
+          UpperArm.DEFAULT_GOAL_STATE_DEGREES,
+          Hand.DEFAULT_GOAL_STATE_DEGREE);
 
   public ArmSubsystem(ArmIO lowerArmIO, ArmIO upperArmIO, ArmIO handArmIO) {
     this.lowerArmIO = lowerArmIO;
@@ -63,8 +63,9 @@ public class ArmSubsystem extends SubsystemBase {
   @Override
   public void periodic() {
     lowerArmIO.updateLowerArmInputs(lowerInputs);
-    upperArmIO.updateUpperArmInputs(upperInputs);
+    upperArmIO.updateUpperArmInputs(upperInputs); //Update for not triple joint
     handArmIO.updateHandInputs(handInputs);
+
     if (DriverStation.isEnabled()) {
       lowerCurrentState = this.lowerArmIO.getLowerState();
       upperCurrentState = this.upperArmIO.getUpperState();

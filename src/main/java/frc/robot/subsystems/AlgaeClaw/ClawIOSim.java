@@ -10,26 +10,26 @@ import edu.wpi.first.wpilibj.simulation.DoubleSolenoidSim;
 import frc.robot.Constants.Claw;
 // import frc.robot.subsystems.AlgaeClaw.ClawStates.InputState;
 // import frc.robot.subsystems.AlgaeClaw.ClawStates.OutputState;
-import frc.robot.Constants.Claw.Pneumatics.clamp;
-import frc.robot.Constants.Claw.Pneumatics.launch;
+import frc.robot.Constants.Claw.Pneumatics.Clamp;
+import frc.robot.Constants.Claw.Pneumatics.Launch;
 
 public class ClawIOSim implements ClawIO {
   private DCMotorSim rightSim =
       new DCMotorSim(
           LinearSystemId.createDCMotorSystem(
-              DCMotor.getFalcon500(1), Claw.clawMOI, Claw.clawGearing),
+              DCMotor.getFalcon500(1), Claw.CLAW_MOI, Claw.CLAW_GEARING),
           DCMotor.getFalcon500(1));
 
   private DCMotorSim leftSim =
       new DCMotorSim(
           LinearSystemId.createDCMotorSystem(
-              DCMotor.getFalcon500(1), Claw.clawMOI, Claw.clawGearing),
+              DCMotor.getFalcon500(1), Claw.CLAW_MOI, Claw.CLAW_GEARING),
           DCMotor.getFalcon500(1));
 
   DoubleSolenoidSim clampPiston =
-      new DoubleSolenoidSim(clamp.module, PneumaticsModuleType.REVPH, clamp.fwd, clamp.rev);
+      new DoubleSolenoidSim(Clamp.MODULE, PneumaticsModuleType.REVPH, Clamp.FWD, Clamp.REV);
   DoubleSolenoidSim launchPiston =
-      new DoubleSolenoidSim(launch.module, PneumaticsModuleType.REVPH, launch.fwd, launch.fwd);
+      new DoubleSolenoidSim(Launch.MODULE, PneumaticsModuleType.REVPH, Launch.FWD, Launch.FWD);
 
   private double rightAppliedVolts = 0.0;
   private double leftAppliedVolts = 0.0;

@@ -48,38 +48,29 @@ public final class Constants {
     REPLAY
   }
 
-  public static class BuildConstants {
-    public static final String MAVEN_NAME = "";
-    public static final String BUILD_DATE = "";
-    public static final String GIT_SHA = "";
-    public static final String GIT_DATE = "";
-    public static final String GIT_BRANCH = "";
-    public static final int DIRTY = 0;
-  }
-
   public static class Claw {
-    public static final double clawMOI = 1;
-    public static final double clawGearing = 1;
+    public static final double CLAW_MOI = 1;
+    public static final double CLAW_GEARING = 1;
     public static final int IR_GATE = 0;
-    public static double intakeTolerance = 0.4;
+    public static double INTAKE_TOLERANCE = 0.4;
 
     public static class Pneumatics {
-      public static class clamp {
-        public static final int module = 0;
-        public static final int fwd = 0;
-        public static final int rev = 0;
+      public static class Clamp {
+        public static final int MODULE = 0;
+        public static final int FWD = 0;
+        public static final int REV = 0;
       }
 
-      public static class launch {
-        public static final int module = 0;
-        public static final int fwd = 0;
-        public static final int rev = 0;
+      public static class Launch {
+        public static final int MODULE = 0;
+        public static final int FWD = 0;
+        public static final int REV = 0;
       }
     }
 
     public static class Real {
       public static final double kP = 0;
-      public static final double ki = 0;
+      public static final double kI = 0;
       public static final double kD = 0;
       public static final double kF = 0;
       public static final double kV = 0;
@@ -88,69 +79,69 @@ public final class Constants {
 
     public static class Sim {
       public static final double kP = 0;
-      public static final double ki = 0;
+      public static final double kI = 0;
       public static final double kD = 0;
       public static final double kF = 0;
       public static final double kV = 0;
       public static final double kA = 0;
     }
 
-    public static class left {
-      public static final int motorPort = 0;
-      public static final int EncoderPort = 0;
+    public static class Left {
+      public static final int MOTOR_PORT = 0;
+      public static final int ENCODER_PORT = 0;
     }
 
-    public static class right {
-      public static final int motorPort = 0;
-      public static final int EncoderPort = 0;
+    public static class Right {
+      public static final int MOTOR_PORT = 0;
+      public static final int ENCODER_PORT = 0;
     }
   }
 
   public static class Arm {
-    public static final double rootXInches = 50;
-    public static final double rootYInches = 10;
-    public static final double gearRatio = 50;
+    public static final double ROOT_X_INCHES = 50;
+    public static final double ROOT_Y_INCHES = 10;
+    public static final double GEAR_RATIO = 50;
 
     public static class LowerArm {
-      public static final double legnth = 25;
-      public static final double mass = 20;
-      public static final double minAngleDegrees = -360;
-      public static final double maxAngleDegrees = 360;
-      public static final double startingAngleDegrees = 45;
+      public static final double LEGNTH = 25;
+      public static final double MASS = 20;
+      public static final double MIN_ANGLE_DEGREES = -360;
+      public static final double MAX_ANGLE_DEGREES = 360;
+      public static final double STARTING_ANGLE_DEGREES = 45;
 
-      public static final int motorPort = 0;
-      public static final int EncoderPort = 0;
+      public static final int MOTOR_PORT = 0;
+      public static final int ENCODER_PORT = 0;
 
-      public static final double defaultGoalStateDegree = 45;
+      public static final double DEFAULT_GOAL_STATE_DEGREES = 45;
 
-      public static final double rootXInches = 7.35;
-      public static final double rootYInches = 10;
+      public static final double ROOT_X_INCHES = 7.35;
+      public static final double ROOT_Y_INCHES = 10;
     }
 
     public static class UpperArm {
-      public static final double legnth = 20;
-      public static final double mass = 20;
-      public static final double minAngleDegrees = -360;
-      public static final double maxAngleDegrees = 360;
-      public static final double startingAngleDegrees = 45;
+      public static final double LEGNTH = 20;
+      public static final double MASS = 20;
+      public static final double MIN_ANGLE_DEGREES = -360;
+      public static final double MAX_ANGLE_DEGREES = 360;
+      public static final double STARTING_ANGLE_DEGREES = 45;
 
-      public static final int motorPort = 0;
-      public static final int EncoderPort = 0;
+      public static final int MOTOR_PORT = 0;
+      public static final int ENCODER_PORT = 0;
 
-      public static final double defaultGoalStateDegree = 45;
+      public static final double DEFAULT_GOAL_STATE_DEGREES = 45;
     }
 
     public static class Hand {
-      public static final double legnth = 5;
-      public static final double mass = 20;
-      public static final double minAngleDegrees = -360;
-      public static final double maxAngleDegrees = 360;
-      public static final double startingAngleDegrees = 45;
+      public static final double LENGTH = 5;
+      public static final double MASS = 20;
+      public static final double MIN_ANGLE_DEGREES = -360;
+      public static final double MAX_ANGLE_DEGREES = 360;
+      public static final double STARTING_ANGLE_DEGREES = 45;
 
-      public static final int motorPort = 0;
-      public static final int EncoderPort = 0;
+      public static final int MOTOR_PORT = 0;
+      public static final int ENCODER_PORT = 0;
 
-      public static final double defaultGoalStateDegree = 45;
+      public static final double DEFAULT_GOAL_STATE_DEGREE = 45;
     }
   }
 

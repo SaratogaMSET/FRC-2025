@@ -15,14 +15,14 @@ public class LowerArmIOSim implements ArmIO {
   private final SingleJointedArmSim sim =
       new SingleJointedArmSim(
           DCMotor.getFalcon500(1),
-          Arm.gearRatio,
+          Arm.GEAR_RATIO,
           SingleJointedArmSim.estimateMOI(
-              Units.inchesToMeters(LowerArm.legnth), Units.lbsToKilograms(LowerArm.mass)),
-          Units.inchesToMeters(LowerArm.legnth),
-          Units.degreesToRadians(LowerArm.minAngleDegrees),
-          Units.degreesToRadians(LowerArm.maxAngleDegrees),
+              Units.inchesToMeters(LowerArm.LEGNTH), Units.lbsToKilograms(LowerArm.MASS)),
+          Units.inchesToMeters(LowerArm.LEGNTH),
+          Units.degreesToRadians(LowerArm.MIN_ANGLE_DEGREES),
+          Units.degreesToRadians(LowerArm.MAX_ANGLE_DEGREES),
           true,
-          Units.degreesToRadians(LowerArm.startingAngleDegrees));
+          Units.degreesToRadians(LowerArm.STARTING_ANGLE_DEGREES));
 
   @Override
   public void updateLowerArmInputs(LowerArmIOInputs inputs) {

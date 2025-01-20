@@ -9,11 +9,11 @@ import frc.robot.Constants.Claw;
 // import frc.robot.subsystems.AlgaeClaw.ClawStates.OutputState;
 
 public class ClawRealIO implements ClawIO {
-  TalonFX leftMotor = new TalonFX(Claw.left.motorPort, Constants.CANBus);
-  CANcoder leftEncoder = new CANcoder(Claw.left.EncoderPort, Constants.CANBus);
+  TalonFX leftMotor = new TalonFX(Claw.Left.MOTOR_PORT, Constants.CANBus);
+  CANcoder leftEncoder = new CANcoder(Claw.Left.ENCODER_PORT, Constants.CANBus);
 
-  TalonFX rightMotor = new TalonFX(Claw.right.motorPort, Constants.CANBus);
-  CANcoder rightEncoder = new CANcoder(Claw.right.EncoderPort, Constants.CANBus);
+  TalonFX rightMotor = new TalonFX(Claw.Right.MOTOR_PORT, Constants.CANBus);
+  CANcoder rightEncoder = new CANcoder(Claw.Right.ENCODER_PORT, Constants.CANBus);
 
   DigitalInput clawGate = new DigitalInput(Claw.IR_GATE);
 

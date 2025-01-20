@@ -99,7 +99,7 @@ public class AlgaeVisualizer {
           for (int i = 0; i < algae.size(); i++) {
             if (algae.get(i) != null
                 && algae.get(i).getDistance(robotPoseSupplier.get().getTranslation())
-                    < Constants.Claw.intakeTolerance) {
+                    < Constants.Claw.INTAKE_TOLERANCE) {
               takeAlgae(i);
               hasAlgae = true;
               break;

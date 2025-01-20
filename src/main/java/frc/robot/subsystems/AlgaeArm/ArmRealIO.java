@@ -14,14 +14,14 @@ import frc.robot.subsystems.AlgaeArm.ArmState.OutputState;
 
 public class ArmRealIO implements ArmIO {
 
-  TalonFX lowerMotor = new TalonFX(LowerArm.motorPort, Constants.CANBus);
-  CANcoder lowerEncoder = new CANcoder(LowerArm.EncoderPort, Constants.CANBus);
+  TalonFX lowerMotor = new TalonFX(LowerArm.MOTOR_PORT, Constants.CANBus);
+  CANcoder lowerEncoder = new CANcoder(LowerArm.ENCODER_PORT, Constants.CANBus);
 
-  TalonFX upperMotor = new TalonFX(UpperArm.motorPort, Constants.CANBus);
-  CANcoder upperEncoder = new CANcoder(UpperArm.EncoderPort, Constants.CANBus);
+  TalonFX upperMotor = new TalonFX(UpperArm.MOTOR_PORT, Constants.CANBus);
+  CANcoder upperEncoder = new CANcoder(UpperArm.ENCODER_PORT, Constants.CANBus);
 
-  TalonFX handMotor = new TalonFX(Hand.motorPort, Constants.CANBus);
-  CANcoder handEncoder = new CANcoder(Hand.EncoderPort, Constants.CANBus);
+  TalonFX handMotor = new TalonFX(Hand.MOTOR_PORT, Constants.CANBus);
+  CANcoder handEncoder = new CANcoder(Hand.ENCODER_PORT, Constants.CANBus);
 
   DoubleSolenoid clampPiston = new DoubleSolenoid(null, 0, 0);
 
