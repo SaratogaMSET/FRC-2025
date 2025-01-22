@@ -16,6 +16,11 @@ package frc.robot.subsystems.drive;
 import static edu.wpi.first.units.Units.*;
 
 import com.ctre.phoenix6.CANBus;
+import com.pathplanner.lib.config.ModuleConfig;
+import com.pathplanner.lib.config.RobotConfig;
+import com.pathplanner.lib.util.DriveFeedforwards;
+import com.pathplanner.lib.util.swerve.SwerveSetpoint;
+import com.pathplanner.lib.util.swerve.SwerveSetpointGenerator;
 import edu.wpi.first.hal.FRCNetComm.tInstances;
 import edu.wpi.first.hal.FRCNetComm.tResourceType;
 import edu.wpi.first.hal.HAL;
@@ -33,6 +38,7 @@ import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
@@ -67,24 +73,29 @@ public class Drive extends SubsystemBase {
           Math.max(
               Math.hypot(TunerConstants.BackLeft.LocationX, TunerConstants.BackLeft.LocationY),
               Math.hypot(TunerConstants.BackRight.LocationX, TunerConstants.BackRight.LocationY)));
+  public static final double DRIVE_WIDTH = TunerConstants.FrontLeft.LocationX * 2;
+  public static final double DRIVE_HEIGHT = TunerConstants.FrontLeft.LocationY * 2;
 
-  // PathPlanner config constants. Local ADSTAR.
-  // private static final double ROBOT_MASS_KG = 74.088;
-  // private static final double ROBOT_MOI = 6.883;
-  // private static final double WHEEL_COF = 1.2;
-  // private static final RobotConfig PP_CONFIG =
-  //     new RobotConfig(
-  //         ROBOT_MASS_KG,
-  //         ROBOT_MOI,
-  //         new ModuleConfig(
-  //             TunerConstants.FrontLeft.WheelRadius,
-  //             TunerConstants.kSpeedAt12Volts.in(MetersPerSecond),
-  //             WHEEL_COF,
-  //             DCMotor.getKrakenX60Foc(1)
-  //                 .withReduction(TunerConstants.FrontLeft.DriveMotorGearRatio),
-  //             TunerConstants.FrontLeft.SlipCurrent,
-  //             1),
-  //         getModuleTranslations());
+  private static final double ROBOT_MASS_KG = Units.lbsToKilograms(70); // TODO: UPDATE
+  private static final double ROBOT_MOI =
+      4 * 6.3 * DRIVE_BASE_RADIUS * DRIVE_BASE_RADIUS
+          + (57 - 4 * 6.3)
+              * DRIVE_WIDTH
+              * DRIVE_HEIGHT; // https://choreo.autos/usage/estimating-moi/
+  private static final double WHEEL_COF = 1.0; // TODO: UPDATE
+  private static final RobotConfig PP_CONFIG =
+      new RobotConfig(
+          ROBOT_MASS_KG,
+          ROBOT_MOI,
+          new ModuleConfig(
+              TunerConstants.FrontLeft.WheelRadius,
+              TunerConstants.kSpeedAt12Volts.in(MetersPerSecond),
+              WHEEL_COF,
+              DCMotor.getKrakenX60Foc(1)
+                  .withReduction(TunerConstants.FrontLeft.DriveMotorGearRatio),
+              TunerConstants.FrontLeft.SlipCurrent,
+              1),
+          getModuleTranslations());
 
   static final Lock odometryLock = new ReentrantLock();
   private final GyroIO gyroIO;
@@ -94,6 +105,9 @@ public class Drive extends SubsystemBase {
   private final SysIdRoutine sysId;
   private final Alert gyroDisconnectedAlert =
       new Alert("Disconnected gyro, using kinematics as fallback.", AlertType.kError);
+
+  private final SwerveSetpointGenerator setpointGenerator;
+  private SwerveSetpoint previousSetpoint;
 
   private SwerveDriveKinematics kinematics = new SwerveDriveKinematics(getModuleTranslations());
   private Rotation2d rawGyroRotation = new Rotation2d();
@@ -136,6 +150,24 @@ public class Drive extends SubsystemBase {
 
     // Start odometry thread
     PhoenixOdometryThread.getInstance().start();
+
+    setpointGenerator =
+        new SwerveSetpointGenerator(
+            PP_CONFIG, // The robot configuration. This is the same config used for generating
+            // trajectories and running path following commands.
+            Units.rotationsToRadians(
+                10.0) // The max rotation velocity of a swerve module in radians per second. This
+            // should probably be stored in your Constants file
+            );
+
+    // Initialize the previous setpoint to the robot's current speeds & module states
+    ChassisSpeeds currentSpeeds =
+        getChassisSpeeds(); // Method to get current robot-relative chassis speeds
+    SwerveModuleState[] currentStates =
+        getModuleStates(); // Method to get the current swerve module states
+    previousSetpoint =
+        new SwerveSetpoint(
+            currentSpeeds, currentStates, DriveFeedforwards.zeros(PP_CONFIG.numModules));
 
     // Configure AutoBuilder for PathPlanner
     // AutoBuilder.configure(
@@ -359,8 +391,16 @@ public class Drive extends SubsystemBase {
    */
   public void runVelocity(ChassisSpeeds speeds) {
     // Calculate module setpoints
-    ChassisSpeeds discreteSpeeds = ChassisSpeeds.discretize(speeds, 0.02);
+    // ChassisSpeeds discreteSpeeds = ChassisSpeeds.discretize(speeds, 0.02);
+    ChassisSpeeds discreteSpeeds = speeds;
+    previousSetpoint =
+        setpointGenerator.generateSetpoint(
+            previousSetpoint, // The previous setpoint
+            discreteSpeeds, // The desired target speeds
+            0.02 // The loop time of the robot code, in seconds
+            );
     SwerveModuleState[] setpointStates = kinematics.toSwerveModuleStates(discreteSpeeds);
+    // SwerveModuleState[] setpointStates = previousSetpoint.moduleStates(); //TODO UNCOMMENT WHEN I FIX THIS
     SwerveDriveKinematics.desaturateWheelSpeeds(setpointStates, TunerConstants.kSpeedAt12Volts);
 
     // Log unoptimized setpoints and setpoint speeds
@@ -375,7 +415,6 @@ public class Drive extends SubsystemBase {
     // Log optimized setpoints (runSetpoint mutates each state)
     Logger.recordOutput("SwerveStates/SetpointsOptimized", setpointStates);
   }
-
   /** Runs the drive in a straight line with the specified drive output. */
   public void runCharacterization(double output) {
     for (int i = 0; i < 4; i++) {

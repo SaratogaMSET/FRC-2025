@@ -101,6 +101,7 @@ public class DriveCommands {
                   linearVelocity.getX() * drive.getMaxLinearSpeedMetersPerSec(),
                   linearVelocity.getY() * drive.getMaxLinearSpeedMetersPerSec(),
                   omega * drive.getMaxAngularSpeedRadPerSec());
+
           boolean isFlipped =
               DriverStation.getAlliance().isPresent()
                   && DriverStation.getAlliance().get() == Alliance.Red;
@@ -288,6 +289,8 @@ public class DriveCommands {
                       double wheelRadius = (state.gyroDelta * Drive.DRIVE_BASE_RADIUS) / wheelDelta;
 
                       NumberFormat formatter = new DecimalFormat("#0.000");
+                      Logger.recordOutput(
+                          "Characterization: Wheel Radisu (inch)", formatter.format(wheelRadius));
                       System.out.println(
                           "********** Wheel Radius Characterization Results **********");
                       System.out.println(
