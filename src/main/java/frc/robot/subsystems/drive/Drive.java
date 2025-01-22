@@ -131,9 +131,9 @@ public class Drive extends SubsystemBase {
   boolean isVisionTargetSeen = false;
   private boolean seeded = false;
 
-  private PIDController autoXController = new PIDController(1, 0, 0);
-  private PIDController autoYController = new PIDController(1, 0, 0);
-  private PIDController autoThetaController = new PIDController(1, 0, 0);
+  private PIDController autoXController = new PIDController(0.8, 0, 0);
+  private PIDController autoYController = new PIDController(0.8, 0, 0);
+  private PIDController autoThetaController = new PIDController(0.9, 0, 0);
 
   public Drive(
       Vision[] visionIOs,
@@ -148,6 +148,7 @@ public class Drive extends SubsystemBase {
     for (int i = 0; i < visionIOs.length; i++) {
       cameras[i] = visionIOs[i];
     }
+    autoThetaController.enableContinuousInput(-Math.PI, Math.PI);
 
     this.gyroIO = gyroIO;
     modules[0] = new Module(flModuleIO, 0, TunerConstants.FrontLeft);
@@ -414,7 +415,8 @@ public class Drive extends SubsystemBase {
             0.02 // The loop time of the robot code, in seconds
             );
     SwerveModuleState[] setpointStates = kinematics.toSwerveModuleStates(discreteSpeeds);
-    // SwerveModuleState[] setpointStates = previousSetpoint.moduleStates(); //TODO UNCOMMENT WHEN I FIX THIS
+    // SwerveModuleState[] setpointStates = previousSetpoint.moduleStates(); //TODO UNCOMMENT WHEN I
+    // FIX THIS
     SwerveDriveKinematics.desaturateWheelSpeeds(setpointStates, TunerConstants.kSpeedAt12Volts);
 
     // Log unoptimized setpoints and setpoint speeds
@@ -429,6 +431,13 @@ public class Drive extends SubsystemBase {
     // Log optimized setpoints (runSetpoint mutates each state)
     Logger.recordOutput("SwerveStates/SetpointsOptimized", setpointStates);
   }
+
+  public void runFieldRelativeVelocity(ChassisSpeeds speeds) {
+    boolean isFlipped =
+        DriverStation.getAlliance().isPresent()
+            && DriverStation.getAlliance().get() == Alliance.Red;
+    runVelocity(ChassisSpeeds.fromFieldRelativeSpeeds(speeds, getPose().getRotation()));
+  }
   /** Runs the drive in a straight line with the specified drive output. */
   public void runCharacterization(double output) {
     for (int i = 0; i < 4; i++) {
@@ -439,6 +448,9 @@ public class Drive extends SubsystemBase {
   public void choreoController(SwerveSample sample) {
     // Get the current pose of the robot
     Pose2d pose = getPose();
+    boolean flipPath =
+        DriverStation.getAlliance().isPresent()
+            && DriverStation.getAlliance().get() == Alliance.Red;
     Logger.recordOutput("Choreo/CurrentPose", sample.getPose());
     Logger.recordOutput(
         "Choreo/FlipPaths",
@@ -452,9 +464,8 @@ public class Drive extends SubsystemBase {
             sample.vy + autoYController.calculate(pose.getY(), sample.y),
             sample.omega
                 + autoThetaController.calculate(pose.getRotation().getRadians(), sample.heading));
-
     // Apply the generated speeds
-    runVelocity(speeds);
+    runFieldRelativeVelocity(speeds);
   }
 
   /** Stops the drive. */
