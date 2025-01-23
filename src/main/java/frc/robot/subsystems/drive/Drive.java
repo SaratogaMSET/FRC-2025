@@ -36,6 +36,7 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Twist2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
+import edu.wpi.first.math.kinematics.SwerveDriveOdometry;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.numbers.N1;
@@ -53,8 +54,8 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants;
 import frc.robot.Constants.Mode;
-import frc.robot.Constants.VisionConstants;
 import frc.robot.FieldConstants;
+import frc.robot.RobotState;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Vision.Vision;
 import frc.robot.subsystems.Vision.VisionIO;
@@ -128,6 +129,9 @@ public class Drive extends SubsystemBase {
 
   private SwerveDrivePoseEstimator poseEstimator =
       new SwerveDrivePoseEstimator(kinematics, rawGyroRotation, lastModulePositions, new Pose2d());
+
+  private SwerveDriveOdometry odometryBlind =
+      new SwerveDriveOdometry(kinematics, rawGyroRotation, lastModulePositions);
 
   boolean isVisionTargetSeen = false;
   private boolean seeded = false;
@@ -281,18 +285,19 @@ public class Drive extends SubsystemBase {
 
       // Apply update
       poseEstimator.updateWithTime(sampleTimestamps[i], rawGyroRotation, modulePositions);
+      odometryBlind.update(rawGyroRotation, modulePositions);
     }
 
-    frc.robot.RobotState.getInstance().setEstimatedPose(getPose());
+    /* Update odometry objects */
+    RobotState.getInstance().setEstimatedPose(getPose());
+    RobotState.getInstance().setBlindOdometryPose(odometryBlind.getPoseMeters());
 
     ChassisSpeeds robotRelativeVelocity = getChassisSpeeds();
     robotRelativeVelocity.omegaRadiansPerSecond =
         gyroInputs.connected
             ? gyroInputs.yawVelocityRadPerSec
             : robotRelativeVelocity.omegaRadiansPerSecond;
-    frc.robot.RobotState.getInstance().setRobotVelocity(robotRelativeVelocity.toTwist2d(0.02));
-
-    Logger.recordOutput("Chum Camera Transform", VisionConstants.CHUM_CAMERA);
+    RobotState.getInstance().setRobotVelocity(robotRelativeVelocity.toTwist2d(0.02));
 
     isVisionTargetSeen = false;
 
@@ -433,12 +438,11 @@ public class Drive extends SubsystemBase {
     Logger.recordOutput("SwerveStates/SetpointsOptimized", setpointStates);
   }
 
-  public void runFieldRelativeVelocity(ChassisSpeeds speeds) {
-    boolean isFlipped =
-        DriverStation.getAlliance().isPresent()
-            && DriverStation.getAlliance().get() == Alliance.Red;
+  /** AUTO ONLY */
+  public void runFieldRelativeVelocityAuto(ChassisSpeeds speeds) {
     runVelocity(ChassisSpeeds.fromFieldRelativeSpeeds(speeds, getPose().getRotation()));
   }
+
   /** Runs the drive in a straight line with the specified drive output. */
   public void runCharacterization(double output) {
     for (int i = 0; i < 4; i++) {
@@ -449,9 +453,6 @@ public class Drive extends SubsystemBase {
   public void choreoController(SwerveSample sample) {
     // Get the current pose of the robot
     Pose2d pose = getPose();
-    boolean flipPath =
-        DriverStation.getAlliance().isPresent()
-            && DriverStation.getAlliance().get() == Alliance.Red;
     Logger.recordOutput("Choreo/CurrentPose", sample.getPose());
     Logger.recordOutput(
         "Choreo/FlipPaths",
@@ -466,7 +467,7 @@ public class Drive extends SubsystemBase {
             sample.omega
                 + autoThetaController.calculate(pose.getRotation().getRadians(), sample.heading));
     // Apply the generated speeds
-    runFieldRelativeVelocity(speeds);
+    runFieldRelativeVelocityAuto(speeds);
   }
 
   /** Stops the drive. */
@@ -548,6 +549,11 @@ public class Drive extends SubsystemBase {
     return output;
   }
 
+  @AutoLogOutput(key = "Odometry/VisionlessRobot")
+  public Pose2d getBlindPose() {
+    return odometryBlind.getPoseMeters();
+  }
+
   /** Returns the current odometry pose. */
   @AutoLogOutput(key = "Odometry/Robot")
   public Pose2d getPose() {
@@ -562,6 +568,7 @@ public class Drive extends SubsystemBase {
   /** Resets the current odometry pose. */
   public void setPose(Pose2d pose) {
     poseEstimator.resetPosition(rawGyroRotation, getModulePositions(), pose);
+    odometryBlind.resetPosition(rawGyroRotation, getModulePositions(), pose);
   }
 
   /** Adds a new timestamped vision measurement. */
@@ -592,12 +599,13 @@ public class Drive extends SubsystemBase {
       new Translation2d(TunerConstants.BackRight.LocationX, TunerConstants.BackRight.LocationY)
     };
   }
-  /** In Meters */
-  public static double distanceToGamepiece() {
-    double heightDifference = Constants.VisionConstants.GAMEPIECE_CAMERA.getZ() - FieldConstants.ALGAE_DIAMETER_METERS;
-    double ty = 0; //TODO: get from camera
+
+  /** In Meters, Robot Relative Translation 2d. +x is robot forward, +y is left */
+  public static Translation2d distanceToGamepiece() {
+    double heightDifference =
+        Constants.VisionConstants.GAMEPIECE_CAMERA.getZ() - FieldConstants.ALGAE_DIAMETER_METERS;
+    double ty = 0; // TODO: get from camera
     double depressionAngle = Constants.VisionConstants.GAMEPIECE_CAMERA.getRotation().getY() + ty;
-    return Math.tan(depressionAngle) * heightDifference;
-    
+    return new Translation2d(Math.tan(depressionAngle) * heightDifference, 0);
   }
 }

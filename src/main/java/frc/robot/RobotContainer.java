@@ -106,6 +106,10 @@ public class RobotContainer {
                 false)
             .withName("AutoAlign"));
 
+    SmartDashboard.putData(
+        DriveCommands.alignToFieldPose(drive, VisionConstants.TEST_POSE3D.toPose2d())
+            .withName("AutoAlign -> AKIT DEFAULT"));
+
     // Configure the button bindings
     configureButtonBindings();
   }

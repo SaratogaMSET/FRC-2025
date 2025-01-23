@@ -21,7 +21,7 @@ public class FieldConstants {
   public static double aprilTagWidth = Units.inchesToMeters(6.50);
   public static AprilTagFieldLayout aprilTags;
 
-  public static double ALGAE_DIAMETER_METERS = Units.inchesToMeters(16.25); 
+  public static double ALGAE_DIAMETER_METERS = Units.inchesToMeters(16.25);
 
   static {
     try {

@@ -7,8 +7,10 @@ import edu.wpi.first.math.geometry.Twist2d;
 
 public class RobotState {
 
-  /* Pose Estimation */
+  /* No vision odometry */
   private Pose2d odometryPose = new Pose2d();
+
+  /* Yes vision odometry */
   private Pose2d estimatedPose = new Pose2d();
   private Rotation2d lastGyroAngle = new Rotation2d();
   private Twist2d robotVelocity = new Twist2d();
@@ -28,6 +30,16 @@ public class RobotState {
         new Translation2d(robotVelocity.dx, robotVelocity.dy).rotateBy(estimatedPose.getRotation());
     return new Twist2d(
         linearFieldVelocity.getX(), linearFieldVelocity.getY(), robotVelocity.dtheta);
+  }
+
+  /* Pure odometry information without vision. Only used for SIM */
+  public Pose2d getBlindOdometryPose() {
+    return odometryPose;
+  }
+
+  /* Pure odometry information without vision. */
+  public void setBlindOdometryPose(Pose2d odometryPose) {
+    this.odometryPose = odometryPose;
   }
 
   public Pose2d getEstimatedPose() {
