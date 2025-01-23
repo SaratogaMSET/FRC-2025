@@ -12,6 +12,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Robot;
+import frc.robot.commands.Elevator.SteppableCommand;
 import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
 
@@ -19,12 +20,7 @@ public class ElevatorSubsystem extends SubsystemBase {
   // Device number and CAN ID can only be entered later
 
   ElevatorIO io;
-  /*
-   * private final Servo leftFlipOut =
-   * new Servo(ElevatorConstants.LEFTSERVO_CHANNEL); // TODO: CHANGE CONSTANTSs
-   * private final Servo rightFlipOut =
-   * new Servo(ElevatorConstants.RIGHTSERVO_CHANNEL); // TODO: CHANGE CONSTANTSs
-   */
+
   public static final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
   private static final LoggedTunableNumber ELEVATOR_KP_SIM =
       new LoggedTunableNumber("Elevator/ElevatorKP", ElevatorConstants.Sim.kP);
@@ -40,6 +36,7 @@ public class ElevatorSubsystem extends SubsystemBase {
   private final SysIdRoutine sysId;
   private ElevatorFeedforward feedforward;
   public static double step = 0.0;
+  public static double speed = 1.0;
 
   // private ExponentialProfile profile;
   private PIDController pid;
@@ -60,7 +57,6 @@ public class ElevatorSubsystem extends SubsystemBase {
       // Elevator.maxV, Elevator.kV, Elevator.kA));
       pid = new PIDController(ElevatorConstants.kP, 0.0, ElevatorConstants.kD);
       resetEncoders();
-      // TODO: CHECK
 
     } else if (Robot.isSimulation()) {
       feedforward =
@@ -74,7 +70,6 @@ public class ElevatorSubsystem extends SubsystemBase {
       // Elevator.maxV, Elevator.Sim.kV, Elevator.Sim.kA));
       pid = new PIDController(ElevatorConstants.Sim.kP, 0.0, ElevatorConstants.Sim.kD);
       resetEncoders();
-      // TODO: CHECK
     } else {
       feedforward =
           new ElevatorFeedforward(
@@ -87,7 +82,6 @@ public class ElevatorSubsystem extends SubsystemBase {
       // Elevator.maxV, Elevator.kV, Elevator.kA));
       pid = new PIDController(ElevatorConstants.kP, 0.0, ElevatorConstants.kD);
       resetEncoders();
-      // TODO: CHECK
     }
 
     io.resetLeftEncoder();
@@ -148,31 +142,6 @@ public class ElevatorSubsystem extends SubsystemBase {
 
   // Extends the Elevator
 
-  // Set Setpoint slower is basically SetSetpoint except divides pid output by
-  // counter, to make it slower
-  public void setSetpointSlower(double goal) {
-    goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.SOFT_LIMIT_HEIGHT);
-
-    // setpoint = new ExponentialProfile.State(getAverageExtension(),
-    // getAverageVelocity());
-    // var goalState = new ExponentialProfile.State(goal, 0);
-
-    // var next = profile.calculate(0.020, setpoint, goalState);
-
-    // With the setpoint value we run PID control like normal
-    double pidOutput1 =
-        (pid.calculate(inputs.carriagePositionMeters[0], goal)) / (ElevatorConstants.Sim.counter);
-    double pidOutput2 =
-        (pid.calculate(inputs.carriagePositionMeters[1], goal)) / (ElevatorConstants.Sim.counter);
-    double ff = Math.signum(goal) * ElevatorConstants.kG;
-    double voltage1 = (pidOutput1 + ff);
-    double voltage2 = (pidOutput2 + ff);
-
-    setVoltage(voltage1, voltage2);
-
-    // setVoltage(pidOutput1, pidOutput2);
-  }
-
   public void setSetpoint(double goal) {
     goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.SOFT_LIMIT_HEIGHT);
 
@@ -203,33 +172,31 @@ public class ElevatorSubsystem extends SubsystemBase {
     Logger.recordOutput("Step Value", step);
   }
 
-  public void setSetpointVibs() {
-    goal = MathUtil.clamp(step, 0.0, ElevatorConstants.SOFT_LIMIT_HEIGHT);
-
-    // setpoint = new ExponentialProfile.State(getAverageExtension(),
-    // getAverageVelocity());
-    // var goalState = new ExponentialProfile.State(goal, 0);
-
-    // var next = profile.calculate(0.020, setpoint, goalState);
-
-    // With the setpoint value we run PID control like normal
-    double pidOutput1 = (pid.calculate(inputs.carriagePositionMeters[0], goal));
-    double pidOutput2 = (pid.calculate(inputs.carriagePositionMeters[1], goal));
-
-    Logger.recordOutput("pidOutput1", pidOutput1);
-    Logger.recordOutput("pidOut2", pidOutput2);
-    Logger.recordOutput("GOAl", goal);
-
-    double ff = Math.signum(goal) * ElevatorConstants.kG;
-    double voltage1 = (pidOutput1 + ff);
-    double voltage2 = (pidOutput2 + ff);
-
-    setVoltage(voltage1, voltage2);
-  }
-
   /** Returns a command to run a quasistatic test in the specified direction. */
   public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
     return sysId.quasistatic(direction);
+  }
+
+  public Command defaultCommand() {
+    return this.run(
+        () -> {
+          this.setVoltage(ElevatorConstants.Sim.kG, ElevatorConstants.Sim.kG);
+        });
+  }
+
+  public Command elevatorPositionCommand(double goal) {
+    return this.run(
+        () -> {
+          this.setSetpoint(goal);
+        });
+  }
+
+  public Command elevatorStepCommand(int totalSteps) {
+    return this.run(
+        () -> {
+          new SteppableCommand(this, totalSteps).stepIncrement();
+          this.resetController();
+        });
   }
 
   /** Returns a command to run a dynamic test in the specified direction. */

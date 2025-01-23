@@ -2,28 +2,47 @@ package frc.robot.commands.Elevator;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.Elevator.ElevatorSubsystem;
+import org.littletonrobotics.junction.Logger;
 
 public class SteppableCommand extends Command {
 
-  ElevatorSubsystem elevator;
-  int step;
+  private final ElevatorSubsystem elevator;
+  private final int totalSteps;
 
-  public SteppableCommand(ElevatorSubsystem elevatorSubsystem, int step) {
+  private static double currentStep = 0;
+
+  public SteppableCommand(ElevatorSubsystem elevatorSubsystem, int totalSteps) {
     this.elevator = elevatorSubsystem;
-    this.step = step;
+    this.totalSteps = totalSteps;
+
     addRequirements(elevatorSubsystem);
   }
 
+  public void stepIncrement() {
+    currentStep += 1.0 / totalSteps;
+    if (currentStep > 1) {
+      currentStep = 0;
+    }
+    Logger.recordOutput("Step Value", currentStep);
+  }
+
   @Override
-  public void initialize() {}
+  public void initialize() {
+    // elevator.resetController();
+  }
 
   @Override
   public void execute() {
-    elevator.setSetpoint(step);
+    elevator.setSetpoint(currentStep);
   }
 
   @Override
   public void end(boolean interrupted) {
-    elevator.setVoltage(0.0, 0.0);
+    stepIncrement();
+  }
+
+  @Override
+  public boolean isFinished() {
+    return false;
   }
 }

@@ -24,9 +24,9 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.DriveCommands;
+import frc.robot.commands.Elevator.SteppableCommand;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Elevator.ElevatorIOReal;
 import frc.robot.subsystems.Elevator.ElevatorIOSim;
@@ -53,7 +53,7 @@ public class RobotContainer {
   private final CommandXboxController controller = new CommandXboxController(0);
   private final CommandXboxController gunner = new CommandXboxController(1);
 
-  private final ElevatorSubsystem m_elevator =
+  private final ElevatorSubsystem elevator =
       new ElevatorSubsystem(
           Constants.currentMode == Constants.Mode.REAL
               ? new ElevatorIOReal()
@@ -134,6 +134,7 @@ public class RobotContainer {
             () -> -controller.getLeftX(),
             () -> -controller.getRightX()));
 
+    elevator.setDefaultCommand(elevator.defaultCommand().withName("Default Elevator Command"));
     // Lock to 0° when A button is held
     controller
         .a()
@@ -149,37 +150,13 @@ public class RobotContainer {
 
     gunner
         .b()
-        .toggleOnTrue(
-            Commands.runOnce(
-                () -> {
-                  ElevatorSubsystem.stepIncrement();
-                  m_elevator.resetController();
-                }))
-        .onTrue(
-            Commands.run(() -> m_elevator.setSetpointVibs(), m_elevator)
-                .withName("Chase Step Command"));
+        .onTrue(new SteppableCommand(elevator, 3))
+        .onFalse(elevator.elevatorStepCommand(3).withName("Elevator Step Increment Command"))
+        .whileFalse(elevator.defaultCommand().withName("Default Elevator Command"));
 
-    gunner
-        .y()
-        .whileTrue(Commands.run(() -> m_elevator.setSetpointSlower(1), m_elevator))
-        .whileFalse(
-            Commands.run(
-                () -> {
-                  m_elevator.setVoltage(ElevatorConstants.Sim.kG, ElevatorConstants.Sim.kG);
-                  ElevatorConstants.Sim.counter = 1;
-                },
-                m_elevator));
+    gunner.y().whileTrue(elevator.elevatorPositionCommand(1).withName("Elevator Position Command"));
 
-    gunner
-        .a()
-        .whileTrue(Commands.run(() -> m_elevator.setSetpointSlower(0), m_elevator))
-        .whileFalse(
-            Commands.run(
-                () -> {
-                  m_elevator.setVoltage(ElevatorConstants.Sim.kG, ElevatorConstants.Sim.kG);
-                  ElevatorConstants.Sim.counter = 1;
-                },
-                m_elevator));
+    gunner.a().whileTrue(elevator.elevatorPositionCommand(0).withName("Elevator Position Command"));
 
     // Reset gyro to 0° when B button is pressed
     controller
