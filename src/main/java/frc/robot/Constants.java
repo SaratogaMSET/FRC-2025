@@ -89,9 +89,6 @@ public final class Constants {
   public static class ElevatorConstants {
     public static final int CLIMB_RIGHT_MOTOR = 46;
     public static final int CLIMB_LEFT_MOTOR = 45;
-    public static final double SOFT_LIMIT_HEIGHT = Units.inchesToMeters(40);
-    public static final double HARD_LIMIT_HEIGHT =
-        Units.inchesToMeters(50); // TODO: Height Limits are subject to change
 
     public static final double kP = 35; // 8
     public static final double kD = 0.0;
@@ -105,6 +102,9 @@ public final class Constants {
     public static final double carriageMassKg = 5.443;
     public static final double drumRadiusMeters = 0.0381;
     public static final double kMotorGearing = 25.0;
+    public static final double SOFT_LIMIT_HEIGHT = Units.inchesToMeters(40);
+    public static final double HARD_LIMIT_HEIGHT =
+        Units.inchesToMeters(50); // TODO: Height Limits are subject to change
 
     public static class Sim {
       public static int counter = 1;
@@ -113,7 +113,7 @@ public final class Constants {
       public static final double kV = 10;
       public static final double kA = 0;
       public static final double kS = 0.0;
-      public static final double kG = 0.104;
+      public static final double kG = 0.10399866985;
     }
   }
 }
