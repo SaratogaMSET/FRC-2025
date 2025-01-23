@@ -74,6 +74,8 @@ public final class Constants {
             0,
             Units.inchesToMeters(11.12),
             new Rotation3d(Math.PI, -Units.degreesToRadians(17), 0));
+    public static final Transform3d GAMEPIECE_CAMERA = 
+        new Transform3d(0, 0, 0, new Rotation3d());
 
     /*public static final Matrix<N3, N3> camIntrinsics = MatBuilder.fill(Nat.N3(), Nat.N3(),
       908.7462877, 0, 691.4241425,
