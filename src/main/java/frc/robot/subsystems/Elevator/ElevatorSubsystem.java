@@ -37,7 +37,7 @@ public class ElevatorSubsystem extends SubsystemBase {
   public static double step = 0.0;
   public static double speed = 1.0;
 
-  // private ExponentialProfile profile;
+  private ExponentialProfile profile;
   private PIDController pid;
   private double goal = 0;
   private ExponentialProfile.State setpoint = new ExponentialProfile.State(0, 0);
@@ -51,9 +51,11 @@ public class ElevatorSubsystem extends SubsystemBase {
               ElevatorConstants.kG,
               ElevatorConstants.kV,
               ElevatorConstants.kA);
-      // profile = new
-      // ExponentialProfile(ExponentialProfile.Constraints.fromCharacteristics(
-      // Elevator.maxV, Elevator.kV, Elevator.kA));
+      profile =
+          new ExponentialProfile(
+              ExponentialProfile.Constraints.fromCharacteristics(
+                  ElevatorConstants.maxV, ElevatorConstants.kV, ElevatorConstants.kA));
+
       pid = new PIDController(ElevatorConstants.kP, 0.0, ElevatorConstants.kD);
       resetEncoders();
 
@@ -64,9 +66,10 @@ public class ElevatorSubsystem extends SubsystemBase {
               ElevatorConstants.Sim.kG,
               ElevatorConstants.Sim.kV,
               ElevatorConstants.Sim.kA);
-      // profile = new
-      // ExponentialProfile(ExponentialProfile.Constraints.fromCharacteristics(
-      // Elevator.maxV, Elevator.Sim.kV, Elevator.Sim.kA));
+      profile =
+          new ExponentialProfile(
+              ExponentialProfile.Constraints.fromCharacteristics(
+                  ElevatorConstants.maxV, ElevatorConstants.Sim.kV, ElevatorConstants.Sim.kA));
       pid = new PIDController(ElevatorConstants.Sim.kP, 0.0, ElevatorConstants.Sim.kD);
       resetEncoders();
     } else {
@@ -76,9 +79,10 @@ public class ElevatorSubsystem extends SubsystemBase {
               ElevatorConstants.kG,
               ElevatorConstants.kV,
               ElevatorConstants.kA);
-      // profile = new
-      // ExponentialProfile(ExponentialProfile.Constraints.fromCharacteristics(
-      // Elevator.maxV, Elevator.kV, Elevator.kA));
+      profile =
+          new ExponentialProfile(
+              ExponentialProfile.Constraints.fromCharacteristics(
+                  ElevatorConstants.maxV, ElevatorConstants.kV, ElevatorConstants.kA));
       pid = new PIDController(ElevatorConstants.kP, 0.0, ElevatorConstants.kD);
       resetEncoders();
     }
@@ -138,16 +142,16 @@ public class ElevatorSubsystem extends SubsystemBase {
   public void setSetpoint(double goal) {
     goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.SOFT_LIMIT_HEIGHT);
 
-    // setpoint = new ExponentialProfile.State(getAverageExtension(),
-    // getAverageVelocity());
-    // var goalState = new ExponentialProfile.State(goal, 0);
+    setpoint = new ExponentialProfile.State(getAverageExtension(), getAverageVelocity());
+    var goalState = new ExponentialProfile.State(goal, 0);
 
-    // var next = profile.calculate(0.020, setpoint, goalState);
+    var next = profile.calculate(0.020, setpoint, goalState);
 
     // With the setpoint value we run PID control like normal
-    double pidOutput1 = pid.calculate(inputs.carriagePositionMeters[0], goal) / speed;
-    double pidOutput2 = pid.calculate(inputs.carriagePositionMeters[1], goal) / speed;
-    double ff = Math.signum(goal) * ElevatorConstants.kG;
+    double pidOutput1 = pid.calculate(inputs.carriagePositionMeters[0], next.position) / speed;
+    double pidOutput2 = pid.calculate(inputs.carriagePositionMeters[1], next.position) / speed;
+    // double ff = Math.signum(goal) * ElevatorConstants.kG;
+    double ff = feedforward.calculate(setpoint.velocity);
 
     setVoltage(pidOutput1 + ff, pidOutput2 + ff);
     // setVoltage(pidOutput1, pidOutput2);
