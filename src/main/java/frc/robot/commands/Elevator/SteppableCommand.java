@@ -9,7 +9,7 @@ public class SteppableCommand extends Command {
   private final ElevatorSubsystem elevator;
   private final int totalSteps;
 
-  private static double currentStep = 0;
+  private static double currentStep = 1.0 / 3.0;
 
   public SteppableCommand(ElevatorSubsystem elevatorSubsystem, int totalSteps) {
     this.elevator = elevatorSubsystem;
@@ -43,6 +43,13 @@ public class SteppableCommand extends Command {
 
   @Override
   public boolean isFinished() {
-    return false;
+    boolean is_at_step = ElevatorSubsystem.isAtSetpoint(currentStep);
+    Logger.recordOutput("Is at step", is_at_step);
+
+    if (is_at_step) {
+      return true;
+    } else {
+      return false;
+    }
   }
 }

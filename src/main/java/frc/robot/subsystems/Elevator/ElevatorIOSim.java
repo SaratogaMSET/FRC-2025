@@ -28,7 +28,6 @@ public class ElevatorIOSim implements ElevatorIO {
             ? sim.getPositionMeters() - Units.inchesToMeters(11.375)
             : 0.0;
     inputs.elevatorVelocityMetersPerSec = new double[] {sim.getVelocityMetersPerSecond(), 0.0};
-    // inputs.hallEffectTriggered = sim.hasHitLowerLimit();
     inputs.heightLimitTriggered = sim.hasHitUpperLimit();
     sim.update(0.02);
   }

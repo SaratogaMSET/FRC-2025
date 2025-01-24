@@ -12,7 +12,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Robot;
-import frc.robot.commands.Elevator.SteppableCommand;
 import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
 
@@ -101,12 +100,6 @@ public class ElevatorSubsystem extends SubsystemBase {
                 this));
   }
 
-  /*
-   * public boolean getHallEffectState() {
-   * return inputs.hallEffectTriggered;
-   * }
-   */
-
   public double getAverageExtension() {
     return (inputs.carriagePositionMeters[0] + inputs.carriagePositionMeters[1]) / 2;
   }
@@ -152,8 +145,8 @@ public class ElevatorSubsystem extends SubsystemBase {
     // var next = profile.calculate(0.020, setpoint, goalState);
 
     // With the setpoint value we run PID control like normal
-    double pidOutput1 = pid.calculate(inputs.carriagePositionMeters[0], goal);
-    double pidOutput2 = pid.calculate(inputs.carriagePositionMeters[1], goal);
+    double pidOutput1 = pid.calculate(inputs.carriagePositionMeters[0], goal) / speed;
+    double pidOutput2 = pid.calculate(inputs.carriagePositionMeters[1], goal) / speed;
     double ff = Math.signum(goal) * ElevatorConstants.kG;
 
     setVoltage(pidOutput1 + ff, pidOutput2 + ff);
@@ -190,13 +183,11 @@ public class ElevatorSubsystem extends SubsystemBase {
           this.setSetpoint(goal);
         });
   }
-
-  public Command elevatorStepCommand(int totalSteps) {
-    return this.run(
-        () -> {
-          new SteppableCommand(this, totalSteps).stepIncrement();
-          this.resetController();
-        });
+  // Checks if the elevator is at the setpoint
+  public static boolean isAtSetpoint(double goal) {
+    if (Math.abs(inputs.carriagePositionMeters[0] - goal) < 0.01) {
+      return true;
+    } else return false;
   }
 
   /** Returns a command to run a dynamic test in the specified direction. */

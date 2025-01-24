@@ -148,11 +148,7 @@ public class RobotContainer {
     // Switch to X pattern when X button is pressed
     controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
-    gunner
-        .b()
-        .onTrue(new SteppableCommand(elevator, 3))
-        .onFalse(elevator.elevatorStepCommand(3).withName("Elevator Step Increment Command"))
-        .whileFalse(elevator.defaultCommand().withName("Default Elevator Command"));
+    gunner.b().onTrue(new SteppableCommand(elevator, 3));
 
     gunner.y().whileTrue(elevator.elevatorPositionCommand(1).withName("Elevator Position Command"));
 
