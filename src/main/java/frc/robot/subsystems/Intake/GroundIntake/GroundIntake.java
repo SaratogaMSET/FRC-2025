@@ -40,7 +40,7 @@ public class GroundIntake extends SubsystemBase {
   @Override
   public void periodic() {
     groundIntakeIO.updateInputs(groundIntakeInputs);
-    Logger.processInputs("Ground Intake Inputs", groundIntakeInputs);
+    Logger.processInputs("Ground Intake", groundIntakeInputs);
     if (this.getCurrentCommand() != null)
       Logger.recordOutput(
           "CurrentCommands/GroundIntakeCommand", this.getCurrentCommand().getName());
