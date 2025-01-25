@@ -180,7 +180,8 @@ public class RobotContainer {
         "Drive SysId (Dynamic Forward)", drive.sysIdDynamic(SysIdRoutine.Direction.kForward));
     out.addOption(
         "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
-    out.addOption("Basic Auto", AutoPathHelper.choreoCommand(drive, "Sample Path"));
+    out.addOption("Basic Auto", AutoPathHelper.choreoCommand(drive, "Right 1 Coral"));
+    out.addOption("Basic Path Merger", AutoPathHelper.BasicAuto(drive, "Right Coral", 2));
 
     return out;
   }

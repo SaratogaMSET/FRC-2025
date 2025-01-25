@@ -33,7 +33,7 @@ public class AutoPathHelper {
     return new WaitCommand(0);
   }
 
-  public static Command choreoCommand(Drive swerve, String trajName) {//
+  public static Command choreoCommand(Drive swerve, String trajName) { //
     return new InstantCommand(() -> swerve.setPose(initialPose(trajName)))
         .andThen(autoFactory.trajectoryCmd(trajName));
   }
@@ -65,15 +65,16 @@ public class AutoPathHelper {
     // Logger.recordOutput("Choreo/Target Pose", trajectory.sampleAt(trajectory.time, false));
   }
 
-  public static Command AutoPathMerger(Drive swerve, String pathName, int coralCount)/*, int paths*/{ 
-    for (int i = 1; i<=coralCount; i++){
+  public static Command BasicAuto(Drive swerve, String pathName, int coralCount) {
+    Command mergedPath = new WaitCommand(0);
+    for (int i = 1; i <= coralCount; i++) {
       String regex = "[\\s]";
       String[] tempName = pathName.split(regex);
       String a = String.valueOf(i);
-      String newPathName = tempName[0].append(a).append(tempName[1])
-      choreoCommand(swerve, newPathName);
-      new WaitCommand(1)
-      .andThen(choreoCommand(swerve, newPathName));
+      String newPathName = tempName[0] + " " + a + " " + tempName[1];
+      mergedPath = mergedPath.andThen(choreoCommand(swerve, newPathName));
+      if (i != coralCount) mergedPath = mergedPath.andThen(new WaitCommand(1));
     }
+    return mergedPath;
   }
 }
