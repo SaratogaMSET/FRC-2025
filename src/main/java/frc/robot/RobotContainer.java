@@ -86,7 +86,7 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.FrontLeft),
                 new ModuleIOSim(TunerConstants.FrontRight),
                 new ModuleIOSim(TunerConstants.BackLeft),
-                new ModuleIOSim(TunerConstants.BackRight));        
+                new ModuleIOSim(TunerConstants.BackRight));
         break;
 
       default:
@@ -132,9 +132,9 @@ public class RobotContainer {
   private void configureButtonBindings() {
     arm.setDefaultCommand(arm.defaultCommand());
     groundIntake.setDefaultCommand(
-    groundIntake
-        .setGroundIntakeState(Units.degreesToRadians(-90))
-        .withName("Default Ground Intake Command"));
+        groundIntake
+            .setGroundIntakeState(Units.degreesToRadians(-90))
+            .withName("Default Ground Intake Command"));
     roller.setDefaultCommand(roller.defaultCommand());
     // controller.x().whileTrue(arm.armOneCommand());
     // controller.y().whileTrue(arm.threeDPrinterOneCommand());

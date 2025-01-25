@@ -9,7 +9,13 @@ public class RollerIOSim implements RollerIO {
   private double lowerVoltage = 0.0;
   private double upperVoltage = 0.0;
 
-  private DCMotorSim upperSim = new DCMotorSim(LinearSystemId.createDCMotorSystem(DCMotor.getFalcon500(1), RollerConstants.UPPER_MOTOR_JKG_METERS_SQUARED, RollerConstants.K_UPPER_MOTOR_GEARING), DCMotor.getFalcon500(1));
+  private DCMotorSim upperSim =
+      new DCMotorSim(
+          LinearSystemId.createDCMotorSystem(
+              DCMotor.getFalcon500(1),
+              RollerConstants.UPPER_MOTOR_JKG_METERS_SQUARED,
+              RollerConstants.K_UPPER_MOTOR_GEARING),
+          DCMotor.getFalcon500(1));
 
   public RollerIOSim() {}
 
