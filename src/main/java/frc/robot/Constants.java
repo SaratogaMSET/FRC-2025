@@ -170,4 +170,12 @@ public final class Constants {
       public static final double kG = 0.051;
     }
   }
+
+  public static class RollerConstants {
+    public static final double LOWER_MOTOR_JKG_METERS_SQUARED = ((0.1 * 5 * Units.inchesToMeters(4) * Units.inchesToMeters(4))/2);
+    public static final double UPPER_MOTOR_JKG_METERS_SQUARED = ((0.1 * Units.inchesToMeters(4) * Units.inchesToMeters(4))/2);
+    
+    public static final double K_LOWER_MOTOR_GEARING = 1.0;
+    public static final double K_UPPER_MOTOR_GEARING = 1.0;
+  }
 }

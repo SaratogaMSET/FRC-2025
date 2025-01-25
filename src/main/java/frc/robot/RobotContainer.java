@@ -28,6 +28,8 @@ import frc.robot.subsystems.Arm.Arm;
 import frc.robot.subsystems.Arm.ArmIOSim;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
+import frc.robot.subsystems.Intake.Roller.Roller;
+import frc.robot.subsystems.Intake.Roller.RollerIOSim;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
@@ -49,6 +51,7 @@ public class RobotContainer {
   private final CommandXboxController controller = new CommandXboxController(0);
   private final Arm arm;
   private final GroundIntake groundIntake;
+  private final Roller roller;
 
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
@@ -59,6 +62,7 @@ public class RobotContainer {
       case REAL:
         arm = null;
         groundIntake = null;
+        roller = null;
         drive =
             new Drive(
                 Drive.createCamerasReal(),
@@ -74,6 +78,7 @@ public class RobotContainer {
         // Sim robot, instantiate physics sim IO implementations
         arm = new Arm(new ArmIOSim());
         groundIntake = new GroundIntake(new GroundIntakeIOSim());
+        roller = new Roller(new RollerIOSim());
         drive =
             new Drive(
                 Drive.createCamerasSim(),
@@ -81,14 +86,14 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.FrontLeft),
                 new ModuleIOSim(TunerConstants.FrontRight),
                 new ModuleIOSim(TunerConstants.BackLeft),
-                new ModuleIOSim(TunerConstants.BackRight));
-
+                new ModuleIOSim(TunerConstants.BackRight));        
         break;
 
       default:
         // Replayed robot, disable IO implementations
         arm = null;
         groundIntake = null;
+        roller = null;
         drive =
             new Drive(
                 Drive.createVisionIOs(),
@@ -126,12 +131,11 @@ public class RobotContainer {
    */
   private void configureButtonBindings() {
     arm.setDefaultCommand(arm.defaultCommand());
-    /*groundIntake.setDefaultCommand(
+    groundIntake.setDefaultCommand(
     groundIntake
         .setGroundIntakeState(Units.degreesToRadians(-90))
-        .withName("Default Ground Intake Command"));*/
-    groundIntake.setDefaultCommand(
-        groundIntake.setVoltage().withName("Ground Intake Default Command"));
+        .withName("Default Ground Intake Command"));
+    roller.setDefaultCommand(roller.defaultCommand());
     // controller.x().whileTrue(arm.armOneCommand());
     // controller.y().whileTrue(arm.threeDPrinterOneCommand());
     controller.a().whileTrue(arm.openClaw());
@@ -146,6 +150,7 @@ public class RobotContainer {
             groundIntake
                 .setGroundIntakeState(Units.degreesToRadians(-90))
                 .withName("Up Ground Intake Command"));
+    controller.leftBumper().whileTrue(roller.setVoltage(10.0));
   }
 
   public SendableChooser<Command> buildAutoChooser() {
