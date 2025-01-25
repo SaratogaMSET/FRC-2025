@@ -226,12 +226,12 @@ public class Drive extends SubsystemBase {
 
   public static Vision[] createCamerasSim() {
     return new Vision[] {
-      new Vision(new VisionIOSim(0)),
-      new Vision(new VisionIOSim(1)),
-      new Vision(new VisionIOSim(2)),
-      new Vision(new VisionIOSim(3)),
-      new Vision(new VisionIOSim(4)),
-      new Vision(new VisionIOSim(5))
+      new Vision(new VisionIOSim(0))
+      // new Vision(new VisionIOSim(1)),
+      // new Vision(new VisionIOSim(2)),
+      // new Vision(new VisionIOSim(3)),
+      // new Vision(new VisionIOSim(4)),
+      // new Vision(new VisionIOSim(5))
     };
   }
 
