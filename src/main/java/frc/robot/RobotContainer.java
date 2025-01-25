@@ -185,6 +185,11 @@ public class RobotContainer {
     out.addOption(
         "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
 
+    out.addOption("Elevator SysId (Quasistatic Forward)", elevator.sysIdQuasistaticFront());
+    out.addOption("Elevator SysId (Quasistatic Reverse)", elevator.sysIdQuasistaticReverse());
+    out.addOption("Elevator SysId (Dynamic Forward)", elevator.sysIdDynamicFront());
+    out.addOption("Elevator SysId (Dynamic Reverse)", elevator.sysIdDynamicReverse());
+
     return out;
   }
 

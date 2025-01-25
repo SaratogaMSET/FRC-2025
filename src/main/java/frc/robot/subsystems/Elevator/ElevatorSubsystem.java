@@ -170,10 +170,6 @@ public class ElevatorSubsystem extends SubsystemBase {
   }
 
   /** Returns a command to run a quasistatic test in the specified direction. */
-  public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
-    return sysId.quasistatic(direction);
-  }
-
   public Command defaultCommand() {
     return this.run(
         () -> {
@@ -187,6 +183,7 @@ public class ElevatorSubsystem extends SubsystemBase {
           this.setSetpoint(goal);
         });
   }
+
   // Checks if the elevator is at the setpoint
   public static boolean isAtSetpoint(double goal) {
     if (Math.abs(inputs.carriagePositionMeters[0] - goal) < 0.01) {
@@ -195,16 +192,28 @@ public class ElevatorSubsystem extends SubsystemBase {
   }
 
   /** Returns a command to run a dynamic test in the specified direction. */
+  public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
+    return sysId.quasistatic(direction);
+  }
+
   public Command sysIdDynamic(SysIdRoutine.Direction direction) {
     return sysId.dynamic(direction);
   }
 
-  public Command upCommand(SysIdRoutine.Direction direction) {
-    return sysId.dynamic(direction);
+  public Command sysIdDynamicFront() {
+    return sysIdDynamic(SysIdRoutine.Direction.kForward);
   }
 
-  public Command downCommand(SysIdRoutine.Direction direction) {
-    return sysId.dynamic(direction);
+  public Command sysIdDynamicReverse() {
+    return sysIdDynamic(SysIdRoutine.Direction.kForward);
+  }
+
+  public Command sysIdQuasistaticFront() {
+    return sysIdQuasistatic(SysIdRoutine.Direction.kForward);
+  }
+
+  public Command sysIdQuasistaticReverse() {
+    return sysIdQuasistatic(SysIdRoutine.Direction.kForward);
   }
 
   @Override

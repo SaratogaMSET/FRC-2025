@@ -9,11 +9,12 @@ public class SteppableCommand extends Command {
   private final ElevatorSubsystem elevator;
   private final int totalSteps;
 
-  private static double currentStep = 1.0 / 3.0;
+  private double currentStep;
 
   public SteppableCommand(ElevatorSubsystem elevatorSubsystem, int totalSteps) {
     this.elevator = elevatorSubsystem;
     this.totalSteps = totalSteps;
+    this.currentStep = 1.0 / totalSteps;
 
     addRequirements(elevatorSubsystem);
   }
