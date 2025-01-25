@@ -27,7 +27,7 @@ public class FieldConstants {
     try {
       aprilTags =
           new AprilTagFieldLayout(
-              Filesystem.getDeployDirectory().toPath().resolve("2024-crescendo.json"));
+              Filesystem.getDeployDirectory().toPath().resolve("2025-reefscape.json"));
       Logger.recordOutput("Loaded in the custom AprilTag map", true);
     } catch (Exception e) {
       Logger.recordOutput("Failed to load custom tag map, loading the normal version", false);

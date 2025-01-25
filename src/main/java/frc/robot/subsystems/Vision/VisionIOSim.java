@@ -4,13 +4,12 @@
 
 package frc.robot.subsystems.Vision;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
+import frc.robot.Constants;
 import frc.robot.Robot;
 import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
@@ -36,65 +35,70 @@ public class VisionIOSim implements VisionIO {
   public VisionIOSim(int index) {
     this.index = index;
     try {
-      var field = AprilTagFieldLayout.loadField(AprilTagFields.k2024Crescendo);
-      sim.addAprilTags(field);
+      var field = frc.robot.FieldConstants.aprilTags;
+      if (sim.getVisionTargets("apriltags") == null) sim.addAprilTags(field);
+      cameraProperties = Constants.VisionConstants.CHUM_CAMERA_SIM_CONSTANTS;
 
       switch (index) {
         case 0:
           camera = new PhotonCamera("SimCam1");
-          cameraProperties = SimCameraProperties.LL2_640_480();
-          ;
+
           cameraSim = new PhotonCameraSim(camera, cameraProperties);
           robotToCam =
               new Transform3d(
                   -Units.inchesToMeters(12),
                   Units.inchesToMeters(11),
                   Units.inchesToMeters(6.5),
-                  new Rotation3d(Math.toRadians(15), 0, Math.toRadians(215)));
+                  new Rotation3d(0, -Units.degreesToRadians(10), Units.degreesToRadians(0)));
           break;
         case 1:
           camera = new PhotonCamera("SimCam2");
-          cameraProperties = SimCameraProperties.LL2_640_480();
           cameraSim = new PhotonCameraSim(camera, cameraProperties);
           robotToCam =
               new Transform3d(
                   -Units.inchesToMeters(12),
                   -Units.inchesToMeters(11),
                   Units.inchesToMeters(6.5),
-                  new Rotation3d(Math.toRadians(15), 0, Math.toRadians(125)));
+                  new Rotation3d(0, -Units.degreesToRadians(12), Units.degreesToRadians(60)));
           break;
         case 2:
           camera = new PhotonCamera("SimCam3");
-          cameraProperties = SimCameraProperties.LL2_640_480();
           cameraSim = new PhotonCameraSim(camera, cameraProperties);
           robotToCam =
               new Transform3d(
                   -Units.inchesToMeters(12),
                   -Units.inchesToMeters(11),
                   Units.inchesToMeters(6.5),
-                  new Rotation3d(Math.toRadians(15), 0, Math.toRadians(90)));
+                  new Rotation3d(0, -Units.degreesToRadians(14), Units.degreesToRadians(120)));
           break;
         case 3:
           camera = new PhotonCamera("SimCam4");
-          cameraProperties = SimCameraProperties.LL2_640_480();
           cameraSim = new PhotonCameraSim(camera, cameraProperties);
           robotToCam =
               new Transform3d(
                   -Units.inchesToMeters(12),
                   -Units.inchesToMeters(11),
                   Units.inchesToMeters(6.5),
-                  new Rotation3d(Math.toRadians(15), 0, Math.toRadians(25)));
+                  new Rotation3d(0, -Units.degreesToRadians(16), Units.degreesToRadians(180)));
           break;
         case 4:
           camera = new PhotonCamera("SimCam5");
-          cameraProperties = SimCameraProperties.LL2_640_480();
           cameraSim = new PhotonCameraSim(camera, cameraProperties);
           robotToCam =
               new Transform3d(
                   -Units.inchesToMeters(12),
                   -Units.inchesToMeters(11),
                   Units.inchesToMeters(6.5),
-                  new Rotation3d(Math.toRadians(15), 0, 0));
+                  new Rotation3d(0, -Units.degreesToRadians(18), Units.degreesToRadians(240)));
+        case 5:
+          camera = new PhotonCamera("SimCam6");
+          cameraSim = new PhotonCameraSim(camera, cameraProperties);
+          robotToCam =
+              new Transform3d(
+                  -Units.inchesToMeters(12),
+                  -Units.inchesToMeters(11),
+                  Units.inchesToMeters(6.5),
+                  new Rotation3d(0, -Units.degreesToRadians(20), Units.degreesToRadians(300)));
         default:
           throw new RuntimeException("Invalid Camera Index");
       }
@@ -121,7 +125,7 @@ public class VisionIOSim implements VisionIO {
     sim.update(robotPose);
 
     var results = camera.getAllUnreadResults();
-    if (results.size() > 0) result = results.get(0);
+    if (!results.isEmpty()) result = results.get(0);
     else return;
 
     inputs.pipelineResult = result;

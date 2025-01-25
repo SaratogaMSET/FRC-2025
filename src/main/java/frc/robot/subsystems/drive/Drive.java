@@ -225,7 +225,14 @@ public class Drive extends SubsystemBase {
   }
 
   public static Vision[] createCamerasSim() {
-    return new Vision[] {new Vision(new VisionIOSim(0)), new Vision(new VisionIOSim(1))};
+    return new Vision[] {
+      new Vision(new VisionIOSim(0)),
+      new Vision(new VisionIOSim(1)),
+      new Vision(new VisionIOSim(2)),
+      new Vision(new VisionIOSim(3)),
+      new Vision(new VisionIOSim(4)),
+      new Vision(new VisionIOSim(5))
+    };
   }
 
   public static Vision[] createVisionIOs() {
@@ -374,8 +381,6 @@ public class Drive extends SubsystemBase {
     Logger.recordOutput("Raw Gyro Rotation", rawGyroRotation);
     // Update gyro alert
     gyroDisconnectedAlert.set(!gyroInputs.connected && Constants.currentMode != Mode.SIM);
-
-    field.setRobotPose(getPose());
     // System.out.println("Current Robot Pose: " + getPose());
   }
 
