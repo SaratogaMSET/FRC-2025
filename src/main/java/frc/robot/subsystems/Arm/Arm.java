@@ -14,7 +14,6 @@ import frc.robot.Constants.CoralArmConstants;
 import frc.robot.Constants.CoralStrafeConstants;
 import frc.robot.Robot;
 import frc.robot.util.LoggedTunableNumber;
-
 import org.littletonrobotics.junction.Logger;
 
 public class Arm extends SubsystemBase {
@@ -59,8 +58,24 @@ public class Arm extends SubsystemBase {
     armFF = new ArmFeedforward(0, ARM_KG_SIM.get(), ARM_KV_SIM.get());
     strafePID = new PIDController(STRAFE_KP_SIM.get(), 0, STRAFE_KD_SIM.get());
     strafeFF = new ElevatorFeedforward(0, 0, STRAFE_KV_SIM.get());
-    sysIdArm = new SysIdRoutine(new SysIdRoutine.Config(Volts.of(0.5).per(Second), Volts.of(4), null, (state) -> Logger.recordOutput("Arm/SysIdState", state.toString())), new SysIdRoutine.Mechanism((voltage) -> armIO.setArmVoltage(voltage.in(Volts)), null, this));
-    sysIdStrafe = new SysIdRoutine(new SysIdRoutine.Config(Volts.of(0.5).per(Second), Volts.of(4), null, (state) -> Logger.recordOutput("Strafe/SysIdState", state.toString())), new SysIdRoutine.Mechanism((voltage) -> armIO.setStrafeVoltage(voltage.in(Volts)), null, this));
+    sysIdArm =
+        new SysIdRoutine(
+            new SysIdRoutine.Config(
+                Volts.of(0.5).per(Second),
+                Volts.of(4),
+                null,
+                (state) -> Logger.recordOutput("Arm/SysIdState", state.toString())),
+            new SysIdRoutine.Mechanism(
+                (voltage) -> armIO.setArmVoltage(voltage.in(Volts)), null, this));
+    sysIdStrafe =
+        new SysIdRoutine(
+            new SysIdRoutine.Config(
+                Volts.of(0.5).per(Second),
+                Volts.of(4),
+                null,
+                (state) -> Logger.recordOutput("Strafe/SysIdState", state.toString())),
+            new SysIdRoutine.Mechanism(
+                (voltage) -> armIO.setStrafeVoltage(voltage.in(Volts)), null, this));
   }
 
   @Override
