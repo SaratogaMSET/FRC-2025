@@ -309,7 +309,7 @@ public class Drive extends SubsystemBase {
     isVisionTargetSeen = false;
 
     for (Vision camera : cameras) {
-      camera.updateInputs(new Pose3d(poseEstimator.getEstimatedPosition()));
+      camera.updateInputs(new Pose3d(getBlindPose()));
 
       Optional<EstimatedRobotPose> visionData = camera.inputs.estPose;
       double timestamp = camera.inputs.timestamp;
