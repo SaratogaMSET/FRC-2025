@@ -15,9 +15,9 @@ public class ArmIOSim implements ArmIO {
           CoralArmConstants.K_MOTOR_GEARING,
           CoralArmConstants.JKG_METERS_SQUARED,
           CoralArmConstants.ARM_LENGTH,
-          Units.degreesToRadians(CoralArmConstants.MIN_ANGLE) - 1,
-          Units.degreesToRadians(CoralArmConstants.MAX_ANGLE) + 1,
-          false,
+          CoralArmConstants.MIN_ANGLE - 1,
+          CoralArmConstants.MAX_ANGLE + 1,
+          true,
           Units.degreesToRadians(0));
 
   double armVoltage = 0;
@@ -28,8 +28,8 @@ public class ArmIOSim implements ArmIO {
           CoralStrafeConstants.K_MOTOR_GEARING,
           CoralStrafeConstants.CARRIAGE_METERS_KG,
           CoralStrafeConstants.DRUM_RADIUS_METERS,
-          CoralStrafeConstants.MIN_HEIGHT,
-          CoralStrafeConstants.MAX_HEIGHT,
+          CoralStrafeConstants.MIN_HEIGHT - 1,
+          CoralStrafeConstants.MAX_HEIGHT + 1,
           false,
           0);
 

@@ -136,10 +136,10 @@ public class RobotContainer {
             .setGroundIntakeState(Units.degreesToRadians(-90))
             .withName("Default Ground Intake Command"));
     roller.setDefaultCommand(roller.defaultCommand());
-    // controller.x().whileTrue(arm.armOneCommand());
-    // controller.y().whileTrue(arm.threeDPrinterOneCommand());
-    controller.a().whileTrue(arm.openClaw());
-    controller.b().whileTrue(arm.closeClaw());
+    controller.x().whileTrue(arm.armOneCommand());
+    controller.y().whileTrue(arm.threeDPrinterMaxCommand());
+    /*controller.a().whileTrue(arm.openClaw());
+    controller.b().whileTrue(arm.closeClaw());*/
     SmartDashboard.putData("Ground Intake Down", this.groundIntake.setGroundIntakeState(0));
     controller
         .y()

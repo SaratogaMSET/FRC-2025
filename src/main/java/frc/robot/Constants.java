@@ -94,19 +94,21 @@ public final class Constants {
     public static final double JKG_METERS_SQUARED =
         ARM_LENGTH
             * ARM_LENGTH
-            * Units.lbsToKilograms(6.49)
+            * Units.lbsToKilograms(2.5)
             * 1
             / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
     public static final double MIN_ANGLE =
-        -Units.degreesToRadians(360); // TODO: Get actual min angle
-    public static final double MAX_ANGLE = 0; // TODO: Get actual max angle
+        Units.degreesToRadians(-90); // TODO: Get actual min angle
+    public static final double MAX_ANGLE =
+        Units.degreesToRadians(115); // TODO: Get actual max angle
+    public static final double TIME_TO_GOAL = 0.439;
 
     // simulation
     public class Sim {
-      public static final double kP = 0.5;
+      public static final double kP = 4;
       public static final double kD = 0.00;
-      public static final double kV = 0.0;
-      public static final double kG = 0.051;
+      public static final double kV = 1.08;
+      public static final double kG = 0.13;
     }
 
     // real
@@ -114,7 +116,7 @@ public final class Constants {
       public static final double kP = 1;
       public static final double kD = 0.00;
       public static final double kV = 0.0;
-      public static final double kG = 0.051;
+      public static final double kG = 0.63;
     }
   }
 
@@ -122,15 +124,15 @@ public final class Constants {
     public static final double K_MOTOR_GEARING = 60.0; // TODO: GET VALUE FROM HARDWARE
     public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
     public static final double CARRIAGE_METERS_KG =
-        Units.lbsToKilograms(9.49); // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
+        Units.lbsToKilograms(8.5); // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
     public static final double MIN_HEIGHT = 0; // TODO: Get actual min height
-    public static final double MAX_HEIGHT = 10; // TODO: Get actual max angle
+    public static final double MAX_HEIGHT = 0.6; // TODO: Get actual max height
     public static final double DRUM_RADIUS_METERS = 0.2827; // TODO: Update later
     // simulation
     public class Sim {
-      public static final double kP = 1;
+      public static final double kP = 60;
       public static final double kD = 0.00;
-      public static final double kV = 0.0;
+      public static final double kV = 7.62;
     }
 
     // real
