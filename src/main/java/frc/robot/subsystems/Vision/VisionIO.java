@@ -15,21 +15,15 @@ import org.photonvision.targeting.PhotonPipelineResult;
 public interface VisionIO {
   public static class VisionIOInputs implements LoggableInputs {
     public double timestamp = 0.0;
-    // public double latency = 0.0;
     public PhotonPipelineResult pipelineResult = new PhotonPipelineResult();
     public double averageAmbiguity = 0.0;
     public double targetCount = 0.0; // Number of targets seen
-    // public List<PhotonTrackedTarget> targets =
-    // new ArrayList<>();
-    // public double numTags = 0;
     public Pose3d pose = new Pose3d();
     public Optional<EstimatedRobotPose> estPose = Optional.empty();
 
     @Override
     public void toLog(LogTable table) {
       table.put("Timestamp", timestamp);
-      // table.put("Latency", latency);
-      // table.put("Pipeline Result", pipelineResult);
       table.put("Average Ambiguity", averageAmbiguity);
       table.put("Number of Targets Tracked", targetCount);
       table.put("Pose", pose);
@@ -38,8 +32,6 @@ public interface VisionIO {
     @Override
     public void fromLog(LogTable table) {
       timestamp = table.get("Timestamp", timestamp);
-      // latency = table.get("Latency", latency);
-      // pipelineResult = table.get("Pipeline Result", pipelineResult);
       averageAmbiguity = table.get("Average Ambiguity", averageAmbiguity);
       targetCount = table.get("Number of Targets Tracked", targetCount);
       pose = table.get("Pose", pose);

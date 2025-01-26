@@ -25,6 +25,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.VisionConstants;
+import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.Elevator.SteppableCommand;
 import frc.robot.generated.TunerConstants;
@@ -102,7 +103,7 @@ public class RobotContainer {
     }
 
     // Set up auto routines
-
+    AutoPathHelper.createFactory(drive);
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", buildAutoChooser());
 
     SmartDashboard.putData(DriveCommands.joystickDrive(drive, () -> 0.2, () -> 0, () -> 0));
@@ -114,6 +115,10 @@ public class RobotContainer {
                 () -> new Translation2d(),
                 false)
             .withName("AutoAlign"));
+
+    SmartDashboard.putData(
+        DriveCommands.alignToFieldPose(drive, VisionConstants.TEST_POSE3D.toPose2d())
+            .withName("AutoAlign -> AKIT DEFAULT"));
 
     // Configure the button bindings
     configureButtonBindings();
@@ -148,11 +153,19 @@ public class RobotContainer {
     // Switch to X pattern when X button is pressed
     controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
-    gunner.b().onTrue(new SteppableCommand(elevator, 3));
 
-    gunner.y().whileTrue(elevator.elevatorPositionCommand(1).withName("Elevator Position Command"));
+//     gunner.b().onTrue(new SteppableCommand(elevator, 3));
 
-    gunner.a().whileTrue(elevator.elevatorPositionCommand(0).withName("Elevator Position Command"));
+//     gunner.y().whileTrue(elevator.elevatorPositionCommand(1).withName("Elevator Position Command"));
+
+//     gunner.a().whileTrue(elevator.elevatorPositionCommand(0).withName("Elevator Position Command"));
+// Align to a specific field pose when Y button is pressed
+    controller
+        .y()
+        .onTrue(
+            DriveCommands.alignToFieldPose(
+                drive, new Pose2d(2.5, 1.5, Rotation2d.fromDegrees(90)) // Target pose
+                ));
 
     // Reset gyro to 0° when B button is pressed
     controller
@@ -184,6 +197,8 @@ public class RobotContainer {
         "Drive SysId (Dynamic Forward)", drive.sysIdDynamic(SysIdRoutine.Direction.kForward));
     out.addOption(
         "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
+    out.addOption("Basic Auto", AutoPathHelper.choreoCommand(drive, "Right 1 Coral"));
+    out.addOption("Basic Path Merger", AutoPathHelper.BasicAuto(drive, "Right Coral", 2));
 
     out.addOption("Elevator SysId (Quasistatic Forward)", elevator.sysIdQuasistaticFront());
     out.addOption("Elevator SysId (Quasistatic Reverse)", elevator.sysIdQuasistaticReverse());
