@@ -27,6 +27,10 @@ public class VisionIOReal implements VisionIO {
         camera = new PhotonCamera("Chum_Camera");
         robotToCamera = VisionConstants.CHUM_CAMERA;
         break;
+      case 1:
+        camera = new PhotonCamera("Chum_Camera_2");
+        robotToCamera = VisionConstants.CHUM_CAMERA_2;
+        break;
       default:
         throw new RuntimeException("Invalid Index");
     }
@@ -43,7 +47,7 @@ public class VisionIOReal implements VisionIO {
   public void updateInputs(VisionIOInputs inputs, Pose3d robotPose) {
     /** Modifies the inputs object, while recieving pose data. */
     var results = camera.getAllUnreadResults();
-    if (results.size() > 0) result = results.get(0);
+    if (!results.isEmpty()) result = results.get(0);
     else return;
 
     inputs.pipelineResult = result;
