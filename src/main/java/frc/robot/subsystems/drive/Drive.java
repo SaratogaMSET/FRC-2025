@@ -47,8 +47,6 @@ import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj.smartdashboard.Field2d;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -72,6 +70,7 @@ public class Drive extends SubsystemBase {
   // TunerConstants doesn't include these constants, so they are declared locally
   static final double ODOMETRY_FREQUENCY =
       new CANBus(TunerConstants.DrivetrainConstants.CANBusName).isNetworkFD() ? 250.0 : 100.0;
+
   public static final double DRIVE_BASE_RADIUS =
       Math.max(
           Math.max(
@@ -80,16 +79,19 @@ public class Drive extends SubsystemBase {
           Math.max(
               Math.hypot(TunerConstants.BackLeft.LocationX, TunerConstants.BackLeft.LocationY),
               Math.hypot(TunerConstants.BackRight.LocationX, TunerConstants.BackRight.LocationY)));
+
   public static final double DRIVE_WIDTH = TunerConstants.FrontLeft.LocationX * 2;
   public static final double DRIVE_HEIGHT = TunerConstants.FrontLeft.LocationY * 2;
 
   private static final double ROBOT_MASS_KG = Units.lbsToKilograms(70); // TODO: UPDATE
-  private static final double ROBOT_MOI =
-      4 * 6.3 * DRIVE_BASE_RADIUS * DRIVE_BASE_RADIUS
-          + (57 - 4 * 6.3)
-              * DRIVE_WIDTH
-              * DRIVE_HEIGHT; // https://choreo.autos/usage/estimating-moi/
-  private static final double WHEEL_COF = 1.0; // TODO: UPDATE
+  private static final double ROBOT_MOI = 1.12; // TODO: UPDATE
+  /*
+    4 * 6.3 * DRIVE_BASE_RADIUS * DRIVE_BASE_RADIUS
+            + (57 - 4 * 6.3)
+                * DRIVE_WIDTH
+                * DRIVE_HEIGHT; // https://choreo.autos/usage/estimating-moi/
+  */
+  private static final double WHEEL_COF = 1.5; // TODO: UPDATE
   private static final RobotConfig PP_CONFIG =
       new RobotConfig(
           ROBOT_MASS_KG,
@@ -110,7 +112,6 @@ public class Drive extends SubsystemBase {
   private final Module[] modules = new Module[4]; // FL, FR, BL, BR
   private final Vision[] cameras;
   private final SysIdRoutine sysId;
-  private final Field2d field = new Field2d();
   private final Alert gyroDisconnectedAlert =
       new Alert("Disconnected gyro, using kinematics as fallback.", AlertType.kError);
 
@@ -184,29 +185,9 @@ public class Drive extends SubsystemBase {
     previousSetpoint =
         new SwerveSetpoint(
             currentSpeeds, currentStates, DriveFeedforwards.zeros(PP_CONFIG.numModules));
-    SmartDashboard.putData("Field", field);
 
-    // Configure AutoBuilder for PathPlanner
-    // AutoBuilder.configure(
-    //     this::getPose,
-    //     this::setPose,
-    //     this::getChassisSpeeds,
-    //     this::runVelocity,
-    //     new PPHolonomicDriveController(
-    //         new PIDConstants(5.0, 0.0, 0.0), new PIDConstants(5.0, 0.0, 0.0)),
-    //     PP_CONFIG,
-    //     () -> DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red,
-    //     this);
-    // Pathfinding.setPathfinder(new LocalADStarAK());
-    // PathPlannerLogging.setLogActivePathCallback(
-    //     (activePath) -> {
-    //       Logger.recordOutput(
-    //           "Odometry/Trajectory", activePath.toArray(new Pose2d[activePath.size()]));
-    //     });
-    // PathPlannerLogging.setLogTargetPoseCallback(
-    //     (targetPose) -> {
-    //       Logger.recordOutput("Odometry/TrajectorySetpoint", targetPose);
-    //     });
+    Logger.recordOutput("RobotMOI", ROBOT_MOI);
+    Logger.recordOutput("Robot_DRIVE_BASE_RADIUS", DRIVE_BASE_RADIUS);
 
     // Configure SysId
     sysId =
@@ -225,13 +206,12 @@ public class Drive extends SubsystemBase {
   }
 
   public static Vision[] createCamerasSim() {
-    return new Vision[] {
-      new Vision(new VisionIOSim(0)),
-      new Vision(new VisionIOSim(1)),
-      new Vision(new VisionIOSim(2)),
-      new Vision(new VisionIOSim(3)),
-      new Vision(new VisionIOSim(4)),
-      new Vision(new VisionIOSim(5))
+    return new Vision[] {new Vision(new VisionIOSim(0))
+      // new Vision(new VisionIOSim(1)),
+      // new Vision(new VisionIOSim(2)),
+      // new Vision(new VisionIOSim(3)),
+      // new Vision(new VisionIOSim(4)),
+      // new Vision(new VisionIOSim(5))
     };
   }
 
@@ -309,7 +289,7 @@ public class Drive extends SubsystemBase {
     isVisionTargetSeen = false;
 
     for (Vision camera : cameras) {
-      camera.updateInputs(new Pose3d(poseEstimator.getEstimatedPosition()));
+      camera.updateInputs(new Pose3d(getBlindPose()));
 
       Optional<EstimatedRobotPose> visionData = camera.inputs.estPose;
       double timestamp = camera.inputs.timestamp;
