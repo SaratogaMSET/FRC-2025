@@ -135,7 +135,7 @@ public final class Constants {
       public static final double kV = 10;
       public static final double kA = 0;
       public static final double kS = 0.0;
-      public static final double kG = 0.10399866985;
+      public static final double kG = 0.0142;
     }
   }
 }
