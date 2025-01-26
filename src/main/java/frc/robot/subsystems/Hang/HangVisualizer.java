@@ -40,7 +40,7 @@ public class HangVisualizer {
   public void updateSim() {
     double hangAngle = this.hangAngle.getAsDouble();
 
-    hangLigament.setAngle(hangAngle * 10); // sets angle of pivot to pivot angle
+    hangLigament.setAngle(Units.degreesToRadians(hangAngle)); // sets angle of pivot to pivot angle
 
     var hangPose = // pose 3d with 0,0 is x,y coordinate
         new Pose3d(

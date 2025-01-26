@@ -44,10 +44,12 @@ public class HangIOSim implements HangIO {
     // inputs.hangCurrent = 0.0; // Ignore current for now
 
     // Debugging outputs
-    System.out.println("Motor Torque (Calculated): " + motorTorque + " Nm");
-    System.out.println("Simulated Current Draw: " + sim.getCurrentDrawAmps() + " A");
-    System.out.println("Simulated Voltage: " + appliedVoltage + " V");
-    System.out.println("Simulated Angular Velocity: " + sim.getVelocityRadPerSec() + " rad/s");
+    /**
+     * System.out.println("Motor Torque (Calculated): " + motorTorque + " Nm");
+     * System.out.println("Simulated Current Draw: " + sim.getCurrentDrawAmps() + " A");
+     * System.out.println("Simulated Voltage: " + appliedVoltage + " V");
+     * System.out.println("Simulated Angular Velocity: " + sim.getVelocityRadPerSec() + " rad/s");
+     */
   }
 
   @Override

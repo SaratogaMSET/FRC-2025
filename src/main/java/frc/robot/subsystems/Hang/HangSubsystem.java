@@ -14,7 +14,7 @@ public class HangSubsystem extends SubsystemBase {
 
   // PID controller for position control
   private final PIDController pidController =
-      new PIDController(1, 0.0, 0); // Placeholder values for kP, kI, kD
+      new PIDController(40, 0.0, 0); // Placeholder values for kP, kI, kD
 
   private double targetRadians = 0.0;
 
