@@ -21,11 +21,13 @@ public class FieldConstants {
   public static double aprilTagWidth = Units.inchesToMeters(6.50);
   public static AprilTagFieldLayout aprilTags;
 
+  public static double ALGAE_DIAMETER_METERS = Units.inchesToMeters(16.25);
+
   static {
     try {
       aprilTags =
           new AprilTagFieldLayout(
-              Filesystem.getDeployDirectory().toPath().resolve("2024-crescendo.json"));
+              Filesystem.getDeployDirectory().toPath().resolve("2025-reefscape.json"));
       Logger.recordOutput("Loaded in the custom AprilTag map", true);
     } catch (Exception e) {
       Logger.recordOutput("Failed to load custom tag map, loading the normal version", false);
