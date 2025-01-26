@@ -122,9 +122,9 @@ public final class Constants {
     public static final double maxV = 5;
 
     // TODO: ASK HARDWARE
-    public static final double carriageMassKg = 5.443;
-    public static final double drumRadiusMeters = 0.0381;
-    public static final double kMotorGearing = 25.0;
+    public static final double carriageMassKg = Units.lbsToKilograms(2);
+    public static final double drumRadiusMeters = Units.inchesToMeters(0.75);
+    public static final double kMotorGearing = 15.0;
     public static final double SOFT_LIMIT_HEIGHT = Units.inchesToMeters(40);
     public static final double HARD_LIMIT_HEIGHT =
         Units.inchesToMeters(50); // TODO: Height Limits are subject to change
