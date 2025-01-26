@@ -2,7 +2,8 @@ package frc.robot.subsystems.Intake.GroundIntake;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ArmFeedforward;
-import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.controller.ProfiledPIDController;
+import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.GroundIntakeConstants;
@@ -24,7 +25,7 @@ public class GroundIntake extends SubsystemBase {
   private static final LoggedTunableNumber GROUND_INTAKE_KV_SIM =
       new LoggedTunableNumber("GroundIntake/groundIntakeKV", GroundIntakeConstants.Sim.kV);
 
-  PIDController groundIntakePID; // = new PIDController(GroundIntakeConstants.Sim.kP, 0,
+  ProfiledPIDController groundIntakePID; // = new PIDController(GroundIntakeConstants.Sim.kP, 0,
   // GroundIntakeConstants.Sim.kD);
   ArmFeedforward groundIntakeFF; // = new ArmFeedforward(0, GroundIntakeConstants.Sim.kG,
   // GroundIntakeConstants.Sim.kV);
@@ -33,7 +34,15 @@ public class GroundIntake extends SubsystemBase {
 
   public GroundIntake(GroundIntakeIO groundIntakeIO) {
     this.groundIntakeIO = groundIntakeIO;
-    groundIntakePID = new PIDController(GROUND_INTAKE_KP_SIM.get(), 0, GROUND_INTAKE_KD_SIM.get());
+    groundIntakePID =
+        new ProfiledPIDController(
+            GROUND_INTAKE_KP_SIM.get(),
+            0,
+            GROUND_INTAKE_KD_SIM.get(),
+            new TrapezoidProfile.Constraints(
+                (Math.PI * 2) / GroundIntakeConstants.TIME_TO_GOAL,
+                (Math.PI * 4)
+                    / (GroundIntakeConstants.TIME_TO_GOAL * GroundIntakeConstants.TIME_TO_GOAL)));
     groundIntakeFF = new ArmFeedforward(0, GROUND_INTAKE_KG_SIM.get(), GROUND_INTAKE_KV_SIM.get());
   }
 
@@ -79,7 +88,8 @@ public class GroundIntake extends SubsystemBase {
   private void groundIntakeSetPID(double angleRads) {
     groundIntakeIO.setVoltage(
         groundIntakePID.calculate(groundIntakeInputs.groundIntakeRad, angleRads)
-            + groundIntakeFF.calculate(angleRads, 0));
+            + groundIntakeFF.calculate(
+                groundIntakePID.getSetpoint().position, groundIntakePID.getSetpoint().velocity));
     Logger.recordOutput("Ground Intake/Ground Intake Setpoint", angleRads);
   }
 
