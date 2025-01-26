@@ -1,7 +1,6 @@
 package frc.robot.subsystems.Elevator;
 
 import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.simulation.ElevatorSim;
 import frc.robot.Constants.ElevatorConstants;
 
@@ -24,10 +23,7 @@ public class ElevatorIOSim implements ElevatorIO {
     inputs.elevatorAppliedVolts = new double[] {voltage1, voltage2};
     inputs.elevatorCurrentAmpsStator = new double[] {sim.getCurrentDrawAmps()};
     inputs.carriagePositionMeters = new double[] {sim.getPositionMeters(), sim.getPositionMeters()};
-    inputs.secondStagePositionMeters =
-        sim.getPositionMeters() > Units.inchesToMeters(11.375)
-            ? sim.getPositionMeters() - Units.inchesToMeters(11.375)
-            : 0.0;
+
     inputs.elevatorVelocityMetersPerSec = new double[] {sim.getVelocityMetersPerSecond(), 0.0};
     inputs.heightLimitTriggered = sim.hasHitUpperLimit();
     sim.update(0.02);

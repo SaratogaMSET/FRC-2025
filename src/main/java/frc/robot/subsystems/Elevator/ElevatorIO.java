@@ -8,7 +8,6 @@ public interface ElevatorIO {
     public double leftCarriagePos = 0.0;
     public double rightCarriagePos = 0.0;
     public double[] carriagePositionMeters = {0.0, 0.0};
-    public double secondStagePositionMeters = 0.0;
     public double[] elevatorVelocityMetersPerSec = {0.0, 0.0};
     public double[] elevatorAppliedVolts = {0.0, 0.0};
     public double[] elevatorCurrentAmpsStator = {0.0, 0.0};

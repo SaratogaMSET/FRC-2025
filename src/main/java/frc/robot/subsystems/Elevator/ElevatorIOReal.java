@@ -6,7 +6,6 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -115,12 +114,7 @@ public class ElevatorIOReal implements ElevatorIO {
             / ElevatorConstants.kMotorGearing;
 
     inputs.carriagePositionMeters = new double[] {inputs.leftCarriagePos, inputs.rightCarriagePos};
-    inputs.secondStagePositionMeters =
-        ((inputs.carriagePositionMeters[0] + inputs.carriagePositionMeters[1]) / 2)
-                > Units.inchesToMeters(11.375)
-            ? ((inputs.carriagePositionMeters[0] + inputs.carriagePositionMeters[1]) / 2)
-                - Units.inchesToMeters(11.375)
-            : 0.0;
+
     inputs.elevatorVelocityMetersPerSec =
         new double[] {leftVelocity.getValueAsDouble(), rightVelocity.getValueAsDouble()};
     inputs.elevatorAppliedVolts =
