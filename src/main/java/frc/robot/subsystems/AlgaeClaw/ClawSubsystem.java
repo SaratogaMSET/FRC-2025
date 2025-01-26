@@ -78,7 +78,7 @@ public class ClawSubsystem extends SubsystemBase {
     //     });
   }
 
-  public Command runLauncherCommand() {
+  public Command runLauncherCommand(double gravity) {
     return Commands.sequence(
             runOnce(
                 () -> {
@@ -96,7 +96,7 @@ public class ClawSubsystem extends SubsystemBase {
                 () -> {
                   io.shootLaunchPiston();
                 }),
-            AlgaeVisualizer.shoot()
+            AlgaeVisualizer.shoot(gravity)
             // Commands.idle()
             )
         .finallyDo(
@@ -120,9 +120,9 @@ public class ClawSubsystem extends SubsystemBase {
   }
 
   /** Returns a command that launches a note. */
-  public Command launchCommand() {
+  public Command launchCommand(double gravity) {
     return new ConditionalCommand(
-        runLauncherCommand(), stopLauncherCommand(), () -> AlgaeVisualizer.hasAlgae());
+        runLauncherCommand(gravity), stopLauncherCommand(), () -> AlgaeVisualizer.hasAlgae());
   }
 
   // private final ClawIO clawIO;

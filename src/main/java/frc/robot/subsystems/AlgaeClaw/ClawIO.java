@@ -21,7 +21,7 @@ public interface ClawIO {
 
     public boolean clawIR = false;
     public boolean hasAlgae;
-    
+
     public Value clampPistonValue;
     public Value launchPistonValue;
   }

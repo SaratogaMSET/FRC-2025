@@ -19,10 +19,13 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
+import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.RobotBase;
+import java.util.AbstractMap;
+import java.util.Map;
 
 /**
  * This class defines the runtime mode used by AdvantageKit. The mode is always "real" when running
@@ -48,11 +51,33 @@ public final class Constants {
     REPLAY
   }
 
+  public static class Gravity {
+    public static final double EAST_BAY = -9.79972;
+    public static final double SARATOGA = -9.79881;
+    public static final double SF = -9.79980;
+    public static final double HOUSTON = -9.79302;
+  }
+
   public static class Claw {
     public static final double CLAW_MOI = 1;
     public static final double CLAW_GEARING = 1;
     public static final int IR_GATE = 0;
     public static double INTAKE_TOLERANCE = 0.4;
+
+    static Map.Entry<Double, Double> point1 =
+        new AbstractMap.SimpleEntry<Double, Double>(2.0, Units.degreesToRadians(85.0));
+    static Map.Entry<Double, Double> point2 =
+        new AbstractMap.SimpleEntry<Double, Double>(3.0, Units.degreesToRadians(80.0));
+    static Map.Entry<Double, Double> point3 =
+        new AbstractMap.SimpleEntry<Double, Double>(4.0, Units.degreesToRadians(75.0));
+    static Map.Entry<Double, Double> point4 =
+        new AbstractMap.SimpleEntry<Double, Double>(5.0, Units.degreesToRadians(70.0));
+    static Map.Entry<Double, Double> point5 =
+        new AbstractMap.SimpleEntry<Double, Double>(6.0, Units.degreesToRadians(65.0));
+    static Map.Entry<Double, Double> point6 =
+        new AbstractMap.SimpleEntry<Double, Double>(7.0, Units.degreesToRadians(60.0));
+    public static InterpolatingDoubleTreeMap mapRadians =
+        InterpolatingDoubleTreeMap.ofEntries(point1, point2, point3, point4, point5, point6);
 
     public static class Pneumatics {
       public static class Clamp {

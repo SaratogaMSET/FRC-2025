@@ -113,8 +113,13 @@ public class RobotContainer {
     SmartDashboard.putData("Arm 0-90-45", arm.setArmPosition(0, 90, 45)); // TODO: add WithName
     SmartDashboard.putData("Arm 90-180-10", arm.setArmPosition(90, 180, 10));
     SmartDashboard.putData("Arm 135-45-45", arm.setArmPosition(135, 45, 45));
-    SmartDashboard.putData("Algae Launcher", claw.launchCommand());
-    SmartDashboard.putData("Algae Intake", claw.intakeCommand());
+    SmartDashboard.putData(
+        "Algae Launcher",
+        Commands.sequence(
+            arm.setArmPosition(45, 45, AlgaeVisualizer.calculateLauncherAngle()),
+            claw.launchCommand(Constants.Gravity.SARATOGA)));
+    SmartDashboard.putData(
+        "Algae Intake", Commands.sequence(arm.setArmPosition(45, 45, 45), claw.intakeCommand()));
     SmartDashboard.putData("Reset Algae", Commands.runOnce(() -> AlgaeVisualizer.resetAlgae()));
     SmartDashboard.putData("Clear Algae", Commands.runOnce(() -> AlgaeVisualizer.clearAlgae()));
     SmartDashboard.putData("Add Algae", Commands.runOnce(() -> AlgaeVisualizer.addAlgae()));
