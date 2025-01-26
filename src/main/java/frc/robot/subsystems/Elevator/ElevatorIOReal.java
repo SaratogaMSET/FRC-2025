@@ -79,13 +79,9 @@ public class ElevatorIOReal implements ElevatorIO {
   }
 
   @Override
-  public void leftSetVoltage(double voltage) {
-    leftMotor.setControl(leftVoltageOut.withOutput(voltage));
-  }
-
-  @Override
-  public void rightSetVoltage(double voltage) {
-    rightMotor.setControl(rightVoltageOut.withOutput(voltage));
+  public void setVoltage(double voltage1, double voltage2) {
+    leftMotor.setControl(leftVoltageOut.withOutput(voltage1));
+    rightMotor.setControl(rightVoltageOut.withOutput(voltage2));
   }
 
   @Override

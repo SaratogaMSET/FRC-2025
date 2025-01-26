@@ -21,11 +21,7 @@ public interface ElevatorIO {
 
   public default void setDesiredHeight(double desiredHeight) {}
 
-  public default void leftSetVoltage(double voltage) {}
-
-  public default void rightSetVoltage(double voltage) {}
-
-  public default void setVoltage(double voltage) {}
+  public default void setVoltage(double voltageLeft, double voltageRight) {}
 
   public default void resetLeftEncoder() {}
 

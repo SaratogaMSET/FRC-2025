@@ -120,15 +120,13 @@ public class ElevatorSubsystem extends SubsystemBase {
     if (Robot.isReal()) {
       if ((getAverageExtension() >= ElevatorConstants.SOFT_LIMIT_HEIGHT && voltage1 > 0)
           || (getAverageExtension() <= 0.0 && voltage1 < 0)) {
-        io.leftSetVoltage(0.0);
-        io.rightSetVoltage(0.0);
+        io.setVoltage(0.0, 0.0);
+        io.setVoltage(0.0, 0.0);
       } else {
-        io.leftSetVoltage(voltage1);
-        io.rightSetVoltage(voltage2);
+        io.setVoltage(voltage1, voltage2);
       }
     } else {
-      io.setVoltage(voltage1);
-      io.setVoltage(voltage2);
+      io.setVoltage(voltage1, voltage2);
     }
   }
 
