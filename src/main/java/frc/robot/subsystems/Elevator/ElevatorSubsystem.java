@@ -29,6 +29,12 @@ public class ElevatorSubsystem extends SubsystemBase {
       new LoggedTunableNumber("Elevator/ElevatorKG", ElevatorConstants.Sim.kG);
   private static final LoggedTunableNumber ELEVATOR_KV_SIM =
       new LoggedTunableNumber("Elevator/ElevatorKV", ElevatorConstants.Sim.kV);
+  private static final LoggedTunableNumber ELEVATOR_KA_SIM =
+      new LoggedTunableNumber("Elevator/ElevatorKA", ElevatorConstants.Sim.kA);
+  private static final LoggedTunableNumber ELEVATOR_KS_SIM =
+      new LoggedTunableNumber("Elevator/ElevatorKS", ElevatorConstants.Sim.kS);
+  private static final LoggedTunableNumber ELEVATOR_MAXV_SIM =
+      new LoggedTunableNumber("Elevator/ElevatorMAXV", ElevatorConstants.maxV);
 
   // private ElevatorVisualizer visualizer= new
   // ElevatorVisualizer("ElevatorVisualizer", null);
@@ -47,43 +53,43 @@ public class ElevatorSubsystem extends SubsystemBase {
     if (Robot.isReal()) {
       feedforward =
           new ElevatorFeedforward(
-              ElevatorConstants.kS,
-              ElevatorConstants.kG,
-              ElevatorConstants.kV,
-              ElevatorConstants.kA);
+              ELEVATOR_KS_SIM.get(),
+              ELEVATOR_KG_SIM.get(),
+              ELEVATOR_KV_SIM.get(),
+              ELEVATOR_KA_SIM.get());
       profile =
           new ExponentialProfile(
               ExponentialProfile.Constraints.fromCharacteristics(
-                  ElevatorConstants.maxV, ElevatorConstants.kV, ElevatorConstants.kA));
+                  ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
 
-      pid = new PIDController(ElevatorConstants.kP, 0.0, ElevatorConstants.kD);
+      pid = new PIDController(ELEVATOR_KP_SIM.get(), 0.0, ELEVATOR_KD_SIM.get());
       resetEncoders();
 
     } else if (Robot.isSimulation()) {
       feedforward =
           new ElevatorFeedforward(
-              ElevatorConstants.Sim.kS,
-              ElevatorConstants.Sim.kG,
-              ElevatorConstants.Sim.kV,
-              ElevatorConstants.Sim.kA);
+              ELEVATOR_KS_SIM.get(),
+              ELEVATOR_KG_SIM.get(),
+              ELEVATOR_KV_SIM.get(),
+              ELEVATOR_KA_SIM.get());
       profile =
           new ExponentialProfile(
               ExponentialProfile.Constraints.fromCharacteristics(
-                  ElevatorConstants.maxV, ElevatorConstants.Sim.kV, ElevatorConstants.Sim.kA));
-      pid = new PIDController(ElevatorConstants.Sim.kP, 0.0, ElevatorConstants.Sim.kD);
+                  ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
+      pid = new PIDController(ELEVATOR_KP_SIM.get(), 0.0, ELEVATOR_KD_SIM.get());
       resetEncoders();
     } else {
       feedforward =
           new ElevatorFeedforward(
-              ElevatorConstants.kS,
-              ElevatorConstants.kG,
-              ElevatorConstants.kV,
-              ElevatorConstants.kA);
+              ELEVATOR_KS_SIM.get(),
+              ELEVATOR_KG_SIM.get(),
+              ELEVATOR_KV_SIM.get(),
+              ELEVATOR_KA_SIM.get());
       profile =
           new ExponentialProfile(
               ExponentialProfile.Constraints.fromCharacteristics(
-                  ElevatorConstants.maxV, ElevatorConstants.kV, ElevatorConstants.kA));
-      pid = new PIDController(ElevatorConstants.kP, 0.0, ElevatorConstants.kD);
+                  ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
+      pid = new PIDController(ELEVATOR_KP_SIM.get(), 0.0, ELEVATOR_KD_SIM.get());
       resetEncoders();
     }
 
@@ -167,7 +173,7 @@ public class ElevatorSubsystem extends SubsystemBase {
   public Command defaultCommand() {
     return this.run(
         () -> {
-          this.setVoltage(ElevatorConstants.Sim.kG, ElevatorConstants.Sim.kG);
+          this.setVoltage(ELEVATOR_KG_SIM.get(), ELEVATOR_KG_SIM.get());
         });
   }
 
@@ -210,13 +216,33 @@ public class ElevatorSubsystem extends SubsystemBase {
     return sysIdQuasistatic(SysIdRoutine.Direction.kForward);
   }
 
+  private void updateControllers() {
+    LoggedTunableNumber.ifChanged(
+        hashCode(),
+        () -> pid.setPID(ELEVATOR_KP_SIM.get(), 0, ELEVATOR_KD_SIM.get()),
+        ELEVATOR_KP_SIM,
+        ELEVATOR_KD_SIM);
+    LoggedTunableNumber.ifChanged(
+        hashCode(),
+        () ->
+            feedforward =
+                new ElevatorFeedforward(
+                    ELEVATOR_KS_SIM.get(),
+                    ELEVATOR_KG_SIM.get(),
+                    ELEVATOR_KV_SIM.get(),
+                    ELEVATOR_KA_SIM.get()),
+        ELEVATOR_KS_SIM,
+        ELEVATOR_KG_SIM,
+        ELEVATOR_KV_SIM,
+        ELEVATOR_KA_SIM);
+  }
+
   @Override
   public void periodic() {
 
     io.updateInputs(inputs);
-
     Logger.processInputs(getName(), inputs);
-
+    updateControllers();
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/Elevator", this.getCurrentCommand().getName());
   }
