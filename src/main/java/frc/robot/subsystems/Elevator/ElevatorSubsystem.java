@@ -112,10 +112,6 @@ public class ElevatorSubsystem extends SubsystemBase {
     return (inputs.elevatorVelocityMetersPerSec[0] + inputs.elevatorVelocityMetersPerSec[1]) / 2;
   }
 
-  public double getSecondStageLength() {
-    return inputs.secondStagePositionMeters;
-  }
-
   public void setVoltage(double voltage1, double voltage2) {
     if (Robot.isReal()) {
       if ((getAverageExtension() >= ElevatorConstants.SOFT_LIMIT_HEIGHT && voltage1 > 0)
