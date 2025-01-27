@@ -15,11 +15,14 @@ public class HangVisualizer {
   private final LoggedMechanism2d mechanism; // whole hanf mechanism
   private final LoggedMechanismRoot2d mechanismRoot; // the base of mechanism
   private final LoggedMechanismLigament2d hangLigament; // hang joint
+  private final LoggedMechanism2d panel;
 
   DoubleSupplier hangAngle;
 
   public HangVisualizer(DoubleSupplier hangAngle) {
     this.hangAngle = hangAngle;
+    this.panel = new LoggedMechanism2d(Units.inchesToMeters(100), Units.inchesToMeters(100));
+
     mechanism =
         new LoggedMechanism2d(
             4,
@@ -40,7 +43,11 @@ public class HangVisualizer {
   public void updateSim() {
     double hangAngle = this.hangAngle.getAsDouble();
 
+<<<<<<< Updated upstream
     hangLigament.setAngle(Units.degreesToRadians(hangAngle)); // sets angle of pivot to pivot angle
+=======
+    hangLigament.setAngle(Units.radiansToDegrees(hangAngle)); // sets angle of pivot to pivot angle
+>>>>>>> Stashed changes
 
     var hangPose = // pose 3d with 0,0 is x,y coordinate
         new Pose3d(

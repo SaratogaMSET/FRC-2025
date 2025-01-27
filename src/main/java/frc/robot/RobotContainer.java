@@ -150,7 +150,7 @@ public class RobotContainer {
                 .ignoringDisable(true));
 
     // test command for hang
-    controller.y().onTrue(hangSubsystem.moveToAngle(10));
+    controller.y().onTrue(hangSubsystem.moveToAngle(3));
   }
 
   public SendableChooser<Command> buildAutoChooser() {
