@@ -47,10 +47,12 @@ public class RobotContainer {
   private final Drive drive;
 
   // Controller
-  private final CommandXboxController controller = new CommandXboxController(0);
+  public final CommandXboxController controller = new CommandXboxController(0);
+  public final CommandXboxController gunner = new CommandXboxController(1);
 
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
+  public final SuperStructure superstructure;
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -93,7 +95,8 @@ public class RobotContainer {
     }
 
     // Set up auto routines
-    AutoPathHelper.createFactory(drive);
+    superstructure = new SuperStructure(this);
+    AutoPathHelper.createFactory(drive, superstructure);
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", buildAutoChooser());
 
     SmartDashboard.putData(DriveCommands.joystickDrive(drive, () -> 0.2, () -> 0, () -> 0));
