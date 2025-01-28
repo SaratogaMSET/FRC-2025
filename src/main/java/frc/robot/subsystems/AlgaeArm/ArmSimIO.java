@@ -12,25 +12,30 @@ public class ArmSimIO implements ArmIO {
       new SingleJointedArmSim(
           DCMotor.getFalcon500(1),
           Arm.GEAR_RATIO,
-          SingleJointedArmSim.estimateMOI(Arm.LEGNTH, Units.lbsToKilograms(Arm.MASS)),
-          Arm.LEGNTH,
-          Arm.MIN_ANGLE_RADIANS,
-          Arm.MAX_ANGLE_RADIANS,
+          SingleJointedArmSim.estimateMOI(
+              Units.inchesToMeters(Arm.LEGNTH), Units.lbsToKilograms(Arm.MASS)),
+          Units.inchesToMeters(Arm.LEGNTH),
+          Units.degreesToRadians(Arm.MIN_ANGLE_DEGREES),
+          Units.degreesToRadians(Arm.MAX_ANGLE_DEGREES),
           true,
-          Arm.STARTING_ANGLE_RADIANS);
+          Units.degreesToRadians(Arm.STARTING_ANGLE_DEGREES));
 
   @Override
   public void updateArmInputs(ArmIOInputs inputs) {
     sim.update(0.02);
-    inputs.currentAngleRadians = sim.getAngleRads();
-    inputs.currentVelocityRadiansPerSecond = sim.getVelocityRadPerSec();
+    inputs.currentAngleDegrees = Units.radiansToDegrees(sim.getAngleRads());
+    inputs.currentVelocityDegreesPerSecond =
+        Units.rotationsToDegrees(
+            Units.radiansPerSecondToRotationsPerMinute(sim.getVelocityRadPerSec()));
     inputs.voltage = sim.getCurrentDrawAmps();
   }
 
   @Override
   public ArmState.InputState getArmState() {
     sim.update(0.02);
-    return new ArmState.InputState(sim.getAngleRads(), sim.getVelocityRadPerSec());
+    return new ArmState.InputState(
+        Units.radiansToDegrees(sim.getAngleRads()),
+        Units.radiansToDegrees(sim.getVelocityRadPerSec()));
   }
 
   @Override

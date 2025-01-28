@@ -108,9 +108,9 @@ public class RobotContainer {
 
     sim = new ArmVizualizer(arm);
 
-    SmartDashboard.putData("Arm 90 Degrees", arm.setArmPosition(Math.PI / 2)); // TODO: add WithName
-    SmartDashboard.putData("Arm 180 Degrees", arm.setArmPosition(Math.PI));
-    SmartDashboard.putData("Arm 135 Degrees", arm.setArmPosition(3 * Math.PI / 4));
+    SmartDashboard.putData("Arm 90", arm.setArmPosition(90)); // TODO: add WithName
+    SmartDashboard.putData("Arm 180", arm.setArmPosition(180));
+    SmartDashboard.putData("Arm 135", arm.setArmPosition(135));
     SmartDashboard.putData("Algae Linear Launcher", claw.linearLaunchCommand());
     SmartDashboard.putData(
         "Algae Launcher",
@@ -118,9 +118,7 @@ public class RobotContainer {
             arm.setArmPosition(AlgaeVisualizer.calculateLauncherAngle()),
             claw.launchCommand(Constants.Gravity.SARATOGA)));
     SmartDashboard.putData(
-        "Algae Intake",
-        Commands.sequence(
-            arm.setArmPosition(Constants.Arm.INTAKE_ANGLE_RAD), claw.intakeCommand()));
+        "Algae Intake", Commands.sequence(arm.setArmPosition(45), claw.intakeCommand()));
     SmartDashboard.putData("Reset Algae", Commands.runOnce(() -> AlgaeVisualizer.resetAlgae()));
     SmartDashboard.putData("Clear Algae", Commands.runOnce(() -> AlgaeVisualizer.clearAlgae()));
     SmartDashboard.putData("Add Algae", Commands.runOnce(() -> AlgaeVisualizer.addAlgae()));
@@ -182,9 +180,9 @@ public class RobotContainer {
                 .ignoringDisable(true));
 
     if (Constants.currentMode.equals(Constants.simMode)) {
-      controller.y().onTrue(Commands.runOnce(() -> arm.setArmPosition(Math.PI / 2)));
-      controller.x().onTrue(Commands.runOnce(() -> arm.setArmPosition(Math.PI)));
-      controller.a().onTrue(Commands.runOnce(() -> arm.setArmPosition(3 * Math.PI / 4)));
+      controller.y().onTrue(Commands.runOnce(() -> arm.setArmPosition(90)));
+      controller.x().onTrue(Commands.runOnce(() -> arm.setArmPosition(180)));
+      controller.a().onTrue(Commands.runOnce(() -> arm.setArmPosition(135)));
     }
   }
 
