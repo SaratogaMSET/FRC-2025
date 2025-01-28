@@ -1,16 +1,16 @@
 package frc.robot;
 
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
+// import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Twist2d;
 
 public class RobotState {
 
   /* Pose Estimation */
-  private Pose2d odometryPose = new Pose2d();
+  // private Pose2d odometryPose = new Pose2d();
   private Pose2d estimatedPose = new Pose2d();
-  private Rotation2d lastGyroAngle = new Rotation2d();
+  // private Rotation2d lastGyroAngle = new Rotation2d();
   private Twist2d robotVelocity = new Twist2d();
 
   private static RobotState instance;

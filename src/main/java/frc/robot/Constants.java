@@ -138,47 +138,7 @@ public final class Constants {
 
     public static final double DEFAULT_GOAL_STATE_DEGREES = 45;
 
-    // public static class LowerArm {
-    //   public static final double LEGNTH = 25;
-    //   public static final double MASS = 20;
-    //   public static final double MIN_ANGLE_DEGREES = -360;
-    //   public static final double MAX_ANGLE_DEGREES = 360;
-    //   public static final double STARTING_ANGLE_DEGREES = 45;
-
-    //   public static final int MOTOR_PORT = 0;
-    //   public static final int ENCODER_PORT = 0;
-
-    //   public static final double DEFAULT_GOAL_STATE_DEGREES = 45;
-
-    //   public static final double ROOT_X_INCHES = 7.35;
-    //   public static final double ROOT_Y_INCHES = 10;
-    // }
-
-    // public static class UpperArm {
-    //   public static final double LEGNTH = 20;
-    //   public static final double MASS = 20;
-    //   public static final double MIN_ANGLE_DEGREES = -360;
-    //   public static final double MAX_ANGLE_DEGREES = 360;
-    //   public static final double STARTING_ANGLE_DEGREES = 45;
-
-    //   public static final int MOTOR_PORT = 0;
-    //   public static final int ENCODER_PORT = 0;
-
-    //   public static final double DEFAULT_GOAL_STATE_DEGREES = 45;
-    // }
-
-    // public static class Hand {
-    //   public static final double LENGTH = 5;
-    //   public static final double MASS = 20;
-    //   public static final double MIN_ANGLE_DEGREES = -360;
-    //   public static final double MAX_ANGLE_DEGREES = 360;
-    //   public static final double STARTING_ANGLE_DEGREES = 45;
-
-    //   public static final int MOTOR_PORT = 0;
-    //   public static final int ENCODER_PORT = 0;
-
-    //   public static final double DEFAULT_GOAL_STATE_DEGREE = 45;
-    // }
+    public static final double INTAKE_ANGLE_DEGREES = 30;
   }
 
   public static class DriveConstants {

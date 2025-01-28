@@ -13,22 +13,7 @@ public class ArmRealIO implements ArmIO {
   TalonFX armMotor = new TalonFX(Arm.MOTOR_PORT, Constants.CANBus);
   CANcoder armEncoder = new CANcoder(Arm.ENCODER_PORT, Constants.CANBus);
 
-  // TalonFX upperMotor = new TalonFX(UpperArm.MOTOR_PORT, Constants.CANBus);
-  // CANcoder upperEncoder = new CANcoder(UpperArm.ENCODER_PORT, Constants.CANBus);
-
-  // TalonFX handMotor = new TalonFX(Hand.MOTOR_PORT, Constants.CANBus);
-  // CANcoder handEncoder = new CANcoder(Hand.ENCODER_PORT, Constants.CANBus);
-
   DoubleSolenoid clampPiston = new DoubleSolenoid(null, 0, 0);
-
-  // @Override
-  // public void updateLowerArmInputs(LowerArmIOInputs inputs) {}
-
-  // @Override
-  // public void updateUpperArmInputs(UpperArmIOInputs inputs) {}
-
-  // @Override
-  // public void updateHandInputs(HandIOInputs inputs) {}
 
   @Override
   public void updateArmInputs(ArmIOInputs inputs) {}
@@ -38,24 +23,6 @@ public class ArmRealIO implements ArmIO {
     // get encoder value and reutrn it
     return null;
   }
-
-  // @Override
-  // public upperInputState getUpperState() {
-  //   // get encoder value and reutrn it
-  //   return null;
-  // }
-
-  // @Override
-  // public lowerInputState getLowerState() {
-  //   // get encoder value and reutrn it
-  //   return null;
-  // }
-
-  // @Override
-  // public handInputState getHandState() {
-  //   // get encoder value and reutrn it
-  //   return null;
-  // }
 
   @Override
   public void setState(OutputState output) {

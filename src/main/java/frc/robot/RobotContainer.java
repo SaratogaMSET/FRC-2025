@@ -24,6 +24,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.Constants.Arm;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
@@ -118,7 +119,8 @@ public class RobotContainer {
             arm.setArmPosition(AlgaeVisualizer.calculateLauncherAngle()),
             claw.launchCommand(Constants.Gravity.SARATOGA)));
     SmartDashboard.putData(
-        "Algae Intake", Commands.sequence(arm.setArmPosition(45), claw.intakeCommand()));
+        "Algae Intake",
+        Commands.sequence(arm.setArmPosition(Arm.INTAKE_ANGLE_DEGREES), claw.intakeCommand()));
     SmartDashboard.putData("Reset Algae", Commands.runOnce(() -> AlgaeVisualizer.resetAlgae()));
     SmartDashboard.putData("Clear Algae", Commands.runOnce(() -> AlgaeVisualizer.clearAlgae()));
     SmartDashboard.putData("Add Algae", Commands.runOnce(() -> AlgaeVisualizer.addAlgae()));
