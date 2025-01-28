@@ -30,7 +30,7 @@ public class ArmVizualizer {
             new LoggedMechanismLigament2d(
                 "arm",
                 Units.inchesToMeters(Arm.LEGNTH),
-                Arm.STARTING_ANGLE_DEGREES,
+                Arm.STARTING_ANGLE_RADIANS,
                 6,
                 new Color8Bit(Color.kYellow)));
   }
@@ -39,8 +39,8 @@ public class ArmVizualizer {
     ArmState.InputState armCurrentState = armSubsystem.getArmState();
 
     if (armCurrentState != null) {
-      this.arm.setAngle(armCurrentState.currentAngleDegrees());
-      Logger.recordOutput("armAngle", armCurrentState.currentAngleDegrees());
+      this.arm.setAngle(armCurrentState.currentAngleRadians());
+      Logger.recordOutput("armAngle", armCurrentState.currentAngleRadians());
     }
 
     Logger.recordOutput("Arm Simulation", panel);

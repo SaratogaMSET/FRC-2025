@@ -24,15 +24,4 @@ public class ClawRealIO implements ClawIO {
   public void updateInputs(ClawIOInputs inputs) {
     inputs.clawIR = !clawGate.get();
   }
-
-  // @Override
-  // public InputState getState() {
-  //   // get encoder value and reutrn it
-  //   return null;
-  // }
-
-  // @Override
-  // public void setState(OutputState output) {
-  //   // motor.setVoltage(output.voltage());
-  // }
 }
