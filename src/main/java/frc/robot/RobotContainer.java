@@ -27,11 +27,9 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
+import frc.robot.subsystems.AlgaeArm.ArmSimIO;
 import frc.robot.subsystems.AlgaeArm.ArmSubsystem;
 import frc.robot.subsystems.AlgaeArm.ArmVizualizer;
-import frc.robot.subsystems.AlgaeArm.HandIOSim;
-import frc.robot.subsystems.AlgaeArm.LowerArmIOSim;
-import frc.robot.subsystems.AlgaeArm.UpperArmIOSim;
 import frc.robot.subsystems.AlgaeClaw.AlgaeVisualizer;
 import frc.robot.subsystems.AlgaeClaw.ClawIOSim;
 import frc.robot.subsystems.AlgaeClaw.ClawSubsystem;
@@ -80,7 +78,7 @@ public class RobotContainer {
         break;
 
       case SIM:
-        arm = new ArmSubsystem(new LowerArmIOSim(), new UpperArmIOSim(), new HandIOSim());
+        arm = new ArmSubsystem(new ArmSimIO());
         claw = new ClawSubsystem(new ClawIOSim());
         drive =
             new Drive(
@@ -110,16 +108,17 @@ public class RobotContainer {
 
     sim = new ArmVizualizer(arm);
 
-    SmartDashboard.putData("Arm 0-90-45", arm.setArmPosition(0, 90, 45)); // TODO: add WithName
-    SmartDashboard.putData("Arm 90-180-10", arm.setArmPosition(90, 180, 10));
-    SmartDashboard.putData("Arm 135-45-45", arm.setArmPosition(135, 45, 45));
+    SmartDashboard.putData("Arm 90", arm.setArmPosition(90)); // TODO: add WithName
+    SmartDashboard.putData("Arm 180", arm.setArmPosition(180));
+    SmartDashboard.putData("Arm 135", arm.setArmPosition(135));
+    SmartDashboard.putData("Algae Linear Launcher", claw.linearLaunchCommand());
     SmartDashboard.putData(
         "Algae Launcher",
         Commands.sequence(
-            arm.setArmPosition(45, 45, AlgaeVisualizer.calculateLauncherAngle()),
+            arm.setArmPosition(AlgaeVisualizer.calculateLauncherAngle()),
             claw.launchCommand(Constants.Gravity.SARATOGA)));
     SmartDashboard.putData(
-        "Algae Intake", Commands.sequence(arm.setArmPosition(45, 45, 45), claw.intakeCommand()));
+        "Algae Intake", Commands.sequence(arm.setArmPosition(45), claw.intakeCommand()));
     SmartDashboard.putData("Reset Algae", Commands.runOnce(() -> AlgaeVisualizer.resetAlgae()));
     SmartDashboard.putData("Clear Algae", Commands.runOnce(() -> AlgaeVisualizer.clearAlgae()));
     SmartDashboard.putData("Add Algae", Commands.runOnce(() -> AlgaeVisualizer.addAlgae()));
@@ -181,9 +180,9 @@ public class RobotContainer {
                 .ignoringDisable(true));
 
     if (Constants.currentMode.equals(Constants.simMode)) {
-      controller.y().onTrue(Commands.runOnce(() -> arm.setArmPosition(0, 90, 45)));
-      controller.x().onTrue(Commands.runOnce(() -> arm.setArmPosition(90, 180, 10)));
-      controller.a().onTrue(Commands.runOnce(() -> arm.setArmPosition(135, 45, 45)));
+      controller.y().onTrue(Commands.runOnce(() -> arm.setArmPosition(90)));
+      controller.x().onTrue(Commands.runOnce(() -> arm.setArmPosition(180)));
+      controller.a().onTrue(Commands.runOnce(() -> arm.setArmPosition(135)));
     }
   }
 

@@ -15,7 +15,11 @@ public class FieldConstants {
             Units.inchesToMeters(321.5),
             Units.inchesToMeters(224.4375),
             Units.inchesToMeters(88.01));
-    public static final Translation3d redBarge = new Translation3d(16.317, 5.55, 2.1);
+    public static final Translation3d redBarge =
+        new Translation3d(
+            Units.inchesToMeters(321.5),
+            Units.inchesToMeters(224.4375),
+            Units.inchesToMeters(88.01));
   }
 
   public static double aprilTagWidth = Units.inchesToMeters(6.50);

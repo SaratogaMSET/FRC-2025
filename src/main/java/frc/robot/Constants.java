@@ -65,17 +65,17 @@ public final class Constants {
     public static double INTAKE_TOLERANCE = 0.4;
 
     static Map.Entry<Double, Double> point1 =
-        new AbstractMap.SimpleEntry<Double, Double>(2.0, Units.degreesToRadians(85.0));
+        new AbstractMap.SimpleEntry<Double, Double>(7.0, Units.degreesToRadians(85.0));
     static Map.Entry<Double, Double> point2 =
-        new AbstractMap.SimpleEntry<Double, Double>(3.0, Units.degreesToRadians(80.0));
+        new AbstractMap.SimpleEntry<Double, Double>(6.0, Units.degreesToRadians(80.0));
     static Map.Entry<Double, Double> point3 =
-        new AbstractMap.SimpleEntry<Double, Double>(4.0, Units.degreesToRadians(75.0));
+        new AbstractMap.SimpleEntry<Double, Double>(5.0, Units.degreesToRadians(75.0));
     static Map.Entry<Double, Double> point4 =
-        new AbstractMap.SimpleEntry<Double, Double>(5.0, Units.degreesToRadians(70.0));
+        new AbstractMap.SimpleEntry<Double, Double>(3.0, Units.degreesToRadians(70.0));
     static Map.Entry<Double, Double> point5 =
-        new AbstractMap.SimpleEntry<Double, Double>(6.0, Units.degreesToRadians(65.0));
+        new AbstractMap.SimpleEntry<Double, Double>(2.0, Units.degreesToRadians(65.0));
     static Map.Entry<Double, Double> point6 =
-        new AbstractMap.SimpleEntry<Double, Double>(7.0, Units.degreesToRadians(60.0));
+        new AbstractMap.SimpleEntry<Double, Double>(1.0, Units.degreesToRadians(60.0));
     public static InterpolatingDoubleTreeMap mapRadians =
         InterpolatingDoubleTreeMap.ofEntries(point1, point2, point3, point4, point5, point6);
 
@@ -127,47 +127,58 @@ public final class Constants {
     public static final double ROOT_Y_INCHES = 10;
     public static final double GEAR_RATIO = 50;
 
-    public static class LowerArm {
-      public static final double LEGNTH = 25;
-      public static final double MASS = 20;
-      public static final double MIN_ANGLE_DEGREES = -360;
-      public static final double MAX_ANGLE_DEGREES = 360;
-      public static final double STARTING_ANGLE_DEGREES = 45;
+    public static final double LEGNTH = 25;
+    public static final double MASS = 20;
+    public static final double MIN_ANGLE_DEGREES = -360;
+    public static final double MAX_ANGLE_DEGREES = 360;
+    public static final double STARTING_ANGLE_DEGREES = 45;
 
-      public static final int MOTOR_PORT = 0;
-      public static final int ENCODER_PORT = 0;
+    public static final int MOTOR_PORT = 0;
+    public static final int ENCODER_PORT = 0;
 
-      public static final double DEFAULT_GOAL_STATE_DEGREES = 45;
+    public static final double DEFAULT_GOAL_STATE_DEGREES = 45;
 
-      public static final double ROOT_X_INCHES = 7.35;
-      public static final double ROOT_Y_INCHES = 10;
-    }
+    // public static class LowerArm {
+    //   public static final double LEGNTH = 25;
+    //   public static final double MASS = 20;
+    //   public static final double MIN_ANGLE_DEGREES = -360;
+    //   public static final double MAX_ANGLE_DEGREES = 360;
+    //   public static final double STARTING_ANGLE_DEGREES = 45;
 
-    public static class UpperArm {
-      public static final double LEGNTH = 20;
-      public static final double MASS = 20;
-      public static final double MIN_ANGLE_DEGREES = -360;
-      public static final double MAX_ANGLE_DEGREES = 360;
-      public static final double STARTING_ANGLE_DEGREES = 45;
+    //   public static final int MOTOR_PORT = 0;
+    //   public static final int ENCODER_PORT = 0;
 
-      public static final int MOTOR_PORT = 0;
-      public static final int ENCODER_PORT = 0;
+    //   public static final double DEFAULT_GOAL_STATE_DEGREES = 45;
 
-      public static final double DEFAULT_GOAL_STATE_DEGREES = 45;
-    }
+    //   public static final double ROOT_X_INCHES = 7.35;
+    //   public static final double ROOT_Y_INCHES = 10;
+    // }
 
-    public static class Hand {
-      public static final double LENGTH = 5;
-      public static final double MASS = 20;
-      public static final double MIN_ANGLE_DEGREES = -360;
-      public static final double MAX_ANGLE_DEGREES = 360;
-      public static final double STARTING_ANGLE_DEGREES = 45;
+    // public static class UpperArm {
+    //   public static final double LEGNTH = 20;
+    //   public static final double MASS = 20;
+    //   public static final double MIN_ANGLE_DEGREES = -360;
+    //   public static final double MAX_ANGLE_DEGREES = 360;
+    //   public static final double STARTING_ANGLE_DEGREES = 45;
 
-      public static final int MOTOR_PORT = 0;
-      public static final int ENCODER_PORT = 0;
+    //   public static final int MOTOR_PORT = 0;
+    //   public static final int ENCODER_PORT = 0;
 
-      public static final double DEFAULT_GOAL_STATE_DEGREE = 45;
-    }
+    //   public static final double DEFAULT_GOAL_STATE_DEGREES = 45;
+    // }
+
+    // public static class Hand {
+    //   public static final double LENGTH = 5;
+    //   public static final double MASS = 20;
+    //   public static final double MIN_ANGLE_DEGREES = -360;
+    //   public static final double MAX_ANGLE_DEGREES = 360;
+    //   public static final double STARTING_ANGLE_DEGREES = 45;
+
+    //   public static final int MOTOR_PORT = 0;
+    //   public static final int ENCODER_PORT = 0;
+
+    //   public static final double DEFAULT_GOAL_STATE_DEGREE = 45;
+    // }
   }
 
   public static class DriveConstants {

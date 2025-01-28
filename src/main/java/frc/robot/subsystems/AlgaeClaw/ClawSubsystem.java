@@ -32,50 +32,46 @@ public class ClawSubsystem extends SubsystemBase {
     Logger.processInputs("AlgaeClaw", inputs);
   }
 
-  /** Returns a command that intakes a note. */
+  public Command runIntakeCommand() {
+    return Commands.sequence(
+            runOnce(
+                () -> {
+                  io.setRightVoltage(intakeSpeedRight);
+                }),
+            runOnce(
+                () -> {
+                  io.setLeftVoltage(intakeSpeedLeft);
+                }),
+            AlgaeVisualizer.takeAlgae(),
+            runOnce(
+                () -> {
+                  io.shootClampPiston();
+                })
+            // Commands.idle()
+            )
+        .finallyDo(
+            () -> {
+              io.setRightVoltage(0.0);
+              io.setLeftVoltage(0.0);
+            });
+  }
+
+  public Command stopIntakeCommand() {
+    return Commands.sequence(
+        runOnce(
+            () -> {
+              io.setRightVoltage(0);
+            }),
+        runOnce(
+            () -> {
+              io.setLeftVoltage(0);
+            }));
+  }
+
+  /** Returns a command that intakes a algae. */
   public Command intakeCommand() {
-    if (!AlgaeVisualizer.hasAlgae()) {
-      return Commands.sequence(
-              runOnce(
-                  () -> {
-                    io.setRightVoltage(intakeSpeedRight);
-                  }),
-              runOnce(
-                  () -> {
-                    io.setLeftVoltage(intakeSpeedLeft);
-                  }),
-              AlgaeVisualizer.takeAlgae(),
-              runOnce(
-                  () -> {
-                    io.shootClampPiston();
-                  })
-              // Commands.idle()
-              )
-          .finallyDo(
-              () -> {
-                io.setRightVoltage(0.0);
-                io.setLeftVoltage(0.0);
-              });
-    } else {
-      return Commands.sequence(
-          runOnce(
-              () -> {
-                io.setRightVoltage(0);
-              }),
-          runOnce(
-              () -> {
-                io.setLeftVoltage(0);
-              }));
-    }
-    // return startEnd(
-    //     () -> {
-    //       io.setRightVoltage(intakeSpeedRight);
-    //       io.setLeftVoltage(intakeSpeedLeft);
-    //     },
-    //     () -> {
-    //       io.setRightVoltage(0.0);
-    //       io.setLeftVoltage(0.0);
-    //     });
+    return new ConditionalCommand(
+        stopIntakeCommand(), runIntakeCommand(), () -> AlgaeVisualizer.hasAlgae());
   }
 
   public Command runLauncherCommand(double gravity) {
@@ -123,6 +119,16 @@ public class ClawSubsystem extends SubsystemBase {
   public Command launchCommand(double gravity) {
     return new ConditionalCommand(
         runLauncherCommand(gravity), stopLauncherCommand(), () -> AlgaeVisualizer.hasAlgae());
+  }
+
+  public Command runLinearLauncherCommand() {
+    return AlgaeVisualizer.linearShoot();
+  }
+
+  /** Returns a command that launches a note. */
+  public Command linearLaunchCommand() {
+    return new ConditionalCommand(
+        runLinearLauncherCommand(), stopLauncherCommand(), () -> AlgaeVisualizer.hasAlgae());
   }
 
   // private final ClawIO clawIO;

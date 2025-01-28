@@ -31,15 +31,15 @@ public class AlgaeVisualizer {
   private static Supplier<Pose2d> robotPoseSupplier = () -> new Pose2d();
 
   private static final List<Translation2d> algae = new ArrayList<>();
-  private static boolean hasAlgae = false;
+  private static boolean hasAlgae = true;
 
-  public static Transform3d alignRobot() {
-    return new Transform3d(
-        robotPoseSupplier.get().getX(),
-        robotPoseSupplier.get().getY(),
-        0.8,
-        new Rotation3d(0, 0, 2 * Math.PI - robotPoseSupplier.get().getRotation().getRadians()));
-  }
+  // public static Transform3d alignRobot() {
+  //   return new Transform3d(
+  //       robotPoseSupplier.get().getX(),
+  //       robotPoseSupplier.get().getY(),
+  //       0.8,
+  //       new Rotation3d(0, 0, 2 * Math.PI - robotPoseSupplier.get().getRotation().getRadians()));
+  // }
 
   public static double calculateLauncherAngle() {
     double robotDistance = robotPoseSupplier.get().getX();
@@ -49,27 +49,30 @@ public class AlgaeVisualizer {
     return Constants.Claw.mapRadians.get(robotDistance);
   }
 
-  public static double calculateAlgaeVelocityX() {
+  public static double calculateInitialAlgaeVelocityX() {
     return Math.cos(calculateLauncherAngle()) * shotSpeed;
   }
 
-  public static double calculateAlgaeVelocityY(double timePassed, double gravity) {
-    return Math.sin(calculateLauncherAngle()) * shotSpeed + gravity * timePassed;
+  public static double calculateInitialAlgaeVelocityZ() {
+    return Math.sin(calculateLauncherAngle()) * shotSpeed;
   }
 
-  public static double calculateAlgaeVelocity(double timePassed, double gravity) {
-    return Math.hypot(calculateAlgaeVelocityX(), calculateAlgaeVelocityY(timePassed, gravity));
+  public static double calculateInitialAlgaeVelocityY() {
+    return Math.sin(calculateLauncherAngle()) * shotSpeed;
   }
 
   public static double calculateAlgaePositionX(double timePassed, double gravity) {
-    return robotPoseSupplier.get().getX()
-        + calculateAlgaeVelocity(timePassed, gravity) * timePassed;
+    return robotPoseSupplier.get().getX() + calculateInitialAlgaeVelocityX() * timePassed;
   }
 
   public static double calculateAlgaePositionY(double timePassed, double gravity) {
-    return robotPoseSupplier.get().getY()
-        + calculateAlgaeVelocity(timePassed, gravity) * timePassed
-        + 0.5 * gravity * timePassed;
+    return robotPoseSupplier.get().getY() + calculateInitialAlgaeVelocityY() * timePassed;
+  }
+
+  public static double calculateAlgaePositionZ(double timePassed, double gravity) {
+    return 0 // TODO: Change to match elevator height
+        + calculateInitialAlgaeVelocityZ() * timePassed
+        + 0.5 * gravity * timePassed * timePassed;
   }
 
   public static void setRobotPoseSupplier(Supplier<Pose2d> supplier) {
@@ -150,17 +153,23 @@ public class AlgaeVisualizer {
     hasAlgae = false;
   }
 
-  public static Command shoot(double gravity) {
+  private static final Transform3d launcherTransform =
+      new Transform3d(0.35, 0, 0.8, new Rotation3d(0.0, Units.degreesToRadians(-55.0), 0.0));
+
+  public static Command linearShoot() {
     return new ScheduleCommand( // Branch off and exit immediately
         Commands.defer(
                 () -> {
                   final Pose3d startPose =
-                      new Pose3d(robotPoseSupplier.get()).transformBy(alignRobot());
+                      new Pose3d(robotPoseSupplier.get()).transformBy(launcherTransform);
                   final boolean isRed =
                       DriverStation.getAlliance().isPresent()
                           && DriverStation.getAlliance().get().equals(Alliance.Red);
                   final Pose3d endPose =
                       new Pose3d(isRed ? redBarge : blueBarge, startPose.getRotation());
+
+                  final double duration =
+                      startPose.getTranslation().getDistance(endPose.getTranslation()) / shotSpeed;
                   final Timer timer = new Timer();
                   timer.start();
                   return Commands.run(
@@ -168,19 +177,63 @@ public class AlgaeVisualizer {
                             Logger.recordOutput(
                                 "AlgaeVisualizer",
                                 new Pose3d[] {
-                                  startPose.transformBy(
-                                      new Transform3d(
-                                          calculateAlgaePositionX(timer.get(), gravity),
-                                          calculateAlgaePositionY(timer.get(), gravity),
-                                          0.0,
-                                          new Rotation3d()))
+                                  startPose.interpolate(endPose, timer.get() / duration)
                                 });
                           })
-                      .until(() -> startPose.equals(endPose))
+                      .until(() -> timer.hasElapsed(duration))
                       .finallyDo(
                           () -> {
                             Logger.recordOutput("AlgaeVisualizer", new Pose3d[] {});
                             ejectAlgae();
+                          });
+                },
+                Set.of())
+            .ignoringDisable(true));
+  }
+
+  // not ejecting algae or launching properly
+  public static Command shoot(double gravity) {
+    return new ScheduleCommand( // Branch off and exit immediately
+        Commands.defer(
+                () -> {
+                  final Pose3d startPose =
+                      new Pose3d(robotPoseSupplier.get()).transformBy(launcherTransform);
+                  // .transformBy(alignRobot());
+                  Logger.recordOutput("Start Pose", startPose);
+                  final boolean isRed =
+                      DriverStation.getAlliance().isPresent()
+                          && DriverStation.getAlliance().get().equals(Alliance.Red);
+                  final Pose3d endPose = new Pose3d(isRed ? redBarge : blueBarge, new Rotation3d());
+                  // endPose.transformBy(
+                  //     new Transform3d(
+                  //         0, endPose.getY() - robotPoseSupplier.get().getY(), 0, new
+                  // Rotation3d()));
+                  Logger.recordOutput("End Pose", endPose);
+                  final Timer timer = new Timer();
+                  timer.start();
+                  return Commands.run(
+                          () -> {
+                            Logger.recordOutput(
+                                "AlgaeVisualizer",
+                                new Pose3d[] {
+                                  (startPose.transformBy(
+                                      new Transform3d(
+                                          calculateAlgaePositionX(timer.get(), gravity),
+                                          robotPoseSupplier.get().getY(), // TODO: get real value
+                                          calculateAlgaePositionZ(timer.get(), gravity),
+                                          new Rotation3d())))
+                                });
+                          })
+                      .until(
+                          () ->
+                              startPose.equals(endPose)
+                                  || endPose.getZ() + calculateAlgaePositionZ(timer.get(), gravity)
+                                      < 0)
+                      .finallyDo(
+                          () -> {
+                            Logger.recordOutput("AlgaeVisualizer", new Pose3d[] {});
+                            ejectAlgae();
+                            timer.stop();
                           });
                 },
                 Set.of())

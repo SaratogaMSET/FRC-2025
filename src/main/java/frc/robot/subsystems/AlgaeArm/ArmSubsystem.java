@@ -10,137 +10,167 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Constants.Arm.Hand;
-import frc.robot.Constants.Arm.LowerArm;
-import frc.robot.Constants.Arm.UpperArm;
+import frc.robot.Constants.Arm;
 import java.util.Optional;
 import org.littletonrobotics.junction.Logger;
 
 public class ArmSubsystem extends SubsystemBase {
-  private final ArmIO lowerArmIO;
-  private final ArmIO upperArmIO;
-  private final ArmIO handArmIO;
+  // private final ArmIO lowerArmIO;
+  // private final ArmIO upperArmIO;
+  // private final ArmIO handArmIO;
+  private final ArmIO armIO;
 
-  private final UpperArmIOInputsAutoLogged upperInputs = new UpperArmIOInputsAutoLogged();
-  private final LowerArmIOInputsAutoLogged lowerInputs = new LowerArmIOInputsAutoLogged();
-  private final HandIOInputsAutoLogged handInputs = new HandIOInputsAutoLogged();
+  private final ArmIOInputsAutoLogged armInputs = new ArmIOInputsAutoLogged();
+  // private final UpperArmIOInputsAutoLogged upperInputs = new UpperArmIOInputsAutoLogged();
+  // private final LowerArmIOInputsAutoLogged lowerInputs = new LowerArmIOInputsAutoLogged();
+  // private final HandIOInputsAutoLogged handInputs = new HandIOInputsAutoLogged();
 
-  private final ProfiledPIDController lowerController;
-  private final ArmFeedforward lowerff;
-  private final ProfiledPIDController upperController;
-  private final ArmFeedforward upperff;
-  private final ProfiledPIDController handController;
-  private final ArmFeedforward handff;
+  private final ProfiledPIDController armController;
+  private final ArmFeedforward armff;
+  // private final ProfiledPIDController lowerController;
+  // private final ArmFeedforward lowerff;
+  // private final ProfiledPIDController upperController;
+  // private final ArmFeedforward upperff;
+  // private final ProfiledPIDController handController;
+  // private final ArmFeedforward handff;
 
-  private ArmState.InputState.lowerInputState lowerCurrentState;
-  private ArmState.InputState.upperInputState upperCurrentState;
-  private ArmState.InputState.handInputState handCurrentState;
+  private ArmState.InputState armCurrentState;
+  // private ArmState.InputState.lowerInputState lowerCurrentState;
+  // private ArmState.InputState.upperInputState upperCurrentState;
+  // private ArmState.InputState.handInputState handCurrentState;
 
-  private ArmState.GoalState goal =
-      new ArmState.GoalState(
-          LowerArm.DEFAULT_GOAL_STATE_DEGREES,
-          UpperArm.DEFAULT_GOAL_STATE_DEGREES,
-          Hand.DEFAULT_GOAL_STATE_DEGREE);
+  // private ArmState.GoalState goal =
+  //     new ArmState.GoalState(
+  //         LowerArm.DEFAULT_GOAL_STATE_DEGREES,
+  //         UpperArm.DEFAULT_GOAL_STATE_DEGREES,
+  //         Hand.DEFAULT_GOAL_STATE_DEGREE);
 
-  public ArmSubsystem(ArmIO lowerArmIO, ArmIO upperArmIO, ArmIO handArmIO) {
-    this.lowerArmIO = lowerArmIO;
-    this.upperArmIO = upperArmIO;
-    this.handArmIO = handArmIO;
+  private ArmState.GoalState goal = new ArmState.GoalState(Arm.DEFAULT_GOAL_STATE_DEGREES);
 
-    this.lowerController = new ProfiledPIDController(0.15, 0, 0, new Constraints(100, 100));
-    this.lowerff = new ArmFeedforward(0.0, 0, 0);
-    lowerController.enableContinuousInput(-180, 180);
+  public ArmSubsystem(ArmIO armIO) {
+    // ArmIO lowerArmIO, ArmIO upperArmIO, ArmIO handArmIO) {
+    this.armIO = armIO;
+    // this.lowerArmIO = lowerArmIO;
+    // this.upperArmIO = upperArmIO;
+    // this.handArmIO = handArmIO;
 
-    this.upperController = new ProfiledPIDController(0.15, 0, 0, new Constraints(100, 100));
-    this.upperff = new ArmFeedforward(0.0, 0, 0);
-    upperController.enableContinuousInput(-180, 180);
+    this.armController = new ProfiledPIDController(0.15, 0, 0, new Constraints(100, 100));
+    this.armff = new ArmFeedforward(0.0, 0, 0);
+    armController.enableContinuousInput(-180, 180);
 
-    this.handController = new ProfiledPIDController(0.15, 0, 0, new Constraints(100, 100));
-    this.handff = new ArmFeedforward(0.0, 0, 0);
-    handController.enableContinuousInput(-180, 180);
+    // this.lowerController = new ProfiledPIDController(0.15, 0, 0, new Constraints(100, 100));
+    // this.lowerff = new ArmFeedforward(0.0, 0, 0);
+    // lowerController.enableContinuousInput(-180, 180);
+
+    // this.upperController = new ProfiledPIDController(0.15, 0, 0, new Constraints(100, 100));
+    // this.upperff = new ArmFeedforward(0.0, 0, 0);
+    // upperController.enableContinuousInput(-180, 180);
+
+    // this.handController = new ProfiledPIDController(0.15, 0, 0, new Constraints(100, 100));
+    // this.handff = new ArmFeedforward(0.0, 0, 0);
+    // handController.enableContinuousInput(-180, 180);
   }
 
   @Override
   public void periodic() {
-    lowerArmIO.updateLowerArmInputs(lowerInputs);
-    upperArmIO.updateUpperArmInputs(upperInputs); // Update for not triple joint
-    handArmIO.updateHandInputs(handInputs);
+    armIO.updateArmInputs(armInputs);
+    // lowerArmIO.updateLowerArmInputs(lowerInputs);
+    // upperArmIO.updateUpperArmInputs(upperInputs); // Update for not triple joint
+    // handArmIO.updateHandInputs(handInputs);
 
     if (DriverStation.isEnabled()) {
-      lowerCurrentState = this.lowerArmIO.getLowerState();
-      upperCurrentState = this.upperArmIO.getUpperState();
-      handCurrentState = this.handArmIO.getHandState();
+      armCurrentState = this.armIO.getArmState();
+      // lowerCurrentState = this.lowerArmIO.getLowerState();
+      // upperCurrentState = this.upperArmIO.getUpperState();
+      // handCurrentState = this.handArmIO.getHandState();
 
-      double lowerEffort =
-          this.lowerController.calculate(
-              lowerCurrentState.lowerCurrentAngleDegrees(), goal.lowerPosition());
+      double armEffort =
+          this.armController.calculate(armCurrentState.currentAngleDegrees(), goal.position());
 
-      double lowerfeedforward =
-          this.lowerff.calculate(
-              Units.degreesToRadians(lowerCurrentState.lowerCurrentAngleDegrees()),
-              Units.degreesToRadians(lowerCurrentState.lowerCurrentVelocityDegreesPerSecond()));
+      double armfeedforward =
+          this.armff.calculate(
+              Units.degreesToRadians(armCurrentState.currentAngleDegrees()),
+              Units.degreesToRadians(armCurrentState.currentVelocityDegreesPerSecond()));
 
-      double upperEffort =
-          this.upperController.calculate(
-              upperCurrentState.upperCurrentAngleDegrees(), goal.upperPosition());
+      // double lowerEffort =
+      //     this.lowerController.calculate(
+      //         lowerCurrentState.lowerCurrentAngleDegrees(), goal.lowerPosition());
 
-      double upperfeedforward =
-          this.upperff.calculate(
-              Units.degreesToRadians(
-                  upperCurrentState.upperCurrentAngleDegrees()
-                      + lowerCurrentState.lowerCurrentAngleDegrees()),
-              Units.degreesToRadians(upperCurrentState.upperCurrentVelocityDegreesPerSecond()));
+      // double lowerfeedforward =
+      //     this.lowerff.calculate(
+      //         Units.degreesToRadians(lowerCurrentState.lowerCurrentAngleDegrees()),
+      //         Units.degreesToRadians(lowerCurrentState.lowerCurrentVelocityDegreesPerSecond()));
 
-      double handEffort =
-          this.handController.calculate(
-              handCurrentState.handCurrentAngleDegrees(), goal.handPosition());
+      // double upperEffort =
+      //     this.upperController.calculate(
+      //         upperCurrentState.upperCurrentAngleDegrees(), goal.upperPosition());
 
-      double handfeedforward =
-          this.handff.calculate(
-              Units.degreesToRadians(
-                  handCurrentState.handCurrentAngleDegrees()
-                      + upperCurrentState.upperCurrentAngleDegrees()
-                      + lowerCurrentState.lowerCurrentAngleDegrees()),
-              Units.degreesToRadians(handCurrentState.handCurrentVelocityDegreesPerSecond()));
+      // double upperfeedforward =
+      //     this.upperff.calculate(
+      //         Units.degreesToRadians(
+      //             upperCurrentState.upperCurrentAngleDegrees()
+      //                 + lowerCurrentState.lowerCurrentAngleDegrees()),
+      //         Units.degreesToRadians(upperCurrentState.upperCurrentVelocityDegreesPerSecond()));
 
-      Logger.recordOutput("UpperPID", upperEffort);
-      Logger.recordOutput("UpperFF", upperfeedforward);
-      Logger.recordOutput("LowerPID", lowerEffort);
-      Logger.recordOutput("LowerFF", lowerfeedforward);
-      Logger.recordOutput("HandPID", handEffort);
-      Logger.recordOutput("HandFF", handfeedforward);
+      // double handEffort =
+      //     this.handController.calculate(
+      //         handCurrentState.handCurrentAngleDegrees(), goal.handPosition());
+
+      // double handfeedforward =
+      //     this.handff.calculate(
+      //         Units.degreesToRadians(
+      //             handCurrentState.handCurrentAngleDegrees()
+      //                 + upperCurrentState.upperCurrentAngleDegrees()
+      //                 + lowerCurrentState.lowerCurrentAngleDegrees()),
+      //         Units.degreesToRadians(handCurrentState.handCurrentVelocityDegreesPerSecond()));
+
+      // Logger.recordOutput("UpperPID", upperEffort);
+      // Logger.recordOutput("UpperFF", upperfeedforward);
+      // Logger.recordOutput("LowerPID", lowerEffort);
+      // Logger.recordOutput("LowerFF", lowerfeedforward);
+      // Logger.recordOutput("HandPID", handEffort);
+      // Logger.recordOutput("HandFF", handfeedforward);
+      Logger.recordOutput("ArmPID", armEffort);
+      Logger.recordOutput("ArmFF", armfeedforward);
       Logger.recordOutput("Goal", goal);
 
-      lowerEffort += lowerfeedforward;
-      upperEffort += upperfeedforward;
-      handEffort += handfeedforward;
+      armEffort += armfeedforward;
+      // lowerEffort += lowerfeedforward;
+      // upperEffort += upperfeedforward;
+      // handEffort += handfeedforward;
 
-      this.lowerArmIO.setState(
-          new ArmState.OutputState(
-              Optional.of(lowerEffort), Optional.of(upperEffort), Optional.of(handEffort)));
-      this.upperArmIO.setState(
-          new ArmState.OutputState(
-              Optional.of(lowerEffort), Optional.of(upperEffort), Optional.of(handEffort)));
-      this.handArmIO.setState(
-          new ArmState.OutputState(
-              Optional.of(lowerEffort), Optional.of(upperEffort), Optional.of(handEffort)));
+      this.armIO.setState(new ArmState.OutputState(Optional.of(armEffort)));
+      // this.lowerArmIO.setState(
+      //     new ArmState.OutputState(
+      //         Optional.of(lowerEffort), Optional.of(upperEffort), Optional.of(handEffort)));
+      // this.upperArmIO.setState(
+      //     new ArmState.OutputState(
+      //         Optional.of(lowerEffort), Optional.of(upperEffort), Optional.of(handEffort)));
+      // this.handArmIO.setState(
+      //     new ArmState.OutputState(
+      //         Optional.of(lowerEffort), Optional.of(upperEffort), Optional.of(handEffort)));
     }
   }
 
-  public ArmState.InputState.lowerInputState getLowerState() {
-    return this.lowerCurrentState;
+  public ArmState.InputState getArmState() {
+    return this.armCurrentState;
   }
 
-  public ArmState.InputState.upperInputState getUpperState() {
-    return this.upperCurrentState;
-  }
+  // public ArmState.InputState.lowerInputState getLowerState() {
+  //   return this.lowerCurrentState;
+  // }
 
-  public ArmState.InputState.handInputState getHandState() {
-    return this.handCurrentState;
-  }
+  // public ArmState.InputState.upperInputState getUpperState() {
+  //   return this.upperCurrentState;
+  // }
 
-  public Command setArmPosition(double lowerDegrees, double upperDegrees, double handDegrees) {
-    return new InstantCommand(
-        () -> this.goal = new ArmState.GoalState(lowerDegrees, upperDegrees, handDegrees));
+  // public ArmState.InputState.handInputState getHandState() {
+  //   return this.handCurrentState;
+  // }
+
+  public Command setArmPosition(double armDegrees) {
+    // double lowerDegrees, double upperDegrees, double handDegrees) {
+    return new InstantCommand(() -> this.goal = new ArmState.GoalState(armDegrees));
+    // lowerDegrees, upperDegrees, handDegrees));
   }
 }
