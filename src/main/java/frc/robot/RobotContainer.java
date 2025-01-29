@@ -148,9 +148,9 @@ public class RobotContainer {
         .x()
         .whileTrue(
             groundIntake
-                .setGroundIntakeState(Units.degreesToRadians(-90))
+                .setGroundIntakeState(Units.degreesToRadians(90))
                 .withName("Up Ground Intake Command"));
-    controller.x().whileTrue(roller.setVoltage(10.0));
+    controller.x().whileTrue(roller.setVoltage(1));
   }
 
   public SendableChooser<Command> buildAutoChooser() {
