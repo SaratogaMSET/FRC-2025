@@ -161,7 +161,7 @@ public final class Constants {
     public class Sim {
       public static final double kP = 1.2;
       public static final double kD = 0.00;
-      public static final double kV = 0.18;
+      public static final double kV = 0.22;
       public static final double kG = 0.65;
     }
 
@@ -178,7 +178,7 @@ public final class Constants {
     public static final double LOWER_MOTOR_JKG_METERS_SQUARED =
         ((0.1 * 5 * Units.inchesToMeters(4) * Units.inchesToMeters(4)) / 2);
     public static final double UPPER_MOTOR_JKG_METERS_SQUARED =
-     ((0.1 * Units.inchesToMeters(2) * Units.inchesToMeters(2)) / 2);
+        ((0.1 * Units.inchesToMeters(2) * Units.inchesToMeters(2)) / 2);
 
     public static final double K_LOWER_MOTOR_GEARING = 1.0;
     public static final double K_UPPER_MOTOR_GEARING = 1.0;
