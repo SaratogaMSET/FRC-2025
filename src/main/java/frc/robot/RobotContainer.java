@@ -150,7 +150,7 @@ public class RobotContainer {
             groundIntake
                 .setGroundIntakeState(Units.degreesToRadians(-90))
                 .withName("Up Ground Intake Command"));
-    controller.leftBumper().whileTrue(roller.setVoltage(10.0));
+    controller.x().whileTrue(roller.setVoltage(10.0));
   }
 
   public SendableChooser<Command> buildAutoChooser() {
