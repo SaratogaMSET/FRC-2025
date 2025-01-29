@@ -32,6 +32,8 @@ public class GroundIntake extends SubsystemBase {
 
   double groundIntakeSetpointRads = 0;
 
+  private GroundIntakeVisualizer visualizer;
+
   public GroundIntake(GroundIntakeIO groundIntakeIO) {
     this.groundIntakeIO = groundIntakeIO;
     groundIntakePID =
@@ -44,11 +46,13 @@ public class GroundIntake extends SubsystemBase {
                 (Math.PI * 4)
                     / (GroundIntakeConstants.TIME_TO_GOAL * GroundIntakeConstants.TIME_TO_GOAL)));
     groundIntakeFF = new ArmFeedforward(0, GROUND_INTAKE_KG_SIM.get(), GROUND_INTAKE_KV_SIM.get());
+    visualizer = new GroundIntakeVisualizer(this);
   }
 
   @Override
   public void periodic() {
     groundIntakeIO.updateInputs(groundIntakeInputs);
+    visualizer.periodic();
     Logger.processInputs("Ground Intake", groundIntakeInputs);
     if (this.getCurrentCommand() != null)
       Logger.recordOutput(
@@ -73,6 +77,10 @@ public class GroundIntake extends SubsystemBase {
                 new ArmFeedforward(0, GROUND_INTAKE_KG_SIM.get(), GROUND_INTAKE_KV_SIM.get()),
         GROUND_INTAKE_KG_SIM,
         GROUND_INTAKE_KV_SIM);
+  }
+
+  public double getAngleRads() {
+    return groundIntakeInputs.groundIntakeRad;
   }
 
   public void clampedPID(double angleRads) {
