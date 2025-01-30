@@ -51,7 +51,6 @@ public class VisionIOReal implements VisionIO {
     else return;
 
     inputs.pipelineResult = result;
-    // inputs.latency = result.getLatencyMillis() / 1000;
     inputs.timestamp = result.getTimestampSeconds();
     inputs.averageAmbiguity =
         result.getTargets().stream().mapToDouble((target) -> target.getPoseAmbiguity()).sum()
