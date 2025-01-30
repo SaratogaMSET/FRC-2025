@@ -1,5 +1,9 @@
 package frc.robot.subsystems.Arm;
 
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
@@ -10,27 +14,58 @@ import org.littletonrobotics.junction.mechanism.LoggedMechanismLigament2d;
 import org.littletonrobotics.junction.mechanism.LoggedMechanismRoot2d;
 
 public class ArmVisualizer {
+
+  private final String logKey;
+
   private final LoggedMechanism2d panel;
   private final LoggedMechanismRoot2d root;
   private final LoggedMechanismLigament2d strafe;
   private final LoggedMechanismLigament2d arm;
 
-  private final Arm coralArm;
-
-  public ArmVisualizer(Arm coralArm) {
-    this.coralArm = coralArm;
-
-    this.panel = new LoggedMechanism2d(Units.inchesToMeters(100), Units.inchesToMeters(100));
-    this.root = panel.getRoot("root", 1, 1);
+  public ArmVisualizer(String logKey, Color8Bit colorOverride) {
+    this.logKey = logKey;
+    this.panel = new LoggedMechanism2d(4, 4);
+    this.root =
+        panel.getRoot(
+            "root",
+            Units.inchesToMeters(50),
+            Units.inchesToMeters(50)); // TODO: change to physical constants
     this.strafe =
         root.append(
-            new LoggedMechanismLigament2d("strafe", 0, 0, 10, new Color8Bit(Color.kSkyBlue)));
-    this.arm = strafe.append(new LoggedMechanismLigament2d("arm", CoralArmConstants.ARM_LENGTH, 0));
+            new LoggedMechanismLigament2d(
+                "strafe",
+                0,
+                0,
+                10,
+                colorOverride != null ? colorOverride : new Color8Bit(Color.kSkyBlue)));
+    this.arm =
+        strafe.append(
+            new LoggedMechanismLigament2d(
+                "arm",
+                CoralArmConstants.ARM_LENGTH,
+                0,
+                10,
+                colorOverride != null ? colorOverride : new Color8Bit(Color.kDarkBlue)));
   }
 
-  public void periodic() {
-    strafe.setLength(coralArm.getStrafePosMeters());
-    arm.setAngle(Units.radiansToDegrees(coralArm.getArmPosRads()));
-    Logger.recordOutput("Coral Arm Simulation", panel);
+  public void update(double strafePosMeters, double coralArmRadians) {
+    strafe.setLength(strafePosMeters); //
+    arm.setAngle(Units.radiansToDegrees(coralArmRadians)); // In degrees!
+    Logger.recordOutput("Mechanism2d/" + logKey, panel);
+
+    /* change to elevator height + constant */
+    Pose3d strafePose =
+        new Pose3d(
+            Units.inchesToMeters(10),
+            strafePosMeters,
+            Units.inchesToMeters(20),
+            new Rotation3d()); // TODO: change to physical constants
+    Pose3d armPose =
+        strafePose.transformBy(
+            new Transform3d(
+                new Translation3d(CoralArmConstants.ARM_LENGTH, 0, 0),
+                new Rotation3d(0, -coralArmRadians, 0)));
+
+    Logger.recordOutput("Mechanism3d/" + logKey, strafePose, armPose);
   }
 }

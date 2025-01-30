@@ -88,6 +88,7 @@ public final class Constants {
 
   public static
   class CoralArmConstants { // Mass = 7 pounds, 20 inches -> Units.inchesToMeters(), 1/3. I(MOI) =
+
     // (1/3) * Units.poundsTokg(7) * units.inchestometers(20) *
     public static final double K_MOTOR_GEARING = 60.0; // TODO: GET VALUE FROM HARDWARE
     public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
@@ -120,12 +121,13 @@ public final class Constants {
     }
   }
 
+  /* ZERO IS DEFINED AS ROBOT CENTER/IDLE POSITION. ZERO = WHEN ROBOT OFFSET X = ZERO */
   public static class CoralStrafeConstants {
     public static final double K_MOTOR_GEARING = 60.0; // TODO: GET VALUE FROM HARDWARE
     public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
     public static final double CARRIAGE_METERS_KG =
         Units.lbsToKilograms(8.5); // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
-    public static final double MIN_HEIGHT = 0; // TODO: Get actual min height
+    public static final double MIN_HEIGHT = -0.6; // TODO: Get actual min height
     public static final double MAX_HEIGHT = 0.6; // TODO: Get actual max height
     public static final double DRUM_RADIUS_METERS = 0.2827; // TODO: Update later
     // simulation

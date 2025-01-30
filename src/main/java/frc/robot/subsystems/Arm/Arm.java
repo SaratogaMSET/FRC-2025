@@ -8,6 +8,8 @@ import edu.wpi.first.math.controller.ArmFeedforward;
 import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import edu.wpi.first.wpilibj.util.Color;
+import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -21,6 +23,7 @@ public class Arm extends SubsystemBase {
   private final ArmIO armIO;
   private final ArmIOInputsAutoLogged armInputs = new ArmIOInputsAutoLogged();
   private ArmVisualizer visualizer;
+  private ArmVisualizer armSetpointVisualizer;
 
   private static final LoggedTunableNumber ARM_KP_SIM =
       new LoggedTunableNumber("Arm/armKP", CoralArmConstants.Sim.kP);
@@ -96,13 +99,14 @@ public class Arm extends SubsystemBase {
             new SysIdRoutine.Mechanism(
                 (voltage) -> armIO.setStrafeVoltage(voltage.in(Volts)), null, this));
 
-    visualizer = new ArmVisualizer(this);
+    visualizer = new ArmVisualizer("ArmReal", null);
+    armSetpointVisualizer = new ArmVisualizer("ArmSetpoint", new Color8Bit(Color.kBlueViolet));
   }
 
   @Override
   public void periodic() {
     armIO.updateInputs(armInputs);
-    visualizer.periodic();
+    visualizer.update(getStrafePosMeters(), getArmPosRads());
     updateControllers();
     Logger.processInputs("Coral Arm", armInputs);
 
@@ -132,7 +136,12 @@ public class Arm extends SubsystemBase {
         STRAFE_KD_SIM);
   }
 
-  // this should always be run instead of setArmPID
+  /**
+   * This should always be run instead of setArmPID
+   *
+   * @param armAngle Radians
+   * @param strafeDistance Meters
+   */
   public void clampedPID(double armAngle, double strafeDistance) {
     MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
     MathUtil.clamp(
@@ -152,6 +161,8 @@ public class Arm extends SubsystemBase {
   }
 
   private void armSetPID(double armAngle, double strafeDistance) {
+
+    armSetpointVisualizer.update(strafePID.getSetpoint().position, armPID.getSetpoint().position);
     armIO.setVoltage(
         armPID.calculate(armInputs.armRad, armAngle)
             + armFF.calculate(armPID.getSetpoint().position, armPID.getSetpoint().velocity),
@@ -222,6 +233,7 @@ public class Arm extends SubsystemBase {
     return this.run(() -> setClawState(false)).withName("Claw Close Command");
   }
 
+  /* Radians, Meters */
   public Command setArmState(double armAngle, double strafeDistance) {
     return this.run(() -> clampedPID(armAngle, strafeDistance));
   }

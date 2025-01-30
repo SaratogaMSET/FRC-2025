@@ -21,6 +21,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.Constants.CoralStrafeConstants;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
@@ -119,6 +120,14 @@ public class RobotContainer {
                 false)
             .withName("AutoAlign"));
 
+    SmartDashboard.putData(arm.setArmState(0, 0).withName("ArmZero"));
+    SmartDashboard.putData(
+        arm.setArmState(Units.degreesToRadians(60), Constants.CoralStrafeConstants.MAX_HEIGHT)
+            .withName("ScoreRight"));
+    SmartDashboard.putData(
+        arm.setArmState(Units.degreesToRadians(60), CoralStrafeConstants.MIN_HEIGHT)
+            .withName("ScoreLeft"));
+
     // Configure the button bindings
     configureButtonBindings();
   }
@@ -130,27 +139,27 @@ public class RobotContainer {
    * edu.wpi.first.wpilibj2.command.button.JoystickButton}.
    */
   private void configureButtonBindings() {
-    arm.setDefaultCommand(arm.defaultCommand());
-    groundIntake.setDefaultCommand(
-        groundIntake
-            .setGroundIntakeState(Units.degreesToRadians(-90))
-            .withName("Default Ground Intake Command"));
-    roller.setDefaultCommand(roller.defaultCommand());
-    controller.x().whileTrue(arm.armOneCommand());
-    controller.y().whileTrue(arm.threeDPrinterMaxCommand());
-    /*controller.a().whileTrue(arm.openClaw());
-    controller.b().whileTrue(arm.closeClaw());*/
-    SmartDashboard.putData("Ground Intake Down", this.groundIntake.setGroundIntakeState(0));
-    controller
-        .y()
-        .whileTrue(groundIntake.setGroundIntakeState(0).withName("Down Ground Intake Command"));
-    controller
-        .x()
-        .whileTrue(
-            groundIntake
-                .setGroundIntakeState(Units.degreesToRadians(90))
-                .withName("Up Ground Intake Command"));
-    controller.x().whileTrue(roller.setVoltage(1));
+    // arm.setDefaultCommand(arm.defaultCommand());
+    // groundIntake.setDefaultCommand(
+    //     groundIntake
+    //         .setGroundIntakeState(Units.degreesToRadians(-90))
+    //         .withName("Default Ground Intake Command"));
+    // roller.setDefaultCommand(roller.defaultCommand());
+    // controller.x().whileTrue(arm.armOneCommand());
+    // controller.y().whileTrue(arm.threeDPrinterMaxCommand());
+    // /*controller.a().whileTrue(arm.openClaw());
+    // controller.b().whileTrue(arm.closeClaw());*/
+    // SmartDashboard.putData("Ground Intake Down", this.groundIntake.setGroundIntakeState(0));
+    // controller
+    //     .y()
+    //     .whileTrue(groundIntake.setGroundIntakeState(0).withName("Down Ground Intake Command"));
+    // controller
+    //     .x()
+    //     .whileTrue(
+    //         groundIntake
+    //             .setGroundIntakeState(Units.degreesToRadians(90))
+    //             .withName("Up Ground Intake Command"));
+    // controller.x().whileTrue(roller.setVoltage(1));
   }
 
   public SendableChooser<Command> buildAutoChooser() {
