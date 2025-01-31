@@ -13,6 +13,8 @@
 
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.GenericHID;
@@ -20,7 +22,9 @@ import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.DriveCommands;
@@ -121,7 +125,7 @@ public class RobotContainer {
     SmartDashboard.putData(
         DriveCommands.alignToFieldPose(drive, VisionConstants.TEST_POSE3D.toPose2d())
             .withName("AutoAlign -> AKIT DEFAULT"));
-    SmartDashboard.putData()
+    SmartDashboard.putData(
         arm.setArmState(Units.degreesToRadians(60), Constants.CoralStrafeConstants.MAX_HEIGHT)
             .withName("ScoreRight"));
 
@@ -177,8 +181,10 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), new Rotation2d())),
                     drive)
                 .ignoringDisable(true));
+
     arm.setDefaultCommand(
         arm.setArmState(Constants.CoralArmConstants.MIN_ANGLE, 0).withName("Arm Default"));
+
     groundIntake.setDefaultCommand(
         groundIntake
             .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
