@@ -8,10 +8,13 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.GroundIntakeConstants;
 import frc.robot.Robot;
+import frc.robot.RobotState;
 import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
 
 public class GroundIntake extends SubsystemBase {
+  private static final String TAG = "GroundIntake";
+
   private final GroundIntakeIO groundIntakeIO;
   private final GroundIntakeIOInputsAutoLogged groundIntakeInputs =
       new GroundIntakeIOInputsAutoLogged();
@@ -46,21 +49,26 @@ public class GroundIntake extends SubsystemBase {
                 (Math.PI * 4)
                     / (GroundIntakeConstants.TIME_TO_GOAL * GroundIntakeConstants.TIME_TO_GOAL)));
     groundIntakeFF = new ArmFeedforward(0, GROUND_INTAKE_KG_SIM.get(), GROUND_INTAKE_KV_SIM.get());
-    visualizer = new GroundIntakeVisualizer(this);
+    visualizer = new GroundIntakeVisualizer("GroundIntake", null);
   }
 
   @Override
   public void periodic() {
     groundIntakeIO.updateInputs(groundIntakeInputs);
-    visualizer.periodic();
     Logger.processInputs("Ground Intake", groundIntakeInputs);
+
+    RobotState.getInstance().setGroundIntakeRads(getAngleRads());
+    visualizer.update(getAngleRads());
+
     if (this.getCurrentCommand() != null)
       Logger.recordOutput(
           "CurrentCommands/GroundIntakeCommand", this.getCurrentCommand().getName());
+
     updateControllers();
-    Logger.recordOutput("PID/kG", groundIntakeFF.getKg());
-    Logger.recordOutput("PID/kV", groundIntakeFF.getKv());
-    Logger.recordOutput("PID/kP", groundIntakePID.getP());
+
+    Logger.recordOutput(TAG + "/PID/kG", groundIntakeFF.getKg());
+    Logger.recordOutput(TAG + "/PID/kV", groundIntakeFF.getKv());
+    Logger.recordOutput(TAG + "/PID/kP", groundIntakePID.getP());
   }
 
   /* run periodically or every loop iteration */
@@ -98,17 +106,10 @@ public class GroundIntake extends SubsystemBase {
         groundIntakePID.calculate(groundIntakeInputs.groundIntakeRad, angleRads)
             + groundIntakeFF.calculate(
                 groundIntakePID.getSetpoint().position, groundIntakePID.getSetpoint().velocity));
-    Logger.recordOutput("Ground Intake/Ground Intake Setpoint", angleRads);
+    Logger.recordOutput(TAG + "/Ground Intake Setpoint", angleRads);
   }
 
   public Command setGroundIntakeState(double angleRads) {
     return this.run(() -> clampedPID(angleRads));
-  }
-
-  public Command setVoltage() {
-    return this.run(
-        () ->
-            groundIntakeIO.setVoltage(
-                groundIntakeFF.calculate(groundIntakeInputs.groundIntakeRad, 0)));
   }
 }

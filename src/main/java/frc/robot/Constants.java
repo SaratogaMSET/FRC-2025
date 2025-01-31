@@ -127,7 +127,8 @@ public final class Constants {
     public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
     public static final double CARRIAGE_METERS_KG =
         Units.lbsToKilograms(8.5); // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
-    public static final double MIN_HEIGHT = -0.6; // TODO: Get actual min height
+    public static final double MIN_HEIGHT =
+        0; // TODO: Get actual min height. Not height but rather horizontal strafe distances
     public static final double MAX_HEIGHT = 0.6; // TODO: Get actual max height
     public static final double DRUM_RADIUS_METERS = 0.2827; // TODO: Update later
     // simulation

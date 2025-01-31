@@ -13,6 +13,14 @@ public class RobotState {
   private Rotation2d lastGyroAngle = new Rotation2d();
   private Twist2d robotVelocity = new Twist2d();
 
+  // Superstructure
+  private double elevatorHeightMeters = 0;
+  private double strafePosMeters = 0;
+  private double armAngleRads = 0;
+
+  // Ground Intake
+  private double groundIntakeRads = 0;
+
   private static RobotState instance;
 
   private RobotState() {}
@@ -44,5 +52,38 @@ public class RobotState {
 
   public void setRobotVelocity(Twist2d robotVelocity) {
     this.robotVelocity = robotVelocity;
+  }
+
+  // Getters and Setters for the specified fields
+  public double getElevatorHeightMeters() {
+    return elevatorHeightMeters;
+  }
+
+  public void setElevatorHeightMeters(double elevatorHeightMeters) {
+    this.elevatorHeightMeters = elevatorHeightMeters;
+  }
+
+  public double getStrafePosMeters() {
+    return strafePosMeters;
+  }
+
+  public void setStrafePosMeters(double strafePosMeters) {
+    this.strafePosMeters = strafePosMeters;
+  }
+
+  public double getArmAngleRads() {
+    return armAngleRads;
+  }
+
+  public void setArmAngleRads(double armAngleRads) {
+    this.armAngleRads = armAngleRads;
+  }
+
+  public double getGroundIntakeRads() {
+    return groundIntakeRads;
+  }
+
+  public void setGroundIntakeRads(double groundIntakeRads) {
+    this.groundIntakeRads = groundIntakeRads;
   }
 }

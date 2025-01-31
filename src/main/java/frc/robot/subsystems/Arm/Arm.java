@@ -16,29 +16,32 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.CoralArmConstants;
 import frc.robot.Constants.CoralStrafeConstants;
 import frc.robot.Robot;
+import frc.robot.RobotState;
 import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
 
 public class Arm extends SubsystemBase {
+  private static final String TAG = "Arm";
+
   private final ArmIO armIO;
   private final ArmIOInputsAutoLogged armInputs = new ArmIOInputsAutoLogged();
   private ArmVisualizer visualizer;
   private ArmVisualizer armSetpointVisualizer;
 
   private static final LoggedTunableNumber ARM_KP_SIM =
-      new LoggedTunableNumber("Arm/armKP", CoralArmConstants.Sim.kP);
+      new LoggedTunableNumber(TAG + "/armKP", CoralArmConstants.Sim.kP);
   private static final LoggedTunableNumber ARM_KD_SIM =
-      new LoggedTunableNumber("Arm/armKD", CoralArmConstants.Sim.kD);
+      new LoggedTunableNumber(TAG + "/armKD", CoralArmConstants.Sim.kD);
   private static final LoggedTunableNumber ARM_KG_SIM =
-      new LoggedTunableNumber("Arm/armKG", CoralArmConstants.Sim.kG);
+      new LoggedTunableNumber(TAG + "/armKG", CoralArmConstants.Sim.kG);
   private static final LoggedTunableNumber ARM_KV_SIM =
-      new LoggedTunableNumber("Arm/armKV", CoralArmConstants.Sim.kV);
+      new LoggedTunableNumber(TAG + "/armKV", CoralArmConstants.Sim.kV);
   private static final LoggedTunableNumber STRAFE_KP_SIM =
-      new LoggedTunableNumber("Strafe/strafeKP", CoralStrafeConstants.Sim.kP);
+      new LoggedTunableNumber(TAG + "Strafe/strafeKP", CoralStrafeConstants.Sim.kP);
   private static final LoggedTunableNumber STRAFE_KD_SIM =
-      new LoggedTunableNumber("Strafe/strafeKD", CoralStrafeConstants.Sim.kD);
+      new LoggedTunableNumber(TAG + "Strafe/strafeKD", CoralStrafeConstants.Sim.kD);
   private static final LoggedTunableNumber STRAFE_KV_SIM =
-      new LoggedTunableNumber("Strafe/strafeKV", CoralStrafeConstants.Sim.kV);
+      new LoggedTunableNumber(TAG + "Strafe/strafeKV", CoralStrafeConstants.Sim.kV);
 
   private final SysIdRoutine sysIdArm;
   private final SysIdRoutine sysIdStrafe;
@@ -106,9 +109,13 @@ public class Arm extends SubsystemBase {
   @Override
   public void periodic() {
     armIO.updateInputs(armInputs);
-    visualizer.update(getStrafePosMeters(), getArmPosRads());
-    updateControllers();
     Logger.processInputs("Coral Arm", armInputs);
+
+    visualizer.update(getStrafePosMeters(), getArmPosRads());
+    RobotState.getInstance().setStrafePosMeters(getStrafePosMeters());
+    RobotState.getInstance().setArmAngleRads(getArmPosRads());
+
+    updateControllers();
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/ArmCommand", this.getCurrentCommand().getName());
@@ -161,7 +168,6 @@ public class Arm extends SubsystemBase {
   }
 
   private void armSetPID(double armAngle, double strafeDistance) {
-
     armSetpointVisualizer.update(strafePID.getSetpoint().position, armPID.getSetpoint().position);
     armIO.setVoltage(
         armPID.calculate(armInputs.armRad, armAngle)

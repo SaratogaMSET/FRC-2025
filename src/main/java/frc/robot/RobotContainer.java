@@ -21,7 +21,6 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import frc.robot.Constants.CoralStrafeConstants;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
@@ -110,8 +109,6 @@ public class RobotContainer {
 
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", buildAutoChooser());
 
-    SmartDashboard.putData(DriveCommands.joystickDrive(drive, () -> 0.2, () -> 0, () -> 0));
-
     SmartDashboard.putData(
         DriveCommands.autoAlignToPose(
                 drive,
@@ -120,13 +117,11 @@ public class RobotContainer {
                 false)
             .withName("AutoAlign"));
 
-    SmartDashboard.putData(arm.setArmState(0, 0).withName("ArmZero"));
     SmartDashboard.putData(
         arm.setArmState(Units.degreesToRadians(60), Constants.CoralStrafeConstants.MAX_HEIGHT)
             .withName("ScoreRight"));
-    SmartDashboard.putData(
-        arm.setArmState(Units.degreesToRadians(60), CoralStrafeConstants.MIN_HEIGHT)
-            .withName("ScoreLeft"));
+
+    SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("GroundIntakeDown"));
 
     // Configure the button bindings
     configureButtonBindings();
@@ -139,11 +134,12 @@ public class RobotContainer {
    * edu.wpi.first.wpilibj2.command.button.JoystickButton}.
    */
   private void configureButtonBindings() {
-    // arm.setDefaultCommand(arm.defaultCommand());
-    // groundIntake.setDefaultCommand(
-    //     groundIntake
-    //         .setGroundIntakeState(Units.degreesToRadians(-90))
-    //         .withName("Default Ground Intake Command"));
+    arm.setDefaultCommand(
+        arm.setArmState(Constants.CoralArmConstants.MIN_ANGLE, 0).withName("Arm Default"));
+    groundIntake.setDefaultCommand(
+        groundIntake
+            .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
+            .withName("Ground Intake Default"));
     // roller.setDefaultCommand(roller.defaultCommand());
     // controller.x().whileTrue(arm.armOneCommand());
     // controller.y().whileTrue(arm.threeDPrinterMaxCommand());
