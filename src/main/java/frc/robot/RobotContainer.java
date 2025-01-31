@@ -120,6 +120,8 @@ public class RobotContainer {
         DriveCommands.alignToFieldPose(drive, VisionConstants.TEST_POSE3D.toPose2d())
             .withName("AutoAlign -> AKIT DEFAULT"));
 
+    SmartDashboard.putData(elevator.setElevatorState(1).withName("Up Position"));
+
     // Configure the button bindings
     configureButtonBindings();
   }
@@ -140,6 +142,7 @@ public class RobotContainer {
             () -> -controller.getRightX()));
 
     // elevator.setDefaultCommand(elevator.defaultCommand().withName("Default Elevator Command"));
+
     // Lock to 0° when A button is held
     controller
         .a()
