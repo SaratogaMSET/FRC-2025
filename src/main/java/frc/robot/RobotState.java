@@ -14,6 +14,7 @@ public class RobotState {
   private Pose2d estimatedPose = new Pose2d();
   private Rotation2d lastGyroAngle = new Rotation2d();
   private Twist2d robotVelocity = new Twist2d();
+  private double elevatorPositionMeters = 0;
 
   private static RobotState instance;
 
@@ -56,5 +57,13 @@ public class RobotState {
 
   public void setRobotVelocity(Twist2d robotVelocity) {
     this.robotVelocity = robotVelocity;
+  }
+
+  public double getElevatorPosition(){
+    return this.elevatorPositionMeters;
+  }
+
+  public void setElevatorPosition(double elevatorPositionMeters){
+    this.elevatorPositionMeters = elevatorPositionMeters;
   }
 }
