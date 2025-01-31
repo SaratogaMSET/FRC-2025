@@ -112,4 +112,105 @@ public final class Constants {
     public static double xyCoeff = 0.01; // TODO: FIX, THESE VALUES ARE NOT TUNED
     public static double rotationCoeff = 0.01; // TODO: FIX, THESE VALUES ARE NOT TUNED
   }
+
+  public static
+  class CoralArmConstants { // Mass = 7 pounds, 20 inches -> Units.inchesToMeters(), 1/3. I(MOI) =
+
+    // (1/3) * Units.poundsTokg(7) * units.inchestometers(20) *
+    public static final double K_MOTOR_GEARING = 60.0; // TODO: GET VALUE FROM HARDWARE
+    public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
+    public static final double JKG_METERS_SQUARED =
+        ARM_LENGTH
+            * ARM_LENGTH
+            * Units.lbsToKilograms(2.5)
+            * 1
+            / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
+    public static final double MIN_ANGLE =
+        Units.degreesToRadians(-90); // TODO: Get actual min angle
+    public static final double MAX_ANGLE =
+        Units.degreesToRadians(115); // TODO: Get actual max angle
+    public static final double TIME_TO_GOAL = 0.439;
+
+    // simulation
+    public class Sim {
+      public static final double kP = 4;
+      public static final double kD = 0.00;
+      public static final double kV = 1.08;
+      public static final double kG = 0.13;
+    }
+
+    // real
+    public class Real {
+      public static final double kP = 1;
+      public static final double kD = 0.00;
+      public static final double kV = 0.0;
+      public static final double kG = 0.63;
+    }
+  }
+
+  /* ZERO IS DEFINED AS ROBOT CENTER/IDLE POSITION. ZERO = WHEN ROBOT OFFSET X = ZERO */
+  public static class CoralStrafeConstants {
+    public static final double K_MOTOR_GEARING = 60.0; // TODO: GET VALUE FROM HARDWARE
+    public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
+    public static final double CARRIAGE_METERS_KG =
+        Units.lbsToKilograms(8.5); // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
+    public static final double MIN_HEIGHT =
+        0; // TODO: Get actual min height. Not height but rather horizontal strafe distances
+    public static final double MAX_HEIGHT = 0.6; // TODO: Get actual max height
+    public static final double DRUM_RADIUS_METERS = 0.2827; // TODO: Update later
+    // simulation
+    public class Sim {
+      public static final double kP = 60;
+      public static final double kD = 0.00;
+      public static final double kV = 7.62;
+    }
+
+    // real
+    public class Real {
+      public static final double kP = 1;
+      public static final double kD = 0.00;
+      public static final double kV = 0.0;
+    }
+  }
+
+  public static class GroundIntakeConstants {
+    public static final double K_MOTOR_GEARING = 20; // TODO: GET VALUE FROM HARDWARE
+    public static final double ARM_LENGTH = Units.inchesToMeters(14); // This is in meters
+    public static final double JKG_METERS_SQUARED =
+        ARM_LENGTH
+            * ARM_LENGTH
+            * Units.lbsToKilograms(6.49)
+            * 1
+            / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
+
+    public static final double MIN_ANGLE =
+        -Units.degreesToRadians(135); // TODO: Get actual min angle
+    public static final double MAX_ANGLE = Units.degreesToRadians(45); // TODO: Get actual max angle
+    public static final double TIME_TO_GOAL = 0.339;
+    // simulation
+    public class Sim {
+      public static final double kP = 1.2;
+      public static final double kD = 0.00;
+      public static final double kV = 0.22;
+      public static final double kG = 0.65;
+    }
+
+    // real
+    public class Real {
+      public static final double kP = 1;
+      public static final double kD = 0.00;
+      public static final double kV = 0.0;
+      public static final double kG = 0.051;
+    }
+  }
+
+  public static class RollerConstants {
+    public static final double LOWER_MOTOR_JKG_METERS_SQUARED =
+        ((0.1 * 5 * Units.inchesToMeters(4) * Units.inchesToMeters(4)) / 2);
+    public static final double UPPER_MOTOR_JKG_METERS_SQUARED = 0.01858;
+    // ((0.1 * Units.inchesToMeters(2) * Units.inchesToMeters(2)) / 2);
+
+    public static final double K_LOWER_MOTOR_GEARING = 1.0;
+    public static final double K_UPPER_MOTOR_GEARING = 60.0;
+  }
 }

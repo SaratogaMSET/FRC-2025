@@ -13,21 +13,24 @@
 
 package frc.robot;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
+import frc.robot.subsystems.Arm.Arm;
+import frc.robot.subsystems.Arm.ArmIOSim;
+import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
+import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
+import frc.robot.subsystems.Intake.Roller.Roller;
+import frc.robot.subsystems.Intake.Roller.RollerIOSim;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
@@ -45,9 +48,11 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 public class RobotContainer {
   // Subsystems
   private final Drive drive;
-
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
+  private final Arm arm;
+  private final GroundIntake groundIntake;
+  private final Roller roller;
 
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
@@ -56,7 +61,9 @@ public class RobotContainer {
   public RobotContainer() {
     switch (Constants.currentMode) {
       case REAL:
-        // Real robot, instantiate hardware IO implementations
+        arm = null;
+        groundIntake = null;
+        roller = null;
         drive =
             new Drive(
                 Drive.createCamerasReal(),
@@ -65,10 +72,14 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.FrontRight),
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
+        // Real robot, instantiate hardware IO implementations
         break;
 
       case SIM:
         // Sim robot, instantiate physics sim IO implementations
+        arm = new Arm(new ArmIOSim());
+        groundIntake = new GroundIntake(new GroundIntakeIOSim());
+        roller = new Roller(new RollerIOSim());
         drive =
             new Drive(
                 Drive.createCamerasSim(),
@@ -81,6 +92,9 @@ public class RobotContainer {
 
       default:
         // Replayed robot, disable IO implementations
+        arm = null;
+        groundIntake = null;
+        roller = null;
         drive =
             new Drive(
                 Drive.createVisionIOs(),
@@ -96,8 +110,6 @@ public class RobotContainer {
     AutoPathHelper.createFactory(drive);
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", buildAutoChooser());
 
-    SmartDashboard.putData(DriveCommands.joystickDrive(drive, () -> 0.2, () -> 0, () -> 0));
-
     SmartDashboard.putData(
         DriveCommands.autoAlignToPose(
                 drive,
@@ -109,6 +121,11 @@ public class RobotContainer {
     SmartDashboard.putData(
         DriveCommands.alignToFieldPose(drive, VisionConstants.TEST_POSE3D.toPose2d())
             .withName("AutoAlign -> AKIT DEFAULT"));
+    SmartDashboard.putData()
+        arm.setArmState(Units.degreesToRadians(60), Constants.CoralStrafeConstants.MAX_HEIGHT)
+            .withName("ScoreRight"));
+
+    SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("GroundIntakeDown"));
 
     // Configure the button bindings
     configureButtonBindings();
@@ -160,6 +177,28 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), new Rotation2d())),
                     drive)
                 .ignoringDisable(true));
+    arm.setDefaultCommand(
+        arm.setArmState(Constants.CoralArmConstants.MIN_ANGLE, 0).withName("Arm Default"));
+    groundIntake.setDefaultCommand(
+        groundIntake
+            .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
+            .withName("Ground Intake Default"));
+    // roller.setDefaultCommand(roller.defaultCommand());
+    // controller.x().whileTrue(arm.armOneCommand());
+    // controller.y().whileTrue(arm.threeDPrinterMaxCommand());
+    // /*controller.a().whileTrue(arm.openClaw());
+    // controller.b().whileTrue(arm.closeClaw());*/
+    // SmartDashboard.putData("Ground Intake Down", this.groundIntake.setGroundIntakeState(0));
+    // controller
+    //     .y()
+    //     .whileTrue(groundIntake.setGroundIntakeState(0).withName("Down Ground Intake Command"));
+    // controller
+    //     .x()
+    //     .whileTrue(
+    //         groundIntake
+    //             .setGroundIntakeState(Units.degreesToRadians(90))
+    //             .withName("Up Ground Intake Command"));
+    // controller.x().whileTrue(roller.setVoltage(1));
   }
 
   public SendableChooser<Command> buildAutoChooser() {
