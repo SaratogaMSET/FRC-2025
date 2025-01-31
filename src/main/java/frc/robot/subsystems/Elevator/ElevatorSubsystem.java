@@ -127,12 +127,15 @@ public class ElevatorSubsystem extends SubsystemBase {
     return (inputs.elevatorVelocityMetersPerSec[0] + inputs.elevatorVelocityMetersPerSec[1]) / 2;
   }
 
+  public void setVoltage() {
+    setVoltage(ELEVATOR_KG_SIM.get(), ELEVATOR_KG_SIM.get());
+  }
+
   public void setVoltage(double voltage1, double voltage2) {
     if (Robot.isReal()) {
       if ((getAverageExtension() >= ElevatorConstants.SOFT_LIMIT_HEIGHT && voltage1 > 0)
           || (getAverageExtension() <= 0.0 && voltage1 < 0)) {
         io.setVoltage(0.0, 0.0);
-        io.setVoltage(0.0, 0.0); // TODO: Why duplicates?
       } else {
         io.setVoltage(voltage1, voltage2);
       }
@@ -147,7 +150,7 @@ public class ElevatorSubsystem extends SubsystemBase {
   }
 
   // Extends the Elevator
-  public void setSetpoint(double goal) { // TODO: bad name. Call it clampedPID
+  public void clampedPID(double goal) {
     goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.SOFT_LIMIT_HEIGHT);
 
     setpoint = new ExponentialProfile.State(getAverageExtension(), getAverageVelocity());
@@ -176,22 +179,28 @@ public class ElevatorSubsystem extends SubsystemBase {
     Logger.recordOutput("Step Value", step);
   }
 
-  // TODO: Write a Command Factory called setElevatorState(position meters), that runs the elevator to the passed position
-  
-  /** Returns a command to run a quasistatic test in the specified direction. */
+  public Command setElevatorState(double meters) {
+    return this.run(() -> this.clampedPID(meters)).until(() -> isAtSetpoint(meters));
+  }
+
+  // I overloaded setVoltage that if there are no arguments it defaults to ELEVATOR_KG_SIM
   public Command defaultCommand() {
     return this.run(
         () -> {
-          this.setVoltage(ELEVATOR_KG_SIM.get(), ELEVATOR_KG_SIM.get()); // TODO: Write a Command Factory for SetVoltage. This is too ew
+          this.setVoltage();
         });
   }
 
-  public Command elevatorPositionCommand(double goal) { // TODO: this 
-    return this.run(
-        () -> {
-          this.setSetpoint(goal);
-        });
-  }
+  /*public Command elevatorHomeCommand() {
+    return this.run(() -> clampedPID(0.0))
+        .until(() -> inputs.elevatorCurrentAmpsStator[0] < -20.0)
+        .finallyDo(
+            (interrupted) -> {
+              io.setVoltage(0.0, 0.0);
+              if (!interrupted) resetEncoders();
+              ;
+            });
+  }*/
 
   // Checks if the elevator is at the setpoint
   public static boolean isAtSetpoint(double goal) {
@@ -245,5 +254,4 @@ public class ElevatorSubsystem extends SubsystemBase {
         ELEVATOR_KV_SIM,
         ELEVATOR_KA_SIM);
   }
-
 }

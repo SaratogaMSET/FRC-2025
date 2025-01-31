@@ -119,7 +119,7 @@ public final class Constants {
     public static final double kA = 0.0; // 0.2
     public static final double kS = 0.0;
     public static final double kG = 0.15; // 0.1
-    public static final double maxV = 5;
+    public static final double maxV = 12;
 
     // TODO: ASK HARDWARE
     public static final double carriageMassKg = Units.lbsToKilograms(2);
@@ -132,10 +132,10 @@ public final class Constants {
     public static class Sim {
       public static final double kP = 30;
       public static final double kD = 0;
-      public static final double kV = 10;
-      public static final double kA = 0;
+      public static final double kV = 15;
+      public static final double kA = 0.00;
       public static final double kS = 0.0;
-      public static final double kG = 0.0142;
+      public static final double kG = 0.0144445;
     }
   }
 }

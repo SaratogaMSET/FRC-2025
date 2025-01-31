@@ -34,7 +34,7 @@ public class SteppableCommand extends Command {
 
   @Override
   public void execute() {
-    elevator.setSetpoint(currentStep);
+    elevator.clampedPID(currentStep);
   }
 
   @Override
