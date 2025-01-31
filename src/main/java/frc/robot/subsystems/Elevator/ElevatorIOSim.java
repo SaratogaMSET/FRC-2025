@@ -22,16 +22,19 @@ public class ElevatorIOSim implements ElevatorIO {
   @Override
   public void updateInputs(ElevatorIOInputs inputs) {
     inputs.elevatorAppliedVolts = new double[] {voltage1, voltage2};
-    inputs.elevatorCurrentAmpsStator = new double[] {sim.getCurrentDrawAmps()};
+    inputs.elevatorCurrentAmpsStator =
+        new double[] {sim.getCurrentDrawAmps(), sim.getCurrentDrawAmps()};
     inputs.carriagePositionMeters = new double[] {sim.getPositionMeters(), sim.getPositionMeters()};
-    inputs.elevatorVelocityMetersPerSec = new double[] {sim.getVelocityMetersPerSecond(), 0.0};
+    inputs.elevatorVelocityMetersPerSec =
+        new double[] {sim.getVelocityMetersPerSecond(), sim.getVelocityMetersPerSecond()};
     inputs.heightLimitTriggered = sim.hasHitUpperLimit();
     sim.update(0.02);
   }
 
   @Override
   public void setDesiredHeight(double desiredHeight) {
-    sim.setState(desiredHeight, 0.0);
+    sim.setState(
+        desiredHeight, 0.0); // TODO: is this to reset the height? Then call the function that
   }
 
   @Override

@@ -12,6 +12,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Robot;
+import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
 
@@ -127,8 +128,12 @@ public class ElevatorSubsystem extends SubsystemBase {
     return (inputs.elevatorVelocityMetersPerSec[0] + inputs.elevatorVelocityMetersPerSec[1]) / 2;
   }
 
-  public void setVoltage() {
+  public void setVoltage() { // TODO: Don't to this, its ambiguous naming 
     setVoltage(ELEVATOR_KG_SIM.get(), ELEVATOR_KG_SIM.get());
+  }
+
+  public Command setVoltageState(double voltage1, double voltage2){ // TODO: This is a Command Factory. Make more of these
+    return this.run(() -> setVoltage(voltage1, voltage2));
   }
 
   public void setVoltage(double voltage1, double voltage2) {
@@ -179,12 +184,16 @@ public class ElevatorSubsystem extends SubsystemBase {
     Logger.recordOutput("Step Value", step);
   }
 
-  public Command setElevatorState(double meters) {
+  public Command setElevatorState(double meters) { // TODO: Good job here
     return this.run(() -> this.clampedPID(meters)).until(() -> isAtSetpoint(meters));
   }
 
   // I overloaded setVoltage that if there are no arguments it defaults to ELEVATOR_KG_SIM
-  public Command defaultCommand() {
+  // TODO: Don't overload it. It's ambiguous naming. Call it setVoltageKG
+  public Command defaultCommand() { 
+  // Actually I'd rather you not do this and declare the default command inside the RobotContainer itself.
+  // TODO: like in robotContainer: elevator.setDefaultCommand(elevator.setVoltageState(ELEVATOR_KG_SIM, ELEVATOR_KG_SIM))
+  // It's easier to debug default commands when u can see them in robotContainer directly.
     return this.run(
         () -> {
           this.setVoltage();
@@ -203,8 +212,10 @@ public class ElevatorSubsystem extends SubsystemBase {
   }*/
 
   // Checks if the elevator is at the setpoint
-  public static boolean isAtSetpoint(double goal) {
-    if (Math.abs(inputs.carriagePositionMeters[0] - goal) < 0.01) {
+  public boolean isAtSetpoint(double goal) { // TODO: call it atSetpoint not isAtSetpoint
+    // if (Math.abs(inputs.carriagePositionMeters[0] - goal) < 0.01) { 
+    // TODO: use equals utils. And should be nonStatic(changed it for u already)
+    if (EqualsUtil.epsilonEqualsLoose(getAverageExtension(), goal)){
       return true;
     } else return false;
   }
