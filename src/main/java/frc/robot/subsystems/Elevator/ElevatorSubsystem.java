@@ -19,8 +19,8 @@ public class ElevatorSubsystem extends SubsystemBase {
   // Device number and CAN ID can only be entered later
 
   ElevatorIO io;
-
   public static final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
+
   private static final LoggedTunableNumber ELEVATOR_KP_SIM =
       new LoggedTunableNumber("Elevator/ElevatorKP", ElevatorConstants.Sim.kP);
   private static final LoggedTunableNumber ELEVATOR_KD_SIM =
@@ -45,7 +45,6 @@ public class ElevatorSubsystem extends SubsystemBase {
 
   private ExponentialProfile profile;
   private PIDController pid;
-  private double goal = 0;
   private ExponentialProfile.State setpoint = new ExponentialProfile.State(0, 0);
 
   public ElevatorSubsystem(ElevatorIO io) {
@@ -95,6 +94,7 @@ public class ElevatorSubsystem extends SubsystemBase {
 
     io.resetLeftEncoder();
     io.resetRightEncoder();
+
     sysId =
         new SysIdRoutine(
             new SysIdRoutine.Config(
@@ -110,6 +110,15 @@ public class ElevatorSubsystem extends SubsystemBase {
                 this));
   }
 
+  @Override
+  public void periodic() {
+    io.updateInputs(inputs);
+    Logger.processInputs(getName(), inputs);
+    updateControllers();
+    if (this.getCurrentCommand() != null)
+      Logger.recordOutput("CurrentCommands/Elevator", this.getCurrentCommand().getName());
+  }
+
   public double getAverageExtension() {
     return (inputs.carriagePositionMeters[0] + inputs.carriagePositionMeters[1]) / 2;
   }
@@ -123,7 +132,7 @@ public class ElevatorSubsystem extends SubsystemBase {
       if ((getAverageExtension() >= ElevatorConstants.SOFT_LIMIT_HEIGHT && voltage1 > 0)
           || (getAverageExtension() <= 0.0 && voltage1 < 0)) {
         io.setVoltage(0.0, 0.0);
-        io.setVoltage(0.0, 0.0);
+        io.setVoltage(0.0, 0.0); // TODO: Why duplicates?
       } else {
         io.setVoltage(voltage1, voltage2);
       }
@@ -138,8 +147,7 @@ public class ElevatorSubsystem extends SubsystemBase {
   }
 
   // Extends the Elevator
-
-  public void setSetpoint(double goal) {
+  public void setSetpoint(double goal) { // TODO: bad name. Call it clampedPID
     goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.SOFT_LIMIT_HEIGHT);
 
     setpoint = new ExponentialProfile.State(getAverageExtension(), getAverageVelocity());
@@ -150,11 +158,10 @@ public class ElevatorSubsystem extends SubsystemBase {
     // With the setpoint value we run PID control like normal
     double pidOutput1 = pid.calculate(inputs.carriagePositionMeters[0], next.position) / speed;
     double pidOutput2 = pid.calculate(inputs.carriagePositionMeters[1], next.position) / speed;
-    // double ff = Math.signum(goal) * ElevatorConstants.kG;
+
     double ff = feedforward.calculate(setpoint.velocity);
 
     setVoltage(pidOutput1 + ff, pidOutput2 + ff);
-    // setVoltage(pidOutput1, pidOutput2);
   }
 
   public void resetController() {
@@ -169,15 +176,17 @@ public class ElevatorSubsystem extends SubsystemBase {
     Logger.recordOutput("Step Value", step);
   }
 
+  // TODO: Write a Command Factory called setElevatorState(position meters), that runs the elevator to the passed position
+  
   /** Returns a command to run a quasistatic test in the specified direction. */
   public Command defaultCommand() {
     return this.run(
         () -> {
-          this.setVoltage(ELEVATOR_KG_SIM.get(), ELEVATOR_KG_SIM.get());
+          this.setVoltage(ELEVATOR_KG_SIM.get(), ELEVATOR_KG_SIM.get()); // TODO: Write a Command Factory for SetVoltage. This is too ew
         });
   }
 
-  public Command elevatorPositionCommand(double goal) {
+  public Command elevatorPositionCommand(double goal) { // TODO: this 
     return this.run(
         () -> {
           this.setSetpoint(goal);
@@ -237,13 +246,4 @@ public class ElevatorSubsystem extends SubsystemBase {
         ELEVATOR_KA_SIM);
   }
 
-  @Override
-  public void periodic() {
-
-    io.updateInputs(inputs);
-    Logger.processInputs(getName(), inputs);
-    updateControllers();
-    if (this.getCurrentCommand() != null)
-      Logger.recordOutput("CurrentCommands/Elevator", this.getCurrentCommand().getName());
-  }
 }

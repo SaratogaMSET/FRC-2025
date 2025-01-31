@@ -15,6 +15,7 @@ public class ElevatorIOSim implements ElevatorIO {
           ElevatorConstants.HARD_LIMIT_HEIGHT,
           true,
           0);
+
   double voltage1 = 0.0;
   double voltage2 = 0.0;
 
@@ -23,7 +24,6 @@ public class ElevatorIOSim implements ElevatorIO {
     inputs.elevatorAppliedVolts = new double[] {voltage1, voltage2};
     inputs.elevatorCurrentAmpsStator = new double[] {sim.getCurrentDrawAmps()};
     inputs.carriagePositionMeters = new double[] {sim.getPositionMeters(), sim.getPositionMeters()};
-
     inputs.elevatorVelocityMetersPerSec = new double[] {sim.getVelocityMetersPerSecond(), 0.0};
     inputs.heightLimitTriggered = sim.hasHitUpperLimit();
     sim.update(0.02);
