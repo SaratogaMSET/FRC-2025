@@ -29,6 +29,7 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.drive.Drive;
+import frc.robot.util.RepulsorFieldPlanner;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.LinkedList;
@@ -111,6 +112,36 @@ public class DriveCommands {
                   isFlipped
                       ? drive.getRotation().plus(new Rotation2d(Math.PI))
                       : drive.getRotation()));
+        },
+        drive);
+  }
+
+  public static Command alignToFieldPoseWithObstacles(Drive drive, Pose2d targetPose) {
+    RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
+    AutoAlignController autoAlignController =
+        new AutoAlignController(() -> targetPose, () -> new Translation2d(), false);
+    return Commands.run(
+        () -> {
+          double a =
+              -((targetPose.getY() - drive.getPose().getY())
+                  / (targetPose.getX() - drive.getPose().getX()));
+          double b = 1;
+          double c =
+              +((targetPose.getX() * drive.getPose().getY()
+                      - drive.getPose().getX() * targetPose.getY())
+                  / (targetPose.getX() - drive.getPose().getX()));
+          obstacles.setGoal(targetPose.getTranslation());
+          drive.choreoController(
+              obstacles.getCmd(
+                  drive.getPose(), drive.getChassisSpeeds(), 4, true, targetPose.getRotation()));
+          // if (RepulsorFieldPlanner.checkCollision(a, b, c)) {
+          //   obstacles.setGoal(targetPose.getTranslation());
+          //   drive.choreoController(
+          //       obstacles.getCmd(
+          //           drive.getPose(), drive.getChassisSpeeds(), 4, true, new Rotation2d()));
+          // } else {
+          //   drive.runVelocity(autoAlignController.update());
+          // }
         },
         drive);
   }

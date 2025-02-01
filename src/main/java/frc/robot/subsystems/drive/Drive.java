@@ -137,9 +137,9 @@ public class Drive extends SubsystemBase {
   boolean isVisionTargetSeen = false;
   private boolean seeded = false;
 
-  private PIDController autoXController = new PIDController(0.8, 0, 0);
-  private PIDController autoYController = new PIDController(0.8, 0, 0);
-  private PIDController autoThetaController = new PIDController(0.9, 0, 0);
+  private PIDController autoXController = new PIDController(1.2, 0, 0);
+  private PIDController autoYController = new PIDController(1.2, 0, 0);
+  private PIDController autoThetaController = new PIDController(1.2, 0, 0);
 
   public Drive(
       Vision[] visionIOs,
@@ -511,7 +511,7 @@ public class Drive extends SubsystemBase {
 
   /** Returns the measured chassis speeds of the robot. */
   @AutoLogOutput(key = "SwerveChassisSpeeds/Measured")
-  private ChassisSpeeds getChassisSpeeds() {
+  public ChassisSpeeds getChassisSpeeds() {
     return kinematics.toChassisSpeeds(getModuleStates());
   }
 
