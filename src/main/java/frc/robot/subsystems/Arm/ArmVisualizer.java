@@ -52,16 +52,17 @@ public class ArmVisualizer {
     /* change to elevator height + constant */
     Pose3d strafePose =
         new Pose3d(
-            Units.inchesToMeters(10),
+            0,
             strafePosMeters,
             Units.inchesToMeters(20),
             new Rotation3d()); // TODO: change to physical constants
     Pose3d armPose =
         strafePose.transformBy(
-            new Transform3d(
-                new Translation3d(CoralArmConstants.ARM_LENGTH, 0, 0),
-                new Rotation3d(0, -coralArmRadians, 0)));
+            new Transform3d(new Translation3d(0, 0, 0), new Rotation3d(0, -coralArmRadians, 0)));
 
     Logger.recordOutput("Mechanism3d/" + logKey, strafePose, armPose);
+    Logger.recordOutput(
+        "Skibidi Bot",
+        new Pose3d[] {new Pose3d(), new Pose3d(), strafePose, armPose, new Pose3d()});
   }
 }

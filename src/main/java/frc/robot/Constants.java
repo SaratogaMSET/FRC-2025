@@ -177,7 +177,7 @@ public final class Constants {
     }
   }
 
-  /* ZERO IS DEFINED AS ROBOT CENTER/IDLE POSITION. ZERO = WHEN ROBOT OFFSET X = ZERO */
+  /* ZERO IS DEFINED AS IDLE POSITION/PICKUP POSITION */
   public static class CoralStrafeConstants {
     public static final double K_MOTOR_GEARING = 60.0; // TODO: GET VALUE FROM HARDWARE
     public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
