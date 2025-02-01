@@ -113,9 +113,8 @@ public final class Constants {
     public static double rotationCoeff = 0.01; // TODO: FIX, THESE VALUES ARE NOT TUNED
   }
 
-  public static
-  class CoralArmConstants { // Mass = 7 pounds, 20 inches -> Units.inchesToMeters(), 1/3. I(MOI) =
-
+  public static class CoralArmConstants {
+    // Mass = 7 pounds, 20 inches -> Units.inchesToMeters(), 1/3. I(MOI) =
     // (1/3) * Units.poundsTokg(7) * units.inchestometers(20) *
     public static final double K_MOTOR_GEARING = 60.0; // TODO: GET VALUE FROM HARDWARE
     public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
@@ -148,7 +147,7 @@ public final class Constants {
     }
   }
 
-  /* ZERO IS DEFINED AS ROBOT CENTER/IDLE POSITION. ZERO = WHEN ROBOT OFFSET X = ZERO */
+  /* ZERO IS DEFINED AS IDLE POSITION/PICKUP POSITION */
   public static class CoralStrafeConstants {
     public static final double K_MOTOR_GEARING = 60.0; // TODO: GET VALUE FROM HARDWARE
     public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
