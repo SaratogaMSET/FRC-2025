@@ -31,11 +31,11 @@ import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.Elevator.SteppableCommand;
 import frc.robot.generated.TunerConstants;
+import frc.robot.subsystems.Arm.Arm;
+import frc.robot.subsystems.Arm.ArmIOSim;
 import frc.robot.subsystems.Elevator.ElevatorIOReal;
 import frc.robot.subsystems.Elevator.ElevatorIOSim;
 import frc.robot.subsystems.Elevator.ElevatorSubsystem;
-import frc.robot.subsystems.Arm.Arm;
-import frc.robot.subsystems.Arm.ArmIOSim;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
 import frc.robot.subsystems.Intake.Roller.Roller;
@@ -60,7 +60,7 @@ public class RobotContainer {
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
   private final CommandXboxController gunner = new CommandXboxController(1);
-  
+
   private final Arm arm;
   private final GroundIntake groundIntake;
   private final Roller roller;

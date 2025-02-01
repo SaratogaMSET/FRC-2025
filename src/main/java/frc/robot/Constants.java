@@ -136,15 +136,15 @@ public final class Constants {
     public static class Sim {
       public static final double kP = 25;
       public static final double kD = 0;
-      public static final double kV = 31.11; // 4.15
+      public static final double kV = 15.18; // 4.15
       public static final double kA = 0.01;
       public static final double kS = 0.0;
       public static final double kG = 0.0144445;
     }
   }
-  
-  public static class CoralArmConstants { // Mass = 7 pounds, 20 inches -> Units.inchesToMeters(), 1/3. I(MOI) =
 
+  public static class CoralArmConstants { 
+    // Mass = 7 pounds, 20 inches -> Units.inchesToMeters(), 1/3. I(MOI) =
     // (1/3) * Units.poundsTokg(7) * units.inchestometers(20) *
     public static final double K_MOTOR_GEARING = 60.0; // TODO: GET VALUE FROM HARDWARE
     public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
