@@ -7,6 +7,8 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.trajectory.ExponentialProfile;
+import edu.wpi.first.wpilibj.util.Color;
+import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -39,6 +41,9 @@ public class ElevatorSubsystem extends SubsystemBase {
       new LoggedTunableNumber("Elevator/ElevatorMAXV", ElevatorConstants.maxV);
 
   private ElevatorVisualizer visualizer = new ElevatorVisualizer("ElevatorVisualizer", null);
+  private ElevatorVisualizer setpointVisualizer =
+      new ElevatorVisualizer("ElevatorSetpoint", new Color8Bit(Color.kTeal));
+
   private final SysIdRoutine sysId;
   private ElevatorFeedforward feedforward;
   public static double step = 0.0;
@@ -132,12 +137,11 @@ public class ElevatorSubsystem extends SubsystemBase {
     return (inputs.elevatorVelocityMetersPerSec[0] + inputs.elevatorVelocityMetersPerSec[1]) / 2;
   }
 
-  public void setVoltage() { // TODO: Don't to this, its ambiguous naming
+  public void setVoltageKG() {
     setVoltage(ELEVATOR_KG_SIM.get(), ELEVATOR_KG_SIM.get());
   }
 
-  public Command setVoltageState(
-      double voltage1, double voltage2) { // TODO: This is a Command Factory. Make more of these
+  public Command setVoltageState(double voltage1, double voltage2) {
     return this.run(() -> setVoltage(voltage1, voltage2));
   }
 
@@ -166,13 +170,18 @@ public class ElevatorSubsystem extends SubsystemBase {
     setpoint = new ExponentialProfile.State(getAverageExtension(), getAverageVelocity());
     var goalState = new ExponentialProfile.State(goal, 0);
 
-    var next = profile.calculate(0.020, setpoint, goalState);
+    var next =
+        profile.calculate(
+            0.020, setpoint,
+            goalState); // shouldn't be called setpoint, should be called currentState
 
     // With the setpoint value we run PID control like normal
     double pidOutput1 = pid.calculate(inputs.carriagePositionMeters[0], next.position) / speed;
     double pidOutput2 = pid.calculate(inputs.carriagePositionMeters[1], next.position) / speed;
 
     double ff = feedforward.calculate(setpoint.velocity);
+
+    setpointVisualizer.update(next.position);
 
     setVoltage(pidOutput1 + ff, pidOutput2 + ff);
   }
@@ -189,22 +198,8 @@ public class ElevatorSubsystem extends SubsystemBase {
     Logger.recordOutput("Step Value", step);
   }
 
-  public Command setElevatorState(double meters) { // TODO: Good job here
-    return this.run(() -> this.clampedPID(meters)).until(() -> isAtSetpoint(meters));
-  }
-
-  // I overloaded setVoltage that if there are no arguments it defaults to ELEVATOR_KG_SIM
-  // TODO: Don't overload it. It's ambiguous naming. Call it setVoltageKG
-  public Command defaultCommand() {
-    // Actually I'd rather you not do this and declare the default command inside the RobotContainer
-    // itself.
-    // TODO: like in robotContainer:
-    // elevator.setDefaultCommand(elevator.setVoltageState(ELEVATOR_KG_SIM, ELEVATOR_KG_SIM))
-    // It's easier to debug default commands when u can see them in robotContainer directly.
-    return this.run(
-        () -> {
-          this.setVoltage();
-        });
+  public Command setElevatorState(double meters) {
+    return this.run(() -> this.clampedPID(meters)).until(() -> atSetpoint(meters));
   }
 
   /*public Command elevatorHomeCommand() {
@@ -219,10 +214,9 @@ public class ElevatorSubsystem extends SubsystemBase {
   }*/
 
   // Checks if the elevator is at the setpoint
-  public boolean isAtSetpoint(double goal) { // TODO: call it atSetpoint not isAtSetpoint
-    // if (Math.abs(inputs.carriagePositionMeters[0] - goal) < 0.01) {
-    // TODO: use equals utils. And should be nonStatic(changed it for u already)
-    if (EqualsUtil.epsilonEqualsLoose(getAverageExtension(), goal)) {
+
+  public boolean atSetpoint(double goal) {
+    if (EqualsUtil.epsilonEquals(getAverageExtension(), goal, 0.005)) {
       return true;
     } else return false;
   }

@@ -24,6 +24,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.DriveCommands;
@@ -141,7 +142,10 @@ public class RobotContainer {
             () -> -controller.getLeftX(),
             () -> -controller.getRightX()));
 
-    elevator.setDefaultCommand(elevator.defaultCommand().withName("Default Elevator Command"));
+    elevator.setDefaultCommand(
+        elevator
+            .setVoltageState(ElevatorConstants.Sim.kG, ElevatorConstants.Sim.kG)
+            .withName("Elevator Default Command"));
 
     // Lock to 0° when A button is held
     controller

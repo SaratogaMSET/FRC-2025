@@ -59,11 +59,11 @@ public class RobotState {
     this.robotVelocity = robotVelocity;
   }
 
-  public double getElevatorPosition(){
+  public double getElevatorPosition() {
     return this.elevatorPositionMeters;
   }
 
-  public void setElevatorPosition(double elevatorPositionMeters){
+  public void setElevatorPosition(double elevatorPositionMeters) {
     this.elevatorPositionMeters = elevatorPositionMeters;
   }
 }

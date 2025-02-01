@@ -130,9 +130,9 @@ public final class Constants {
         Units.inchesToMeters(50); // TODO: Height Limits are subject to change
 
     public static class Sim {
-      public static final double kP = 30;
+      public static final double kP = 25;
       public static final double kD = 0;
-      public static final double kV = 15;
+      public static final double kV = 4.15;
       public static final double kA = 0.00;
       public static final double kS = 0.0;
       public static final double kG = 0.0144445;
