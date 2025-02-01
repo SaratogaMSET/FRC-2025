@@ -27,7 +27,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.DriveCommands;
-// import frc.robot.commands.Elevator.SteppableCommand;
+import frc.robot.commands.Elevator.SteppableCommand;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Elevator.ElevatorIOReal;
 import frc.robot.subsystems.Elevator.ElevatorIOSim;
@@ -156,11 +156,11 @@ public class RobotContainer {
     // Switch to X pattern when X button is pressed
     controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
-    /*gunner.b().onTrue(new SteppableCommand(elevator, 3));
+    gunner.b().onTrue(new SteppableCommand(elevator, 3));
 
-    gunner.y().whileTrue(elevator.elevatorPositionCommand(1).withName("Elevator Position Command"));
+    gunner.y().whileTrue(elevator.setElevatorState(1).withName("Elevator Position Command"));
 
-    gunner.a().whileTrue(elevator.elevatorPositionCommand(0).withName("Elevator Position Command"));*/
+    gunner.a().whileTrue(elevator.setElevatorState(0).withName("Elevator Position Command"));
 
     // Align to a specific field pose when Y button is pressed
     controller
