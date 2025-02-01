@@ -140,7 +140,7 @@ public class AlgaeVisualizer {
           for (int i = 0; i < algae.size(); i++) {
             if (algae.get(i) != null
                 && algae.get(i).getDistance(robotPoseSupplier.get().getTranslation())
-                    < Constants.Claw.INTAKE_TOLERANCE) {
+                    < Constants.Claw.INTAKE_TOLERANCE) { // use Equals util for this
               takeAlgae(i);
               hasAlgae = true;
               break;
@@ -219,7 +219,8 @@ public class AlgaeVisualizer {
                                   (startPose.transformBy(
                                       new Transform3d(
                                           calculateAlgaePositionX(timer.get(), gravity),
-                                          robotPoseSupplier.get().getY(), // TODO: get real value
+                                          calculateAlgaePositionY(
+                                              timer.get(), gravity), // TODO: get real value
                                           calculateAlgaePositionZ(timer.get(), gravity),
                                           new Rotation3d())))
                                 });

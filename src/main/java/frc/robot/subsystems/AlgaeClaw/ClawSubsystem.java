@@ -1,5 +1,9 @@
 package frc.robot.subsystems.AlgaeClaw;
 
+import static edu.wpi.first.units.Units.Second;
+
+import edu.wpi.first.units.measure.Time;
+import edu.wpi.first.wpilibj.DoubleSolenoid.Value;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.ConditionalCommand;
@@ -21,8 +25,7 @@ public class ClawSubsystem extends SubsystemBase {
     setDefaultCommand(
         run(
             () -> {
-              io.setRightVoltage(0);
-              io.setLeftVoltage(0);
+              setVoltages(0,0);
             }));
   }
 
@@ -32,40 +35,47 @@ public class ClawSubsystem extends SubsystemBase {
     Logger.processInputs("AlgaeClaw", inputs);
   }
 
+  public void setVoltages(double voltageLeft, double voltageRight) {
+    io.setLeftVoltage(voltageLeft);
+    io.setRightVoltage(voltageRight);
+  }
+
+  public Command setVoltageState(double voltageLeft, double voltageRight) {
+    return this.run(() -> setVoltages(voltageLeft, voltageRight));
+  }
+
+  public void shootClampPiston() {
+    io.setClampPistonState(Value.kForward);
+  }
+
+  public void resetClampPiston() {
+    io.setClampPistonState(Value.kReverse);
+  }
+
+  public void shootLaunchPiston() {
+    io.setClampPistonState(Value.kForward);
+  }
+
+  public void resetLaunchPiston() {
+    io.setLaunchPistonState(Value.kReverse);
+  }
+
   public Command runIntakeCommand() {
     return Commands.sequence(
-            runOnce(
-                () -> {
-                  io.setRightVoltage(intakeSpeedRight);
-                }),
-            runOnce(
-                () -> {
-                  io.setLeftVoltage(intakeSpeedLeft);
-                }),
+            setVoltageState(intakeSpeedLeft, intakeSpeedRight)
+                .withTimeout(Time.ofBaseUnits(0.1, Second)), // This never ends!
             AlgaeVisualizer.takeAlgae(),
             runOnce(
                 () -> {
-                  io.shootClampPiston();
-                })
-            // Commands.idle()
-            )
-        .finallyDo(
-            () -> {
-              io.setRightVoltage(0.0);
-              io.setLeftVoltage(0.0);
-            });
+                  shootClampPiston();
+                  // TODO: Just go through the IO and move piston logic to subsystem
+                }))
+        .withTimeout(Time.ofBaseUnits(0.3, Second))
+        .finallyDo(() -> setVoltageState(0, 0));
   }
 
   public Command stopIntakeCommand() {
-    return Commands.sequence(
-        runOnce(
-            () -> {
-              io.setRightVoltage(0);
-            }),
-        runOnce(
-            () -> {
-              io.setLeftVoltage(0);
-            }));
+    return setVoltageState(0, 0);
   }
 
   /** Returns a command that intakes a algae. */
@@ -76,43 +86,22 @@ public class ClawSubsystem extends SubsystemBase {
 
   public Command runLauncherCommand(double gravity) {
     return Commands.sequence(
+            setVoltageState(launchSpeedLeft, launchSpeedRight),
             runOnce(
                 () -> {
-                  io.setRightVoltage(launchSpeedRight);
+                  resetClampPiston();
+                  shootLaunchPiston();
                 }),
-            runOnce(
-                () -> {
-                  io.setLeftVoltage(launchSpeedLeft);
-                }),
-            runOnce(
-                () -> {
-                  io.resetClampPiston();
-                }),
-            runOnce(
-                () -> {
-                  io.shootLaunchPiston();
-                }),
-            AlgaeVisualizer.shoot(gravity)
-            // Commands.idle()
-            )
+            AlgaeVisualizer.shoot(gravity))
         .finallyDo(
             () -> {
-              io.resetLaunchPiston();
-              io.setRightVoltage(0.0);
-              io.setLeftVoltage(0.0);
+              resetLaunchPiston();
+              setVoltages(0, 0);
             });
   }
 
   public Command stopLauncherCommand() {
-    return Commands.sequence(
-        runOnce(
-            () -> {
-              io.setRightVoltage(0);
-            }),
-        runOnce(
-            () -> {
-              io.setLeftVoltage(0);
-            }));
+    return stopIntakeCommand();
   }
 
   /** Returns a command that launches a note. */
@@ -122,68 +111,28 @@ public class ClawSubsystem extends SubsystemBase {
   }
 
   public Command runLinearLauncherCommand() {
-    return AlgaeVisualizer.linearShoot();
+    return Commands.sequence(
+            setVoltageState(launchSpeedLeft, launchSpeedRight),
+            runOnce(
+                () -> {
+                  resetClampPiston();
+                  shootLaunchPiston();
+                }),
+                AlgaeVisualizer.linearShoot())
+        .finallyDo(
+            () -> {
+              resetLaunchPiston();
+              setVoltages(0, 0);
+            });
+  }
+
+  public Command stopLinearLauncherCommand() {
+    return stopIntakeCommand();
   }
 
   /** Returns a command that launches a note. */
   public Command linearLaunchCommand() {
     return new ConditionalCommand(
-        runLinearLauncherCommand(), stopLauncherCommand(), () -> AlgaeVisualizer.hasAlgae());
+        runLinearLauncherCommand(), stopLinearLauncherCommand(), () -> AlgaeVisualizer.hasAlgae());
   }
-
-  // private final ClawIO clawIO;
-
-  // private PIDController clawPID;
-  // private SimpleMotorFeedforward clawff;
-
-  // private ClawStates.InputState clawCurrentState;
-
-  // private ClawStates.GoalState goal = new ClawStates.GoalState(0, false, false);
-
-  // public ClawSubsystem(ClawIO clawIO) {
-  //   this.clawIO = clawIO;
-
-  //   if (Robot.isReal()) {
-  //     clawPID = new PIDController(Claw.Real.kP, Claw.Real.ki, Claw.Real.kD);
-  //     clawff = new SimpleMotorFeedforward(Claw.Real.kF, Claw.Real.kV, Claw.Real.kA);
-  //   }
-  //   if (Robot.isSimulation()) {
-  //     clawPID = new PIDController(Claw.Sim.kP, Claw.Sim.ki, Claw.Sim.kD);
-  //     clawff = new SimpleMotorFeedforward(Claw.Sim.kF, Claw.Sim.kV, Claw.Sim.kA);
-  //   }
-  // }
-
-  // public double calculateVoltage(double targetRPM) {
-  //   double feedforward = clawff.calculate(targetRPM);
-  //   double controlVoltage =
-  //       feedforward + clawPID.calculate(clawCurrentState.currentRPM(), targetRPM);
-
-  //   Logger.recordOutput("ClawPID", controlVoltage - feedforward);
-  //   Logger.recordOutput("ClawFF", feedforward);
-
-  //   return controlVoltage;
-  // }
-
-  // @Override
-  // public void periodic() {
-  //   if (DriverStation.isEnabled()) {
-  //     clawCurrentState = this.clawIO.getState();
-
-  //     double volatge = calculateVoltage(goal.targetRPM());
-
-  //     Logger.recordOutput("Goal", goal);
-  //     Logger.recordOutput("Volatge", volatge);
-
-  //     this.clawIO.setState(new ClawStates.OutputState(Optional.of(volatge)));
-  //   }
-  // }
-
-  // public ClawStates.InputState getClawState() {
-  //   return this.clawCurrentState;
-  // }
-
-  // public Command setClawVelocity(double targetRPM, boolean intaking, boolean extaking) {
-  //   return new InstantCommand(
-  //       () -> this.goal = new ClawStates.GoalState(targetRPM, intaking, extaking));
-  // }
 }

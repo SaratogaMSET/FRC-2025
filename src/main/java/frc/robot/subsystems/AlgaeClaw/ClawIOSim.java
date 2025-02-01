@@ -26,10 +26,10 @@ public class ClawIOSim implements ClawIO {
               DCMotor.getFalcon500(1), Claw.CLAW_MOI, Claw.CLAW_GEARING),
           DCMotor.getFalcon500(1));
 
-  DoubleSolenoidSim clampPiston =
+  public DoubleSolenoidSim clampPiston =
       new DoubleSolenoidSim(Clamp.MODULE, PneumaticsModuleType.REVPH, Clamp.FWD, Clamp.REV);
-  DoubleSolenoidSim launchPiston =
-      new DoubleSolenoidSim(Launch.MODULE, PneumaticsModuleType.REVPH, Launch.FWD, Launch.FWD);
+  public DoubleSolenoidSim launchPiston =
+      new DoubleSolenoidSim(Launch.MODULE, PneumaticsModuleType.REVPH, Launch.FWD, Launch.REV);
 
   private double rightAppliedVolts = 0.0;
   private double leftAppliedVolts = 0.0;
@@ -48,7 +48,8 @@ public class ClawIOSim implements ClawIO {
     inputs.rightPositionRad = rightSim.getAngularPositionRad();
     inputs.rightVelocityRadPerSec = rightSim.getAngularVelocityRadPerSec();
     inputs.rightAppliedVolts = rightAppliedVolts;
-    inputs.rightCurrentAmps = new double[] {rightSim.getCurrentDrawAmps()};
+    inputs.rightCurrentAmps =
+        new double[] {rightSim.getCurrentDrawAmps()}; // TODO: make these not arrays
 
     inputs.leftPositionRad = leftSim.getAngularPositionRad();
     inputs.leftVelocityRadPerSec = leftSim.getAngularVelocityRadPerSec();
@@ -69,65 +70,14 @@ public class ClawIOSim implements ClawIO {
   }
 
   @Override
-  public void resetClampPiston() {
-    clampPiston.set(Value.kReverse);
+  public void setClampPistonState(Value value) {
+    clampPiston.set(value);
   }
 
   @Override
-  public void shootClampPiston() {
-    clampPiston.set(Value.kForward);
+  public void setLaunchPistonState(Value value) {
+    launchPiston.set(value);
   }
 
-  @Override
-  public void clampPistonDefault() {
-    clampPiston.set(Value.kOff);
-  }
 
-  @Override
-  public void resetLaunchPiston() {
-    launchPiston.set(Value.kReverse);
-  }
-
-  @Override
-  public void shootLaunchPiston() {
-    launchPiston.set(Value.kForward);
-  }
-
-  @Override
-  public void launchPistonDefault() {
-    launchPiston.set(Value.kOff);
-  }
-  // FlywheelSim clawSim =
-  //     new FlywheelSim(
-  //         LinearSystemId.createFlywheelSystem(
-  //             DCMotor.getFalcon500(2), Claw.clawMOI, Claw.clawGearing),
-  //         DCMotor.getFalcon500(2),
-  //         0);
-
-  // @Override
-  // public InputState getState() {
-  //   clawSim.update(0.02);
-  //   boolean currentlyIntaking = false;
-  //   boolean currentlyExtaking = false;
-  //   if (clawSim.getAngularVelocityRadPerSec() > 0) {
-  //     currentlyIntaking = true;
-  //   }
-  //   if (clawSim.getAngularVelocityRadPerSec() < 0) {
-  //     currentlyExtaking = false;
-  //   }
-  //   return new ClawStates.InputState(
-  //       Units.radiansToDegrees(Units.radiansToDegrees(clawSim.getAngularVelocityRPM())),
-  //       currentlyIntaking,
-  //       currentlyExtaking);
-  // }
-
-  // @Override
-  // public void setState(OutputState output) {
-  //   output
-  //       .voltage()
-  //       .ifPresent(
-  //           (volts) -> {
-  //             clawSim.setInputVoltage(volts);
-  //           });
-  // }
 }

@@ -7,7 +7,7 @@ public interface ArmIO {
   public static class ArmIOInputs {
     public double currentAngleDegrees = 0.0;
     public double currentVelocityDegreesPerSecond = 0.0;
-    public double voltage = 0.0;
+    public double voltage = 0.0; // Add current, stator and supply
   }
 
   public default void updateArmInputs(ArmIOInputs inputs) {}

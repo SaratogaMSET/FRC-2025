@@ -83,13 +83,13 @@ public final class Constants {
       public static class Clamp {
         public static final int MODULE = 0;
         public static final int FWD = 0;
-        public static final int REV = 0;
+        public static final int REV = 1;
       }
 
       public static class Launch {
         public static final int MODULE = 0;
-        public static final int FWD = 0;
-        public static final int REV = 0;
+        public static final int FWD = 2;
+        public static final int REV = 3;
       }
     }
 

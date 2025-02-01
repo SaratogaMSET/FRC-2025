@@ -5,8 +5,6 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.wpilibj.DigitalInput;
 import frc.robot.Constants;
 import frc.robot.Constants.Claw;
-// import frc.robot.subsystems.AlgaeClaw.ClawStates.InputState;
-// import frc.robot.subsystems.AlgaeClaw.ClawStates.OutputState;
 
 public class ClawRealIO implements ClawIO {
   TalonFX leftMotor = new TalonFX(Claw.Left.MOTOR_PORT, Constants.CANBus);
@@ -24,15 +22,4 @@ public class ClawRealIO implements ClawIO {
   public void updateInputs(ClawIOInputs inputs) {
     inputs.clawIR = !clawGate.get();
   }
-
-  // @Override
-  // public InputState getState() {
-  //   // get encoder value and reutrn it
-  //   return null;
-  // }
-
-  // @Override
-  // public void setState(OutputState output) {
-  //   // motor.setVoltage(output.voltage());
-  // }
 }

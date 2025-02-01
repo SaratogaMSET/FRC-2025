@@ -35,17 +35,10 @@ public interface ClawIO {
   /** Run the left flywheel at the specified voltage. */
   public default void setLeftVoltage(double volts) {}
 
-  public default void resetClampPiston() {}
+  public default void setClampPistonState(Value value) {}
 
-  public default void shootClampPiston() {}
+  public default void setLaunchPistonState(Value value) {}
 
-  public default void clampPistonDefault() {}
-
-  public default void resetLaunchPiston() {}
-
-  public default void shootLaunchPiston() {}
-
-  public default void launchPistonDefault() {}
 
   // abstract boolean isBeamBreakBroken();
 }
