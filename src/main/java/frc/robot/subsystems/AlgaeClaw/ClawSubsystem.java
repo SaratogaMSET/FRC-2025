@@ -1,38 +1,66 @@
 package frc.robot.subsystems.AlgaeClaw;
 
-import static edu.wpi.first.units.Units.Second;
-
-import edu.wpi.first.units.measure.Time;
+import edu.wpi.first.math.controller.ProfiledPIDController;
+import edu.wpi.first.math.controller.SimpleMotorFeedforward;
+import edu.wpi.first.math.trajectory.TrapezoidProfile.Constraints;
 import edu.wpi.first.wpilibj.DoubleSolenoid.Value;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.ConditionalCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants.Arm;
+import frc.robot.Constants.Claw;
+
 import org.littletonrobotics.junction.Logger;
 
 public class ClawSubsystem extends SubsystemBase {
   private static final double launchSpeedRight = 1.0;
   private static final double launchSpeedLeft = 1.0;
   private static final double intakeSpeedRight = -1.0;
-  private static final double intakeSpeedLeft = -0.2;
+  private static final double intakeSpeedLeft = -1.0;
   // private static final double launchDelay = 1.0;
+
+  private final SimpleMotorFeedforward clawff;
+  private final ProfiledPIDController clawController;
 
   private final ClawIO io;
   private final ClawIOInputsAutoLogged inputs = new ClawIOInputsAutoLogged();
 
   public ClawSubsystem(ClawIO io) {
     this.io = io;
+
+    this.clawController = new ProfiledPIDController(Claw.kP, Arm.kI, Arm.kD, new Constraints(100, 100));
+    this.clawff = new SimpleMotorFeedforward(Claw.kS, Claw.kV, Claw.kA);
+
     setDefaultCommand(
         run(
             () -> {
-              setVoltages(0,0);
+              setVoltages(0, 0);
             }));
+  }
+
+
+  public double calculateLinearVelocityMPS(double velocityRadPerSec){
+    return velocityRadPerSec * Claw.WHEEL_RADIUS_METERS;
+  }
+
+  public double calculateEffort(double currentVelocity, double velocitySetpoint) {
+    double clawEffort =
+          this.clawController.calculate(currentVelocity, velocitySetpoint);
+
+    double clawfeedforward =
+          this.clawff.calculateWithVelocities(currentVelocity, velocitySetpoint);
+
+    clawEffort += clawfeedforward;
+
+    return clawEffort;
   }
 
   @Override
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs("AlgaeClaw", inputs);
+     
   }
 
   public void setVoltages(double voltageLeft, double voltageRight) {
@@ -42,6 +70,15 @@ public class ClawSubsystem extends SubsystemBase {
 
   public Command setVoltageState(double voltageLeft, double voltageRight) {
     return this.run(() -> setVoltages(voltageLeft, voltageRight));
+  }
+
+  public boolean atSetpointVelocity( double leftCurrentVelocity, double leftSetpoint, double rightCurrentVelocity, double rightSetpoint){
+    if (rightCurrentVelocity == rightSetpoint && leftCurrentVelocity == leftSetpoint){
+      return true;
+    }
+    else {
+      return false;
+    }
   }
 
   public void shootClampPiston() {
@@ -62,15 +99,16 @@ public class ClawSubsystem extends SubsystemBase {
 
   public Command runIntakeCommand() {
     return Commands.sequence(
-            setVoltageState(intakeSpeedLeft, intakeSpeedRight)
-                .withTimeout(Time.ofBaseUnits(0.1, Second)), // This never ends!
+      setVoltageState(
+        calculateEffort(calculateLinearVelocityMPS(inputs.leftVelocityRadPerSec), intakeSpeedLeft),
+        calculateEffort(calculateLinearVelocityMPS(inputs.rightVelocityRadPerSec), intakeSpeedRight))
+        .until(
+          () -> atSetpointVelocity(calculateLinearVelocityMPS(inputs.leftVelocityRadPerSec), intakeSpeedLeft, calculateLinearVelocityMPS(inputs.rightVelocityRadPerSec), intakeSpeedRight)),
             AlgaeVisualizer.takeAlgae(),
             runOnce(
                 () -> {
                   shootClampPiston();
-                  // TODO: Just go through the IO and move piston logic to subsystem
                 }))
-        .withTimeout(Time.ofBaseUnits(0.3, Second))
         .finallyDo(() -> setVoltageState(0, 0));
   }
 
@@ -86,7 +124,11 @@ public class ClawSubsystem extends SubsystemBase {
 
   public Command runLauncherCommand(double gravity) {
     return Commands.sequence(
-            setVoltageState(launchSpeedLeft, launchSpeedRight),
+            setVoltageState(
+              calculateEffort(calculateLinearVelocityMPS(inputs.leftVelocityRadPerSec), launchSpeedLeft),
+              calculateEffort(calculateLinearVelocityMPS(inputs.rightVelocityRadPerSec), launchSpeedRight))
+              .until(
+                () -> atSetpointVelocity(calculateLinearVelocityMPS(inputs.leftVelocityRadPerSec), launchSpeedLeft, calculateLinearVelocityMPS(inputs.rightVelocityRadPerSec), launchSpeedRight)),
             runOnce(
                 () -> {
                   resetClampPiston();
@@ -112,13 +154,17 @@ public class ClawSubsystem extends SubsystemBase {
 
   public Command runLinearLauncherCommand() {
     return Commands.sequence(
-            setVoltageState(launchSpeedLeft, launchSpeedRight),
+            setVoltageState(
+              calculateEffort(calculateLinearVelocityMPS(inputs.leftVelocityRadPerSec), launchSpeedLeft),
+              calculateEffort(calculateLinearVelocityMPS(inputs.rightVelocityRadPerSec), launchSpeedRight))
+              .until(
+                () -> atSetpointVelocity(calculateLinearVelocityMPS(inputs.leftVelocityRadPerSec), launchSpeedLeft, calculateLinearVelocityMPS(inputs.rightVelocityRadPerSec), launchSpeedRight)),
             runOnce(
                 () -> {
                   resetClampPiston();
                   shootLaunchPiston();
                 }),
-                AlgaeVisualizer.linearShoot())
+            AlgaeVisualizer.linearShoot())
         .finallyDo(
             () -> {
               resetLaunchPiston();

@@ -78,6 +78,4 @@ public class ClawIOSim implements ClawIO {
   public void setLaunchPistonState(Value value) {
     launchPiston.set(value);
   }
-
-
 }

@@ -62,6 +62,7 @@ public final class Constants {
     public static final double CLAW_MOI = 1;
     public static final double CLAW_GEARING = 1;
     public static final int IR_GATE = 0;
+    public static final double WHEEL_RADIUS_METERS = 0.025;
     public static double INTAKE_TOLERANCE = 0.4;
 
     static Map.Entry<Double, Double> point1 =
@@ -93,23 +94,14 @@ public final class Constants {
       }
     }
 
-    public static class Real {
-      public static final double kP = 0;
-      public static final double kI = 0;
-      public static final double kD = 0;
-      public static final double kF = 0;
-      public static final double kV = 0;
-      public static final double kA = 0;
-    }
+    public static final double kP = 0;
+    public static final double kI = 0;
+    public static final double kD = 0;
+    public static final double kF = 0;
+    public static final double kV = 0;
+    public static final double kA = 0;
+    public static final double kS = 0;
 
-    public static class Sim {
-      public static final double kP = 0;
-      public static final double kI = 0;
-      public static final double kD = 0;
-      public static final double kF = 0;
-      public static final double kV = 0;
-      public static final double kA = 0;
-    }
 
     public static class Left {
       public static final int MOTOR_PORT = 0;
@@ -139,6 +131,16 @@ public final class Constants {
     public static final double DEFAULT_GOAL_STATE_DEGREES = 45;
 
     public static final double INTAKE_ANGLE_DEGREES = 30;
+
+    public static final double kP = 0;
+    public static final double kI = 0;
+    public static final double kD = 0;
+    public static final double kF = 0;
+    public static final double kV = 0;
+    // public static final double kA = 0;
+
+    public static final double kS = 0;
+    public static final double kG = 0;
   }
 
   public static class DriveConstants {

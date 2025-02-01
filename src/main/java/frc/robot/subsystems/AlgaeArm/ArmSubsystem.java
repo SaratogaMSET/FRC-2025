@@ -29,8 +29,8 @@ public class ArmSubsystem extends SubsystemBase {
   public ArmSubsystem(ArmIO armIO) {
     this.armIO = armIO;
 
-    this.armController = new ProfiledPIDController(0.15, 0, 0, new Constraints(100, 100));
-    this.armff = new ArmFeedforward(0.0, 0, 0);
+    this.armController = new ProfiledPIDController(Arm.kP, Arm.kI, Arm.kD, new Constraints(100, 100));
+    this.armff = new ArmFeedforward(Arm.kS, Arm.kG, Arm.kV);
     armController.enableContinuousInput(-180, 180);
   }
 
