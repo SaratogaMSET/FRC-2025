@@ -51,7 +51,7 @@ public class ElevatorSubsystem extends SubsystemBase {
 
   private ExponentialProfile profile;
   private PIDController pid;
-  private ExponentialProfile.State setpoint = new ExponentialProfile.State(0, 0);
+  private ExponentialProfile.State currentState = new ExponentialProfile.State(0, 0);
 
   public ElevatorSubsystem(ElevatorIO io) {
     this.io = io;
@@ -167,19 +167,20 @@ public class ElevatorSubsystem extends SubsystemBase {
   public void clampedPID(double goal) {
     goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.SOFT_LIMIT_HEIGHT);
 
-    setpoint = new ExponentialProfile.State(getAverageExtension(), getAverageVelocity());
+    currentState = new ExponentialProfile.State(getAverageExtension(), getAverageVelocity());
     var goalState = new ExponentialProfile.State(goal, 0);
 
     var next =
         profile.calculate(
-            0.020, setpoint,
+            0.020,
+            currentState,
             goalState); // shouldn't be called setpoint, should be called currentState
 
     // With the setpoint value we run PID control like normal
     double pidOutput1 = pid.calculate(inputs.carriagePositionMeters[0], next.position) / speed;
     double pidOutput2 = pid.calculate(inputs.carriagePositionMeters[1], next.position) / speed;
 
-    double ff = feedforward.calculate(setpoint.velocity);
+    double ff = feedforward.calculate(next.velocity);
 
     setpointVisualizer.update(next.position);
 

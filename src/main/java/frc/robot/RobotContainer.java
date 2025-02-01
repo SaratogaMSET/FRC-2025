@@ -123,6 +123,8 @@ public class RobotContainer {
 
     SmartDashboard.putData(elevator.setElevatorState(1).withName("Up Position"));
 
+    SmartDashboard.putData(elevator.setElevatorState(0).withName("Down Position"));
+
     // Configure the button bindings
     configureButtonBindings();
   }

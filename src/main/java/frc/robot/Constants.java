@@ -125,15 +125,15 @@ public final class Constants {
     public static final double carriageMassKg = Units.lbsToKilograms(2);
     public static final double drumRadiusMeters = Units.inchesToMeters(0.75);
     public static final double kMotorGearing = 15.0;
-    public static final double SOFT_LIMIT_HEIGHT = Units.inchesToMeters(40);
+    public static final double SOFT_LIMIT_HEIGHT = Units.inchesToMeters(25);
     public static final double HARD_LIMIT_HEIGHT =
-        Units.inchesToMeters(50); // TODO: Height Limits are subject to change
+        Units.inchesToMeters(25); // TODO: Height Limits are subject to change. Updated 1/31
 
     public static class Sim {
       public static final double kP = 25;
       public static final double kD = 0;
-      public static final double kV = 4.15;
-      public static final double kA = 0.00;
+      public static final double kV = 31.11; // 4.15
+      public static final double kA = 0.01;
       public static final double kS = 0.0;
       public static final double kG = 0.0144445;
     }
