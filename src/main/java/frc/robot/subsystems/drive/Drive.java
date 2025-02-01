@@ -202,7 +202,7 @@ public class Drive extends SubsystemBase {
   }
 
   public static Vision[] createCamerasReal() {
-    return new Vision[] {new Vision(new VisionIOReal(0))};
+    return new Vision[] {new Vision(new VisionIOReal(0)), new Vision(new VisionIOReal(1))};
   }
 
   public static Vision[] createCamerasSim() {

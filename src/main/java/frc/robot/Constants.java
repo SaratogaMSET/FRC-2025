@@ -22,6 +22,7 @@ import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.RobotBase;
 import java.io.IOException;
 import org.photonvision.simulation.SimCameraProperties;
@@ -65,32 +66,35 @@ public final class Constants {
 
     /* Facing toward the tag */
     public static final Pose3d TEST_POSE3D =
-        new Pose3d(new Translation3d(2, 0, 0), new Rotation3d(0, 0, Math.PI));
+        new Pose3d(new Translation3d(3, 0, 0), new Rotation3d(0, 0, Math.PI));
 
-    // CHUM
     public static final Transform3d CHUM_CAMERA =
         new Transform3d(
             -Units.inchesToMeters(0.75),
             0,
             Units.inchesToMeters(11.12),
             new Rotation3d(Math.PI, -Units.degreesToRadians(17), 0));
+
+    public static final Transform3d CHUM_CAMERA_2 =
+        new Transform3d(
+            Units.inchesToMeters(12.7),
+            -Units.inchesToMeters(11.75),
+            Units.inchesToMeters(8.5),
+            new Rotation3d(Math.PI, -Units.degreesToRadians(17.5), Units.degreesToRadians(30)));
+
     public static final Transform3d GAMEPIECE_CAMERA = new Transform3d(0, 0, 0, new Rotation3d());
 
-    /*public static final Matrix<N3, N3> camIntrinsics = MatBuilder.fill(Nat.N3(), Nat.N3(),
-      908.7462877, 0, 691.4241425,
-        0, 907.8447524, 358.590463,
-        0, 0, 1
-    );
-    public static final Matrix<N8, N1> distCoeffs = MatBuilder.fill(Nat.N8(), Nat.N1(),
-    0.0328609075, -0.05971439258, 0.0007405181398,
-    -0.001287680115, -0.01398320239, -0.002770247924,
-    -0.01337334355, -0.00965834347
-    );*/
     public static SimCameraProperties CHUM_CAMERA_SIM_CONSTANTS;
+    public static SimCameraProperties CHUM_CAMERA_2_SIM_CONSTANTS;
 
     static {
       try {
-        CHUM_CAMERA_SIM_CONSTANTS = new SimCameraProperties("chum-9782.json", 1280, 800);
+        CHUM_CAMERA_SIM_CONSTANTS =
+            new SimCameraProperties(
+                Filesystem.getDeployDirectory().toPath().resolve("chum-9782.json"), 1280, 800);
+        CHUM_CAMERA_2_SIM_CONSTANTS =
+            new SimCameraProperties(
+                Filesystem.getDeployDirectory().toPath().resolve("chum-9281.json"), 1280, 800);
       } catch (IOException e) {
         throw new RuntimeException(e.getMessage(), e);
       }
@@ -137,5 +141,105 @@ public final class Constants {
       public static final double kS = 0.0;
       public static final double kG = 0.0144445;
     }
+  }
+  
+  public static class CoralArmConstants { // Mass = 7 pounds, 20 inches -> Units.inchesToMeters(), 1/3. I(MOI) =
+
+    // (1/3) * Units.poundsTokg(7) * units.inchestometers(20) *
+    public static final double K_MOTOR_GEARING = 60.0; // TODO: GET VALUE FROM HARDWARE
+    public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
+    public static final double JKG_METERS_SQUARED =
+        ARM_LENGTH
+            * ARM_LENGTH
+            * Units.lbsToKilograms(2.5)
+            * 1
+            / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
+    public static final double MIN_ANGLE =
+        Units.degreesToRadians(-90); // TODO: Get actual min angle
+    public static final double MAX_ANGLE =
+        Units.degreesToRadians(115); // TODO: Get actual max angle
+    public static final double TIME_TO_GOAL = 0.439;
+
+    // simulation
+    public class Sim {
+      public static final double kP = 4;
+      public static final double kD = 0.00;
+      public static final double kV = 1.08;
+      public static final double kG = 0.13;
+    }
+
+    // real
+    public class Real {
+      public static final double kP = 1;
+      public static final double kD = 0.00;
+      public static final double kV = 0.0;
+      public static final double kG = 0.63;
+    }
+  }
+
+  /* ZERO IS DEFINED AS ROBOT CENTER/IDLE POSITION. ZERO = WHEN ROBOT OFFSET X = ZERO */
+  public static class CoralStrafeConstants {
+    public static final double K_MOTOR_GEARING = 60.0; // TODO: GET VALUE FROM HARDWARE
+    public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
+    public static final double CARRIAGE_METERS_KG =
+        Units.lbsToKilograms(8.5); // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
+    public static final double MIN_HEIGHT =
+        0; // TODO: Get actual min height. Not height but rather horizontal strafe distances
+    public static final double MAX_HEIGHT = 0.6; // TODO: Get actual max height
+    public static final double DRUM_RADIUS_METERS = 0.2827; // TODO: Update later
+    // simulation
+    public class Sim {
+      public static final double kP = 60;
+      public static final double kD = 0.00;
+      public static final double kV = 7.62;
+    }
+
+    // real
+    public class Real {
+      public static final double kP = 1;
+      public static final double kD = 0.00;
+      public static final double kV = 0.0;
+    }
+  }
+
+  public static class GroundIntakeConstants {
+    public static final double K_MOTOR_GEARING = 20; // TODO: GET VALUE FROM HARDWARE
+    public static final double ARM_LENGTH = Units.inchesToMeters(14); // This is in meters
+    public static final double JKG_METERS_SQUARED =
+        ARM_LENGTH
+            * ARM_LENGTH
+            * Units.lbsToKilograms(6.49)
+            * 1
+            / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
+
+    public static final double MIN_ANGLE =
+        -Units.degreesToRadians(135); // TODO: Get actual min angle
+    public static final double MAX_ANGLE = Units.degreesToRadians(45); // TODO: Get actual max angle
+    public static final double TIME_TO_GOAL = 0.339;
+    // simulation
+    public class Sim {
+      public static final double kP = 1.2;
+      public static final double kD = 0.00;
+      public static final double kV = 0.22;
+      public static final double kG = 0.65;
+    }
+
+    // real
+    public class Real {
+      public static final double kP = 1;
+      public static final double kD = 0.00;
+      public static final double kV = 0.0;
+      public static final double kG = 0.051;
+    }
+  }
+
+  public static class RollerConstants {
+    public static final double LOWER_MOTOR_JKG_METERS_SQUARED =
+        ((0.1 * 5 * Units.inchesToMeters(4) * Units.inchesToMeters(4)) / 2);
+    public static final double UPPER_MOTOR_JKG_METERS_SQUARED = 0.01858;
+    // ((0.1 * Units.inchesToMeters(2) * Units.inchesToMeters(2)) / 2);
+
+    public static final double K_LOWER_MOTOR_GEARING = 1.0;
+    public static final double K_UPPER_MOTOR_GEARING = 60.0;
   }
 }
