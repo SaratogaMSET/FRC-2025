@@ -4,6 +4,7 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import frc.robot.Constants;
 import org.littletonrobotics.junction.Logger;
+import edu.wpi.first.wpilibj.DigitalInput;
 
 public class HangIOSim implements HangIO {
 
@@ -20,6 +21,7 @@ public class HangIOSim implements HangIO {
           Math.toRadians(0) // Initial position
           );
 
+  private DigitalInput hangHallEffect = new DigitalInput(Constants.Hang.HALL_EFFECT_PORT);
   private double appliedVoltage = 0.0; // Voltage applied to motor
   private double targetPositionRad = 0.0; // Target angular position in radians
   private static final double TIME_STEP = 0.02; // 20 ms time step
@@ -89,8 +91,12 @@ public class HangIOSim implements HangIO {
 
   public boolean isAtLimit() {
     // Check if the arm has reached its motion limits
+    /**
     double angle = sim.getAngleRads();
     return angle <= Math.toRadians(Constants.Hang.MIN_ANGLE_RADIANS)
         || angle >= Math.toRadians(Constants.Hang.MAX_ANGLE_RADIANS);
+    */
+
+    return (hangHallEffect.get());
   }
 }

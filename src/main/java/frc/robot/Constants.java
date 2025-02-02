@@ -50,6 +50,7 @@ public final class Constants {
     public static final double GEAR_RATIO = 500.0; // TODO: find rotor to sensor ratio
     public static final double MIN_ANGLE_RADIANS = Math.toRadians(-1000); // TODO: min radian value
     public static final double MAX_ANGLE_RADIANS = Math.toRadians(1000); // TODO: max radian value
+    public static final int HALL_EFFECT_PORT = 0; // TODO: Hall Effect Port 
   }
 
   public static class VisionConstants {
