@@ -49,6 +49,15 @@ public final class Constants {
     REPLAY
   }
 
+  public static class Gravity {
+    public static final double EAST_BAY = 9.79972;
+    public static final double SARATOGA = 9.79881;
+    public static final double SF = 9.79980;
+    public static final double HOUSTON = 9.79302;
+  }
+
+  public static final double GRAVITY = Gravity.SARATOGA;
+
   public static class DriveConstants {
     // CHOREO THEORETICALS GIVEN 90 AMP CURRENT LIMIT OF FALCON 500 WITH 150 LBS WEIGHT AND 6KGM^2
     // MOI

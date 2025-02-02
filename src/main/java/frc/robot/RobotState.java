@@ -4,6 +4,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Twist2d;
+import edu.wpi.first.math.util.Units;
 
 public class RobotState {
 
@@ -97,5 +98,9 @@ public class RobotState {
 
   public void setGroundIntakeRads(double groundIntakeRads) {
     this.groundIntakeRads = groundIntakeRads;
+  }
+
+  public double centerGravityHeightMeters() {
+    return Units.inchesToMeters(10);
   }
 }

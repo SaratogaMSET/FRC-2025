@@ -19,6 +19,7 @@ import choreo.trajectory.SwerveSample;
 import com.ctre.phoenix6.CANBus;
 import com.pathplanner.lib.config.ModuleConfig;
 import com.pathplanner.lib.config.RobotConfig;
+import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.util.DriveFeedforwards;
 import com.pathplanner.lib.util.swerve.SwerveSetpoint;
 import com.pathplanner.lib.util.swerve.SwerveSetpointGenerator;
@@ -83,8 +84,8 @@ public class Drive extends SubsystemBase {
   public static final double DRIVE_WIDTH = TunerConstants.FrontLeft.LocationX * 2;
   public static final double DRIVE_HEIGHT = TunerConstants.FrontLeft.LocationY * 2;
 
-  private static final double ROBOT_MASS_KG = Units.lbsToKilograms(70); // TODO: UPDATE
-  private static final double ROBOT_MOI = 1.12; // TODO: UPDATE
+  private static final double ROBOT_MASS_KG = Units.lbsToKilograms(70) * 3; // TODO: UPDATE
+  private static final double ROBOT_MOI = 1.12 ; // TODO: UPDATE
   /*
     4 * 6.3 * DRIVE_BASE_RADIUS * DRIVE_BASE_RADIUS
             + (57 - 4 * 6.3)
@@ -396,17 +397,26 @@ public class Drive extends SubsystemBase {
    * @param speeds Speeds in meters/sec
    */
   public void runVelocity(ChassisSpeeds speeds) {
+    PathConstraints maxAccelConstraint =
+        new PathConstraints(
+            Double.POSITIVE_INFINITY,
+            maxAccelWithoutTipping(),
+            Double.POSITIVE_INFINITY,
+            Double.POSITIVE_INFINITY);
     // Calculate module setpoints
     // ChassisSpeeds discreteSpeeds = ChassisSpeeds.discretize(speeds, 0.02);
     ChassisSpeeds discreteSpeeds = speeds;
     previousSetpoint =
-        setpointGenerator.generateSetpoint(
-            previousSetpoint, // The previous setpoint
-            discreteSpeeds, // The desired target speeds
-            0.02 // The loop time of the robot code, in seconds
-            );
-    SwerveModuleState[] setpointStates = kinematics.toSwerveModuleStates(discreteSpeeds);
-    // SwerveModuleState[] setpointStates = previousSetpoint.moduleStates(); //TODO UNCOMMENT WHEN I
+    setpointGenerator.generateSetpoint(
+        previousSetpoint, // The previous setpoint
+        discreteSpeeds, // The desired target speeds
+        null,
+        0.02 // The loop time of the robot code, in seconds
+        );
+    Logger.recordOutput("maxAccel", maxAccelConstraint.maxAccelerationMPSSq());
+    // SwerveModuleState[] setpointStates = kinematics.toSwerveModuleStates(discreteSpeeds);
+    SwerveModuleState[] setpointStates = previousSetpoint.moduleStates(); // TODO UNCOMMENT WHEN
+    // I
     // FIX THIS
     SwerveDriveKinematics.desaturateWheelSpeeds(setpointStates, TunerConstants.kSpeedAt12Volts);
 
@@ -488,6 +498,16 @@ public class Drive extends SubsystemBase {
   /** Returns a command to run a dynamic test in the specified direction. */
   public Command sysIdDynamic(SysIdRoutine.Direction direction) {
     return run(() -> runCharacterization(0.0)).withTimeout(1.0).andThen(sysId.dynamic(direction));
+  }
+
+  @AutoLogOutput
+  public double maxAccelWithoutTipping() {
+    double centerOfGravityX = DRIVE_WIDTH / 2;
+    double centerOfGravityY = RobotState.getInstance().centerGravityHeightMeters();
+    double gravityAccel = Constants.GRAVITY; // TODO change
+    double scaleFactor = gravityAccel / centerOfGravityY;
+    double maxInertia = centerOfGravityX * scaleFactor;
+    return maxInertia;
   }
 
   /** Returns the module states (turn angles and drive velocities) for all of the modules. */
