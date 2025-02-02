@@ -25,7 +25,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.DriveCommands;
@@ -40,6 +39,7 @@ import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
 import frc.robot.subsystems.Intake.Roller.Roller;
 import frc.robot.subsystems.Intake.Roller.RollerIOSim;
+import frc.robot.subsystems.SuperstructureVisualizer;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
@@ -70,6 +70,9 @@ public class RobotContainer {
           Constants.currentMode == Constants.Mode.REAL
               ? new ElevatorIOReal()
               : new ElevatorIOSim());
+
+  private final SuperstructureVisualizer superstructureVisualizer;
+
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
 
@@ -126,6 +129,8 @@ public class RobotContainer {
     AutoPathHelper.createFactory(drive);
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", buildAutoChooser());
 
+    superstructureVisualizer = new SuperstructureVisualizer("SuperStructure", null);
+
     SmartDashboard.putData(
         DriveCommands.autoAlignToPose(
                 drive,
@@ -140,13 +145,18 @@ public class RobotContainer {
 
     SmartDashboard.putData(
         arm.setArmState(Units.degreesToRadians(60), Constants.CoralStrafeConstants.MAX_HEIGHT)
-            .withName("ScoreRight"));
+            .withName("Score Right"));
 
-    SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("GroundIntakeDown"));
+    SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("Ground Intake Down"));
 
-    SmartDashboard.putData(elevator.setElevatorState(1).withName("Up Position"));
+    SmartDashboard.putData(elevator.setElevatorState(1).withName("Elevator Up"));
 
-    SmartDashboard.putData(elevator.setElevatorState(0).withName("Down Position"));
+    SmartDashboard.putData(elevator.setElevatorState(0).withName("Elevator Down"));
+
+    SmartDashboard.putData(
+        arm.setArmState(Units.degreesToRadians(60), Constants.CoralStrafeConstants.MAX_HEIGHT)
+            .alongWith(elevator.setElevatorState(1))
+            .withName("Score L4"));
 
     // Configure the button bindings
     configureButtonBindings();
@@ -168,9 +178,11 @@ public class RobotContainer {
             () -> -controller.getRightX()));
 
     elevator.setDefaultCommand(
-        elevator
-            .setVoltageState(ElevatorConstants.Sim.kG, ElevatorConstants.Sim.kG)
-            .withName("Elevator Default Command"));
+        elevator.setElevatorState(0)
+        // elevator
+        //     .setVoltageState(ElevatorConstants.Sim.kG, ElevatorConstants.Sim.kG)
+        //     .withName("Elevator Default Command")
+        );
 
     // Lock to 0° when A button is held
     controller

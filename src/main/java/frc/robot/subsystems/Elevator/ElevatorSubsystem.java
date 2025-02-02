@@ -22,6 +22,8 @@ import org.littletonrobotics.junction.Logger;
 public class ElevatorSubsystem extends SubsystemBase {
   // Device number and CAN ID can only be entered later
 
+  private static final String TAG = "Elevator";
+
   ElevatorIO io;
   public static final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
 
@@ -40,7 +42,7 @@ public class ElevatorSubsystem extends SubsystemBase {
   private static final LoggedTunableNumber ELEVATOR_MAXV_SIM =
       new LoggedTunableNumber("Elevator/ElevatorMAXV", ElevatorConstants.maxV);
 
-  private ElevatorVisualizer visualizer = new ElevatorVisualizer("ElevatorVisualizer", null);
+  private ElevatorVisualizer visualizer = new ElevatorVisualizer("ElevatorReal", null);
   private ElevatorVisualizer setpointVisualizer =
       new ElevatorVisualizer("ElevatorSetpoint", new Color8Bit(Color.kTeal));
 
@@ -120,7 +122,7 @@ public class ElevatorSubsystem extends SubsystemBase {
     io.updateInputs(inputs);
     Logger.processInputs(getName(), inputs);
 
-    RobotState.getInstance().setElevatorPosition(getAverageExtension());
+    RobotState.getInstance().setElevatorHeightMeters(getAverageExtension());
 
     updateControllers();
     visualizer.update(getAverageExtension());
@@ -170,11 +172,7 @@ public class ElevatorSubsystem extends SubsystemBase {
     currentState = new ExponentialProfile.State(getAverageExtension(), getAverageVelocity());
     var goalState = new ExponentialProfile.State(goal, 0);
 
-    var next =
-        profile.calculate(
-            0.020,
-            currentState,
-            goalState); // shouldn't be called setpoint, should be called currentState
+    var next = profile.calculate(0.020, currentState, goalState);
 
     // With the setpoint value we run PID control like normal
     double pidOutput1 = pid.calculate(inputs.carriagePositionMeters[0], next.position) / speed;
@@ -200,7 +198,7 @@ public class ElevatorSubsystem extends SubsystemBase {
   }
 
   public Command setElevatorState(double meters) {
-    return this.run(() -> this.clampedPID(meters)).until(() -> atSetpoint(meters));
+    return this.run(() -> this.clampedPID(meters)); // .until(() -> atSetpoint(meters));
   }
 
   /*public Command elevatorHomeCommand() {

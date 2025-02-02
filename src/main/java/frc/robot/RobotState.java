@@ -67,13 +67,6 @@ public class RobotState {
     this.robotVelocity = robotVelocity;
   }
 
-  public double getElevatorPosition() {
-    return this.elevatorPositionMeters;
-  }
-
-  public void setElevatorPosition(double elevatorPositionMeters) {
-    this.elevatorPositionMeters = elevatorPositionMeters;
-  }
   // Getters and Setters for the specified fields
   public double getElevatorHeightMeters() {
     return elevatorHeightMeters;

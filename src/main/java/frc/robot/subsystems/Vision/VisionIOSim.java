@@ -11,7 +11,6 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import frc.robot.Constants;
 import frc.robot.Robot;
-import org.littletonrobotics.junction.Logger;
 import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
 import org.photonvision.PhotonPoseEstimator.PoseStrategy;
@@ -51,7 +50,6 @@ public class VisionIOSim implements VisionIO {
                   Units.inchesToMeters(11),
                   Units.inchesToMeters(6.5),
                   new Rotation3d(0, -Units.degreesToRadians(10), Units.degreesToRadians(0)));
-          Logger.recordOutput("Camera1 RobotToCamera", robotToCam);
           break;
         case 1:
           camera = new PhotonCamera("SimCam2");
@@ -62,7 +60,6 @@ public class VisionIOSim implements VisionIO {
                   -Units.inchesToMeters(11),
                   Units.inchesToMeters(6.5),
                   new Rotation3d(0, -Units.degreesToRadians(12), Units.degreesToRadians(60)));
-          Logger.recordOutput("Camera2 RobotToCamera", robotToCam);
           break;
         case 2:
           camera = new PhotonCamera("SimCam3");

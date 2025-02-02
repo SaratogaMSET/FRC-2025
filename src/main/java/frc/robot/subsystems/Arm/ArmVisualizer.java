@@ -62,8 +62,5 @@ public class ArmVisualizer {
             new Transform3d(new Translation3d(0, 0, 0), new Rotation3d(0, -coralArmRadians, 0)));
 
     Logger.recordOutput("Mechanism3d/" + logKey, strafePose, armPose);
-    Logger.recordOutput(
-        "Skibidi Bot",
-        new Pose3d[] {new Pose3d(), new Pose3d(), strafePose, armPose, new Pose3d()});
   }
 }

@@ -59,10 +59,11 @@ public class Arm extends SubsystemBase {
   public Arm(ArmIO armIO) {
     this.armIO = armIO;
 
-    Logger.recordOutput("Max Velocity Arm", 3 * Math.PI / CoralArmConstants.TIME_TO_GOAL);
-    Logger.recordOutput(
-        "Max Accel Arm",
-        6 * Math.PI / (CoralArmConstants.TIME_TO_GOAL * CoralArmConstants.TIME_TO_GOAL));
+    // Logger.recordOutput("Max Velocity Arm", 3 * Math.PI / CoralArmConstants.TIME_TO_GOAL);
+    // Logger.recordOutput(
+    //     "Max Accel Arm",
+    //     6 * Math.PI / (CoralArmConstants.TIME_TO_GOAL * CoralArmConstants.TIME_TO_GOAL)); for
+    // logging only
 
     armPID =
         new ProfiledPIDController(

@@ -24,7 +24,7 @@ public class ElevatorVisualizer {
     this.elevator =
         root.append(
             new LoggedMechanismLigament2d(
-                "strafe",
+                "elevator",
                 0,
                 90,
                 10,
@@ -36,9 +36,9 @@ public class ElevatorVisualizer {
     Logger.recordOutput("Mechanism2d/" + logKey, panel);
 
     /* change to elevator height + constant */
-    Pose3d strafePose =
+    Pose3d elevatorPose =
         new Pose3d(0, 0, elevatorPosMeters, new Rotation3d()); // TODO: change to physical constants
 
-    Logger.recordOutput("Mechanism3d/" + logKey, strafePose);
+    Logger.recordOutput("Mechanism3d/" + logKey, elevatorPose);
   }
 }
