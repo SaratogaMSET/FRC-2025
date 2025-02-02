@@ -61,7 +61,7 @@ public class DriveCommands {
 
     // Return new linear velocity
     return new Pose2d(new Translation2d(), linearDirection)
-        .transformBy(new Transform2d(linearMagnitude, 0.0, new Rotation2d()))
+        .transformBy(new Transform2d(Math.min(linearMagnitude, 1), 0.0, new Rotation2d()))
         .getTranslation();
   }
 

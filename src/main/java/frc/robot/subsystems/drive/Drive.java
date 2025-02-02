@@ -22,7 +22,6 @@ import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.util.DriveFeedforwards;
 import com.pathplanner.lib.util.swerve.SwerveSetpoint;
-import com.pathplanner.lib.util.swerve.SwerveSetpointGenerator;
 import edu.wpi.first.hal.FRCNetComm.tInstances;
 import edu.wpi.first.hal.FRCNetComm.tResourceType;
 import edu.wpi.first.hal.HAL;
@@ -84,8 +83,8 @@ public class Drive extends SubsystemBase {
   public static final double DRIVE_WIDTH = TunerConstants.FrontLeft.LocationX * 2;
   public static final double DRIVE_HEIGHT = TunerConstants.FrontLeft.LocationY * 2;
 
-  private static final double ROBOT_MASS_KG = Units.lbsToKilograms(70) * 3; // TODO: UPDATE
-  private static final double ROBOT_MOI = 1.12 ; // TODO: UPDATE
+  private static final double ROBOT_MASS_KG = Units.lbsToKilograms(70); // TODO: UPDATE
+  private static final double ROBOT_MOI = 1.12; // TODO: UPDATE
   /*
     4 * 6.3 * DRIVE_BASE_RADIUS * DRIVE_BASE_RADIUS
             + (57 - 4 * 6.3)
@@ -138,9 +137,9 @@ public class Drive extends SubsystemBase {
   boolean isVisionTargetSeen = false;
   private boolean seeded = false;
 
-  private PIDController autoXController = new PIDController(1.2, 0, 0);
-  private PIDController autoYController = new PIDController(1.2, 0, 0);
-  private PIDController autoThetaController = new PIDController(1.2, 0, 0);
+  private PIDController autoXController = new PIDController(1, 0, 0);
+  private PIDController autoYController = new PIDController(1, 0, 0);
+  private PIDController autoThetaController = new PIDController(1.0, 0, 0);
 
   public Drive(
       Vision[] visionIOs,
@@ -407,22 +406,20 @@ public class Drive extends SubsystemBase {
     // ChassisSpeeds discreteSpeeds = ChassisSpeeds.discretize(speeds, 0.02);
     ChassisSpeeds discreteSpeeds = speeds;
     previousSetpoint =
-    setpointGenerator.generateSetpoint(
-        previousSetpoint, // The previous setpoint
-        discreteSpeeds, // The desired target speeds
-        null,
-        0.02 // The loop time of the robot code, in seconds
-        );
-    Logger.recordOutput("maxAccel", maxAccelConstraint.maxAccelerationMPSSq());
+        setpointGenerator.generateSetpoint(
+            previousSetpoint, // The previous setpoint
+            speeds, // The desired target speeds
+            maxAccelConstraint,
+            0.02 // The loop time of the robot code, in seconds
+            );
     // SwerveModuleState[] setpointStates = kinematics.toSwerveModuleStates(discreteSpeeds);
-    SwerveModuleState[] setpointStates = previousSetpoint.moduleStates(); // TODO UNCOMMENT WHEN
-    // I
+    SwerveModuleState[] setpointStates = previousSetpoint.moduleStates(); // TODO UNCOMMENT WHEN I
     // FIX THIS
     SwerveDriveKinematics.desaturateWheelSpeeds(setpointStates, TunerConstants.kSpeedAt12Volts);
 
     // Log unoptimized setpoints and setpoint speeds
     Logger.recordOutput("SwerveStates/Setpoints", setpointStates);
-    Logger.recordOutput("SwerveChassisSpeeds/Setpoints", discreteSpeeds);
+    Logger.recordOutput("SwerveStates/SetpointsMeasured", getModuleStates());
 
     // Send setpoints to modules
     for (int i = 0; i < 4; i++) {
@@ -586,6 +583,7 @@ public class Drive extends SubsystemBase {
   }
 
   /** Returns the maximum linear speed in meters per sec. */
+  @AutoLogOutput
   public double getMaxLinearSpeedMetersPerSec() {
     return TunerConstants.kSpeedAt12Volts.in(MetersPerSecond);
   }
