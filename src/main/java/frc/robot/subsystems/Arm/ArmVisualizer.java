@@ -42,6 +42,7 @@ public class ArmVisualizer {
                 0,
                 10,
                 colorOverride != null ? colorOverride : new Color8Bit(Color.kAntiqueWhite)));
+    Logger.recordOutput("Mechanism2d/" + logKey, panel);
   }
 
   public void update(double strafePosMeters, double coralArmRadians) {

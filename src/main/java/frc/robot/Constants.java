@@ -143,7 +143,7 @@ public final class Constants {
     }
   }
 
-  public static class CoralArmConstants { 
+  public static class CoralArmConstants {
     // Mass = 7 pounds, 20 inches -> Units.inchesToMeters(), 1/3. I(MOI) =
     // (1/3) * Units.poundsTokg(7) * units.inchestometers(20) *
     public static final double K_MOTOR_GEARING = 60.0; // TODO: GET VALUE FROM HARDWARE

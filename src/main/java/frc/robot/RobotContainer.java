@@ -137,6 +137,7 @@ public class RobotContainer {
     SmartDashboard.putData(
         DriveCommands.alignToFieldPose(drive, VisionConstants.TEST_POSE3D.toPose2d())
             .withName("AutoAlign -> AKIT DEFAULT"));
+
     SmartDashboard.putData(
         arm.setArmState(Units.degreesToRadians(60), Constants.CoralStrafeConstants.MAX_HEIGHT)
             .withName("ScoreRight"));
@@ -217,8 +218,8 @@ public class RobotContainer {
             .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
             .withName("Ground Intake Default"));
     // roller.setDefaultCommand(roller.defaultCommand());
-    controller.x().whileTrue(arm.armOneCommand());
-    controller.y().whileTrue(arm.threeDPrinterMaxCommand());
+    // controller.x().whileTrue(arm.armOneCommand());
+    // controller.y().whileTrue(arm.threeDPrinterMaxCommand());
     // /*controller.a().whileTrue(arm.openClaw());
     // controller.b().whileTrue(arm.closeClaw());*/
     // SmartDashboard.putData("Ground Intake Down", this.groundIntake.setGroundIntakeState(0));
