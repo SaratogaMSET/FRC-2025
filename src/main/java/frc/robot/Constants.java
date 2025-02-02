@@ -159,9 +159,9 @@ public final class Constants {
     // simulation
     public class Sim {
       public static final double kP = 2;
-      public static final double kD = 0.00;
-      public static final double kV = 0.57;
-      public static final double kG = 0.32;
+      public static final double kD = 0.01;
+      public static final double kV = 0.45;
+      public static final double kG = 0.36;
       public static final double kA = 0.01;
     }
 
