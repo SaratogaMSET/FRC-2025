@@ -79,12 +79,16 @@ public class SuperstructureVisualizer extends SubsystemBase {
             0,
             0,
             elevatorHeightMeters,
-            new Rotation3d()); // TODO: Add Initial carriage height here. 
+            new Rotation3d()); // TODO: Add Initial carriage height here.
 
     Pose3d strafePose =
         elevatorPose.transformBy(
             new Transform3d(
-                0, strafePosMeters, 0.7, new Rotation3d())); // TODO: Add Initial carriage height here. Change to physical constants
+                0,
+                strafePosMeters,
+                0.7,
+                new Rotation3d())); // TODO: Add Initial carriage height here. Change to physical
+    // constants
 
     Pose3d armPose =
         strafePose.transformBy(
