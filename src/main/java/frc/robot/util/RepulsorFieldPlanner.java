@@ -341,7 +341,7 @@ public class RepulsorFieldPlanner {
         var endTime = System.nanoTime();
         SmartDashboard.putNumber("repulsorTimeS", (endTime - startTime) / 1e9);
         double omega = -Math.signum(pose.getRotation().minus(goalRotation).getDegrees()) * 3;
-        if (Math.abs(pose.getRotation().minus(goalRotation).getDegrees()) < 0.1) omega = 0;
+        if (Math.abs(pose.getRotation().minus(goalRotation).getDegrees()) < 0.6) omega = 0;
         return sample(
             intermediateGoal, goalRotation, step.getX() / 0.02, step.getY() / 0.02, omega);
       }

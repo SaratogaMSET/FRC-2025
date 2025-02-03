@@ -59,6 +59,7 @@ import frc.robot.subsystems.Vision.Vision;
 import frc.robot.subsystems.Vision.VisionIO;
 import frc.robot.subsystems.Vision.VisionIOReal;
 import frc.robot.subsystems.Vision.VisionIOSim;
+import frc.robot.util.TippingUtil;
 import java.util.Optional;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -399,12 +400,11 @@ public class Drive extends SubsystemBase {
     PathConstraints maxAccelConstraint =
         new PathConstraints(
             Double.POSITIVE_INFINITY,
-            maxAccelWithoutTipping(),
+            TippingUtil.maxAccelWithoutTipping(),
             Double.POSITIVE_INFINITY,
             Double.POSITIVE_INFINITY);
     // Calculate module setpoints
     // ChassisSpeeds discreteSpeeds = ChassisSpeeds.discretize(speeds, 0.02);
-    ChassisSpeeds discreteSpeeds = speeds;
     previousSetpoint =
         setpointGenerator.generateSetpoint(
             previousSetpoint, // The previous setpoint
@@ -495,16 +495,6 @@ public class Drive extends SubsystemBase {
   /** Returns a command to run a dynamic test in the specified direction. */
   public Command sysIdDynamic(SysIdRoutine.Direction direction) {
     return run(() -> runCharacterization(0.0)).withTimeout(1.0).andThen(sysId.dynamic(direction));
-  }
-
-  @AutoLogOutput
-  public double maxAccelWithoutTipping() {
-    double centerOfGravityX = DRIVE_WIDTH / 2;
-    double centerOfGravityY = RobotState.getInstance().centerGravityHeightMeters();
-    double gravityAccel = Constants.GRAVITY; // TODO change
-    double scaleFactor = gravityAccel / centerOfGravityY;
-    double maxInertia = centerOfGravityX * scaleFactor;
-    return maxInertia;
   }
 
   /** Returns the module states (turn angles and drive velocities) for all of the modules. */
