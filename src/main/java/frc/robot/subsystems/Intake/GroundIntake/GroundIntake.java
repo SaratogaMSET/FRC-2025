@@ -28,10 +28,8 @@ public class GroundIntake extends SubsystemBase {
   private static final LoggedTunableNumber GROUND_INTAKE_KV_SIM =
       new LoggedTunableNumber("GroundIntake/groundIntakeKV", GroundIntakeConstants.Sim.kV);
 
-  ProfiledPIDController groundIntakePID; // = new PIDController(GroundIntakeConstants.Sim.kP, 0,
-  // GroundIntakeConstants.Sim.kD);
-  ArmFeedforward groundIntakeFF; // = new ArmFeedforward(0, GroundIntakeConstants.Sim.kG,
-  // GroundIntakeConstants.Sim.kV);
+  ProfiledPIDController groundIntakePID;
+  ArmFeedforward groundIntakeFF;
 
   double groundIntakeSetpointRads = 0;
 

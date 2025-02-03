@@ -1,17 +1,17 @@
 package frc.robot.commands.Elevator;
 
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.robot.subsystems.Elevator.ElevatorSubsystem;
+import frc.robot.subsystems.Elevator.Elevator;
 import org.littletonrobotics.junction.Logger;
 
 public class SteppableCommand extends Command {
 
-  private final ElevatorSubsystem elevator;
+  private final Elevator elevator;
   private final int totalSteps;
 
   private double currentStep;
 
-  public SteppableCommand(ElevatorSubsystem elevatorSubsystem, int totalSteps) {
+  public SteppableCommand(Elevator elevatorSubsystem, int totalSteps) {
     this.elevator = elevatorSubsystem;
     this.totalSteps = totalSteps;
     this.currentStep = 1.0 / totalSteps;

@@ -11,7 +11,7 @@ public interface RollerIO {
     public double upperVoltage = 0.0;
     public double upperCurrent = 0.0;
     public boolean groundIntakeIR = false;
-    public double mickeyMouseRads;
+    public double mickeyMouseRads = 0.0; // TODO: I'll think about this. Is this
   }
 
   public default void updateInputs(RollerIOInputs inputs) {}

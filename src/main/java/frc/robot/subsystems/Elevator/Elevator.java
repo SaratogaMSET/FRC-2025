@@ -19,7 +19,7 @@ import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
 
-public class ElevatorSubsystem extends SubsystemBase {
+public class Elevator extends SubsystemBase {
   // Device number and CAN ID can only be entered later
 
   private static final String TAG = "Elevator";
@@ -55,7 +55,7 @@ public class ElevatorSubsystem extends SubsystemBase {
   private PIDController pid;
   private ExponentialProfile.State currentState = new ExponentialProfile.State(0, 0);
 
-  public ElevatorSubsystem(ElevatorIO io) {
+  public Elevator(ElevatorIO io) {
     this.io = io;
     if (Robot.isReal()) {
       feedforward =

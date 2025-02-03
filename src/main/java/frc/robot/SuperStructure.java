@@ -1,10 +1,15 @@
 package frc.robot;
 
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.commands.Autos.AutoPathHelper;
+import frc.robot.subsystems.Arm.Arm;
+import frc.robot.subsystems.Elevator.Elevator;
+import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
+import frc.robot.subsystems.Intake.Roller.Roller;
 import java.util.HashMap;
 import org.littletonrobotics.junction.Logger;
 
@@ -17,6 +22,11 @@ public class SuperStructure {
   public ScoringPosition currentScoringPosition = ScoringPosition.L2;
 
   private RobotContainer robot;
+
+  public final Arm arm;
+  public final GroundIntake groundIntake;
+  public final Roller roller;
+  public final Elevator elevator;
 
   Trigger intakeRequest;
   Trigger scoreCoralRequest;
@@ -78,9 +88,15 @@ public class SuperStructure {
   public SuperStructure(RobotContainer robot) {
     /* Instantiate hashmap */
     this.robot = robot;
+    this.arm = robot.arm;
+    this.elevator = robot.elevator;
+    this.groundIntake = robot.groundIntake;
+    this.roller = robot.roller;
+
     for (SuperStructureState state : SuperStructureState.values()) {
       stateTriggers.put(state, new Trigger(() -> getState() == state));
     }
+
     configureRequests();
     configureSetScoringBindings();
     configureStateBindings();
@@ -88,8 +104,8 @@ public class SuperStructure {
 
   public void configureRequests() {
     // TODO: TEMPORARY BUTTONS
-    intakeRequest = robot.controller.povUp().or(autoIntakeRequest);
-    scoreCoralRequest = robot.controller.povDown().or(autoScoreCoralRequest);
+    intakeRequest = robot.controller.rightTrigger().or(autoIntakeRequest);
+    scoreCoralRequest = robot.controller.rightBumper().or(autoScoreCoralRequest);
 
     setL2ScoringPosition = robot.controller.pov(1);
     setL3ScoringPosition = robot.controller.pov(2);
@@ -101,12 +117,14 @@ public class SuperStructure {
     setL3ScoringPosition.onTrue(setScoringPositionCommand(ScoringPosition.L3));
     setL4ScoringPosition.onTrue(setScoringPositionCommand(ScoringPosition.L4));
   }
-  // TODO: fix ur names they disgusting
+
   public void configureStateBindings() {
     // IDLE
     stateTriggers
         .get(SuperStructureState.IDLE)
-        // .whileTrue() // everything goes into neutral position
+        .onTrue(elevator.setElevatorState(0))
+        .onTrue(arm.setArmState(Constants.CoralArmConstants.MIN_ANGLE, 0))
+        .onTrue(groundIntake.setGroundIntakeState(Units.degreesToRadians(90))) // Idle position)
 
         // State Transition. TODO: add comment above the state transition
         .and(intakeRequest)
@@ -115,12 +133,18 @@ public class SuperStructure {
     // INTAKE_GROUND_CORAL
     stateTriggers
         .get(SuperStructureState.INTAKE_GROUND_CORAL)
-        // .whileTrue(ground_intake.down()) // onTrue (? most likely)
-        // .whileTrue(rollers.run())
-        // .and(() -> ground_intake.getIR()) // TODO: These need to be exposed through robotState
+        .onTrue(elevator.setElevatorState(0))
+        .onTrue(arm.setArmState(Constants.CoralArmConstants.MIN_ANGLE, 0))
+        .onTrue(groundIntake.setGroundIntakeState(0)) // Idle position
+        .whileTrue(roller.setVoltage(7))
 
         // State Transition
-        .onTrue(setStateCommand(SuperStructureState.INTAKE_GROUND_CORAL_STOP))
+        .and(() -> roller.getGroundIntakeIR()) // TODO: These need to be exposed through robotState
+        .onTrue(setStateCommand(SuperStructureState.INTAKE_GROUND_CORAL_STOP));
+
+    // GROUND INTAKE NEGATE CONDITION
+    stateTriggers
+        .get(SuperStructureState.INTAKE_GROUND_CORAL) 
         .and(intakeRequest.negate())
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
@@ -128,7 +152,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.INTAKE_GROUND_CORAL_STOP)
         // .whileTrue(lower_rollers.stop())
-        // .and(() -> ground_intake.currentSpike())
+        .and(() -> roller.getGroundIntakeIR())
         .onTrue(setStateCommand(SuperStructureState.MICKEY_MOUSE_CORAL));
 
     // MICKEY_MOUSE_CORAL
