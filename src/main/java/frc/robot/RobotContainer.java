@@ -29,7 +29,7 @@ import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.DriveCommands;
-import frc.robot.commands.Elevator.SteppableCommand;
+import frc.robot.commands.SteppableCommand;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Arm.Arm;
 import frc.robot.subsystems.Arm.ArmIOSim;
@@ -184,7 +184,22 @@ public class RobotContainer {
     // Switch to X pattern when X button is pressed
     controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
-    gunner.b().onTrue(new SteppableCommand(elevator, 3));
+    // public SteppableCommand(int totalSteps, Subsystem subsystem, Consumer<Double>
+    // setpointCommand,
+    // DoublePredicate condition,
+    // double maxHeight) {
+
+    gunner
+        .b()
+        .onTrue(
+            new SteppableCommand(
+                3,
+                elevator,
+                elevator::clampedPID,
+                elevator::atSetpoint,
+                ElevatorConstants.SOFT_LIMIT_HEIGHT));
+
+    gunner.x().onTrue(elevator.setElevatorState(1).withName("Elevator Position Command"));
 
     gunner.y().whileTrue(elevator.setElevatorState(1).withName("Elevator Position Command"));
 
@@ -221,16 +236,18 @@ public class RobotContainer {
     // controller.y().whileTrue(arm.threeDPrinterMaxCommand());
     // /*controller.a().whileTrue(arm.openClaw());
     // controller.b().whileTrue(arm.closeClaw());*/
-    // SmartDashboard.putData("Ground Intake Down", this.groundIntake.setGroundIntakeState(0));
+    // SmartDashboard.putData("Ground Intake Down",
+    // this.groundIntake.setGroundIntakeState(0));
     // controller
-    //     .y()
-    //     .whileTrue(groundIntake.setGroundIntakeState(0).withName("Down Ground Intake Command"));
+    // .y()
+    // .whileTrue(groundIntake.setGroundIntakeState(0).withName("Down Ground Intake
+    // Command"));
     // controller
-    //     .x()
-    //     .whileTrue(
-    //         groundIntake
-    //             .setGroundIntakeState(Units.degreesToRadians(90))
-    //             .withName("Up Ground Intake Command"));
+    // .x()
+    // .whileTrue(
+    // groundIntake
+    // .setGroundIntakeState(Units.degreesToRadians(90))
+    // .withName("Up Ground Intake Command"));
     // controller.x().whileTrue(roller.setVoltage(1));
   }
 
