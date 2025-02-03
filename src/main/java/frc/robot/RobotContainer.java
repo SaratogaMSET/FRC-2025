@@ -156,7 +156,7 @@ public class RobotContainer {
     SmartDashboard.putData(elevator.setElevatorState(0).withName("Elevator Down"));
 
     SmartDashboard.putData(
-        arm.setArmState(Units.degreesToRadians(60), Constants.CoralStrafeConstants.MAX_HEIGHT)
+        arm.setArmState(Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT)
             .alongWith(elevator.setElevatorState(1))
             .withName("Score L4"));
 

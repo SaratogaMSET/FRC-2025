@@ -92,7 +92,9 @@ public class SuperstructureVisualizer extends SubsystemBase {
 
     Pose3d armPose =
         strafePose.transformBy(
-            new Transform3d(new Translation3d(0, 0, 0), new Rotation3d(0, -armAngleRadians, 0)));
+            new Transform3d(
+                new Translation3d(0, 0, 0),
+                new Rotation3d(0, -armAngleRadians, Units.degreesToRadians(180))));
 
     Logger.recordOutput(
         "Mechanism3d/" + logKey, new Pose3d(), elevatorPose, strafePose, armPose, new Pose3d());

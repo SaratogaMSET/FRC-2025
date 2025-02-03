@@ -32,7 +32,6 @@ public class ElevatorIOReal implements ElevatorIO {
   private final StatusSignal<Voltage> rightVoltage = rightMotor.getMotorVoltage();
   private final StatusSignal<Current> rightStatorCurrent = rightMotor.getStatorCurrent();
   private final StatusSignal<Current> rightSupplyCurrent = rightMotor.getStatorCurrent();
-
   private final StatusSignal<Temperature> rightTemp = rightMotor.getDeviceTemp();
 
   public ElevatorIOReal() {
