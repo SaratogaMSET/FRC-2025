@@ -46,6 +46,7 @@ public class ArmVisualizer {
   }
 
   public void update(double strafePosMeters, double coralArmRadians) {
+    coralArmRadians = Units.degreesToRadians(180) - coralArmRadians;
     strafe.setLength(strafePosMeters); //
     arm.setAngle(Units.radiansToDegrees(coralArmRadians)); // In degrees!
     Logger.recordOutput("Mechanism2d/" + logKey, panel);

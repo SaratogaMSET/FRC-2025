@@ -151,10 +151,10 @@ public final class Constants {
     public static final double JKG_METERS_SQUARED =
         ARM_LENGTH * ARM_LENGTH * Units.lbsToKilograms(5) * 1 / 3; // TODO: get from hw
     public static final double MIN_ANGLE =
-        Units.degreesToRadians(-90); // TODO: Get actual min angle
+        Units.degreesToRadians(-135); // TODO: Get actual min angle
     public static final double MAX_ANGLE =
         Units.degreesToRadians(120); // TODO: Get actual max angle
-    public static final double TIME_TO_GOAL = 0.358;
+    public static final double TIME_TO_GOAL = 0.511;
 
     // simulation
     public class Sim {
