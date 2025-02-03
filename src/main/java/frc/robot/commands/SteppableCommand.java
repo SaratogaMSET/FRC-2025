@@ -54,6 +54,7 @@ public class SteppableCommand extends Command {
   @Override
   public void execute() {
     setpointCommand.accept(currentStep); 
+  }
 
   @Override
   public void end(boolean interrupted) {}
