@@ -13,6 +13,7 @@ import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.Constants;
 import frc.robot.Constants.CoralArmConstants;
 import frc.robot.Constants.CoralStrafeConstants;
 import frc.robot.Robot;
@@ -24,10 +25,15 @@ import org.littletonrobotics.junction.Logger;
 public class Arm extends SubsystemBase {
   private static final String TAG = "Arm";
 
+  public record ArmState(double armAngleRad, double strafeDistanceMeters) {}
+
   private final ArmIO armIO;
   private final ArmIOInputsAutoLogged armInputs = new ArmIOInputsAutoLogged();
   private ArmVisualizer visualizer;
   private ArmVisualizer armSetpointVisualizer;
+
+  public static final ArmState IDLE = new ArmState(Constants.CoralArmConstants.MIN_ANGLE, 0);
+  public static final ArmState TRANSFER = new ArmState(Constants.CoralArmConstants.MIN_ANGLE, 0);
 
   private static final LoggedTunableNumber ARM_KP_SIM =
       new LoggedTunableNumber(TAG + "/armKP", CoralArmConstants.Sim.kP);
@@ -236,6 +242,18 @@ public class Arm extends SubsystemBase {
     return this.run(() -> setClawState(false)).withName("Claw Close Command");
   }
 
+  public Command setArmState(ArmState state) {
+    return setArmState(state.armAngleRad, state.strafeDistanceMeters);
+  }
+
+  public boolean atPosition(double armAngle, double strafeDistance) {
+    return EqualsUtil.epsilonEqualsLoose(getArmPosRads(), armAngle)
+        && EqualsUtil.epsilonEqualsLoose(getStrafePosMeters(), strafeDistance);
+  }
+
+  public boolean atPosition(ArmState state) {
+    return atPosition(state.armAngleRad, state.strafeDistanceMeters);
+  }
   /* Radians, Meters */
   public Command setArmState(double armAngle, double strafeDistance) {
     // return this.run(() -> armAndStrafeClampedPID(armAngle, strafeDistance));

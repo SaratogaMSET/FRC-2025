@@ -1,6 +1,5 @@
 package frc.robot;
 
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
@@ -30,6 +29,7 @@ public class SuperStructure {
 
   Trigger intakeRequest;
   Trigger scoreCoralRequest;
+  Trigger stepOverride; // TODO TEST ONLY
 
   Trigger setL2ScoringPosition;
   Trigger setL3ScoringPosition;
@@ -106,6 +106,7 @@ public class SuperStructure {
     // TODO: TEMPORARY BUTTONS
     intakeRequest = robot.controller.rightTrigger().or(autoIntakeRequest);
     scoreCoralRequest = robot.controller.rightBumper().or(autoScoreCoralRequest);
+    stepOverride = robot.controller.leftTrigger().debounce(1);
 
     setL2ScoringPosition = robot.controller.pov(1);
     setL3ScoringPosition = robot.controller.pov(2);
@@ -123,8 +124,8 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.IDLE)
         .onTrue(elevator.setElevatorState(0))
-        .onTrue(arm.setArmState(Constants.CoralArmConstants.MIN_ANGLE, 0))
-        .onTrue(groundIntake.setGroundIntakeState(Units.degreesToRadians(90))) // Idle position)
+        .onTrue(arm.setArmState(Arm.IDLE))
+        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE)) // Idle position
 
         // State Transition. TODO: add comment above the state transition
         .and(intakeRequest)
@@ -134,9 +135,9 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.INTAKE_GROUND_CORAL)
         .onTrue(elevator.setElevatorState(0))
-        .onTrue(arm.setArmState(Constants.CoralArmConstants.MIN_ANGLE, 0))
-        .onTrue(groundIntake.setGroundIntakeState(0)) // Idle position
-        .whileTrue(roller.setVoltage(7))
+        .onTrue(arm.setArmState(Arm.IDLE))
+        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING)) // Scoring position
+        .whileTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE))
 
         // State Transition
         .and(() -> roller.getGroundIntakeIR()) // TODO: These need to be exposed through robotState
@@ -144,37 +145,41 @@ public class SuperStructure {
 
     // GROUND INTAKE NEGATE CONDITION
     stateTriggers
-        .get(SuperStructureState.INTAKE_GROUND_CORAL) 
+        .get(SuperStructureState.INTAKE_GROUND_CORAL)
         .and(intakeRequest.negate())
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // INTAKE_GROUND_CORAL_STOP
     stateTriggers
         .get(SuperStructureState.INTAKE_GROUND_CORAL_STOP)
+        .onTrue(roller.setVoltage(0, Roller.INTAKE_VOLTAGE))
         // .whileTrue(lower_rollers.stop())
-        .and(() -> roller.getGroundIntakeIR())
+        .and(() -> false || stepOverride.getAsBoolean()) // TODO Remind Vibhu to implement
         .onTrue(setStateCommand(SuperStructureState.MICKEY_MOUSE_CORAL));
 
     // MICKEY_MOUSE_CORAL
     stateTriggers
-        .get(SuperStructureState.MICKEY_MOUSE_CORAL)
+        .get(SuperStructureState.MICKEY_MOUSE_CORAL) // TODO sim mickey mouse arm
+        .onTrue(roller.setVoltage(0, Roller.MICKEY_MOUSE_VOLTAGE))
+        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
         // .whileTrue(rollers.dropVeloity())
 
-        // .and(() -> rollers.mickey_mouse_reached())
+        // .and(() -> rollers.mickey_mouse_reached()) TO BE IMPLEMENTED
+        .and(() -> false || stepOverride.getAsBoolean())
         .onTrue(setStateCommand(SuperStructureState.INTAKE_CORAL_STOP));
 
     // INTAKE_CORAL_STOP
     stateTriggers
         .get(SuperStructureState.INTAKE_CORAL_STOP)
-        // .whileTrue(intake.stop())
-        // .and(() -> arm.atPosition(TRANSFER) && elevator.atPostion(TRANSFER))
+        .onTrue(roller.setVoltage(0))
+        .and(() -> arm.atPosition(Arm.TRANSFER) && elevator.atPosition(Elevator.TRANSFER))
         .onTrue(setStateCommand(SuperStructureState.INTAKE_SPIN_BACKWARDS));
 
     // INTAKE_SPIN_BACKWARDS
     stateTriggers
         .get(SuperStructureState.INTAKE_SPIN_BACKWARDS)
-        // .whileTrue(rollers.spin_backwards())
-        // .and(() -> ) // elevator and arm
+        .onTrue(roller.setVoltage(0, Roller.HAND_OFF_CLAW)) // Moves Mickey Mouse Backwards + Extake
+        // .and(() -> !roller.beamBreak && mickeyMouse.atPosition(PICKUP))
         .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
 
     // INTAKE_CLAW_GRAB

@@ -45,7 +45,7 @@ public class SteppableCommand extends Command {
   @Override
   public boolean isFinished() {
     // boolean is_at_step = ElevatorSubsystem.isAtSetpoint(currentStep);
-    boolean is_at_step = elevator.atSetpoint(currentStep);
+    boolean is_at_step = elevator.atPosition(currentStep);
     Logger.recordOutput("Is at step", is_at_step);
 
     if (is_at_step) {

@@ -4,6 +4,7 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ArmFeedforward;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.GroundIntakeConstants;
@@ -27,6 +28,9 @@ public class GroundIntake extends SubsystemBase {
       new LoggedTunableNumber("GroundIntake/groundIntakeKG", GroundIntakeConstants.Sim.kG);
   private static final LoggedTunableNumber GROUND_INTAKE_KV_SIM =
       new LoggedTunableNumber("GroundIntake/groundIntakeKV", GroundIntakeConstants.Sim.kV);
+
+  public static final double IDLE = Units.degreesToRadians(90); // TBD
+  public static final double INTAKING = Units.degreesToRadians(0); // TBD
 
   ProfiledPIDController groundIntakePID;
   ArmFeedforward groundIntakeFF;

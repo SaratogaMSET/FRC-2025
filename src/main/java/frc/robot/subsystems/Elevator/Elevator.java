@@ -27,6 +27,9 @@ public class Elevator extends SubsystemBase {
   ElevatorIO io;
   public static final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
 
+  public static final double IDLE = 0; // TBD
+  public static final double TRANSFER = 0; // TBD
+
   private static final LoggedTunableNumber ELEVATOR_KP_SIM =
       new LoggedTunableNumber("Elevator/ElevatorKP", ElevatorConstants.Sim.kP);
   private static final LoggedTunableNumber ELEVATOR_KD_SIM =
@@ -214,7 +217,7 @@ public class Elevator extends SubsystemBase {
 
   // Checks if the elevator is at the setpoint
 
-  public boolean atSetpoint(double goal) {
+  public boolean atPosition(double goal) {
     if (EqualsUtil.epsilonEquals(getAverageExtension(), goal, 0.005)) {
       return true;
     } else return false;
