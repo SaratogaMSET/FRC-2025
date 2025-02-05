@@ -133,6 +133,7 @@ public class VisionIOSim implements VisionIO {
             / result.getTargets().size();
     inputs.targetCount = result.getTargets().size();
     inputs.estPose = photonPoseEstimator.update(result);
+    inputs.cameraTransform = robotToCam;
   }
 
   /** A Field2d for visualizing our robot and objects on the field. */

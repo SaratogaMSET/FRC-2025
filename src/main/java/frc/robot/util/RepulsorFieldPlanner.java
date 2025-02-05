@@ -386,8 +386,10 @@ public class RepulsorFieldPlanner {
 
         // Checking if the distance is less than,
         // greater than or equal to radius.
-        System.out.println(circle.radius);
-        System.out.println(dist);
+
+        /* NO STDDOUT */
+        // System.out.println(circle.radius);
+        // System.out.println(dist);
         if (circle.radius >= dist) return true;
       }
     }
