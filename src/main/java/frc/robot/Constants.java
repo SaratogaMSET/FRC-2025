@@ -122,30 +122,61 @@ public final class Constants {
     public static double rotationCoeff = 0.01; // TODO: FIX, THESE VALUES ARE NOT TUNED
   }
 
-  public static
-  class CoralArmConstants { // Mass = 7 pounds, 20 inches -> Units.inchesToMeters(), 1/3. I(MOI) =
+  public static class ElevatorConstants {
+    public static final int CLIMB_RIGHT_MOTOR = 46;
+    public static final int CLIMB_LEFT_MOTOR = 45;
 
+    public static final double kP = 35; // 8
+    public static final double kD = 0.0;
+    public static final double kV = 0.0; // 0.2
+    public static final double kA = 0.0; // 0.2
+    public static final double kS = 0.0;
+    public static final double kG = 0.15; // 0.1
+    public static final double maxV = 12;
+
+    // TODO: ASK HARDWARE
+    public static final double carriageMassKg = Units.lbsToKilograms(2);
+    public static final double drumRadiusMeters = Units.inchesToMeters(0.75);
+    public static final double kMotorGearing = 15.0;
+    public static final double SOFT_LIMIT_HEIGHT = Units.inchesToMeters(25);
+    public static final double HARD_LIMIT_HEIGHT =
+        Units.inchesToMeters(25); // TODO: Height Limits are subject to change. Updated 1/31
+
+    public static class Sim {
+      public static final double kP = 25;
+      public static final double kD = 0;
+      public static final double kV = 15.18; // 4.15
+      public static final double kA = 0.01;
+      public static final double kS = 0.0;
+      public static final double kG = 0.0144445;
+    }
+  }
+
+  public static class CoralArmConstants {
+    // Mass = 7 pounds, 20 inches -> Units.inchesToMeters(), 1/3. I(MOI) =
     // (1/3) * Units.poundsTokg(7) * units.inchestometers(20) *
-    public static final double K_MOTOR_GEARING = 60.0; // TODO: GET VALUE FROM HARDWARE
+    public static final double K_MOTOR_GEARING = 30.0; // TODO: GET VALUE FROM HARDWARE
     public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
     public static final double JKG_METERS_SQUARED =
-        ARM_LENGTH
-            * ARM_LENGTH
-            * Units.lbsToKilograms(2.5)
-            * 1
-            / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
+        ARM_LENGTH * ARM_LENGTH * Units.lbsToKilograms(5) * 1 / 3; // TODO: get from hw
     public static final double MIN_ANGLE =
-        Units.degreesToRadians(-90); // TODO: Get actual min angle
+        Units.degreesToRadians(-135); // TODO: Get actual min angle
     public static final double MAX_ANGLE =
-        Units.degreesToRadians(115); // TODO: Get actual max angle
-    public static final double TIME_TO_GOAL = 0.439;
+        Units.degreesToRadians(120); // TODO: Get actual max angle
+    public static final double TIME_TO_GOAL = 0.511;
 
     // simulation
     public class Sim {
-      public static final double kP = 4;
-      public static final double kD = 0.00;
-      public static final double kV = 1.08;
-      public static final double kG = 0.13;
+      // public static final double kP = 2;
+      // public static final double kD = 0.01;
+      // public static final double kV = 0.45;
+      // public static final double kG = 0.36;
+      // public static final double kA = 0.01;
+      public static final double kP = 1.88;
+      public static final double kD = 0.0095;
+      public static final double kV = 0.46;
+      public static final double kG = 0.36;
+      public static final double kA = 0.01;
     }
 
     // real
@@ -157,7 +188,7 @@ public final class Constants {
     }
   }
 
-  /* ZERO IS DEFINED AS ROBOT CENTER/IDLE POSITION. ZERO = WHEN ROBOT OFFSET X = ZERO */
+  /* ZERO IS DEFINED AS IDLE POSITION/PICKUP POSITION */
   public static class CoralStrafeConstants {
     public static final double K_MOTOR_GEARING = 60.0; // TODO: GET VALUE FROM HARDWARE
     public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters

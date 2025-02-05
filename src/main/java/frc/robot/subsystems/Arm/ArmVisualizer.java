@@ -42,9 +42,11 @@ public class ArmVisualizer {
                 0,
                 10,
                 colorOverride != null ? colorOverride : new Color8Bit(Color.kAntiqueWhite)));
+    Logger.recordOutput("Mechanism2d/" + logKey, panel);
   }
 
   public void update(double strafePosMeters, double coralArmRadians) {
+    coralArmRadians = Units.degreesToRadians(180) - coralArmRadians;
     strafe.setLength(strafePosMeters); //
     arm.setAngle(Units.radiansToDegrees(coralArmRadians)); // In degrees!
     Logger.recordOutput("Mechanism2d/" + logKey, panel);
@@ -52,15 +54,13 @@ public class ArmVisualizer {
     /* change to elevator height + constant */
     Pose3d strafePose =
         new Pose3d(
-            Units.inchesToMeters(10),
+            0,
             strafePosMeters,
             Units.inchesToMeters(20),
             new Rotation3d()); // TODO: change to physical constants
     Pose3d armPose =
         strafePose.transformBy(
-            new Transform3d(
-                new Translation3d(CoralArmConstants.ARM_LENGTH, 0, 0),
-                new Rotation3d(0, -coralArmRadians, 0)));
+            new Transform3d(new Translation3d(0, 0, 0), new Rotation3d(0, -coralArmRadians, 0)));
 
     Logger.recordOutput("Mechanism3d/" + logKey, strafePose, armPose);
   }

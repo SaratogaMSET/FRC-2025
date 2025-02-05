@@ -17,6 +17,7 @@ import frc.robot.Constants.CoralArmConstants;
 import frc.robot.Constants.CoralStrafeConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
+import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
 
@@ -58,10 +59,11 @@ public class Arm extends SubsystemBase {
   public Arm(ArmIO armIO) {
     this.armIO = armIO;
 
-    Logger.recordOutput("Max Velocity Arm", 3 * Math.PI / CoralArmConstants.TIME_TO_GOAL);
-    Logger.recordOutput(
-        "Max Accel Arm",
-        6 * Math.PI / (CoralArmConstants.TIME_TO_GOAL * CoralArmConstants.TIME_TO_GOAL));
+    // Logger.recordOutput("Max Velocity Arm", 3 * Math.PI / CoralArmConstants.TIME_TO_GOAL);
+    // Logger.recordOutput(
+    //     "Max Accel Arm",
+    //     6 * Math.PI / (CoralArmConstants.TIME_TO_GOAL * CoralArmConstants.TIME_TO_GOAL)); for
+    // logging only
 
     armPID =
         new ProfiledPIDController(
@@ -149,7 +151,7 @@ public class Arm extends SubsystemBase {
    * @param armAngle Radians
    * @param strafeDistance Meters
    */
-  public void clampedPID(double armAngle, double strafeDistance) {
+  public void armAndStrafeClampedPID(double armAngle, double strafeDistance) {
     MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
     MathUtil.clamp(
         strafeDistance, CoralStrafeConstants.MIN_HEIGHT, CoralStrafeConstants.MAX_HEIGHT);
@@ -160,25 +162,24 @@ public class Arm extends SubsystemBase {
     if (Robot.isReal()) {
       // armSetProfiledPID(angleRadians);
     } else if (Robot.isSimulation()) {
-      armSetPID(armAngle, strafeDistance);
+      armAndStrafePID(armAngle, strafeDistance);
     }
 
     Logger.recordOutput("Arm/Arm Setpoint Radians", armAngle);
     Logger.recordOutput("Arm/Strafe Setpoint Meters", strafeDistance);
   }
 
-  private void armSetPID(double armAngle, double strafeDistance) {
+  private void armAndStrafePID(double armAngle, double strafeDistance) {
     armSetpointVisualizer.update(strafePID.getSetpoint().position, armPID.getSetpoint().position);
+
     armIO.setVoltage(
         armPID.calculate(armInputs.armRad, armAngle)
             + armFF.calculate(armPID.getSetpoint().position, armPID.getSetpoint().velocity),
         strafePID.calculate(armInputs.strafeMeters, strafeDistance)
             + strafeFF.calculate(strafePID.getSetpoint().velocity));
 
-    Logger.recordOutput("Position Setpoint", armPID.getSetpoint().position);
-    Logger.recordOutput("Velocity Setpoint", armPID.getSetpoint().velocity);
     Logger.recordOutput(
-        "Arm Feedforward", armFF.calculate(armAngle, armPID.getSetpoint().velocity));
+        TAG + "/Arm Feedforward", armFF.calculate(armAngle, armPID.getSetpoint().velocity));
   }
 
   public double getArmPosRads() {
@@ -227,10 +228,6 @@ public class Arm extends SubsystemBase {
         .withName("3d Printing Arm One Command");
   }
 
-  public Command defaultCommand() {
-    return setArmState(0, 0).withName("Arm and 3d Printing Arm Default Command");
-  }
-
   public Command openClaw() {
     return this.run(() -> setClawState(true)).withName("Claw Open Command");
   }
@@ -241,20 +238,45 @@ public class Arm extends SubsystemBase {
 
   /* Radians, Meters */
   public Command setArmState(double armAngle, double strafeDistance) {
-    return this.run(() -> clampedPID(armAngle, strafeDistance));
+    // return this.run(() -> armAndStrafeClampedPID(armAngle, strafeDistance));
+    // .beforeStarting(resetPIDControllers()); // this line is breaking
+    return this.run(() -> armAndStrafeClampedPID(getArmPosRads(), 0)) // Laterator zero
+        .until(
+            () ->
+                EqualsUtil.epsilonEqualsLoose(getStrafePosMeters(), 0)) // Bring in(laterator zero)
+        .andThen(this.run(() -> armAndStrafeClampedPID(armAngle, 0))) // Arm to Goal
+        .until(() -> EqualsUtil.epsilonEquals(armAngle, getArmPosRads(), 1e-1)) // Arm at Goal
+        .andThen(
+            this.run(
+                () ->
+                    armAndStrafeClampedPID(
+                        armAngle, strafeDistance))) // Move Latertor to goal. Runs indef
+        .withName("Arm Set State Clawless");
   }
 
   public Command setArmState(double armAngle, double strafeDistance, boolean claw) {
-    return this.run(
-            () -> {
-              clampedPID(armAngle, strafeDistance);
-              setClawState(claw);
-            })
-        .beforeStarting(resetPIDControllers());
+    return setArmState(armAngle, strafeDistance)
+        .until(
+            () ->
+                EqualsUtil.epsilonEqualsLoose(armAngle, getArmPosRads())
+                    || EqualsUtil.epsilonEqualsLoose(strafeDistance, getStrafePosMeters()))
+        .andThen(() -> setClawState(claw));
+    // .beforeStarting(resetPIDControllers()); // this breaks stuff btw
+
+    // return this.run(
+    //         () -> {
+    //           armAndStrafeClampedPID(armAngle, strafeDistance);
+    //           setClawState(claw);
+    //         })
+    //     .beforeStarting(resetPIDControllers());
   }
 
   public Command resetPIDControllers() {
-    return this.run(() -> armPID.reset(armInputs.armRad));
+    return this.runOnce(
+        () -> {
+          armPID.reset(armInputs.armRad);
+          strafePID.reset(armInputs.strafeMeters);
+        });
   }
 
   /** Returns a command to run a quasistatic test in the specified direction. */

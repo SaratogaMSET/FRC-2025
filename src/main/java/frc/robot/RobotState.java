@@ -15,6 +15,7 @@ public class RobotState {
   private Pose2d estimatedPose = new Pose2d();
   private Rotation2d lastGyroAngle = new Rotation2d();
   private Twist2d robotVelocity = new Twist2d();
+  private double elevatorPositionMeters = 0;
 
   // Superstructure
   private double elevatorHeightMeters = 0;

@@ -28,13 +28,18 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.DriveCommands;
+import frc.robot.commands.Elevator.SteppableCommand;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Arm.Arm;
 import frc.robot.subsystems.Arm.ArmIOSim;
+import frc.robot.subsystems.Elevator.ElevatorIOReal;
+import frc.robot.subsystems.Elevator.ElevatorIOSim;
+import frc.robot.subsystems.Elevator.ElevatorSubsystem;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
 import frc.robot.subsystems.Intake.Roller.Roller;
 import frc.robot.subsystems.Intake.Roller.RollerIOSim;
+import frc.robot.subsystems.SuperstructureVisualizer;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
@@ -55,9 +60,19 @@ public class RobotContainer {
   private final Drive drive;
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
+  private final CommandXboxController gunner = new CommandXboxController(1);
+
   private final Arm arm;
   private final GroundIntake groundIntake;
   private final Roller roller;
+
+  private final ElevatorSubsystem elevator =
+      new ElevatorSubsystem(
+          Constants.currentMode == Constants.Mode.REAL
+              ? new ElevatorIOReal()
+              : new ElevatorIOSim());
+
+  private final SuperstructureVisualizer superstructureVisualizer;
 
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
@@ -118,6 +133,8 @@ public class RobotContainer {
     AutoPathHelper.createFactory(drive);
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", buildAutoChooser());
 
+    superstructureVisualizer = new SuperstructureVisualizer("SuperStructure", null);
+
     SmartDashboard.putData(
         DriveCommands.autoAlignToPose(
                 drive,
@@ -129,11 +146,21 @@ public class RobotContainer {
     SmartDashboard.putData(
         DriveCommands.alignToFieldPose(drive, VisionConstants.TEST_POSE3D.toPose2d())
             .withName("AutoAlign -> AKIT DEFAULT"));
+
     SmartDashboard.putData(
         arm.setArmState(Units.degreesToRadians(60), Constants.CoralStrafeConstants.MAX_HEIGHT)
-            .withName("ScoreRight"));
+            .withName("Score Right"));
 
-    SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("GroundIntakeDown"));
+    SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("Ground Intake Down"));
+
+    SmartDashboard.putData(elevator.setElevatorState(1).withName("Elevator Up"));
+
+    SmartDashboard.putData(elevator.setElevatorState(0).withName("Elevator Down"));
+
+    SmartDashboard.putData(
+        arm.setArmState(Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT)
+            .alongWith(elevator.setElevatorState(1))
+            .withName("Score L4"));
 
     // Configure the button bindings
     configureButtonBindings();
@@ -154,6 +181,13 @@ public class RobotContainer {
             () -> -controller.getLeftX(),
             () -> -controller.getRightX()));
 
+    elevator.setDefaultCommand(
+        elevator.setElevatorState(0)
+        // elevator
+        //     .setVoltageState(ElevatorConstants.Sim.kG, ElevatorConstants.Sim.kG)
+        //     .withName("Elevator Default Command")
+        );
+
     // Lock to 0° when A button is held
     // controller
     //     .a()
@@ -172,6 +206,12 @@ public class RobotContainer {
 
     // Switch to X pattern when X button is pressed
     controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
+
+    gunner.b().onTrue(new SteppableCommand(elevator, 3));
+
+    gunner.y().whileTrue(elevator.setElevatorState(1).withName("Elevator Position Command"));
+
+    gunner.a().whileTrue(elevator.setElevatorState(0).withName("Elevator Position Command"));
 
     // Align to a specific field pose when Y button is pressed
     controller
@@ -237,6 +277,11 @@ public class RobotContainer {
         "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
     out.addOption("Basic Auto", AutoPathHelper.choreoCommand(drive, "Right 1 Coral"));
     out.addOption("Basic Path Merger", AutoPathHelper.BasicAuto(drive, "Right Coral", 2));
+
+    out.addOption("Elevator SysId (Quasistatic Forward)", elevator.sysIdQuasistaticFront());
+    out.addOption("Elevator SysId (Quasistatic Reverse)", elevator.sysIdQuasistaticReverse());
+    out.addOption("Elevator SysId (Dynamic Forward)", elevator.sysIdDynamicFront());
+    out.addOption("Elevator SysId (Dynamic Reverse)", elevator.sysIdDynamicReverse());
 
     return out;
   }
