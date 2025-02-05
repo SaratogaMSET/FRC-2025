@@ -229,6 +229,8 @@ public class RobotContainer {
         groundIntake
             .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
             .withName("Ground Intake Default"));
+
+    roller.setDefaultCommand(roller.setVoltage(6));
     // roller.setDefaultCommand(roller.defaultCommand());
     // controller.x().whileTrue(arm.armOneCommand());
     // controller.y().whileTrue(arm.threeDPrinterMaxCommand());
