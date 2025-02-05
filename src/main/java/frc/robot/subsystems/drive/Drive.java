@@ -285,6 +285,7 @@ public class Drive extends SubsystemBase {
         gyroInputs.connected
             ? gyroInputs.yawVelocityRadPerSec
             : robotRelativeVelocity.omegaRadiansPerSecond;
+
     RobotState.getInstance().setRobotVelocity(robotRelativeVelocity.toTwist2d(0.02));
 
     isVisionTargetSeen = false;
@@ -311,12 +312,10 @@ public class Drive extends SubsystemBase {
 
       // If too far off the ground, or too far off rotated, we consider it as bad data.
       if (visionData.isPresent() && (Math.abs(visionData.get().estimatedPose.getZ()) > 0.25)
-          // || Math.abs(visionData.get().estimatedPose.getRotation().getZ() -
-          // || Math.abs(visionData.get().estimatedPose.getRotation().getY() - 0) >
-          // Units.degreesToRadians(10)
           || Math.abs(visionData.get().estimatedPose.getRotation().getX() - 0)
               > Units.degreesToRadians(12)
           // || visionData.get().targetsUsed.size() <= 1 // Only consider multitag. Thanks 8033.
+          // No targets in autonomous
           || (DriverStation.isAutonomous())) {
         Logger.recordOutput(
             "Vision/Vision Pitch(Degrees)",
@@ -327,7 +326,7 @@ public class Drive extends SubsystemBase {
         visionData = Optional.empty();
       }
 
-      if (camera.inputs.targetCount == 1 && camera.inputs.averageAmbiguity > 0.3)
+      if (camera.inputs.targetCount == 1 && camera.inputs.averageAmbiguity > 0.2)
         visionData = Optional.empty();
 
       if (!visionData.isPresent()) continue;
@@ -340,21 +339,14 @@ public class Drive extends SubsystemBase {
         Logger.recordOutput("Vision/Seed Pose", inst_pose);
         isVisionTargetSeen = true;
       } else if (visionData.isPresent()
-          // && getPose().getTranslation().getDistance(inst_pose.getTranslation()) < 5.06 *
-          // (timestamp - prevTimestamp) * 1.25 // Fudged max speed(m/s) * timestamp difference *
-          // 1.25. Probably doesn't work.
-          // && timestamp > prevTimestamp // Please never use this
           && getPose().getTranslation().getDistance(inst_pose.getTranslation())
               > Units.inchesToMeters(2)
-      // && (camera.inputs.pipelineResult.getBestTarget().getFiducialId() == 7 ||
-      //       camera.inputs.pipelineResult.getBestTarget().getFiducialId() == 8)
       ) {
         poseEstimator.addVisionMeasurement(
             inst_pose, timestamp, findVisionMeasurementStdDevs(visionData.get()));
         Logger.recordOutput("Vision/Vision Poses", inst_pose);
         isVisionTargetSeen = true;
       }
-      Logger.recordOutput("Vision/Vision Target Seen?", isVisionTargetSeen);
       Logger.recordOutput("Vision/Vision Timestamp", timestamp);
     }
     Logger.recordOutput("Vision/Vision Target Seen?", isVisionTargetSeen);
@@ -362,7 +354,6 @@ public class Drive extends SubsystemBase {
     Logger.recordOutput("Raw Gyro Rotation", rawGyroRotation);
     // Update gyro alert
     gyroDisconnectedAlert.set(!gyroInputs.connected && Constants.currentMode != Mode.SIM);
-    // System.out.println("Current Robot Pose: " + getPose());
   }
 
   public static Matrix<N3, N1> findVisionMeasurementStdDevs(EstimatedRobotPose estimation) {
@@ -376,10 +367,11 @@ public class Drive extends SubsystemBase {
 
     double avgDistance = sumDistance / estimation.targetsUsed.size(); // R^2?
 
+    // At two meters it starts trusting vision less!
     var deviation =
         Constants.VisionConstants.visDataSTD
             .times(avgDistance * Constants.VisionConstants.distanceFactor)
-            .plus(VecBuilder.fill(0, 0, 100)); // At two meters it starts trusting vision less!
+            .plus(VecBuilder.fill(0, 0, 100)); 
 
     // Fudge rotation to not be considered.
     // TAG_COUNT_DEVIATION_PARAMS
@@ -413,8 +405,7 @@ public class Drive extends SubsystemBase {
             0.02 // The loop time of the robot code, in seconds
             );
     // SwerveModuleState[] setpointStates = kinematics.toSwerveModuleStates(discreteSpeeds);
-    SwerveModuleState[] setpointStates = previousSetpoint.moduleStates(); // TODO UNCOMMENT WHEN I
-    // FIX THIS
+    SwerveModuleState[] setpointStates = previousSetpoint.moduleStates(); 
     SwerveDriveKinematics.desaturateWheelSpeeds(setpointStates, TunerConstants.kSpeedAt12Volts);
 
     // Log unoptimized setpoints and setpoint speeds
