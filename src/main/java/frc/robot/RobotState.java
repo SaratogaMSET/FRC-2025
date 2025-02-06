@@ -4,6 +4,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Twist2d;
+import edu.wpi.first.math.util.Units;
 
 public class RobotState {
 
@@ -26,6 +27,8 @@ public class RobotState {
 
   // Ground Intake
   private double groundIntakeRads = 0;
+  private double groundIntakeRollerRadsPerSecond = 0;
+  private double coralFeederRollerRadsPerSecond = 0;
 
 
 
@@ -111,5 +114,24 @@ public class RobotState {
   }
   public void setCoralState(boolean hasCoral) {
     this.hasCoral = hasCoral;
+  /* TODO: Update this */
+  public double centerGravityHeightMeters() {
+    return Units.inchesToMeters(10);
+  }
+
+  public double getGroundIntakeRollerRadsPerSec() {
+    return groundIntakeRollerRadsPerSecond;
+  }
+
+  public void setGroundIntakeRollerRadsPerSec(double groundIntakeRollerRadsPerSecond) {
+    this.groundIntakeRollerRadsPerSecond = groundIntakeRollerRadsPerSecond;
+  }
+
+  public double getCoralFeederRollerRadsPerSecond() {
+    return coralFeederRollerRadsPerSecond;
+  }
+
+  public void setCoralFeederRollerRadsPerSecond(double coralFeederRollerRadsPerSecond) {
+    this.coralFeederRollerRadsPerSecond = coralFeederRollerRadsPerSecond;
   }
 }

@@ -1,7 +1,9 @@
 package frc.robot.subsystems.Intake.Roller;
 
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.RobotState;
 import org.littletonrobotics.junction.Logger;
 
 public class Roller extends SubsystemBase {
@@ -11,6 +13,8 @@ public class Roller extends SubsystemBase {
   public static final double INTAKE_VOLTAGE = 7;
   public static final double MICKEY_MOUSE_VOLTAGE = 4;
   public static final double HAND_OFF_CLAW = -3;
+  public static final double FEEDER_ROLLER_DIAMETER_METERS = Units.inchesToMeters(4);
+  public static final double INTAKE_ROLLER_DIAMETER_METERS = Units.inchesToMeters(4);
 
   public Roller(RollerIO io) {
     this.io = io;
@@ -20,6 +24,9 @@ public class Roller extends SubsystemBase {
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs("Roller", inputs);
+
+    RobotState.getInstance().setCoralFeederRollerRadsPerSecond(inputs.angVelocityFeederRadsPerSec);
+
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/RollerCommand", this.getCurrentCommand().getName());
   }

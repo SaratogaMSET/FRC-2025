@@ -10,6 +10,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.GroundIntakeConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
+import frc.robot.subsystems.Intake.GroundIntakeVisualizer;
 import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
 
@@ -60,7 +61,11 @@ public class GroundIntake extends SubsystemBase {
     Logger.processInputs("Ground Intake", groundIntakeInputs);
 
     RobotState.getInstance().setGroundIntakeRads(getAngleRads());
-    visualizer.update(getAngleRads());
+    visualizer.update(
+        getAngleRads(),
+        RobotState.getInstance().getGroundIntakeRollerRadsPerSec(),
+        RobotState.getInstance()
+            .getCoralFeederRollerRadsPerSecond()); // TODO: Add Lower Roller Radians/Sec
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput(

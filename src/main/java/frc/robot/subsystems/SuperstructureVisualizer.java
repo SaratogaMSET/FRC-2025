@@ -65,7 +65,7 @@ public class SuperstructureVisualizer extends SubsystemBase {
     // Update cached state variables
     elevatorHeightMeters = RobotState.getInstance().getElevatorHeightMeters();
     strafePosMeters = RobotState.getInstance().getStrafePosMeters();
-    armAngleRadians = RobotState.getInstance().getArmAngleRads();
+    armAngleRadians = Units.degreesToRadians(180) - RobotState.getInstance().getArmAngleRads();
 
     // Use cached values to update visualizer
     elevator.setLength(elevatorHeightMeters);
