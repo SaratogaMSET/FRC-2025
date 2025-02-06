@@ -1,5 +1,6 @@
 package frc.robot;
 
+import edu.wpi.first.math.filter.Debouncer.DebounceType;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
@@ -28,8 +29,15 @@ public class SuperStructure {
   public final Elevator elevator;
 
   Trigger intakeRequest;
+  Trigger prepScoreCoralRequest;
   Trigger scoreCoralRequest;
-  Trigger stepOverride; // TODO TEST ONLY
+  Trigger algaeReefRequest;
+  Trigger algaeGroundRequest;
+  Trigger algaeIceCreamRequest;
+  Trigger processorRequest;
+  Trigger bargeRequest;
+
+  boolean stepOverride; // TODO TEST ONLY
 
   Trigger setL2ScoringPosition;
   Trigger setL3ScoringPosition;
@@ -49,9 +57,9 @@ public class SuperStructure {
     INTAKE_CORAL_STOP,
     INTAKE_SPIN_BACKWARDS,
     INTAKE_CLAW_GRAB,
-    ELEVATOR_ARM_VERTICAL,
-    THREE_D_PRINTER_HORIZONTAL,
-    SCORE_CORAL
+    PREP_SCORE_CORAL,
+    SCORE_CORAL,
+    TEST_STATE
   }
 
   public enum ScoringPosition {
@@ -67,6 +75,7 @@ public class SuperStructure {
   private void setState(SuperStructureState state) {
     previousState = currentState;
     currentState = state;
+    stepOverride = false;
   }
 
   private void setScoringPosition(ScoringPosition position) {
@@ -80,6 +89,7 @@ public class SuperStructure {
   private Command setScoringPositionCommand(ScoringPosition position) {
     return new InstantCommand(() -> setScoringPosition(position));
   }
+
 
   public SuperStructureState getState() {
     return currentState;
@@ -106,11 +116,20 @@ public class SuperStructure {
     // TODO: TEMPORARY BUTTONS
     intakeRequest = robot.controller.rightTrigger().or(autoIntakeRequest);
     scoreCoralRequest = robot.controller.rightBumper().or(autoScoreCoralRequest);
-    stepOverride = robot.controller.leftTrigger().debounce(1);
+    prepScoreCoralRequest = robot.controller.leftBumper(); //TODO add auto
 
-    setL2ScoringPosition = robot.controller.pov(1);
-    setL3ScoringPosition = robot.controller.pov(2);
-    setL4ScoringPosition = robot.controller.pov(3);
+    algaeReefRequest = robot.controller.povRight();
+    algaeGroundRequest = robot.controller.povLeft();
+    algaeIceCreamRequest = robot.controller.povUp();
+
+    bargeRequest = robot.controller.povDown();
+    processorRequest = robot.controller.povUpLeft();
+
+    robot.controller.leftTrigger().onTrue(new InstantCommand(() -> stepOverride = true));
+
+    setL2ScoringPosition = robot.controller.back();
+    setL3ScoringPosition = robot.controller.start();
+    setL4ScoringPosition = robot.controller.povDown();
   }
 
   public void configureSetScoringBindings() {
@@ -131,6 +150,16 @@ public class SuperStructure {
         .and(intakeRequest)
         .onTrue(setStateCommand(SuperStructureState.INTAKE_GROUND_CORAL));
 
+    stateTriggers
+        .get(SuperStructureState.IDLE)
+        .and(algaeGroundRequest)
+        .onTrue(setStateCommand(SuperStructureState.TEST_STATE));
+
+    stateTriggers
+        .get(SuperStructureState.IDLE)
+        .and(() -> prepScoreCoralRequest.getAsBoolean() && RobotState.getInstance().getCoralState())
+        .onTrue(setStateCommand(SuperStructureState.PREP_SCORE_CORAL));
+
     // INTAKE_GROUND_CORAL
     stateTriggers
         .get(SuperStructureState.INTAKE_GROUND_CORAL)
@@ -140,7 +169,7 @@ public class SuperStructure {
         .whileTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE))
 
         // State Transition
-        .and(() -> roller.getGroundIntakeIR()) // TODO: These need to be exposed through robotState
+        .and(() -> (roller.getGroundIntakeIR()) || stepOverride) // TODO: These need to be exposed through robotState
         .onTrue(setStateCommand(SuperStructureState.INTAKE_GROUND_CORAL_STOP));
 
     // GROUND INTAKE NEGATE CONDITION
@@ -154,7 +183,7 @@ public class SuperStructure {
         .get(SuperStructureState.INTAKE_GROUND_CORAL_STOP)
         .onTrue(roller.setVoltage(0, Roller.INTAKE_VOLTAGE))
         // .whileTrue(lower_rollers.stop())
-        .and(() -> false || stepOverride.getAsBoolean()) // TODO Remind Vibhu to implement
+        .and(() -> false || stepOverride) // TODO Remind Vibhu to implement
         .onTrue(setStateCommand(SuperStructureState.MICKEY_MOUSE_CORAL));
 
     // MICKEY_MOUSE_CORAL
@@ -165,14 +194,16 @@ public class SuperStructure {
         // .whileTrue(rollers.dropVeloity())
 
         // .and(() -> rollers.mickey_mouse_reached()) TO BE IMPLEMENTED
-        .and(() -> false || stepOverride.getAsBoolean())
+        .and(() -> false || stepOverride)
         .onTrue(setStateCommand(SuperStructureState.INTAKE_CORAL_STOP));
 
     // INTAKE_CORAL_STOP
     stateTriggers
         .get(SuperStructureState.INTAKE_CORAL_STOP)
         .onTrue(roller.setVoltage(0))
-        .and(() -> arm.atPosition(Arm.TRANSFER) && elevator.atPosition(Elevator.TRANSFER))
+        .onTrue(elevator.setElevatorState(Elevator.TRANSFER))
+        .onTrue(arm.setArmState(Arm.TRANSFER))
+        .and(() -> arm.atPosition(Arm.TRANSFER) && elevator.atPosition(Elevator.TRANSFER) || stepOverride)
         .onTrue(setStateCommand(SuperStructureState.INTAKE_SPIN_BACKWARDS));
 
     // INTAKE_SPIN_BACKWARDS
@@ -180,34 +211,31 @@ public class SuperStructure {
         .get(SuperStructureState.INTAKE_SPIN_BACKWARDS)
         .onTrue(roller.setVoltage(0, Roller.HAND_OFF_CLAW)) // Moves Mickey Mouse Backwards + Extake
         // .and(() -> !roller.beamBreak && mickeyMouse.atPosition(PICKUP))
+        //.onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
         .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
 
     // INTAKE_CLAW_GRAB
     stateTriggers
         .get(SuperStructureState.INTAKE_CLAW_GRAB)
-        // .whileTrue(arm.setClawTrue())
+        .whileTrue(arm.closeClaw())
         // .and(() -> )
-        .onTrue(setStateCommand(SuperStructureState.ELEVATOR_ARM_VERTICAL));
+        .onTrue(setStateCommand(SuperStructureState.IDLE));
 
-    // ELEVATOR_ARM_VERTICAL
+    // PREP_SCORE
     stateTriggers
-        .get(SuperStructureState.ELEVATOR_ARM_VERTICAL)
-        // .whileTrue() //move elevator and arm to scoring position
-        // .and(() -> ) //at goal + score request
-        .onTrue(setStateCommand(SuperStructureState.THREE_D_PRINTER_HORIZONTAL));
-
-    // THREE_D_PRINTER_HORIZONTAL
-    stateTriggers
-        .get(SuperStructureState.THREE_D_PRINTER_HORIZONTAL)
-        // .whileTrue() //3D Printer move
-        // .and(() -> three_d_printer_horizontal.getIR())
+        .get(SuperStructureState.PREP_SCORE_CORAL)
+        .onTrue(arm.setPrepArmState(() -> currentScoringPosition)) //move elevator and arm to scoring position
+        .onTrue(elevator.setPrepElevatorState(() ->  currentScoringPosition).withName("Hi bro"))
+        .and(() -> arm.atPrepPosition(currentScoringPosition) && elevator.atPrepPosition(currentScoringPosition) && scoreCoralRequest.getAsBoolean()) //at goal + score request
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
+
 
     // SCORE_CORAL
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
-        // .whileTrue() arm
-        // .and(() -> )
+        .onTrue(arm.setScoreArmState(() ->  currentScoringPosition)) //move elevator and arm to scoring position
+        .onTrue(elevator.setScoreElevatorState(() ->  currentScoringPosition))
+        .and(() -> arm.atScorePosition(currentScoringPosition) && elevator.atScorePosition(currentScoringPosition)) //at goal + score request
         .onTrue(setStateCommand(SuperStructureState.IDLE));
   }
 

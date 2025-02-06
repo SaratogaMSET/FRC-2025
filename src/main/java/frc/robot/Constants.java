@@ -153,7 +153,7 @@ public final class Constants {
     public static final double MIN_ANGLE =
         Units.degreesToRadians(-135); // TODO: Get actual min angle
     public static final double MAX_ANGLE =
-        Units.degreesToRadians(120); // TODO: Get actual max angle
+        Units.degreesToRadians(175); // TODO: Get actual max angle
     public static final double TIME_TO_GOAL = 0.511;
 
     // simulation

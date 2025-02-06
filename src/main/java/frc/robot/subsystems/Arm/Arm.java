@@ -3,14 +3,20 @@ package frc.robot.subsystems.Arm;
 import static edu.wpi.first.units.Units.Second;
 import static edu.wpi.first.units.Units.Volts;
 
+import java.util.Set;
+import java.util.function.Supplier;
+
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ArmFeedforward;
 import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants;
@@ -18,6 +24,8 @@ import frc.robot.Constants.CoralArmConstants;
 import frc.robot.Constants.CoralStrafeConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
+import frc.robot.SuperStructure.ScoringPosition;
+import frc.robot.SuperStructure.SuperStructureState;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
@@ -34,6 +42,13 @@ public class Arm extends SubsystemBase {
 
   public static final ArmState IDLE = new ArmState(Constants.CoralArmConstants.MIN_ANGLE, 0);
   public static final ArmState TRANSFER = new ArmState(Constants.CoralArmConstants.MIN_ANGLE, 0);
+  public static final ArmState PREPL4 = new ArmState(Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT); //TODO change
+  public static final ArmState PREPL3 = new ArmState(Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT);
+  public static final ArmState PREPL2 = new ArmState(Constants.CoralArmConstants.MAX_ANGLE, Constants.CoralStrafeConstants.MAX_HEIGHT);
+
+  public static final ArmState SCOREL4 = new ArmState(Constants.CoralArmConstants.MAX_ANGLE, Constants.CoralStrafeConstants.MAX_HEIGHT); //TODO change
+  public static final ArmState SCOREL3 = new ArmState(Constants.CoralArmConstants.MAX_ANGLE, Constants.CoralStrafeConstants.MAX_HEIGHT);
+  public static final ArmState SCOREL2 = new ArmState(Constants.CoralArmConstants.MAX_ANGLE, Constants.CoralStrafeConstants.MAX_HEIGHT);
 
   private static final LoggedTunableNumber ARM_KP_SIM =
       new LoggedTunableNumber(TAG + "/armKP", CoralArmConstants.Sim.kP);
@@ -122,6 +137,7 @@ public class Arm extends SubsystemBase {
     visualizer.update(getStrafePosMeters(), getArmPosRads());
     RobotState.getInstance().setStrafePosMeters(getStrafePosMeters());
     RobotState.getInstance().setArmAngleRads(getArmPosRads());
+    RobotState.getInstance().setCoralState(!getClawState()); 
 
     updateControllers();
 
@@ -245,9 +261,44 @@ public class Arm extends SubsystemBase {
   public Command setArmState(ArmState state) {
     return setArmState(state.armAngleRad, state.strafeDistanceMeters);
   }
+  public Command setPrepArmState(Supplier<ScoringPosition> state) {
+    return Commands.defer(() -> {
+      if (state.get() == ScoringPosition.L2) return setArmState(PREPL2);
+      if (state.get() == ScoringPosition.L3) return setArmState(PREPL3);
+      if (state.get() == ScoringPosition.L4) return setArmState(PREPL4);
+      return new InstantCommand();
+    }, Set.of(this));
+  }
+
+  public Command setScoreArmState(Supplier<ScoringPosition> state) {
+    return Commands.defer(() -> {
+      if (state.get() == ScoringPosition.L2) return setArmState(SCOREL2);
+      if (state.get() == ScoringPosition.L3) return setArmState(SCOREL3);
+      if (state.get() == ScoringPosition.L4) return setArmState(SCOREL4);
+      return new InstantCommand();
+    }, Set.of(this));
+  }
+  /**
+   * 
+   * @param state
+   * @return
+   */
+  public boolean atPrepPosition(ScoringPosition state) {
+    if (state == ScoringPosition.L2) return atPosition(PREPL2);
+    if (state == ScoringPosition.L3) return atPosition(PREPL3);
+    if (state == ScoringPosition.L4) return atPosition(PREPL4);
+    return false;
+  }
+
+  public boolean atScorePosition(ScoringPosition state) {
+    if (state == ScoringPosition.L2) return atPosition(SCOREL2);
+    if (state == ScoringPosition.L3) return atPosition(SCOREL3);
+    if (state == ScoringPosition.L4) return atPosition(SCOREL4);
+    return false;
+  }
 
   public boolean atPosition(double armAngle, double strafeDistance) {
-    return EqualsUtil.epsilonEqualsLoose(getArmPosRads(), armAngle)
+    return EqualsUtil.epsilonEquals(getArmPosRads(), armAngle, 0.1)
         && EqualsUtil.epsilonEqualsLoose(getStrafePosMeters(), strafeDistance);
   }
 

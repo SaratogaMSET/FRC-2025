@@ -3,6 +3,9 @@ package frc.robot.subsystems.Elevator;
 import static edu.wpi.first.units.Units.Second;
 import static edu.wpi.first.units.Units.Volts;
 
+import java.util.Set;
+import java.util.function.Supplier;
+
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.PIDController;
@@ -10,11 +13,15 @@ import edu.wpi.first.math.trajectory.ExponentialProfile;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.ElevatorConstants;
+import frc.robot.Constants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
+import frc.robot.SuperStructure.ScoringPosition;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
@@ -29,6 +36,13 @@ public class Elevator extends SubsystemBase {
 
   public static final double IDLE = 0; // TBD
   public static final double TRANSFER = 0; // TBD
+  public static final double PREPL4 = Constants.ElevatorConstants.HARD_LIMIT_HEIGHT; // TBD
+  public static final double PREPL3 = Constants.ElevatorConstants.HARD_LIMIT_HEIGHT / 2; // TBD
+  public static final double PREPL2 = 0; // TBD
+
+  public static final double SCOREL4 = Constants.ElevatorConstants.HARD_LIMIT_HEIGHT - 0.2; // TBD
+  public static final double SCOREL3 = Constants.ElevatorConstants.HARD_LIMIT_HEIGHT / 2 - 0.2; // TBD
+  public static final double SCOREL2 = 0; // TBD
 
   private static final LoggedTunableNumber ELEVATOR_KP_SIM =
       new LoggedTunableNumber("Elevator/ElevatorKP", ElevatorConstants.Sim.kP);
@@ -170,7 +184,7 @@ public class Elevator extends SubsystemBase {
 
   // Extends the Elevator
   public void clampedPID(double goal) {
-    goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.SOFT_LIMIT_HEIGHT);
+    goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.HARD_LIMIT_HEIGHT);
 
     currentState = new ExponentialProfile.State(getAverageExtension(), getAverageVelocity());
     var goalState = new ExponentialProfile.State(goal, 0);
@@ -203,6 +217,24 @@ public class Elevator extends SubsystemBase {
   public Command setElevatorState(double meters) {
     return this.run(() -> this.clampedPID(meters)); // .until(() -> atSetpoint(meters));
   }
+  public Command setPrepElevatorState(Supplier<ScoringPosition> state) {
+    return Commands.defer(() -> {
+      if (state.get() == ScoringPosition.L2) return setElevatorState(PREPL2);
+      if (state.get() == ScoringPosition.L3) return setElevatorState(PREPL3);
+      if (state.get() == ScoringPosition.L4) return setElevatorState(PREPL4);
+      return new InstantCommand();
+    }, Set.of(this));
+  }
+
+  public Command setScoreElevatorState(Supplier<ScoringPosition> state) {
+    return Commands.defer(() -> {
+      if (state.get() == ScoringPosition.L2) return setElevatorState(SCOREL2);
+      if (state.get() == ScoringPosition.L3) return setElevatorState(SCOREL3);
+      if (state.get() == ScoringPosition.L4) return setElevatorState(SCOREL4);
+      return new InstantCommand();
+    }, Set.of(this));
+    
+  }
 
   /*public Command elevatorHomeCommand() {
     return this.run(() -> clampedPID(0.0))
@@ -221,6 +253,20 @@ public class Elevator extends SubsystemBase {
     if (EqualsUtil.epsilonEquals(getAverageExtension(), goal, 0.005)) {
       return true;
     } else return false;
+  }
+
+  public boolean atPrepPosition(ScoringPosition state) {
+    if (state == ScoringPosition.L2) return atPosition(PREPL2);
+    if (state == ScoringPosition.L3) return atPosition(PREPL3);
+    if (state == ScoringPosition.L4) return atPosition(PREPL4);
+    return false;
+  }
+
+  public boolean atScorePosition(ScoringPosition state) {
+    if (state == ScoringPosition.L2) return atPosition(SCOREL2);
+    if (state == ScoringPosition.L3) return atPosition(SCOREL3);
+    if (state == ScoringPosition.L4) return atPosition(SCOREL4);
+    return false;
   }
 
   /** Returns a command to run a dynamic test in the specified direction. */
