@@ -3,9 +3,6 @@ package frc.robot.subsystems.Elevator;
 import static edu.wpi.first.units.Units.Second;
 import static edu.wpi.first.units.Units.Volts;
 
-import java.util.Set;
-import java.util.function.Supplier;
-
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.PIDController;
@@ -17,13 +14,15 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Constants;
+import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
 import frc.robot.SuperStructure.ScoringPosition;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
+import java.util.Set;
+import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 
 public class Elevator extends SubsystemBase {
@@ -41,7 +40,8 @@ public class Elevator extends SubsystemBase {
   public static final double PREPL2 = 0; // TBD
 
   public static final double SCOREL4 = Constants.ElevatorConstants.HARD_LIMIT_HEIGHT - 0.2; // TBD
-  public static final double SCOREL3 = Constants.ElevatorConstants.HARD_LIMIT_HEIGHT / 2 - 0.2; // TBD
+  public static final double SCOREL3 =
+      Constants.ElevatorConstants.HARD_LIMIT_HEIGHT / 2 - 0.2; // TBD
   public static final double SCOREL2 = 0; // TBD
 
   private static final LoggedTunableNumber ELEVATOR_KP_SIM =
@@ -217,23 +217,27 @@ public class Elevator extends SubsystemBase {
   public Command setElevatorState(double meters) {
     return this.run(() -> this.clampedPID(meters)); // .until(() -> atSetpoint(meters));
   }
+
   public Command setPrepElevatorState(Supplier<ScoringPosition> state) {
-    return Commands.defer(() -> {
-      if (state.get() == ScoringPosition.L2) return setElevatorState(PREPL2);
-      if (state.get() == ScoringPosition.L3) return setElevatorState(PREPL3);
-      if (state.get() == ScoringPosition.L4) return setElevatorState(PREPL4);
-      return new InstantCommand();
-    }, Set.of(this));
+    return Commands.defer(
+        () -> {
+          if (state.get() == ScoringPosition.L2) return setElevatorState(PREPL2);
+          if (state.get() == ScoringPosition.L3) return setElevatorState(PREPL3);
+          if (state.get() == ScoringPosition.L4) return setElevatorState(PREPL4);
+          return new InstantCommand();
+        },
+        Set.of(this));
   }
 
   public Command setScoreElevatorState(Supplier<ScoringPosition> state) {
-    return Commands.defer(() -> {
-      if (state.get() == ScoringPosition.L2) return setElevatorState(SCOREL2);
-      if (state.get() == ScoringPosition.L3) return setElevatorState(SCOREL3);
-      if (state.get() == ScoringPosition.L4) return setElevatorState(SCOREL4);
-      return new InstantCommand();
-    }, Set.of(this));
-    
+    return Commands.defer(
+        () -> {
+          if (state.get() == ScoringPosition.L2) return setElevatorState(SCOREL2);
+          if (state.get() == ScoringPosition.L3) return setElevatorState(SCOREL3);
+          if (state.get() == ScoringPosition.L4) return setElevatorState(SCOREL4);
+          return new InstantCommand();
+        },
+        Set.of(this));
   }
 
   /*public Command elevatorHomeCommand() {

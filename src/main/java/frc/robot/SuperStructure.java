@@ -1,6 +1,5 @@
 package frc.robot;
 
-import edu.wpi.first.math.filter.Debouncer.DebounceType;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
@@ -90,7 +89,6 @@ public class SuperStructure {
     return new InstantCommand(() -> setScoringPosition(position));
   }
 
-
   public SuperStructureState getState() {
     return currentState;
   }
@@ -116,7 +114,7 @@ public class SuperStructure {
     // TODO: TEMPORARY BUTTONS
     intakeRequest = robot.controller.rightTrigger().or(autoIntakeRequest);
     scoreCoralRequest = robot.controller.rightBumper().or(autoScoreCoralRequest);
-    prepScoreCoralRequest = robot.controller.leftBumper(); //TODO add auto
+    prepScoreCoralRequest = robot.controller.leftBumper(); // TODO add auto
 
     algaeReefRequest = robot.controller.povRight();
     algaeGroundRequest = robot.controller.povLeft();
@@ -169,7 +167,10 @@ public class SuperStructure {
         .whileTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE))
 
         // State Transition
-        .and(() -> (roller.getGroundIntakeIR()) || stepOverride) // TODO: These need to be exposed through robotState
+        .and(
+            () ->
+                (roller.getGroundIntakeIR())
+                    || stepOverride) // TODO: These need to be exposed through robotState
         .onTrue(setStateCommand(SuperStructureState.INTAKE_GROUND_CORAL_STOP));
 
     // GROUND INTAKE NEGATE CONDITION
@@ -203,7 +204,10 @@ public class SuperStructure {
         .onTrue(roller.setVoltage(0))
         .onTrue(elevator.setElevatorState(Elevator.TRANSFER))
         .onTrue(arm.setArmState(Arm.TRANSFER))
-        .and(() -> arm.atPosition(Arm.TRANSFER) && elevator.atPosition(Elevator.TRANSFER) || stepOverride)
+        .and(
+            () ->
+                arm.atPosition(Arm.TRANSFER) && elevator.atPosition(Elevator.TRANSFER)
+                    || stepOverride)
         .onTrue(setStateCommand(SuperStructureState.INTAKE_SPIN_BACKWARDS));
 
     // INTAKE_SPIN_BACKWARDS
@@ -211,7 +215,7 @@ public class SuperStructure {
         .get(SuperStructureState.INTAKE_SPIN_BACKWARDS)
         .onTrue(roller.setVoltage(0, Roller.HAND_OFF_CLAW)) // Moves Mickey Mouse Backwards + Extake
         // .and(() -> !roller.beamBreak && mickeyMouse.atPosition(PICKUP))
-        //.onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
+        // .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
         .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
 
     // INTAKE_CLAW_GRAB
@@ -224,18 +228,28 @@ public class SuperStructure {
     // PREP_SCORE
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
-        .onTrue(arm.setPrepArmState(() -> currentScoringPosition)) //move elevator and arm to scoring position
-        .onTrue(elevator.setPrepElevatorState(() ->  currentScoringPosition).withName("Hi bro"))
-        .and(() -> arm.atPrepPosition(currentScoringPosition) && elevator.atPrepPosition(currentScoringPosition) && scoreCoralRequest.getAsBoolean()) //at goal + score request
+        .onTrue(
+            arm.setPrepArmState(
+                () -> currentScoringPosition)) // move elevator and arm to scoring position
+        .onTrue(elevator.setPrepElevatorState(() -> currentScoringPosition).withName("Hi bro"))
+        .and(
+            () ->
+                arm.atPrepPosition(currentScoringPosition)
+                    && elevator.atPrepPosition(currentScoringPosition)
+                    && scoreCoralRequest.getAsBoolean()) // at goal + score request
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
-
 
     // SCORE_CORAL
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
-        .onTrue(arm.setScoreArmState(() ->  currentScoringPosition)) //move elevator and arm to scoring position
-        .onTrue(elevator.setScoreElevatorState(() ->  currentScoringPosition))
-        .and(() -> arm.atScorePosition(currentScoringPosition) && elevator.atScorePosition(currentScoringPosition)) //at goal + score request
+        .onTrue(
+            arm.setScoreArmState(
+                () -> currentScoringPosition)) // move elevator and arm to scoring position
+        .onTrue(elevator.setScoreElevatorState(() -> currentScoringPosition))
+        .and(
+            () ->
+                arm.atScorePosition(currentScoringPosition)
+                    && elevator.atScorePosition(currentScoringPosition)) // at goal + score request
         .onTrue(setStateCommand(SuperStructureState.IDLE));
   }
 

@@ -30,8 +30,6 @@ public class RobotState {
   private double groundIntakeRollerRadsPerSecond = 0;
   private double coralFeederRollerRadsPerSecond = 0;
 
-
-
   private static RobotState instance;
 
   private RobotState() {}
@@ -112,8 +110,11 @@ public class RobotState {
   public boolean getCoralState() {
     return hasCoral;
   }
+
   public void setCoralState(boolean hasCoral) {
     this.hasCoral = hasCoral;
+  }
+
   /* TODO: Update this */
   public double centerGravityHeightMeters() {
     return Units.inchesToMeters(10);

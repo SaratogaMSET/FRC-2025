@@ -3,9 +3,6 @@ package frc.robot.subsystems.Arm;
 import static edu.wpi.first.units.Units.Second;
 import static edu.wpi.first.units.Units.Volts;
 
-import java.util.Set;
-import java.util.function.Supplier;
-
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ArmFeedforward;
 import edu.wpi.first.math.controller.ElevatorFeedforward;
@@ -25,9 +22,10 @@ import frc.robot.Constants.CoralStrafeConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
 import frc.robot.SuperStructure.ScoringPosition;
-import frc.robot.SuperStructure.SuperStructureState;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
+import java.util.Set;
+import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 
 public class Arm extends SubsystemBase {
@@ -42,13 +40,25 @@ public class Arm extends SubsystemBase {
 
   public static final ArmState IDLE = new ArmState(Constants.CoralArmConstants.MIN_ANGLE, 0);
   public static final ArmState TRANSFER = new ArmState(Constants.CoralArmConstants.MIN_ANGLE, 0);
-  public static final ArmState PREPL4 = new ArmState(Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT); //TODO change
-  public static final ArmState PREPL3 = new ArmState(Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT);
-  public static final ArmState PREPL2 = new ArmState(Constants.CoralArmConstants.MAX_ANGLE, Constants.CoralStrafeConstants.MAX_HEIGHT);
+  public static final ArmState PREPL4 =
+      new ArmState(
+          Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT); // TODO change
+  public static final ArmState PREPL3 =
+      new ArmState(Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT);
+  public static final ArmState PREPL2 =
+      new ArmState(
+          Constants.CoralArmConstants.MAX_ANGLE, Constants.CoralStrafeConstants.MAX_HEIGHT);
 
-  public static final ArmState SCOREL4 = new ArmState(Constants.CoralArmConstants.MAX_ANGLE, Constants.CoralStrafeConstants.MAX_HEIGHT); //TODO change
-  public static final ArmState SCOREL3 = new ArmState(Constants.CoralArmConstants.MAX_ANGLE, Constants.CoralStrafeConstants.MAX_HEIGHT);
-  public static final ArmState SCOREL2 = new ArmState(Constants.CoralArmConstants.MAX_ANGLE, Constants.CoralStrafeConstants.MAX_HEIGHT);
+  public static final ArmState SCOREL4 =
+      new ArmState(
+          Constants.CoralArmConstants.MAX_ANGLE,
+          Constants.CoralStrafeConstants.MAX_HEIGHT); // TODO change
+  public static final ArmState SCOREL3 =
+      new ArmState(
+          Constants.CoralArmConstants.MAX_ANGLE, Constants.CoralStrafeConstants.MAX_HEIGHT);
+  public static final ArmState SCOREL2 =
+      new ArmState(
+          Constants.CoralArmConstants.MAX_ANGLE, Constants.CoralStrafeConstants.MAX_HEIGHT);
 
   private static final LoggedTunableNumber ARM_KP_SIM =
       new LoggedTunableNumber(TAG + "/armKP", CoralArmConstants.Sim.kP);
@@ -137,7 +147,7 @@ public class Arm extends SubsystemBase {
     visualizer.update(getStrafePosMeters(), getArmPosRads());
     RobotState.getInstance().setStrafePosMeters(getStrafePosMeters());
     RobotState.getInstance().setArmAngleRads(getArmPosRads());
-    RobotState.getInstance().setCoralState(!getClawState()); 
+    RobotState.getInstance().setCoralState(!getClawState());
 
     updateControllers();
 
@@ -261,25 +271,29 @@ public class Arm extends SubsystemBase {
   public Command setArmState(ArmState state) {
     return setArmState(state.armAngleRad, state.strafeDistanceMeters);
   }
+
   public Command setPrepArmState(Supplier<ScoringPosition> state) {
-    return Commands.defer(() -> {
-      if (state.get() == ScoringPosition.L2) return setArmState(PREPL2);
-      if (state.get() == ScoringPosition.L3) return setArmState(PREPL3);
-      if (state.get() == ScoringPosition.L4) return setArmState(PREPL4);
-      return new InstantCommand();
-    }, Set.of(this));
+    return Commands.defer(
+        () -> {
+          if (state.get() == ScoringPosition.L2) return setArmState(PREPL2);
+          if (state.get() == ScoringPosition.L3) return setArmState(PREPL3);
+          if (state.get() == ScoringPosition.L4) return setArmState(PREPL4);
+          return new InstantCommand();
+        },
+        Set.of(this));
   }
 
   public Command setScoreArmState(Supplier<ScoringPosition> state) {
-    return Commands.defer(() -> {
-      if (state.get() == ScoringPosition.L2) return setArmState(SCOREL2);
-      if (state.get() == ScoringPosition.L3) return setArmState(SCOREL3);
-      if (state.get() == ScoringPosition.L4) return setArmState(SCOREL4);
-      return new InstantCommand();
-    }, Set.of(this));
+    return Commands.defer(
+        () -> {
+          if (state.get() == ScoringPosition.L2) return setArmState(SCOREL2);
+          if (state.get() == ScoringPosition.L3) return setArmState(SCOREL3);
+          if (state.get() == ScoringPosition.L4) return setArmState(SCOREL4);
+          return new InstantCommand();
+        },
+        Set.of(this));
   }
   /**
-   * 
    * @param state
    * @return
    */
