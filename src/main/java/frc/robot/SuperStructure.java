@@ -107,6 +107,8 @@ public class SuperStructure {
     configureRequests();
     configureSetScoringBindings();
     configureStateBindings();
+
+    System.out.println("Finish Superstructure Triggers");
   }
 
   public void configureRequests() {
@@ -141,9 +143,10 @@ public class SuperStructure {
     // IDLE
     stateTriggers
         .get(SuperStructureState.IDLE)
-        .onTrue(elevator.setElevatorState(0))
-        .onTrue(arm.setArmStateAvoidingCollisions(Arm.IDLE).withName("ArmToIDLE"))
-        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE)) // Idle position
+        // Needs to be WhileTrue
+        .whileTrue(elevator.setElevatorState(0))
+        .whileTrue(arm.setArmStateAvoidingCollision(Arm.IDLE).withName("ArmToIDLE"))
+        .whileTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE)) // Idle position
 
         // State Transition.
         .and(intakeRequest)
@@ -163,7 +166,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.INTAKE_GROUND_CORAL)
         .onTrue(elevator.setElevatorState(0))
-        .onTrue(arm.setArmStateAvoidingCollisions(Arm.IDLE))
+        .onTrue(arm.setArmStateAvoidingCollision(Arm.IDLE))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING)) // Scoring position
         .whileTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE))
 
@@ -204,7 +207,7 @@ public class SuperStructure {
         .get(SuperStructureState.INTAKE_CORAL_STOP)
         .onTrue(roller.setVoltage(0))
         .onTrue(elevator.setElevatorState(Elevator.TRANSFER))
-        .onTrue(arm.setArmStateAvoidingCollisions(Arm.TRANSFER))
+        .onTrue(arm.setArmStateAvoidingCollision(Arm.TRANSFER))
         .and(
             () ->
                 arm.atPosition(Arm.TRANSFER) && elevator.atPosition(Elevator.TRANSFER)

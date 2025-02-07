@@ -279,9 +279,9 @@ public class Arm extends SubsystemBase {
   public Command setPrepArmState(Supplier<ScoringPosition> state) {
     return Commands.defer(
         () -> {
-          if (state.get() == ScoringPosition.L2) return setArmStateAvoidingCollisions(PREPL2);
-          if (state.get() == ScoringPosition.L3) return setArmStateAvoidingCollisions(PREPL3);
-          if (state.get() == ScoringPosition.L4) return setArmStateAvoidingCollisions(PREPL4);
+          if (state.get() == ScoringPosition.L2) return setArmStateAvoidingCollision(PREPL2);
+          if (state.get() == ScoringPosition.L3) return setArmStateAvoidingCollision(PREPL3);
+          if (state.get() == ScoringPosition.L4) return setArmStateAvoidingCollision(PREPL4);
           return new InstantCommand();
         },
         Set.of(this));
@@ -324,7 +324,6 @@ public class Arm extends SubsystemBase {
    * @return True if the subsystem is currently at the passed in goal position. False if not.
    */
   public boolean atPosition(double armAngle, double strafeDistance) {
-
     armAngle =
         MathUtil.clamp(
             armAngle, Constants.CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
@@ -332,21 +331,21 @@ public class Arm extends SubsystemBase {
         MathUtil.clamp(
             strafeDistance, CoralStrafeConstants.MIN_HEIGHT, CoralStrafeConstants.MAX_HEIGHT);
 
-    Logger.recordOutput(
-        "Arm/armAtGoal?",
-        EqualsUtil.epsilonEquals(getArmPosRads(), armAngle, Units.degreesToRadians(6)));
-    Logger.recordOutput(
-        "Arm/lateratorAtGoal?",
-        EqualsUtil.epsilonEquals(getStrafePosMeters(), strafeDistance, Units.inchesToMeters(2)));
-    return EqualsUtil.epsilonEquals(getArmPosRads(), armAngle, Units.degreesToRadians(6))
-        && EqualsUtil.epsilonEquals(getStrafePosMeters(), strafeDistance, Units.inchesToMeters(2));
+    boolean armAtGoal =
+        EqualsUtil.epsilonEquals(getArmPosRads(), armAngle, Units.degreesToRadians(6));
+    boolean strafeAtGoal =
+        EqualsUtil.epsilonEquals(getStrafePosMeters(), strafeDistance, Units.inchesToMeters(2));
+
+    Logger.recordOutput("Arm/armAtGoal?", armAtGoal);
+    Logger.recordOutput("Arm/lateratorAtGoal?", strafeAtGoal);
+    return armAtGoal && strafeAtGoal;
   }
 
   public boolean atPosition(ArmState state) {
     return atPosition(state.armAngleRad, state.strafeDistanceMeters);
   }
 
-  public Command setArmStateAvoidingCollisions(ArmState state) {
+  public Command setArmStateAvoidingCollision(ArmState state) {
     return setArmStateAvoidingCollision(state.armAngleRad, state.strafeDistanceMeters);
   }
 

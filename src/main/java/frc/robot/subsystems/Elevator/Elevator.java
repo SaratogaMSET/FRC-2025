@@ -40,7 +40,8 @@ public class Elevator extends SubsystemBase {
   public static final double PREPL3 = Constants.ElevatorConstants.HARD_LIMIT_HEIGHT / 2; // TBD
   public static final double PREPL2 = 0; // TBD
 
-  public static final double SCOREL4 = Constants.ElevatorConstants.HARD_LIMIT_HEIGHT - 0.2; // TBD
+  public static final double SCOREL4 =
+      Constants.ElevatorConstants.HARD_LIMIT_HEIGHT - Units.inchesToMeters(2); // TBD
   public static final double SCOREL3 =
       (Constants.ElevatorConstants.HARD_LIMIT_HEIGHT / 2) - Units.inchesToMeters(2); // TBD
   public static final double SCOREL2 = 0; // TBD
@@ -254,12 +255,17 @@ public class Elevator extends SubsystemBase {
 
   // Checks if the elevator is at the setpoint
 
+  /**
+   * THIS SHOULD BE THE ONLY BOUNDS CHECKING CODE RUN FROM THIS SUBSYSTEM. IT HAS TUNED UNITS
+   *
+   * @param goal Position Meters
+   * @return True if at position, false if not
+   */
   public boolean atPosition(double goal) {
     goal = MathUtil.clamp(goal, 0, ElevatorConstants.HARD_LIMIT_HEIGHT);
-    Logger.recordOutput(
-        "Elevator/atGoal?",
-        EqualsUtil.epsilonEquals(getAverageExtension(), goal, Units.inchesToMeters(3)));
-    return EqualsUtil.epsilonEquals(getAverageExtension(), goal, Units.inchesToMeters(3));
+    boolean atGoal = EqualsUtil.epsilonEquals(getAverageExtension(), goal, Units.inchesToMeters(3));
+    Logger.recordOutput("Elevator/atGoal?", atGoal);
+    return atGoal;
   }
 
   public boolean atPrepPosition(ScoringPosition state) {

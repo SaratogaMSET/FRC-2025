@@ -125,6 +125,7 @@ public class RobotContainer {
         break;
     }
 
+    System.out.println("Superstructure Init");
     // Set up auto routines
     superstructure = new SuperStructure(this);
     AutoPathHelper.createFactory(drive, superstructure);
@@ -210,6 +211,15 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), new Rotation2d())),
                     drive)
                 .ignoringDisable(true));
+
+    /**
+     * Default Commands only run on init(before the stateTriggers change state. Triggers only
+     * activate on a change in state, so if the starts in IDLE nothing happens
+     */
+    elevator.setDefaultCommand(elevator.setElevatorState(0).withName("Elevator Default"));
+    arm.setDefaultCommand(arm.setArmStateAvoidingCollision(Arm.IDLE).withName("Arm Default"));
+    groundIntake.setDefaultCommand(
+        groundIntake.setGroundIntakeState(GroundIntake.IDLE).withName("GroundIntake Default"));
   }
 
   public SendableChooser<Command> buildAutoChooser() {
