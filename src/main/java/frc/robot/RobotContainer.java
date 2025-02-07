@@ -144,7 +144,8 @@ public class RobotContainer {
             .withName("AutoAlign -> AKIT DEFAULT"));
 
     SmartDashboard.putData(
-        arm.setArmState(Units.degreesToRadians(60), Constants.CoralStrafeConstants.MAX_HEIGHT)
+        arm.setArmStateAvoidingCollision(
+                Units.degreesToRadians(60), Constants.CoralStrafeConstants.MAX_HEIGHT)
             .withName("Score Right"));
 
     SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("Ground Intake Down"));
@@ -154,7 +155,8 @@ public class RobotContainer {
     SmartDashboard.putData(elevator.setElevatorState(0).withName("Elevator Down"));
 
     SmartDashboard.putData(
-        arm.setArmState(Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT)
+        arm.setArmStateAvoidingCollision(
+                Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT)
             .alongWith(elevator.setElevatorState(1))
             .withName("Score L4"));
 

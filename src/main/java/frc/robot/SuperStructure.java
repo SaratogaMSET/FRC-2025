@@ -1,6 +1,7 @@
 package frc.robot;
 
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -48,6 +49,8 @@ public class SuperStructure {
       new Trigger(
           () -> AutoPathHelper.getScoreCoralRequest() && DriverStation.isAutonomousEnabled());
 
+  private Timer stateTimer = new Timer();
+
   public enum SuperStructureState {
     IDLE,
     INTAKE_GROUND_CORAL,
@@ -69,28 +72,6 @@ public class SuperStructure {
     ALGAE_PROCESSER,
     ALGAE_BARGE,
     CORAL
-  }
-
-  private void setState(SuperStructureState state) {
-    previousState = currentState;
-    currentState = state;
-    stepOverride = false;
-  }
-
-  private void setScoringPosition(ScoringPosition position) {
-    this.currentScoringPosition = position;
-  }
-
-  private Command setStateCommand(SuperStructureState state) {
-    return new InstantCommand(() -> setState(state));
-  }
-
-  private Command setScoringPositionCommand(ScoringPosition position) {
-    return new InstantCommand(() -> setScoringPosition(position));
-  }
-
-  public SuperStructureState getState() {
-    return currentState;
   }
 
   public SuperStructure(RobotContainer robot) {
@@ -141,10 +122,10 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.IDLE)
         .onTrue(elevator.setElevatorState(0))
-        .onTrue(arm.setArmState(Arm.IDLE))
+        .onTrue(arm.setArmStateAvoidingCollisions(Arm.IDLE))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE)) // Idle position
 
-        // State Transition. TODO: add comment above the state transition
+        // State Transition.
         .and(intakeRequest)
         .onTrue(setStateCommand(SuperStructureState.INTAKE_GROUND_CORAL));
 
@@ -162,7 +143,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.INTAKE_GROUND_CORAL)
         .onTrue(elevator.setElevatorState(0))
-        .onTrue(arm.setArmState(Arm.IDLE))
+        .onTrue(arm.setArmStateAvoidingCollisions(Arm.IDLE))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING)) // Scoring position
         .whileTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE))
 
@@ -203,7 +184,7 @@ public class SuperStructure {
         .get(SuperStructureState.INTAKE_CORAL_STOP)
         .onTrue(roller.setVoltage(0))
         .onTrue(elevator.setElevatorState(Elevator.TRANSFER))
-        .onTrue(arm.setArmState(Arm.TRANSFER))
+        .onTrue(arm.setArmStateAvoidingCollisions(Arm.TRANSFER))
         .and(
             () ->
                 arm.atPosition(Arm.TRANSFER) && elevator.atPosition(Elevator.TRANSFER)
@@ -272,5 +253,28 @@ public class SuperStructure {
     Logger.recordOutput("SuperStructure/CurrentState", currentState);
     Logger.recordOutput("SuperStructure/PreviousState", previousState);
     Logger.recordOutput("SuperStructure/CurrentScoringPosition", currentScoringPosition);
+  }
+
+  private void setState(SuperStructureState state) {
+    stateTimer.reset();
+    previousState = currentState;
+    currentState = state;
+    stepOverride = false;
+  }
+
+  private void setScoringPosition(ScoringPosition position) {
+    this.currentScoringPosition = position;
+  }
+
+  private Command setStateCommand(SuperStructureState state) {
+    return new InstantCommand(() -> setState(state));
+  }
+
+  private Command setScoringPositionCommand(ScoringPosition position) {
+    return new InstantCommand(() -> setScoringPosition(position));
+  }
+
+  public SuperStructureState getState() {
+    return currentState;
   }
 }
