@@ -11,6 +11,7 @@ import frc.robot.subsystems.Elevator.Elevator;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.Roller.Roller;
 import java.util.HashMap;
+import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
 public class SuperStructure {
@@ -28,13 +29,30 @@ public class SuperStructure {
   public final Roller roller;
   public final Elevator elevator;
 
+  @AutoLogOutput(key = "SuperStructure/Requests/IntakeRequest")
   Trigger intakeRequest;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/PrepCoralScoreRequest")
   Trigger prepScoreCoralRequest;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/CoralScoreRequest")
   Trigger scoreCoralRequest;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/AlgaeReefPickupRequest")
   Trigger algaeReefRequest;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/AlgaeGroundIntakePickupRequest")
   Trigger algaeGroundRequest;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/AlgaeIceCreamPickupRequest")
   Trigger algaeIceCreamRequest;
+
+  @AutoLogOutput(
+      key = "SuperStructure/Requests/AlgaeScoreProcessorRequest") // TODO: we need a prep probably
   Trigger processorRequest;
+
+  @AutoLogOutput(
+      key = "SuperStructure/Requests/AlgaeScoreBargeRequest") // TODO: we need a prep probably
   Trigger bargeRequest;
 
   boolean stepOverride; // TODO TEST ONLY
@@ -94,8 +112,10 @@ public class SuperStructure {
   public void configureRequests() {
     // TODO: TEMPORARY BUTTONS
     intakeRequest = robot.controller.rightTrigger().or(autoIntakeRequest);
-    scoreCoralRequest = robot.controller.rightBumper().or(autoScoreCoralRequest);
-    prepScoreCoralRequest = robot.controller.leftBumper(); // TODO add auto
+    // scoreCoralRequest = robot.controller.rightBumper().or(autoScoreCoralRequest);
+    scoreCoralRequest = robot.controller.a();
+    // prepScoreCoralRequest = robot.controller.leftBumper(); // TODO add auto
+    prepScoreCoralRequest = robot.controller.x();
 
     algaeReefRequest = robot.controller.povRight();
     algaeGroundRequest = robot.controller.povLeft();
@@ -122,7 +142,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.IDLE)
         .onTrue(elevator.setElevatorState(0))
-        .onTrue(arm.setArmStateAvoidingCollisions(Arm.IDLE))
+        .onTrue(arm.setArmStateAvoidingCollisions(Arm.IDLE).withName("ArmToIDLE"))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE)) // Idle position
 
         // State Transition.
@@ -136,7 +156,7 @@ public class SuperStructure {
 
     stateTriggers
         .get(SuperStructureState.IDLE)
-        .and(() -> prepScoreCoralRequest.getAsBoolean() && RobotState.getInstance().getCoralState())
+        .and(() -> prepScoreCoralRequest.getAsBoolean() && RobotState.getInstance().hasCoral())
         .onTrue(setStateCommand(SuperStructureState.PREP_SCORE_CORAL));
 
     // INTAKE_GROUND_CORAL

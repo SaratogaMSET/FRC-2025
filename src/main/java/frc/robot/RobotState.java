@@ -106,8 +106,12 @@ public class RobotState {
     this.groundIntakeRads = groundIntakeRads;
   }
 
-  /** Dependent on Arm Subsystem Piston (Closed --> Coral, Open --> No Coral) */
-  public boolean getCoralState() {
+  /**
+   * Dependent on Arm Subsystem Piston (Closed --> Coral, Open --> No Coral)
+   *
+   * <p>Open = True, Closed = False
+   */
+  public boolean hasCoral() {
     return hasCoral;
   }
 
