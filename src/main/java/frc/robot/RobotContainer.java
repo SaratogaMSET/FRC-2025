@@ -109,6 +109,9 @@ public class RobotContainer {
 
     sim = new ArmVizualizer(arm);
 
+    SmartDashboard.putData(
+        "Pre-Load",
+        Commands.sequence(arm.setArmPosition(Arm.INTAKE_ANGLE_DEGREES), claw.preLoad()));
     SmartDashboard.putData("Arm 90", arm.setArmPosition(90)); // TODO: add WithName
     SmartDashboard.putData("Arm 180", arm.setArmPosition(180));
     SmartDashboard.putData("Arm 135", arm.setArmPosition(135));
