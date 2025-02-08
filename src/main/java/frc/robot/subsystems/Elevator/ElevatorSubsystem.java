@@ -138,6 +138,10 @@ public class ElevatorSubsystem extends SubsystemBase {
     return this.run(() -> setVoltage(voltage1, voltage2));
   }
 
+  public double getElevatorHeight() {
+    return getAverageExtension();
+  }
+
   public void setVoltage(double voltage1, double voltage2) {
     if (Robot.isReal()) {
       if ((getAverageExtension() >= ElevatorConstants.SOFT_LIMIT_HEIGHT && voltage1 > 0)
