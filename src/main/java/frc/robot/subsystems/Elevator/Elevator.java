@@ -7,6 +7,7 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.trajectory.ExponentialProfile;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -39,9 +40,10 @@ public class Elevator extends SubsystemBase {
   public static final double PREPL3 = Constants.ElevatorConstants.HARD_LIMIT_HEIGHT / 2; // TBD
   public static final double PREPL2 = 0; // TBD
 
-  public static final double SCOREL4 = Constants.ElevatorConstants.HARD_LIMIT_HEIGHT - 0.2; // TBD
+  public static final double SCOREL4 =
+      Constants.ElevatorConstants.HARD_LIMIT_HEIGHT - Units.inchesToMeters(2); // TBD
   public static final double SCOREL3 =
-      Constants.ElevatorConstants.HARD_LIMIT_HEIGHT / 2 - 0.2; // TBD
+      (Constants.ElevatorConstants.HARD_LIMIT_HEIGHT / 2) - Units.inchesToMeters(2); // TBD
   public static final double SCOREL2 = 0; // TBD
 
   private static final LoggedTunableNumber ELEVATOR_KP_SIM =
@@ -253,10 +255,17 @@ public class Elevator extends SubsystemBase {
 
   // Checks if the elevator is at the setpoint
 
+  /**
+   * THIS SHOULD BE THE ONLY BOUNDS CHECKING CODE RUN FROM THIS SUBSYSTEM. IT HAS TUNED UNITS
+   *
+   * @param goal Position Meters
+   * @return True if at position, false if not
+   */
   public boolean atPosition(double goal) {
-    if (EqualsUtil.epsilonEquals(getAverageExtension(), goal, 0.005)) {
-      return true;
-    } else return false;
+    goal = MathUtil.clamp(goal, 0, ElevatorConstants.HARD_LIMIT_HEIGHT);
+    boolean atGoal = EqualsUtil.epsilonEquals(getAverageExtension(), goal, Units.inchesToMeters(3));
+    Logger.recordOutput("Elevator/atGoal?", atGoal);
+    return atGoal;
   }
 
   public boolean atPrepPosition(ScoringPosition state) {

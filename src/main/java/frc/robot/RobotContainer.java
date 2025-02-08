@@ -125,6 +125,7 @@ public class RobotContainer {
         break;
     }
 
+    System.out.println("Superstructure Init");
     // Set up auto routines
     superstructure = new SuperStructure(this);
     AutoPathHelper.createFactory(drive, superstructure);
@@ -144,7 +145,8 @@ public class RobotContainer {
             .withName("AutoAlign -> AKIT DEFAULT"));
 
     SmartDashboard.putData(
-        arm.setArmState(Units.degreesToRadians(60), Constants.CoralStrafeConstants.MAX_HEIGHT)
+        arm.setArmStateAvoidingCollision(
+                Units.degreesToRadians(60), Constants.CoralStrafeConstants.MAX_HEIGHT)
             .withName("Score Right"));
 
     SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("Ground Intake Down"));
@@ -154,7 +156,8 @@ public class RobotContainer {
     SmartDashboard.putData(elevator.setElevatorState(0).withName("Elevator Down"));
 
     SmartDashboard.putData(
-        arm.setArmState(Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT)
+        arm.setArmStateAvoidingCollision(
+                Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT)
             .alongWith(elevator.setElevatorState(1))
             .withName("Score L4"));
 
@@ -208,6 +211,15 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), new Rotation2d())),
                     drive)
                 .ignoringDisable(true));
+
+    /**
+     * Default Commands only run on init(before the stateTriggers change state. Triggers only
+     * activate on a change in state, so if the starts in IDLE nothing happens
+     */
+    elevator.setDefaultCommand(elevator.setElevatorState(0).withName("Elevator Default"));
+    arm.setDefaultCommand(arm.setArmStateAvoidingCollision(Arm.IDLE).withName("Arm Default"));
+    groundIntake.setDefaultCommand(
+        groundIntake.setGroundIntakeState(GroundIntake.IDLE).withName("GroundIntake Default"));
   }
 
   public SendableChooser<Command> buildAutoChooser() {
