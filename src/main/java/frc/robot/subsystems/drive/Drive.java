@@ -33,6 +33,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.geometry.Twist2d;
@@ -60,6 +61,7 @@ import frc.robot.RobotState;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Vision.Vision;
 import frc.robot.subsystems.Vision.VisionIO;
+import frc.robot.subsystems.Vision.VisionIO.VisionIOInputs;
 import frc.robot.subsystems.Vision.VisionIOReal;
 import frc.robot.subsystems.Vision.VisionIOSim;
 import frc.robot.util.EqualsUtil;
@@ -238,6 +240,21 @@ public class Drive extends SubsystemBase {
     return new Vision[] {new Vision(new VisionIO() {})};
   }
 
+  // Units: meters
+  // TODO: Potentially Wrong, double check docs
+  public double distanceToAprilTag(int targetIndex, VisionIOInputs inputs) {
+    PhotonTrackedTarget target = inputs.pipelineResult.targets.get(0);
+    Transform3d bestCameraToTarget = target.getBestCameraToTarget();
+    double distance =
+        Math.sqrt(
+            Math.pow(bestCameraToTarget.getX(), 2)
+                + Math.pow(bestCameraToTarget.getY(), 2)
+                + Math.pow(bestCameraToTarget.getZ(), 2));
+    double angle =
+        target.getPitch() + Math.abs(Constants.VisionConstants.CHUM_CAMERA.getRotation().getY());
+    return Math.cos(angle) * distance;
+  }
+
   @Override
   public void periodic() {
     odometryLock.lock(); // Prevents odometry updates while reading data
@@ -331,7 +348,6 @@ public class Drive extends SubsystemBase {
       Logger.recordOutput(
           "Vision/Robot Center Pose of Camera" + String.valueOf(camera.getIndex()),
           visionData.get().estimatedPose); // Serialize for 3dField
-
       // If too far off the ground, or too far off rotated, we consider it as bad data.
       if (!EqualsUtil.epsilonEquals(visionData.get().estimatedPose.getZ(), 0, 0.25)
           || !EqualsUtil.epsilonEquals(
@@ -349,6 +365,7 @@ public class Drive extends SubsystemBase {
         //     Units.radiansToDegrees(visionData.get().estimatedPose.getRotation().getX()));
         visionData = Optional.empty();
       }
+      Logger.recordOutput("Distance to April Tag", distanceToAprilTag(0, camera.inputs));
 
       if (camera.inputs.targetCount == 1
           && camera.inputs.averageAmbiguity > 0.4) // Consider doing 6328 for high ambiguity.
@@ -685,7 +702,6 @@ public class Drive extends SubsystemBase {
                     Pose2d.kZero));
 
     robotPose = new Pose2d(robotPose.getTranslation(), headingSample);
-
     return Optional.of(robotPose);
   }
 
