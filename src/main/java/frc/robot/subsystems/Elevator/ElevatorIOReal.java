@@ -129,6 +129,5 @@ public class ElevatorIOReal implements ElevatorIO {
         rightStatorCurrent.getValueAsDouble() };
     inputs.elevatorCurrentAmpsSupply = new double[] { leftSupplyCurrent.getValueAsDouble(),
         rightSupplyCurrent.getValueAsDouble() };
-
   }
 }
