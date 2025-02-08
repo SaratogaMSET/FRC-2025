@@ -5,29 +5,26 @@ import edu.wpi.first.wpilibj.simulation.ElevatorSim;
 import frc.robot.Constants.ElevatorConstants;
 
 public class ElevatorIOSim implements ElevatorIO {
-  ElevatorSim sim =
-      new ElevatorSim(
-          DCMotor.getFalcon500(2),
-          ElevatorConstants.kMotorGearing,
-          ElevatorConstants.carriageMassKg,
-          ElevatorConstants.drumRadiusMeters,
-          0.0,
-          ElevatorConstants.HARD_LIMIT_HEIGHT,
-          true,
-          0);
+  ElevatorSim sim = new ElevatorSim(
+      DCMotor.getFalcon500(2),
+      ElevatorConstants.kMotorGearing,
+      ElevatorConstants.carriageMassKg,
+      ElevatorConstants.drumRadiusMeters,
+      0.0,
+      ElevatorConstants.HARD_LIMIT_HEIGHT,
+      true,
+      0);
 
   double voltage1 = 0.0;
   double voltage2 = 0.0;
 
   @Override
   public void updateInputs(ElevatorIOInputs inputs) {
-    inputs.elevatorAppliedVolts = new double[] {voltage1, voltage2};
-    inputs.elevatorCurrentAmpsStator =
-        new double[] {sim.getCurrentDrawAmps(), sim.getCurrentDrawAmps()};
-    inputs.carriagePositionMeters = new double[] {sim.getPositionMeters(), sim.getPositionMeters()};
-    inputs.elevatorVelocityMetersPerSec =
-        new double[] {sim.getVelocityMetersPerSecond(), sim.getVelocityMetersPerSecond()};
-    inputs.heightLimitTriggered = sim.hasHitUpperLimit();
+    inputs.elevatorAppliedVolts = new double[] { voltage1, voltage2 };
+    inputs.elevatorCurrentAmpsStator = new double[] { sim.getCurrentDrawAmps(), sim.getCurrentDrawAmps() };
+    inputs.carriagePositionMeters = new double[] { sim.getPositionMeters(), sim.getPositionMeters() };
+    inputs.elevatorVelocityMetersPerSec = new double[] { sim.getVelocityMetersPerSecond(),
+        sim.getVelocityMetersPerSecond() };
     sim.update(0.02);
   }
 

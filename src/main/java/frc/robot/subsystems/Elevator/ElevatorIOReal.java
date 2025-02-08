@@ -130,8 +130,5 @@ public class ElevatorIOReal implements ElevatorIO {
     inputs.elevatorCurrentAmpsSupply = new double[] { leftSupplyCurrent.getValueAsDouble(),
         rightSupplyCurrent.getValueAsDouble() };
 
-    inputs.heightLimitTriggered = ((inputs.carriagePositionMeters[0] + inputs.carriagePositionMeters[1])
-        / 2.0) >= ElevatorConstants.SOFT_LIMIT_HEIGHT;
-
   }
 }

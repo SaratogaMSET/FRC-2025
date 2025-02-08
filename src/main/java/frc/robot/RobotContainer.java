@@ -210,7 +210,8 @@ public class RobotContainer {
         .y()
         .onTrue(
             DriveCommands.alignToFieldPose(
-                drive, new Pose2d(2.5, 1.5, Rotation2d.fromDegrees(90)) // Target pose
+                drive, new Pose2d(2.5, 1.5, Rotation2d.fromDegrees(90)) // Target
+                // pose
                 ));
 
     // Reset gyro to 0° when B button is pressed
