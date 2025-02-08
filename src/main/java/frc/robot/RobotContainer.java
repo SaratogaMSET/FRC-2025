@@ -32,6 +32,7 @@ import frc.robot.commands.Elevator.SteppableCommand;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Arm.Arm;
 import frc.robot.subsystems.Arm.ArmIOSim;
+import frc.robot.subsystems.Arm.CoralVisualizer;
 import frc.robot.subsystems.Elevator.ElevatorIOReal;
 import frc.robot.subsystems.Elevator.ElevatorIOSim;
 import frc.robot.subsystems.Elevator.ElevatorSubsystem;
@@ -125,6 +126,11 @@ public class RobotContainer {
         break;
     }
 
+    CoralVisualizer.setRobotPoseSupplier(() -> drive.getPose());
+    CoralVisualizer.setArmAngleSupplier(() -> new Rotation2d(arm.getArmPosRads()));
+    CoralVisualizer.setStrafePositionSupplier(() -> arm.getStrafePosMeters());
+    CoralVisualizer.setElevatorHeightSupplier(() -> elevator.getAverageExtension());
+
     // Set up auto routines
     AutoPathHelper.createFactory(drive);
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", buildAutoChooser());
@@ -157,6 +163,12 @@ public class RobotContainer {
         arm.setArmState(Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT)
             .alongWith(elevator.setElevatorState(1))
             .withName("Score L4"));
+
+    SmartDashboard.putData(
+        roller
+            .setVoltage(12)
+            .alongWith(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
+            .withName("Run Intake"));
 
     // Configure the button bindings
     configureButtonBindings();

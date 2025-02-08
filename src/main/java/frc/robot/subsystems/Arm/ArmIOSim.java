@@ -20,8 +20,6 @@ public class ArmIOSim implements ArmIO {
           true,
           Units.degreesToRadians(0));
 
-  double armVoltage = 0;
-
   ElevatorSim strafeSim =
       new ElevatorSim(
           DCMotor.getFalcon500(1),
@@ -33,8 +31,6 @@ public class ArmIOSim implements ArmIO {
           false,
           0);
 
-  double strafeVoltage = 0;
-
   boolean claw;
 
   public void updateInputs(ArmIOInputs inputs) {
@@ -42,11 +38,11 @@ public class ArmIOSim implements ArmIO {
     strafeSim.update(0.02);
     inputs.armRad = armSim.getAngleRads();
     inputs.armRadPerSec = armSim.getVelocityRadPerSec();
-    inputs.armVoltage = armVoltage;
+    inputs.armVoltage = armSim.getInput(0);
     inputs.armCurrent = armSim.getCurrentDrawAmps();
     inputs.strafeMeters = strafeSim.getPositionMeters();
     inputs.strafeMetersPerSec = strafeSim.getVelocityMetersPerSecond();
-    inputs.strafeVoltage = strafeVoltage;
+    inputs.strafeVoltage = strafeSim.getInput(0);
     inputs.strafeCurrent = strafeSim.getCurrentDrawAmps();
     inputs.claw = claw;
   }
@@ -54,8 +50,6 @@ public class ArmIOSim implements ArmIO {
   @Override
   public void setVoltage(double armVoltage, double strafeVoltage) {
     // setting voltage for simulation
-    this.armVoltage = armVoltage;
-    this.strafeVoltage = strafeVoltage;
     armSim.setInputVoltage(armVoltage);
     strafeSim.setInputVoltage(strafeVoltage);
   }
@@ -70,13 +64,11 @@ public class ArmIOSim implements ArmIO {
 
   @Override
   public void setArmVoltage(double armVoltage) {
-    this.armVoltage = armVoltage;
     armSim.setInputVoltage(armVoltage);
   }
 
   @Override
   public void setStrafeVoltage(double strafeVoltage) {
-    this.strafeVoltage = strafeVoltage;
     strafeSim.setInputVoltage(strafeVoltage);
   }
 }
