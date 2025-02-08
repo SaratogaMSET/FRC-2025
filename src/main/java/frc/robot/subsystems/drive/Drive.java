@@ -225,8 +225,8 @@ public class Drive extends SubsystemBase {
   }
 
   public static Vision[] createCamerasSim() {
-    return new Vision[] {new Vision(new VisionIOSim(0))
-      // new Vision(new VisionIOSim(1)),
+    return new Vision[] { // new Vision(new VisionIOSim(0)),
+      new Vision(new VisionIOSim(1))
       // new Vision(new VisionIOSim(2)),
       // new Vision(new VisionIOSim(3)),
       // new Vision(new VisionIOSim(4)),
@@ -292,7 +292,7 @@ public class Drive extends SubsystemBase {
       // Apply update
       poseEstimator.updateWithTime(sampleTimestamps[i], rawGyroRotation, modulePositions);
       odometryBlind.update(rawGyroRotation, modulePositions);
-      headingBuffer.addSample(sampleTimestamps[i], getRotation());
+      registerHeadingState(getRotation(), sampleTimestamps[i]);
     }
 
     /* Update odometry objects */
@@ -333,25 +333,26 @@ public class Drive extends SubsystemBase {
           visionData.get().estimatedPose); // Serialize for 3dField
 
       // If too far off the ground, or too far off rotated, we consider it as bad data.
-      if (EqualsUtil.epsilonEquals(visionData.get().estimatedPose.getZ(), 0, 0.25)
-          || EqualsUtil.epsilonEquals(
+      if (!EqualsUtil.epsilonEquals(visionData.get().estimatedPose.getZ(), 0, 0.25)
+          || !EqualsUtil.epsilonEquals(
               visionData.get().estimatedPose.getRotation().getX(), 0, Units.degreesToRadians(12))
-          || EqualsUtil.epsilonEquals(
+          || !EqualsUtil.epsilonEquals(
               visionData.get().estimatedPose.getRotation().getY(), 0, Units.degreesToRadians(12))
           // || visionData.get().targetsUsed.size() <= 1 // Only consider multitag. Thanks 8033.
           // No targets in autonomous
           || (DriverStation.isAutonomous())) {
-        Logger.recordOutput(
-            "Vision/Vision Pitch(Degrees)",
-            Units.radiansToDegrees(visionData.get().estimatedPose.getRotation().getY()));
-        Logger.recordOutput(
-            "Vision/Vision Roll(Degrees)",
-            Units.radiansToDegrees(visionData.get().estimatedPose.getRotation().getX()));
+        // Logger.recordOutput(
+        //     "Vision/Vision Pitch(Degrees)",
+        //     Units.radiansToDegrees(visionData.get().estimatedPose.getRotation().getY()));
+        // Logger.recordOutput(
+        //     "Vision/Vision Roll(Degrees)",
+        //     Units.radiansToDegrees(visionData.get().estimatedPose.getRotation().getX()));
         visionData = Optional.empty();
       }
 
-      if (camera.inputs.targetCount == 1 && camera.inputs.averageAmbiguity > 0.2)
-        visionData = Optional.empty();
+      if (camera.inputs.targetCount == 1
+          && camera.inputs.averageAmbiguity > 0.4) // Consider doing 6328 for high ambiguity.
+      visionData = Optional.empty();
 
       if (!visionData.isPresent()) continue;
 
@@ -362,12 +363,19 @@ public class Drive extends SubsystemBase {
         poseEstimator.resetPosition(rawGyroRotation, getModulePositions(), inst_pose);
         Logger.recordOutput("Vision/Seed Pose", inst_pose);
         isVisionTargetSeen = true;
-      } else if (visionData.isPresent()
-          && getPose().getTranslation().getDistance(inst_pose.getTranslation())
-              > Units.inchesToMeters(2)) {
-        poseEstimator.addVisionMeasurement(
-            inst_pose, timestamp, findVisionMeasurementStdDevs(visionData.get()));
+      } else {
+        // var optimizedSingleTargetPose = getTyTxSingleTargetPose(camera, 1)
+        if (getTyTxSingleTargetPose(camera, 1).isPresent())
+          poseEstimator.addVisionMeasurement(
+              getTyTxSingleTargetPose(camera, 1).get(),
+              timestamp,
+              findVisionMeasurementStdDevs(visionData.get()));
+        else
+          poseEstimator.addVisionMeasurement(
+              inst_pose, timestamp, findVisionMeasurementStdDevs(visionData.get()));
         Logger.recordOutput("Vision/Vision Poses", inst_pose);
+        // && getPose().getTranslation().getDistance(inst_pose.getTranslation())
+        //     > Units.inchesToMeters(2)) {
         isVisionTargetSeen = true;
       }
       Logger.recordOutput("Vision/Vision Timestamp", timestamp);
@@ -609,6 +617,7 @@ public class Drive extends SubsystemBase {
 
   /**
    * Optimzied Single Tag Pose Estimate given a tag to align to
+   *
    * @param vision
    * @param tagID
    * @return
@@ -625,10 +634,11 @@ public class Drive extends SubsystemBase {
     if (targetSpecimen == null) return Optional.empty();
 
     double distance2d =
-        targetSpecimen.getBestCameraToTarget().getTranslation().getDistance(new Translation3d())
+        targetSpecimen.getBestCameraToTarget().getTranslation().getDistance(Translation3d.kZero)
             * Math.cos(
                 -vision.inputs.cameraTransform.getRotation().getY()
                     + Units.degreesToRadians(targetSpecimen.getPitch()));
+    // - target specimen pitch because cameras are upside down
 
     Logger.recordOutput("Vision/Distance to Target 6328", distance2d);
     Logger.recordOutput("Vision/Pitch to Target", targetSpecimen.getPitch());
@@ -657,7 +667,8 @@ public class Drive extends SubsystemBase {
     var tagPose2d = FieldConstants.aprilTags.getTagPose(tagID).get().toPose2d();
 
     Translation2d fieldToCameraTranslation =
-        new Pose2d(tagPose2d.getTranslation(), camToTagRotation.plus(Rotation2d.kPi))
+        new Pose2d(
+                tagPose2d.getTranslation(), camToTagRotation.plus(Rotation2d.kPi)) // Rotation2d.kPi
             .transformBy(GeomUtil.toTransform2d(distance2d, 0.0))
             .getTranslation();
 
@@ -672,6 +683,8 @@ public class Drive extends SubsystemBase {
                             vision.inputs.cameraTransform.getRotation())
                         .toPose2d(),
                     Pose2d.kZero));
+
+    robotPose = new Pose2d(robotPose.getTranslation(), headingSample);
 
     return Optional.of(robotPose);
   }

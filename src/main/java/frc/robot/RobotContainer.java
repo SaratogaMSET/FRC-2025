@@ -31,13 +31,17 @@ import frc.robot.commands.DriveCommands;
 import frc.robot.commands.Elevator.SteppableCommand;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Arm.Arm;
+import frc.robot.subsystems.Arm.ArmIO;
 import frc.robot.subsystems.Arm.ArmIOSim;
+import frc.robot.subsystems.Elevator.ElevatorIO;
 import frc.robot.subsystems.Elevator.ElevatorIOReal;
 import frc.robot.subsystems.Elevator.ElevatorIOSim;
 import frc.robot.subsystems.Elevator.ElevatorSubsystem;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
+import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIO;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
 import frc.robot.subsystems.Intake.Roller.Roller;
+import frc.robot.subsystems.Intake.Roller.RollerIO;
 import frc.robot.subsystems.Intake.Roller.RollerIOSim;
 import frc.robot.subsystems.SuperstructureVisualizer;
 import frc.robot.subsystems.drive.Drive;
@@ -62,11 +66,11 @@ public class RobotContainer {
   private final CommandXboxController controller = new CommandXboxController(0);
   private final CommandXboxController gunner = new CommandXboxController(1);
 
-  private final Arm arm;
-  private final GroundIntake groundIntake;
-  private final Roller roller;
+  private Arm arm;
+  private GroundIntake groundIntake;
+  private Roller roller;
 
-  private final ElevatorSubsystem elevator =
+  private ElevatorSubsystem elevator =
       new ElevatorSubsystem(
           Constants.currentMode == Constants.Mode.REAL
               ? new ElevatorIOReal()
@@ -128,6 +132,11 @@ public class RobotContainer {
                 new ModuleIO() {});
         break;
     }
+
+    if (arm == null) arm = new Arm(new ArmIO() {});
+    if (elevator == null) elevator = new ElevatorSubsystem(new ElevatorIO() {});
+    if (roller == null) roller = new Roller(new RollerIO() {});
+    if (groundIntake == null) groundIntake = new GroundIntake(new GroundIntakeIO() {});
 
     // Set up auto routines
     AutoPathHelper.createFactory(drive);
@@ -200,9 +209,15 @@ public class RobotContainer {
     controller
         .a()
         .whileTrue(
-            DriveCommands.alignToFieldPoseWithObstacles(
-                drive, new Pose2d(2.5, 1.5, Rotation2d.fromDegrees(90)) // Target pose
-                ));
+            DriveCommands.autoAlignToPose(
+                    drive,
+                    () -> VisionConstants.TEST_POSE3D.toPose2d(),
+                    () -> new Translation2d(),
+                    false)
+                .withName("AutoAlign"));
+    // DriveCommands.alignToFieldPoseWithObstacles(
+    //     drive, new Pose2d(2.5, 1.5, Rotation2d.fromDegrees(90)) // Target pose
+    //     ));
 
     // Switch to X pattern when X button is pressed
     controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
