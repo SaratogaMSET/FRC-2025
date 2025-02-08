@@ -229,7 +229,7 @@ public class RobotContainer {
     out.addOption(
         "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
     out.addOption("Basic Auto", AutoPathHelper.choreoCommand(drive, "Right 1 Coral"));
-    out.addOption("Basic Path Merger", AutoPathHelper.BasicAuto(drive, "Right Coral", 2));
+    out.addOption("Basic Path Merger", AutoPathHelper.BasicAutoTriggers(drive, "Right Coral", 2));
 
     out.addOption("Elevator SysId (Quasistatic Forward)", elevator.sysIdQuasistaticFront());
     out.addOption("Elevator SysId (Quasistatic Reverse)", elevator.sysIdQuasistaticReverse());

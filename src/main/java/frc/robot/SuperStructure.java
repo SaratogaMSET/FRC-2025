@@ -44,6 +44,9 @@ public class SuperStructure {
 
   Trigger autoIntakeRequest =
       new Trigger(() -> AutoPathHelper.getIntakeRequest() && DriverStation.isAutonomousEnabled());
+  Trigger autoPrepCoralRequest =
+      new Trigger(
+          () -> AutoPathHelper.getPrepCoralRequest() && DriverStation.isAutonomousEnabled());
   Trigger autoScoreCoralRequest =
       new Trigger(
           () -> AutoPathHelper.getScoreCoralRequest() && DriverStation.isAutonomousEnabled());
@@ -114,8 +117,7 @@ public class SuperStructure {
     // TODO: TEMPORARY BUTTONS
     intakeRequest = robot.controller.rightTrigger().or(autoIntakeRequest);
     scoreCoralRequest = robot.controller.rightBumper().or(autoScoreCoralRequest);
-    prepScoreCoralRequest = robot.controller.leftBumper(); // TODO add auto
-
+    prepScoreCoralRequest = robot.controller.leftBumper().or(autoPrepCoralRequest);
     algaeReefRequest = robot.controller.povRight();
     algaeGroundRequest = robot.controller.povLeft();
     algaeIceCreamRequest = robot.controller.povUp();
@@ -231,12 +233,12 @@ public class SuperStructure {
         .onTrue(
             arm.setPrepArmState(
                 () -> currentScoringPosition)) // move elevator and arm to scoring position
-        .onTrue(elevator.setPrepElevatorState(() -> currentScoringPosition).withName("Hi bro"))
+        .onTrue(elevator.setPrepElevatorState(() -> currentScoringPosition))
         .and(
             () ->
                 arm.atPrepPosition(currentScoringPosition)
                     && elevator.atPrepPosition(currentScoringPosition)
-                    && scoreCoralRequest.getAsBoolean()) // at goal + score request
+                && scoreCoralRequest.getAsBoolean()) // at goal + score request
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
 
     // SCORE_CORAL
