@@ -22,13 +22,13 @@ public class AlgaePivotVizualizer {
     this.panel = new LoggedMechanism2d(4, 4);
     this.root =
         panel.getRoot(
-            "arm",
+            "algaePivot",
             Units.inchesToMeters(AlgaePivot.ROOT_X_INCHES),
             Units.inchesToMeters(AlgaePivot.ROOT_Y_INCHES));
     this.algaePivot =
         root.append(
             new LoggedMechanismLigament2d(
-                "arm",
+                "algaePivot",
                 Units.inchesToMeters(AlgaePivot.LEGNTH),
                 AlgaePivot.STARTING_ANGLE_DEGREES,
                 6,

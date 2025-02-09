@@ -1,6 +1,5 @@
 package frc.robot.subsystems.AlgaeClaw;
 
-import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
@@ -8,6 +7,8 @@ import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.Alert;
+import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Timer;
@@ -28,18 +29,26 @@ public class AlgaeVisualizer {
   private static final Translation3d blueBarge = FieldConstants.Barge.blueBarge;
   private static final Translation3d redBarge = FieldConstants.Barge.redBarge;
   private static final double shotSpeed = Constants.Claw.SHOOT_SPEED; // Meters per sec
-  private static Supplier<Pose2d> robotPoseSupplier = () -> new Pose2d();
+  static Supplier<Pose2d> robotPoseSupplier = () -> new Pose2d();
+  static boolean isShooting = false;
 
   private static final List<Translation2d> algae = new ArrayList<>();
   private static boolean hasAlgae = false;
 
+  static Alert inRangeAlert = new Alert("Not in Shooting Range", AlertType.kWarning);
+
   private static Pose3d currentPose;
+
+  public static void periodic() {
+    if (isShooting) {
+      inRangeAlert.set(
+          AlgaeVisualizer.robotPoseSupplier.get().getX() < 2
+              || AlgaeVisualizer.robotPoseSupplier.get().getX() > 7);
+    }
+  }
 
   public static double calculateLauncherAngle() {
     double robotDistance = robotPoseSupplier.get().getX();
-    if (robotDistance < 2 || robotDistance > 7) {
-      robotDistance = MathUtil.clamp(robotDistance, 2, 7); // TODO: find a better way
-    }
     return Constants.Claw.mapRadians.get(robotDistance);
   }
 
@@ -152,6 +161,7 @@ public class AlgaeVisualizer {
     return new ScheduleCommand( // Branch off and exit immediately
         Commands.defer(
                 () -> {
+                  isShooting = true;
                   final Pose3d startPose =
                       new Pose3d(robotPoseSupplier.get()).transformBy(launcherTransform);
                   final boolean isRed =
@@ -177,6 +187,7 @@ public class AlgaeVisualizer {
                           () -> {
                             Logger.recordOutput("AlgaeVisualizer", new Pose3d[] {});
                             ejectAlgae();
+                            isShooting = false;
                           });
                 },
                 Set.of())
@@ -188,6 +199,7 @@ public class AlgaeVisualizer {
     return new ScheduleCommand( // Branch off and exit immediately
         Commands.defer(
                 () -> {
+                  isShooting = true;
                   final Pose3d startPose =
                       new Pose3d(robotPoseSupplier.get()).transformBy(launcherTransform);
                   final double launchAngle = calculateLauncherAngle();
@@ -222,6 +234,7 @@ public class AlgaeVisualizer {
                             Logger.recordOutput("AlgaeVisualizer", new Pose3d[] {});
                             ejectAlgae();
                             timer.stop();
+                            isShooting = false;
                           });
                 },
                 Set.of())

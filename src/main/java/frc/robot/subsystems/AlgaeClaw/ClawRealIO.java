@@ -1,6 +1,5 @@
 package frc.robot.subsystems.AlgaeClaw;
 
-import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.wpilibj.DigitalInput;
 import frc.robot.Constants;
@@ -15,7 +14,7 @@ public class ClawRealIO implements ClawIO {
 
   public ClawRealIO() {}
 
-  //TODO: Implemtent Functions
+  // TODO: Implemtent Functions
 
   @Override
   /** Updates input for the roller speed, and shooter & roller IR */
