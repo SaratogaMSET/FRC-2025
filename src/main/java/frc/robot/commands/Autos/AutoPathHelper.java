@@ -2,6 +2,8 @@ package frc.robot.commands.Autos;
 
 import choreo.Choreo;
 import choreo.auto.AutoFactory;
+import choreo.auto.AutoRoutine;
+import choreo.auto.AutoTrajectory;
 import choreo.trajectory.SwerveSample;
 import choreo.trajectory.Trajectory;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -9,28 +11,84 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.RepeatCommand;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
+import frc.robot.SuperStructure;
+import frc.robot.SuperStructure.SuperStructureState;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.util.AllianceFlipUtil;
 import java.util.Optional;
+import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
 public class AutoPathHelper {
   private static AutoFactory autoFactory;
+  private static SuperStructure ss;
 
-  public static void createFactory(Drive swerve) {
+  private static boolean intakeRequest;
+  private static boolean prepCoralRequest;
+  private static boolean scoreCoralRequest;
+  private static int scoringLevel = 2;
+
+  public static void createFactory(Drive swerve, SuperStructure ss) {
     if (autoFactory == null) {
       autoFactory =
           new AutoFactory(swerve::getPose, swerve::setPose, swerve::choreoController, true, swerve);
+      autoFactory.bind("Intake", intake());
+      autoFactory.bind("PrepCoral", prepCoral());
+      autoFactory.bind("ScoreCoral", scoreCoral());
     }
+    AutoPathHelper.ss = ss;
   }
 
   public static AutoFactory getFactory() {
     return autoFactory;
   }
 
-  public static Command aimAutonomous() {
-    return new WaitCommand(0);
+  public static Command intake() {
+    return new SequentialCommandGroup(
+        new RepeatCommand(new InstantCommand(() -> intakeRequest = true))
+            .until(() -> ss.getState() == SuperStructureState.INTAKE_GROUND_CORAL_STOP)
+            .withTimeout(3),
+        new InstantCommand(() -> intakeRequest = false));
+  }
+
+  public static Command prepCoral() {
+    return new SequentialCommandGroup(
+        new RepeatCommand(new InstantCommand(() -> prepCoralRequest = true))
+            .until(() -> ss.getState() == SuperStructureState.PREP_SCORE_CORAL)
+            .withTimeout(3),
+        new InstantCommand(() -> prepCoralRequest = false));
+  }
+
+  public static Command scoreCoral() {
+    return new SequentialCommandGroup(
+        new RepeatCommand(new InstantCommand(() -> scoreCoralRequest = true))
+            .until(() -> ss.getState() == SuperStructureState.SCORE_CORAL)
+            .withTimeout(3),
+        new InstantCommand(() -> scoreCoralRequest = false));
+  }
+
+  public static Command setScoringLevel(int newScoringLevel) {
+    return new InstantCommand(() -> scoringLevel = newScoringLevel);
+  }
+
+  public static boolean getIntakeRequest() {
+    return intakeRequest;
+  }
+
+  @AutoLogOutput
+  public static boolean getPrepCoralRequest() {
+    return prepCoralRequest;
+  }
+
+  public static boolean getScoreCoralRequest() {
+    return scoreCoralRequest;
+  }
+
+  public static int getScoringLevel() {
+    return scoringLevel;
   }
 
   public static Command choreoCommand(Drive swerve, String trajName) { //
@@ -65,6 +123,19 @@ public class AutoPathHelper {
     // Logger.recordOutput("Choreo/Target Pose", trajectory.sampleAt(trajectory.time, false));
   }
 
+  private static AutoTrajectory[] generateTrajectoryList(
+      String pathName, AutoRoutine routine, int coralCount) {
+    AutoTrajectory[] list = new AutoTrajectory[coralCount];
+    for (int i = 1; i <= coralCount; i++) {
+      String regex = "[\\s]";
+      String[] tempName = pathName.split(regex);
+      String a = String.valueOf(i);
+      String newPathName = tempName[0] + " " + a + " " + tempName[1];
+      list[i - 1] = routine.trajectory(newPathName);
+    }
+    return list;
+  }
+
   public static Command BasicAuto(Drive swerve, String pathName, int coralCount) {
     Command mergedPath = new WaitCommand(0);
     for (int i = 1; i <= coralCount; i++) {
@@ -76,5 +147,22 @@ public class AutoPathHelper {
       if (i != coralCount) mergedPath = mergedPath.andThen(new WaitCommand(1));
     }
     return mergedPath;
+  }
+
+  public static Command BasicAutoTriggers(Drive swerve, String pathName, int coralCount) {
+    final AutoRoutine loop = autoFactory.newRoutine("mainAuto");
+    int numberOfSplits = coralCount; // How many trajectories we have
+    AutoTrajectory[] trajectories = generateTrajectoryList(pathName, loop, coralCount);
+    for (int i = numberOfSplits - 1; i >= 0; i--) { // Loop through splits backwards
+      AutoTrajectory trajectory = trajectories[i];
+      if (i != numberOfSplits - 1) {
+        trajectory.done().onTrue(new WaitCommand(2).andThen(trajectories[i + 1].cmd()));
+      }
+    }
+    loop.active()
+        .onTrue(new InstantCommand(() -> swerve.setPose(trajectories[0].getInitialPose().get())));
+    // Start first trajectory
+    loop.active().onTrue(trajectories[0].cmd());
+    return loop.cmd();
   }
 }

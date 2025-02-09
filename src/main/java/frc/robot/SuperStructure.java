@@ -1,0 +1,303 @@
+package frc.robot;
+
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.commands.Autos.AutoPathHelper;
+import frc.robot.subsystems.Arm.Arm;
+import frc.robot.subsystems.Elevator.Elevator;
+import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
+import frc.robot.subsystems.Intake.Roller.Roller;
+import java.util.HashMap;
+import org.littletonrobotics.junction.AutoLogOutput;
+import org.littletonrobotics.junction.Logger;
+
+public class SuperStructure {
+
+  public HashMap<SuperStructureState, Trigger> stateTriggers = new HashMap<>();
+
+  public SuperStructureState currentState = SuperStructureState.IDLE;
+  public SuperStructureState previousState = SuperStructureState.IDLE;
+  public ScoringPosition currentScoringPosition = ScoringPosition.L2;
+
+  private RobotContainer robot;
+
+  public final Arm arm;
+  public final GroundIntake groundIntake;
+  public final Roller roller;
+  public final Elevator elevator;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/IntakeRequest")
+  Trigger intakeRequest;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/PrepCoralScoreRequest")
+  Trigger prepScoreCoralRequest;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/CoralScoreRequest")
+  Trigger scoreCoralRequest;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/AlgaeReefPickupRequest")
+  Trigger algaeReefRequest;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/AlgaeGroundIntakePickupRequest")
+  Trigger algaeGroundRequest;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/AlgaeIceCreamPickupRequest")
+  Trigger algaeIceCreamRequest;
+
+  @AutoLogOutput(
+      key = "SuperStructure/Requests/AlgaeScoreProcessorRequest") // TODO: we need a prep probably
+  Trigger processorRequest;
+
+  @AutoLogOutput(
+      key = "SuperStructure/Requests/AlgaeScoreBargeRequest") // TODO: we need a prep probably
+  Trigger bargeRequest;
+
+  boolean stepOverride; // TODO TEST ONLY
+
+  Trigger setL2ScoringPosition;
+  Trigger setL3ScoringPosition;
+  Trigger setL4ScoringPosition;
+
+  Trigger autoIntakeRequest =
+      new Trigger(() -> AutoPathHelper.getIntakeRequest() && DriverStation.isAutonomousEnabled());
+  Trigger autoPrepCoralRequest =
+      new Trigger(
+          () -> AutoPathHelper.getPrepCoralRequest() && DriverStation.isAutonomousEnabled());
+  Trigger autoScoreCoralRequest =
+      new Trigger(
+          () -> AutoPathHelper.getScoreCoralRequest() && DriverStation.isAutonomousEnabled());
+
+  private Timer stateTimer = new Timer();
+
+  public enum SuperStructureState {
+    IDLE,
+    INTAKE_GROUND_CORAL,
+    INTAKE_GROUND_CORAL_STOP,
+    MICKEY_MOUSE_CORAL,
+    INTAKE_CORAL_STOP,
+    INTAKE_SPIN_BACKWARDS,
+    INTAKE_CLAW_GRAB,
+    PREP_SCORE_CORAL,
+    SCORE_CORAL,
+    TEST_STATE
+  }
+
+  public enum ScoringPosition {
+    NONE,
+    L2,
+    L3,
+    L4,
+    ALGAE_PROCESSER,
+    ALGAE_BARGE,
+    CORAL
+  }
+
+  public SuperStructure(RobotContainer robot) {
+    /* Instantiate hashmap */
+    this.robot = robot;
+    this.arm = robot.arm;
+    this.elevator = robot.elevator;
+    this.groundIntake = robot.groundIntake;
+    this.roller = robot.roller;
+
+    for (SuperStructureState state : SuperStructureState.values()) {
+      stateTriggers.put(state, new Trigger(() -> getState() == state));
+    }
+
+    configureRequests();
+    configureSetScoringBindings();
+    configureStateBindings();
+
+    System.out.println("Finish Superstructure Triggers");
+  }
+
+  public void configureRequests() {
+    // TODO: TEMPORARY BUTTONS
+    intakeRequest = robot.controller.rightTrigger().or(autoIntakeRequest);
+    scoreCoralRequest = robot.controller.rightBumper().or(autoScoreCoralRequest);
+    prepScoreCoralRequest = robot.controller.leftBumper().or(autoPrepCoralRequest);
+    algaeReefRequest = robot.controller.povRight();
+    algaeGroundRequest = robot.controller.povLeft();
+    algaeIceCreamRequest = robot.controller.povUp();
+
+    bargeRequest = robot.controller.povDown();
+    processorRequest = robot.controller.povUpLeft();
+
+    robot.controller.leftTrigger().onTrue(new InstantCommand(() -> stepOverride = true));
+
+    setL2ScoringPosition = robot.controller.back();
+    setL3ScoringPosition = robot.controller.start();
+    setL4ScoringPosition = robot.controller.povDown();
+  }
+
+  public void configureSetScoringBindings() {
+    setL2ScoringPosition.onTrue(setScoringPositionCommand(ScoringPosition.L2));
+    setL3ScoringPosition.onTrue(setScoringPositionCommand(ScoringPosition.L3));
+    setL4ScoringPosition.onTrue(setScoringPositionCommand(ScoringPosition.L4));
+  }
+
+  public void configureStateBindings() {
+    // IDLE
+    stateTriggers
+        .get(SuperStructureState.IDLE)
+        // Needs to be WhileTrue
+        .whileTrue(elevator.setElevatorState(0))
+        .whileTrue(arm.setArmStateAvoidingCollision(Arm.IDLE).withName("ArmToIDLE"))
+        .whileTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE)) // Idle position
+
+        // State Transition.
+        .and(intakeRequest)
+        .onTrue(setStateCommand(SuperStructureState.INTAKE_GROUND_CORAL));
+
+    stateTriggers
+        .get(SuperStructureState.IDLE)
+        .and(algaeGroundRequest)
+        .onTrue(setStateCommand(SuperStructureState.TEST_STATE));
+
+    stateTriggers
+        .get(SuperStructureState.IDLE)
+        .and(() -> prepScoreCoralRequest.getAsBoolean() && RobotState.getInstance().hasCoral())
+        .onTrue(setStateCommand(SuperStructureState.PREP_SCORE_CORAL));
+
+    // INTAKE_GROUND_CORAL
+    stateTriggers
+        .get(SuperStructureState.INTAKE_GROUND_CORAL)
+        .onTrue(elevator.setElevatorState(0))
+        .onTrue(arm.setArmStateAvoidingCollision(Arm.IDLE))
+        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING)) // Scoring position
+        .whileTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE))
+
+        // State Transition
+        .and(
+            () ->
+                (roller.getGroundIntakeIR())
+                    || stepOverride) // TODO: These need to be exposed through robotState
+        .onTrue(setStateCommand(SuperStructureState.INTAKE_GROUND_CORAL_STOP));
+
+    // GROUND INTAKE NEGATE CONDITION
+    stateTriggers
+        .get(SuperStructureState.INTAKE_GROUND_CORAL)
+        .and(intakeRequest.negate())
+        .onTrue(setStateCommand(SuperStructureState.IDLE));
+
+    // INTAKE_GROUND_CORAL_STOP
+    stateTriggers
+        .get(SuperStructureState.INTAKE_GROUND_CORAL_STOP)
+        .onTrue(roller.setVoltage(0, Roller.INTAKE_VOLTAGE))
+        // .whileTrue(lower_rollers.stop())
+        .and(() -> false || stepOverride) // TODO Remind Vibhu to implement
+        .onTrue(setStateCommand(SuperStructureState.MICKEY_MOUSE_CORAL));
+
+    // MICKEY_MOUSE_CORAL
+    stateTriggers
+        .get(SuperStructureState.MICKEY_MOUSE_CORAL) // TODO sim mickey mouse arm
+        .onTrue(roller.setVoltage(0, Roller.MICKEY_MOUSE_VOLTAGE))
+        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
+        // .whileTrue(rollers.dropVeloity())
+
+        // .and(() -> rollers.mickey_mouse_reached()) TO BE IMPLEMENTED
+        .and(() -> false || stepOverride)
+        .onTrue(setStateCommand(SuperStructureState.INTAKE_CORAL_STOP));
+
+    // INTAKE_CORAL_STOP
+    stateTriggers
+        .get(SuperStructureState.INTAKE_CORAL_STOP)
+        .onTrue(roller.setVoltage(0))
+        .onTrue(elevator.setElevatorState(Elevator.TRANSFER))
+        .onTrue(arm.setArmStateAvoidingCollision(Arm.TRANSFER))
+        .and(
+            () ->
+                arm.atPosition(Arm.TRANSFER) && elevator.atPosition(Elevator.TRANSFER)
+                    || stepOverride)
+        .onTrue(setStateCommand(SuperStructureState.INTAKE_SPIN_BACKWARDS));
+
+    // INTAKE_SPIN_BACKWARDS
+    stateTriggers
+        .get(SuperStructureState.INTAKE_SPIN_BACKWARDS)
+        .onTrue(roller.setVoltage(0, Roller.HAND_OFF_CLAW)) // Moves Mickey Mouse Backwards + Extake
+        // .and(() -> !roller.beamBreak && mickeyMouse.atPosition(PICKUP))
+        // .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
+        .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
+
+    // INTAKE_CLAW_GRAB
+    stateTriggers
+        .get(SuperStructureState.INTAKE_CLAW_GRAB)
+        .whileTrue(arm.closeClaw())
+        // .and(() -> )
+        .onTrue(setStateCommand(SuperStructureState.IDLE));
+
+    // PREP_SCORE
+    stateTriggers
+        .get(SuperStructureState.PREP_SCORE_CORAL)
+        .onTrue(
+            arm.setPrepArmState(
+                () -> currentScoringPosition)) // move elevator and arm to scoring position
+        .onTrue(elevator.setPrepElevatorState(() -> currentScoringPosition))
+        .and(
+            () ->
+                arm.atPrepPosition(currentScoringPosition)
+                    && elevator.atPrepPosition(currentScoringPosition)
+                && scoreCoralRequest.getAsBoolean()) // at goal + score request
+        .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
+
+    // SCORE_CORAL
+    stateTriggers
+        .get(SuperStructureState.SCORE_CORAL)
+        .onTrue(
+            arm.setScoreArmState(
+                () -> currentScoringPosition)) // move elevator and arm to scoring position
+        .onTrue(elevator.setScoreElevatorState(() -> currentScoringPosition))
+        .and(
+            () ->
+                arm.atScorePosition(currentScoringPosition)
+                    && elevator.atScorePosition(currentScoringPosition)) // at goal + score request
+        .onTrue(setStateCommand(SuperStructureState.IDLE));
+  }
+
+  public void periodic() {
+    if (DriverStation.isAutonomousEnabled()) {
+      switch (AutoPathHelper.getScoringLevel()) {
+        case 2:
+          currentScoringPosition = ScoringPosition.L2;
+          break;
+        case 3:
+          currentScoringPosition = ScoringPosition.L3;
+          break;
+        case 4:
+          currentScoringPosition = ScoringPosition.L4;
+          break;
+        default:
+          break;
+      }
+    }
+    Logger.recordOutput("SuperStructure/CurrentState", currentState);
+    Logger.recordOutput("SuperStructure/PreviousState", previousState);
+    Logger.recordOutput("SuperStructure/CurrentScoringPosition", currentScoringPosition);
+  }
+
+  private void setState(SuperStructureState state) {
+    stateTimer.reset();
+    previousState = currentState;
+    currentState = state;
+    stepOverride = false;
+  }
+
+  private void setScoringPosition(ScoringPosition position) {
+    this.currentScoringPosition = position;
+  }
+
+  private Command setStateCommand(SuperStructureState state) {
+    return new InstantCommand(() -> setState(state));
+  }
+
+  private Command setScoringPositionCommand(ScoringPosition position) {
+    return new InstantCommand(() -> setScoringPosition(position));
+  }
+
+  public SuperStructureState getState() {
+    return currentState;
+  }
+}

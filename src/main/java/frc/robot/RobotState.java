@@ -22,6 +22,9 @@ public class RobotState {
   private double strafePosMeters = 0;
   private double armAngleRads = 0;
 
+  /** Dependent on Arm Subsystem Piston (Closed --> Coral, Open --> No Coral) */
+  private boolean hasCoral = false;
+
   // Ground Intake
   private double groundIntakeRads = 0;
   private double groundIntakeRollerRadsPerSecond = 0;
@@ -101,6 +104,19 @@ public class RobotState {
 
   public void setGroundIntakeRads(double groundIntakeRads) {
     this.groundIntakeRads = groundIntakeRads;
+  }
+
+  /**
+   * Dependent on Arm Subsystem Piston (Closed --> Coral, Open --> No Coral)
+   *
+   * <p>Open = True, Closed = False
+   */
+  public boolean hasCoral() {
+    return hasCoral;
+  }
+
+  public void setCoralState(boolean hasCoral) {
+    this.hasCoral = hasCoral;
   }
 
   /* TODO: Update this */

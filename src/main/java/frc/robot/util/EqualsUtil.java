@@ -20,7 +20,7 @@ public class EqualsUtil {
 
   /* Epsilon = 1e-3 */
   public static boolean epsilonEqualsLoose(double a, double b) {
-    return epsilonEquals(a, b, 1e-3);
+    return epsilonEquals(a, b, 1e-2);
   }
 
   /** Extension methods for wpi geometry objects */

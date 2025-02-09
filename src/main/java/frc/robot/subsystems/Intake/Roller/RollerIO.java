@@ -15,7 +15,7 @@ public interface RollerIO {
     public double feederCurrent = 0.0;
 
     public boolean groundIntakeIR = false;
-    public double mickeyMouseRads;
+    public double mickeyMouseRads = 0.0; // TODO: I'll think about this. Is this
 
     public double angVelocityIntakeRadsPerSec = 0.0;
     public double angVelocityFeederRadsPerSec = 0.0;
