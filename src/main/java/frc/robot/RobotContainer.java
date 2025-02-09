@@ -171,6 +171,7 @@ public class RobotContainer {
         roller
             .setVoltage(12)
             .alongWith(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
+            .alongWith(groundIntake.setGroundIntakeState(0))
             .withName("Run Intake"));
 
     // Configure the button bindings
@@ -192,6 +193,22 @@ public class RobotContainer {
             () -> -controller.getLeftX(),
             () -> -controller.getRightX()));
 
+    groundIntake.setDefaultCommand(
+        groundIntake
+            .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
+            .withName("Ground Intake Default"));
+
+    elevator.setDefaultCommand(
+        elevator.setElevatorState(0)
+        // elevator
+        //     .setVoltageState(ElevatorConstants.Sim.kG, ElevatorConstants.Sim.kG)
+        //     .withName("Elevator Default Command")
+        );
+
+    roller.setDefaultCommand(roller.setVoltage(0));
+
+    arm.setDefaultCommand(
+        arm.setArmStateAvoidingCollision(Constants.CoralArmConstants.MIN_ANGLE, 0).withName("Arm Default"));
     // Lock to 0° when A button is held
     controller
         .a()
@@ -223,15 +240,6 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), new Rotation2d())),
                     drive)
                 .ignoringDisable(true));
-
-    /**
-     * Default Commands only run on init(before the stateTriggers change state. Triggers only
-     * activate on a change in state, so if the starts in IDLE nothing happens
-     */
-    elevator.setDefaultCommand(elevator.setElevatorState(0).withName("Elevator Default"));
-    arm.setDefaultCommand(arm.setArmStateAvoidingCollision(Arm.IDLE).withName("Arm Default"));
-    groundIntake.setDefaultCommand(
-        groundIntake.setGroundIntakeState(GroundIntake.IDLE).withName("GroundIntake Default"));
   }
 
   public SendableChooser<Command> buildAutoChooser() {

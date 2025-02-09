@@ -215,8 +215,9 @@ public final class Constants {
             / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
 
     public static final double MIN_ANGLE =
-        -Units.degreesToRadians(135); // TODO: Get actual min angle
-    public static final double MAX_ANGLE = Units.degreesToRadians(45); // TODO: Get actual max angle
+        -Units.degreesToRadians(35); // TODO: Get actual min angle
+    public static final double MAX_ANGLE =
+        Units.degreesToRadians(135); // TODO: Get actual max angle
     public static final double TIME_TO_GOAL = 0.339;
     // simulation
     public class Sim {
