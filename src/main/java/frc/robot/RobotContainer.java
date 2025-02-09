@@ -51,6 +51,7 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
  */
 public class RobotContainer {
   public final AlgaePivotVizualizer sim;
+  public final AlgaeVisualizer algae;
   private final AlgaePivotSubsystem algaePivot;
   private final ClawSubsystem claw;
   private final Drive drive;
@@ -68,6 +69,8 @@ public class RobotContainer {
     switch (Constants.currentMode) {
       case REAL:
         algaePivot = null;
+        sim = null;
+        algae = null;
         claw = null;
         drive =
             new Drive(
@@ -82,6 +85,8 @@ public class RobotContainer {
       case SIM:
         algaePivot = new AlgaePivotSubsystem(new AlgaePivotSimIO());
         claw = new ClawSubsystem(new ClawIOSim());
+        sim = new AlgaePivotVizualizer(algaePivot);
+        algae = new AlgaeVisualizer();
         drive =
             new Drive(
                 Drive.createCamerasSim(),
@@ -90,12 +95,14 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.FrontRight),
                 new ModuleIOSim(TunerConstants.BackLeft),
                 new ModuleIOSim(TunerConstants.BackRight));
-        AlgaeVisualizer.setRobotPoseSupplier(() -> drive.getPose());
+                algae.setRobotPoseSupplier(() -> drive.getPose());
         break;
 
       default:
         algaePivot = null;
         claw = null;
+        sim = null;
+        algae = null;
         drive =
             new Drive(
                 Drive.createVisionIOs(),
@@ -108,8 +115,6 @@ public class RobotContainer {
         break;
     }
 
-    sim = new AlgaePivotVizualizer(algaePivot);
-
     SmartDashboard.putData(
         "Pre-Load",
         Commands.sequence(
@@ -121,15 +126,15 @@ public class RobotContainer {
     SmartDashboard.putData(
         "Algae Launcher",
         Commands.sequence(
-            algaePivot.setArmPosition(AlgaeVisualizer.calculateLauncherAngle()),
+            algaePivot.setArmPosition(algae.calculateLauncherAngle()),
             claw.launchCommand(Constants.Gravity.SARATOGA)));
     SmartDashboard.putData(
         "Algae Intake",
         Commands.sequence(
             algaePivot.setArmPosition(AlgaePivot.INTAKE_ANGLE_DEGREES), claw.intakeCommand()));
-    SmartDashboard.putData("Reset Algae", Commands.runOnce(() -> AlgaeVisualizer.resetAlgae()));
-    SmartDashboard.putData("Clear Algae", Commands.runOnce(() -> AlgaeVisualizer.clearAlgae()));
-    SmartDashboard.putData("Add Algae", Commands.runOnce(() -> AlgaeVisualizer.addAlgae()));
+    SmartDashboard.putData("Reset Algae", Commands.runOnce(() -> algae.resetAlgae()));
+    SmartDashboard.putData("Clear Algae", Commands.runOnce(() -> algae.clearAlgae()));
+    SmartDashboard.putData("Add Algae", Commands.runOnce(() -> algae.addAlgae()));
 
     // Set up auto routines
 
@@ -155,8 +160,8 @@ public class RobotContainer {
    * edu.wpi.first.wpilibj2.command.button.JoystickButton}.
    */
   private void configureButtonBindings() {
-    // algaePivot.setDefaultCommand(
-    //     new InstantCommand( () -> ClawSubsystem.stopMotorsCommand()));
+    algaePivot.setDefaultCommand(
+        new InstantCommand( () -> claw.stopMotorsCommand()));
     // Default command, normal field-relative drive
     drive.setDefaultCommand(
         DriveCommands.joystickDrive(

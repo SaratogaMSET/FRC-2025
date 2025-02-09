@@ -21,6 +21,8 @@ public class ClawSubsystem extends SubsystemBase {
   private static final double intakeSpeedRight = -1.0;
   private static final double intakeSpeedLeft = -1.0;
 
+  public final AlgaeVisualizer algae = new AlgaeVisualizer();
+
   private static boolean rightSetpointReached = false;
   private static boolean leftSetpointReached = false;
 
@@ -132,8 +134,8 @@ public class ClawSubsystem extends SubsystemBase {
   public Command runIntakeCommand() {
     return Commands.sequence(
             setVoltageState(() -> intakeSpeedLeft, () -> intakeSpeedRight)
-                .until(() -> AlgaeVisualizer.hasAlgae()),
-            AlgaeVisualizer.takeAlgae(),
+                .until(() -> algae.hasAlgae()),
+                algae.takeAlgae(),
             runOnce(
                 () -> {
                   shootClampPiston();
@@ -144,7 +146,7 @@ public class ClawSubsystem extends SubsystemBase {
   /** Returns a command that intakes a algae. */
   public Command intakeCommand() {
     return new ConditionalCommand(
-        stopMotorsCommand(), runIntakeCommand(), () -> AlgaeVisualizer.hasAlgae());
+        stopMotorsCommand(), runIntakeCommand(), () -> algae.hasAlgae());
   }
 
   public Command runLauncherCommand(double gravity) {
@@ -170,7 +172,7 @@ public class ClawSubsystem extends SubsystemBase {
                   resetClampPiston();
                   shootLaunchPiston();
                 }),
-            AlgaeVisualizer.shoot(gravity))
+                algae.shoot(gravity))
         .finallyDo(
             () -> {
               resetLaunchPiston();
@@ -181,7 +183,7 @@ public class ClawSubsystem extends SubsystemBase {
   /** Returns a command that launches a algae. */
   public Command launchCommand(double gravity) {
     return new ConditionalCommand(
-        runLauncherCommand(gravity), stopMotorsCommand(), () -> AlgaeVisualizer.hasAlgae());
+        runLauncherCommand(gravity), stopMotorsCommand(), () -> algae.hasAlgae());
   }
 
   public Command runLinearLauncherCommand() {
@@ -207,7 +209,7 @@ public class ClawSubsystem extends SubsystemBase {
                   resetClampPiston();
                   shootLaunchPiston();
                 }),
-            AlgaeVisualizer.linearShoot())
+                algae.linearShoot())
         .finallyDo(
             () -> {
               resetLaunchPiston();
@@ -218,19 +220,19 @@ public class ClawSubsystem extends SubsystemBase {
   /** Returns a command that launches a algae. */
   public Command linearLaunchCommand() {
     return new ConditionalCommand(
-        runLinearLauncherCommand(), stopMotorsCommand(), () -> AlgaeVisualizer.hasAlgae());
+        runLinearLauncherCommand(), stopMotorsCommand(), () -> algae.hasAlgae());
   }
 
   public Command runPreLoad() {
     return new InstantCommand(
         () -> {
           shootClampPiston();
-          AlgaeVisualizer.setHasAlgae(true);
+          algae.setHasAlgae(true);
         });
   }
 
   public Command preLoad() {
     return new ConditionalCommand(
-        stopMotorsCommand(), runPreLoad(), () -> AlgaeVisualizer.hasAlgae());
+        stopMotorsCommand(), runPreLoad(), () -> algae.hasAlgae());
   }
 }

@@ -8,6 +8,7 @@ import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Timer;
@@ -16,6 +17,8 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.ScheduleCommand;
 import frc.robot.Constants;
 import frc.robot.FieldConstants;
+import frc.robot.util.EqualsUtil;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -35,15 +38,15 @@ public class AlgaeVisualizer {
 
   private static Pose3d currentPose;
 
-  public static double calculateLauncherAngle() {
-    double robotDistance = robotPoseSupplier.get().getX();
+  public double calculateLauncherAngle() {
+    double robotDistance = robotPoseSupplier.get().getX();//TODO: flip
     if (robotDistance < 2 || robotDistance > 7) {
-      robotDistance = MathUtil.clamp(robotDistance, 2, 7); // TODO: find a better way
+      robotDistance = MathUtil.clamp(robotDistance, 2, 7); // TODO: send alert instead
     }
     return Constants.Claw.mapRadians.get(robotDistance);
   }
 
-  public static double calculateAlgaePositionY(
+  public double calculateAlgaePositionY(
       double timePassed, double launchAngle) { // TODO: change launch
     return Math.sin(robotPoseSupplier.get().getRotation().getRadians())
         * Math.cos(launchAngle)
@@ -51,32 +54,32 @@ public class AlgaeVisualizer {
         * timePassed;
   }
 
-  public static double calculateAlgaePositionX(double timePassed, double launchAngle) {
+  public double calculateAlgaePositionX(double timePassed, double launchAngle) {
     return Math.cos(launchAngle)
         * Math.cos(robotPoseSupplier.get().getRotation().getRadians())
         * shotSpeed
         * timePassed;
   }
 
-  public static double calculateAlgaePositionZ(
+  public double calculateAlgaePositionZ(
       double timePassed, double gravity, double launchAngle) {
     return Math.sin(launchAngle) * shotSpeed * timePassed + gravity * 0.5 * timePassed * timePassed;
   }
 
-  public static void setRobotPoseSupplier(Supplier<Pose2d> supplier) {
+  public void setRobotPoseSupplier(Supplier<Pose2d> supplier) {
     robotPoseSupplier = supplier;
   }
 
-  public static boolean hasAlgae() {
+  public boolean hasAlgae() {
     return hasAlgae;
   }
 
-  public static void setHasAlgae(Boolean state) {
+  public void setHasAlgae(Boolean state) {
     hasAlgae = state;
   }
 
   /** Show all staged notes for alliance */
-  public static void showAlgae() {
+  public void showAlgae() {
     if (algae.isEmpty()) {
       Logger.recordOutput("AlgaeVisualizer/StagedAlgae", new Pose3d[] {});
     }
@@ -95,19 +98,19 @@ public class AlgaeVisualizer {
             .toArray(Pose3d[]::new)); // 3d Poses for Visualization on 3d Field
   }
 
-  public static void clearAlgae() {
+  public void clearAlgae() {
     algae.clear();
     showAlgae();
   }
 
-  public static void resetAlgae() {
+  public void resetAlgae() {
     clearAlgae();
     addAlgae();
   }
 
   static Translation2d temp;
 
-  public static void addAlgae() {
+  public void addAlgae() {
     for (int i = 0; i < 5; i++) {
       while (algae.contains(temp)) {
         temp =
@@ -120,19 +123,20 @@ public class AlgaeVisualizer {
     showAlgae();
   }
 
-  public static void takeAlgae(int intakedAlgae) {
+  public void takeAlgae(int intakedAlgae) {
     algae.set(intakedAlgae, null);
     showAlgae();
     hasAlgae = true;
   }
 
-  public static Command takeAlgae() {
+  public Command takeAlgae() {
     return Commands.runOnce(
         () -> {
           for (int i = 0; i < algae.size(); i++) {
-            if (algae.get(i) != null
-                && algae.get(i).getDistance(robotPoseSupplier.get().getTranslation())
-                    < Constants.Claw.INTAKE_TOLERANCE) {
+            if (algae.get(i) != null &&
+            EqualsUtil.epsilonEquals(
+              algae.get(i).getDistance(robotPoseSupplier.get().getTranslation()),
+               0, Constants.Claw.INTAKE_TOLERANCE)) {
               takeAlgae(i);
               hasAlgae = true;
               break;
@@ -141,14 +145,14 @@ public class AlgaeVisualizer {
         });
   }
 
-  public static void ejectAlgae() {
+  public void ejectAlgae() {
     hasAlgae = false;
   }
 
   private static final Transform3d launcherTransform =
       new Transform3d(0.35, 0, 0.8, new Rotation3d(0.0, Units.degreesToRadians(-55.0), 0.0));
 
-  public static Command linearShoot() {
+  public Command linearShoot() {
     return new ScheduleCommand( // Branch off and exit immediately
         Commands.defer(
                 () -> {
@@ -184,7 +188,7 @@ public class AlgaeVisualizer {
   }
 
   // not ejecting algae or launching properly
-  public static Command shoot(double gravity) {
+  public Command shoot(double gravity) {
     return new ScheduleCommand( // Branch off and exit immediately
         Commands.defer(
                 () -> {
