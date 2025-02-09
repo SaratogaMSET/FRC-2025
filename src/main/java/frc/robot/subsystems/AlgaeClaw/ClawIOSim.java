@@ -31,8 +31,6 @@ public class ClawIOSim implements ClawIO {
   public DoubleSolenoidSim launchPiston =
       new DoubleSolenoidSim(Launch.MODULE, PneumaticsModuleType.REVPH, Launch.FWD, Launch.REV);
 
-  public final AlgaeVisualizer algae = new AlgaeVisualizer();
-
   private double rightAppliedVolts = 0.0;
   private double leftAppliedVolts = 0.0;
 
@@ -41,8 +39,8 @@ public class ClawIOSim implements ClawIO {
     rightSim.update(0.02);
     leftSim.update(0.02);
 
-    inputs.hasAlgae = algae.hasAlgae();
-    inputs.clawIR = !algae.hasAlgae();
+    inputs.hasAlgae = AlgaeVisualizer.hasAlgae();
+    inputs.clawIR = !AlgaeVisualizer.hasAlgae();
 
     inputs.clampPistonValue = clampPiston.get();
     inputs.launchPistonValue = launchPiston.get();
