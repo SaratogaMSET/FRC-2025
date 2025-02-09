@@ -9,12 +9,10 @@ public interface ClawIO {
   // public void setState(ClawStates.OutputState output);
   @AutoLog
   public static class ClawIOInputs {
-    public double rightPositionRad = 0.0;
     public double rightVelocityRadPerSec = 0.0;
     public double rightAppliedVolts = 0.0;
-    public double[] rightCurrentAmps = new double[] {};
+    public double rightCurrentAmps = 0.0;
 
-    public double leftPositionRad = 0.0;
     public double leftVelocityRadPerSec = 0.0;
     public double leftAppliedVolts = 0.0;
     public double leftCurrentAmps = 0.0;

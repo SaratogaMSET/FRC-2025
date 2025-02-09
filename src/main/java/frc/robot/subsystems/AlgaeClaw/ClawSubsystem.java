@@ -41,12 +41,6 @@ public class ClawSubsystem extends SubsystemBase {
     this.leftClawff = new SimpleMotorFeedforward(Claw.kS, Claw.kV, Claw.kA);
     this.rightClawController = new PIDController(Claw.kP, AlgaePivot.kI, AlgaePivot.kD);
     this.rightClawff = new SimpleMotorFeedforward(Claw.kS, Claw.kV, Claw.kA);
-
-    setDefaultCommand(
-        run(
-            () -> {
-              stopMotorsCommand();
-            }));
   }
 
   public double calculateLinearVelocityMPS(double velocityRadPerSec) {
@@ -76,13 +70,13 @@ public class ClawSubsystem extends SubsystemBase {
   @Override
   public void periodic() {
     io.updateInputs(inputs);
-    Logger.recordOutput("Right Setpoint Reached", rightSetpointReached);
-    Logger.recordOutput("Left Setpoint Reached", leftSetpointReached);
     Logger.recordOutput(
         "Current VelocityMPS Right", calculateLinearVelocityMPS(inputs.rightVelocityRadPerSec));
     Logger.recordOutput(
         "Current VelocityMPS Left", calculateLinearVelocityMPS(inputs.leftVelocityRadPerSec));
     Logger.processInputs("AlgaeClaw", inputs);
+    Logger.recordOutput("Right Setpoint Reached", rightSetpointReached);
+    Logger.recordOutput("Left Setpoint Reached", leftSetpointReached);
     Logger.recordOutput("MOI", Constants.Claw.CLAW_MOI);
   }
 

@@ -8,14 +8,14 @@ import frc.robot.Constants.Claw;
 
 public class ClawRealIO implements ClawIO {
   TalonFX leftMotor = new TalonFX(Claw.Left.MOTOR_PORT, Constants.CANBus);
-  CANcoder leftEncoder = new CANcoder(Claw.Left.ENCODER_PORT, Constants.CANBus);
 
   TalonFX rightMotor = new TalonFX(Claw.Right.MOTOR_PORT, Constants.CANBus);
-  CANcoder rightEncoder = new CANcoder(Claw.Right.ENCODER_PORT, Constants.CANBus);
 
   DigitalInput clawGate = new DigitalInput(Claw.IR_GATE);
 
   public ClawRealIO() {}
+
+  //TODO: Implemtent Functions
 
   @Override
   /** Updates input for the roller speed, and shooter & roller IR */

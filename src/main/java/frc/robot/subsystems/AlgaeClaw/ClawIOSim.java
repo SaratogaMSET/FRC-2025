@@ -5,8 +5,8 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.DoubleSolenoid.Value;
 import edu.wpi.first.wpilibj.PneumaticsModuleType;
-import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import edu.wpi.first.wpilibj.simulation.DoubleSolenoidSim;
+import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 import frc.robot.Constants.Claw;
 // import frc.robot.subsystems.AlgaeClaw.ClawStates.InputState;
 // import frc.robot.subsystems.AlgaeClaw.ClawStates.OutputState;
@@ -14,15 +14,15 @@ import frc.robot.Constants.Claw.Pneumatics.Clamp;
 import frc.robot.Constants.Claw.Pneumatics.Launch;
 
 public class ClawIOSim implements ClawIO {
-  private DCMotorSim rightSim =
-      new DCMotorSim(
-          LinearSystemId.createDCMotorSystem(
+  private FlywheelSim rightSim =
+      new FlywheelSim(
+          LinearSystemId.createFlywheelSystem(
               DCMotor.getFalcon500(1), Claw.CLAW_MOI, Claw.CLAW_GEARING),
           DCMotor.getFalcon500(1));
 
-  private DCMotorSim leftSim =
-      new DCMotorSim(
-          LinearSystemId.createDCMotorSystem(
+  private FlywheelSim leftSim =
+      new FlywheelSim(
+          LinearSystemId.createFlywheelSystem(
               DCMotor.getFalcon500(1), Claw.CLAW_MOI, Claw.CLAW_GEARING),
           DCMotor.getFalcon500(1));
 
@@ -45,13 +45,10 @@ public class ClawIOSim implements ClawIO {
     inputs.clampPistonValue = clampPiston.get();
     inputs.launchPistonValue = launchPiston.get();
 
-    inputs.rightPositionRad = rightSim.getAngularPositionRad();
     inputs.rightVelocityRadPerSec = rightSim.getAngularVelocityRadPerSec();
     inputs.rightAppliedVolts = rightSim.getInputVoltage();
-    inputs.rightCurrentAmps =
-        new double[] {rightSim.getCurrentDrawAmps()}; // TODO: make these not arrays
+    inputs.rightCurrentAmps = rightSim.getCurrentDrawAmps();
 
-    inputs.leftPositionRad = leftSim.getAngularPositionRad();
     inputs.leftVelocityRadPerSec = leftSim.getAngularVelocityRadPerSec();
     inputs.leftAppliedVolts = leftSim.getInputVoltage();
     inputs.leftCurrentAmps = leftSim.getCurrentDrawAmps();
