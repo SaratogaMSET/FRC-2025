@@ -32,6 +32,7 @@ import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -650,14 +651,51 @@ public class Drive extends SubsystemBase {
 
     if (targetSpecimen == null) return Optional.empty();
 
-    double distance2d =
-        targetSpecimen.getBestCameraToTarget().getTranslation().getDistance(Translation3d.kZero)
-            * Math.cos(
-                -vision.inputs.cameraTransform.getRotation().getY()
-                    + Units.degreesToRadians(targetSpecimen.getPitch()));
-    // - target specimen pitch because cameras are upside down
+    Logger.recordOutput(
+        "Vision/Initial Rotations",
+        new Pose3d(
+            Translation3d.kZero,
+            new Rotation3d(
+                0,
+                -Math.toRadians(targetSpecimen.getPitch()),
+                -Math.toRadians(targetSpecimen.getYaw()))));
 
-    Logger.recordOutput("Vision/Distance to Target 6328", distance2d);
+    // Use 3D distance and tag angles to find robot pose
+    Translation2d camToTagTranslation =
+        new Pose3d(
+                Translation3d.kZero,
+                new Rotation3d(
+                    0,
+                    -Math.toRadians(targetSpecimen.getPitch()),
+                    -Math.toRadians(targetSpecimen.getYaw())))
+            .transformBy(
+                new Transform3d(
+                    new Translation3d(
+                        targetSpecimen
+                            .getBestCameraToTarget()
+                            .getTranslation()
+                            .getDistance(Translation3d.kZero),
+                        0,
+                        0),
+                    Rotation3d.kZero))
+            .getTranslation()
+            .rotateBy(
+                new Rotation3d(
+                    0,
+                    vision.inputs.cameraTransform.getRotation().getY(),
+                    0)) // potentially flip negative
+            .toTranslation2d();
+
+    // double distance2d =
+    //     targetSpecimen.getBestCameraToTarget().getTranslation().getDistance(Translation3d.kZero)
+    //         * Math.cos(
+    //             -vision.inputs.cameraTransform.getRotation().getY()
+    //                 + Units.degreesToRadians(targetSpecimen.getPitch()));
+
+    Logger.recordOutput("Vision/CAM TO TAG TRANSLATION", camToTagTranslation);
+
+    Logger.recordOutput(
+        "Vision/Distance to Target 6328", camToTagTranslation.getDistance(Translation2d.kZero));
     Logger.recordOutput("Vision/Pitch to Target", targetSpecimen.getPitch());
     Logger.recordOutput("Vision/Yaw to Target", targetSpecimen.getYaw());
 
@@ -668,7 +706,7 @@ public class Drive extends SubsystemBase {
 
     Rotation2d headingSample = getHeadingSample(vision.inputs.timestamp).get();
 
-    /* TODO: Careful with units and sign */
+    /* potentially wrong */
     Rotation2d camToTagRotation =
         headingSample.plus(
             vision
@@ -676,7 +714,17 @@ public class Drive extends SubsystemBase {
                 .cameraTransform
                 .getRotation()
                 .toRotation2d()
-                .plus(Rotation2d.fromDegrees(-targetSpecimen.getYaw())));
+                .plus(camToTagTranslation.getAngle()));
+
+    /* TODO: Careful with units and sign */
+    // Rotation2d camToTagRotation =
+    //     headingSample.plus(
+    //         vision
+    //             .inputs
+    //             .cameraTransform
+    //             .getRotation()
+    //             .toRotation2d()
+    //             .plus(Rotation2d.fromDegrees(-targetSpecimen.getYaw())));
 
     Logger.recordOutput("Vision/CameraToTagRotation", camToTagRotation);
 
@@ -684,10 +732,16 @@ public class Drive extends SubsystemBase {
     var tagPose2d = FieldConstants.aprilTags.getTagPose(tagID).get().toPose2d();
 
     Translation2d fieldToCameraTranslation =
-        new Pose2d(
-                tagPose2d.getTranslation(), camToTagRotation.plus(Rotation2d.kPi)) // Rotation2d.kPi
-            .transformBy(GeomUtil.toTransform2d(distance2d, 0.0))
+        new Pose2d(tagPose2d.getTranslation(), camToTagRotation.plus(Rotation2d.kPi))
+            .transformBy(GeomUtil.toTransform2d(camToTagTranslation.getNorm(), 0.0))
             .getTranslation();
+
+    // Translation2d fieldToCameraTranslation =
+    //     new Pose2d(
+    //             tagPose2d.getTranslation(), camToTagRotation.plus(Rotation2d.kPi)) //
+    // Rotation2d.kPi
+    //         .transformBy(GeomUtil.toTransform2d(distance2d, 0.0))
+    //         .getTranslation();
 
     Pose2d robotPose =
         new Pose2d(
