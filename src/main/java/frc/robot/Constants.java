@@ -115,7 +115,7 @@ public final class Constants {
     }
   }
 
-  public static class Arm {
+  public static class AlgaePivot {
     public static final double ROOT_X_INCHES = 50;
     public static final double ROOT_Y_INCHES = 10;
     public static final double GEAR_RATIO = 50;

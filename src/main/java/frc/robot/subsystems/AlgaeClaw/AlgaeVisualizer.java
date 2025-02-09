@@ -22,7 +22,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import lombok.Getter;
 import org.littletonrobotics.junction.Logger;
 
 public class AlgaeVisualizer {
@@ -146,13 +145,15 @@ public class AlgaeVisualizer {
     hasAlgae = false;
   }
 
-  // private static final Transform3d launcherTransform =
-  //     new Transform3d(0.35, 0, 0.8, new Rotation3d(0.0, Units.degreesToRadians(-55.0), 0.0));
+  private static final Transform3d launcherTransform =
+      new Transform3d(0.35, 0, 0.8, new Rotation3d(0.0, Units.degreesToRadians(-55.0), 0.0));
 
   public static Command linearShoot() {
     return new ScheduleCommand( // Branch off and exit immediately
         Commands.defer(
                 () -> {
+                  final Pose3d startPose =
+                      new Pose3d(robotPoseSupplier.get()).transformBy(launcherTransform);
                   final boolean isRed =
                       DriverStation.getAlliance().isPresent()
                           && DriverStation.getAlliance().get().equals(Alliance.Red);
@@ -187,6 +188,8 @@ public class AlgaeVisualizer {
     return new ScheduleCommand( // Branch off and exit immediately
         Commands.defer(
                 () -> {
+                  final Pose3d startPose =
+                      new Pose3d(robotPoseSupplier.get()).transformBy(launcherTransform);
                   final double launchAngle = calculateLauncherAngle();
                   // .transformBy(alignRobot());
                   Logger.recordOutput("Start Pose", startPose);

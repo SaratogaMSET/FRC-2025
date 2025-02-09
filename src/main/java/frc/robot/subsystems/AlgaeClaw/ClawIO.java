@@ -17,7 +17,7 @@ public interface ClawIO {
     public double leftPositionRad = 0.0;
     public double leftVelocityRadPerSec = 0.0;
     public double leftAppliedVolts = 0.0;
-    public double[] leftCurrentAmps = new double[] {};
+    public double leftCurrentAmps = 0.0;
 
     public boolean clawIR = false;
     public boolean hasAlgae;
@@ -38,6 +38,4 @@ public interface ClawIO {
   public default void setClampPistonState(Value value) {}
 
   public default void setLaunchPistonState(Value value) {}
-
-  // abstract boolean isBeamBreakBroken();
 }

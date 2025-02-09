@@ -1,8 +1,8 @@
-package frc.robot.subsystems.AlgaeArm;
+package frc.robot.subsystems.AlgaePivot;
 
 import java.util.Optional;
 
-public class ArmState {
+public class AlgaePivotState {
   public record InputState(double currentAngleDegrees, double currentVelocityDegreesPerSecond) {}
 
   public record OutputState(Optional<Double> voltage) {}

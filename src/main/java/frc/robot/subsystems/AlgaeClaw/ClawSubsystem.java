@@ -7,10 +7,9 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.ConditionalCommand;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.RepeatCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
-import frc.robot.Constants.Arm;
+import frc.robot.Constants.AlgaePivot;
 import frc.robot.Constants.Claw;
 import frc.robot.util.EqualsUtil;
 import java.util.function.Supplier;
@@ -38,9 +37,9 @@ public class ClawSubsystem extends SubsystemBase {
   public ClawSubsystem(ClawIO io) {
     this.io = io;
 
-    this.leftClawController = new PIDController(Claw.kP, Arm.kI, Arm.kD);
+    this.leftClawController = new PIDController(Claw.kP, AlgaePivot.kI, AlgaePivot.kD);
     this.leftClawff = new SimpleMotorFeedforward(Claw.kS, Claw.kV, Claw.kA);
-    this.rightClawController = new PIDController(Claw.kP, Arm.kI, Arm.kD);
+    this.rightClawController = new PIDController(Claw.kP, AlgaePivot.kI, AlgaePivot.kD);
     this.rightClawff = new SimpleMotorFeedforward(Claw.kS, Claw.kV, Claw.kA);
 
     setDefaultCommand(
@@ -154,6 +153,7 @@ public class ClawSubsystem extends SubsystemBase {
         stopMotorsCommand(), runIntakeCommand(), () -> AlgaeVisualizer.hasAlgae());
   }
 
+  public Command runLauncherCommand(double gravity) {
     return Commands.sequence(
             setVoltageState(
                     () ->
@@ -176,6 +176,7 @@ public class ClawSubsystem extends SubsystemBase {
                   resetClampPiston();
                   shootLaunchPiston();
                 }),
+            AlgaeVisualizer.shoot(gravity))
         .finallyDo(
             () -> {
               resetLaunchPiston();
@@ -183,10 +184,13 @@ public class ClawSubsystem extends SubsystemBase {
         .andThen(stopMotorsCommand());
   }
 
-  /** Returns a command that launches a note. */
+  /** Returns a command that launches a algae. */
+  public Command launchCommand(double gravity) {
     return new ConditionalCommand(
+        runLauncherCommand(gravity), stopMotorsCommand(), () -> AlgaeVisualizer.hasAlgae());
   }
 
+  public Command runLinearLauncherCommand() {
     return Commands.sequence(
             setVoltageState(
                     () ->
@@ -209,6 +213,7 @@ public class ClawSubsystem extends SubsystemBase {
                   resetClampPiston();
                   shootLaunchPiston();
                 }),
+            AlgaeVisualizer.linearShoot())
         .finallyDo(
             () -> {
               resetLaunchPiston();
@@ -216,8 +221,10 @@ public class ClawSubsystem extends SubsystemBase {
         .andThen(stopMotorsCommand());
   }
 
-  /** Returns a command that launches a note. */
+  /** Returns a command that launches a algae. */
+  public Command linearLaunchCommand() {
     return new ConditionalCommand(
+        runLinearLauncherCommand(), stopMotorsCommand(), () -> AlgaeVisualizer.hasAlgae());
   }
 
   public Command runPreLoad() {

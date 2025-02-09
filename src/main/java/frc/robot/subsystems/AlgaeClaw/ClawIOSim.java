@@ -54,7 +54,7 @@ public class ClawIOSim implements ClawIO {
     inputs.leftPositionRad = leftSim.getAngularPositionRad();
     inputs.leftVelocityRadPerSec = leftSim.getAngularVelocityRadPerSec();
     inputs.leftAppliedVolts = leftSim.getInputVoltage();
-    inputs.leftCurrentAmps = new double[] {leftSim.getCurrentDrawAmps()};
+    inputs.leftCurrentAmps = leftSim.getCurrentDrawAmps();
   }
 
   @Override

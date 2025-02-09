@@ -24,16 +24,16 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.Constants.Arm;
+import frc.robot.Constants.AlgaePivot;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
-import frc.robot.subsystems.AlgaeArm.ArmSimIO;
-import frc.robot.subsystems.AlgaeArm.ArmSubsystem;
-import frc.robot.subsystems.AlgaeArm.ArmVizualizer;
 import frc.robot.subsystems.AlgaeClaw.AlgaeVisualizer;
 import frc.robot.subsystems.AlgaeClaw.ClawIOSim;
 import frc.robot.subsystems.AlgaeClaw.ClawSubsystem;
+import frc.robot.subsystems.AlgaePivot.AlgaePivotSimIO;
+import frc.robot.subsystems.AlgaePivot.AlgaePivotSubsystem;
+import frc.robot.subsystems.AlgaePivot.AlgaePivotVizualizer;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
@@ -49,8 +49,8 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
  * subsystems, commands, and button mappings) should be declared here.
  */
 public class RobotContainer {
-  public final ArmVizualizer sim;
-  private final ArmSubsystem arm;
+  public final AlgaePivotVizualizer sim;
+  private final AlgaePivotSubsystem algaePivot;
   private final ClawSubsystem claw;
   private final Drive drive;
 
@@ -66,7 +66,7 @@ public class RobotContainer {
   public RobotContainer() {
     switch (Constants.currentMode) {
       case REAL:
-        arm = null;
+        algaePivot = null;
         claw = null;
         drive =
             new Drive(
@@ -79,7 +79,7 @@ public class RobotContainer {
         break;
 
       case SIM:
-        arm = new ArmSubsystem(new ArmSimIO());
+        algaePivot = new AlgaePivotSubsystem(new AlgaePivotSimIO());
         claw = new ClawSubsystem(new ClawIOSim());
         drive =
             new Drive(
@@ -93,7 +93,7 @@ public class RobotContainer {
         break;
 
       default:
-        arm = null;
+        algaePivot = null;
         claw = null;
         drive =
             new Drive(
@@ -107,21 +107,25 @@ public class RobotContainer {
         break;
     }
 
-    sim = new ArmVizualizer(arm);
+    sim = new AlgaePivotVizualizer(algaePivot);
 
     SmartDashboard.putData(
         "Pre-Load",
-        Commands.sequence(arm.setArmPosition(Arm.INTAKE_ANGLE_DEGREES), claw.preLoad()));
-    SmartDashboard.putData("Arm 90", arm.setArmPosition(90)); // TODO: add WithName
-    SmartDashboard.putData("Arm 180", arm.setArmPosition(180));
-    SmartDashboard.putData("Arm 135", arm.setArmPosition(135));
+        Commands.sequence(
+            algaePivot.setArmPosition(AlgaePivot.INTAKE_ANGLE_DEGREES), claw.preLoad()));
+    SmartDashboard.putData("Arm 90", algaePivot.setArmPosition(90)); // TODO: add WithName
+    SmartDashboard.putData("Arm 180", algaePivot.setArmPosition(180));
+    SmartDashboard.putData("Arm 135", algaePivot.setArmPosition(135));
+    SmartDashboard.putData("Algae Linear Launcher", claw.linearLaunchCommand());
     SmartDashboard.putData(
         "Algae Launcher",
         Commands.sequence(
-            arm.setArmPosition(AlgaeVisualizer.calculateLauncherAngle()),
+            algaePivot.setArmPosition(AlgaeVisualizer.calculateLauncherAngle()),
+            claw.launchCommand(Constants.Gravity.SARATOGA)));
     SmartDashboard.putData(
         "Algae Intake",
-        Commands.sequence(arm.setArmPosition(Arm.INTAKE_ANGLE_DEGREES), claw.intakeCommand()));
+        Commands.sequence(
+            algaePivot.setArmPosition(AlgaePivot.INTAKE_ANGLE_DEGREES), claw.intakeCommand()));
     SmartDashboard.putData("Reset Algae", Commands.runOnce(() -> AlgaeVisualizer.resetAlgae()));
     SmartDashboard.putData("Clear Algae", Commands.runOnce(() -> AlgaeVisualizer.clearAlgae()));
     SmartDashboard.putData("Add Algae", Commands.runOnce(() -> AlgaeVisualizer.addAlgae()));
@@ -183,9 +187,9 @@ public class RobotContainer {
                 .ignoringDisable(true));
 
     if (Constants.currentMode.equals(Constants.simMode)) {
-      controller.y().onTrue(Commands.runOnce(() -> arm.setArmPosition(90)));
-      controller.x().onTrue(Commands.runOnce(() -> arm.setArmPosition(180)));
-      controller.a().onTrue(Commands.runOnce(() -> arm.setArmPosition(135)));
+      controller.y().onTrue(Commands.runOnce(() -> algaePivot.setArmPosition(90)));
+      controller.x().onTrue(Commands.runOnce(() -> algaePivot.setArmPosition(180)));
+      controller.a().onTrue(Commands.runOnce(() -> algaePivot.setArmPosition(135)));
     }
   }
 
