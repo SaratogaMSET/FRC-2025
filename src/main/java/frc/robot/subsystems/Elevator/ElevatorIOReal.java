@@ -16,7 +16,8 @@ import frc.robot.Constants.ElevatorConstants;
 
 public class ElevatorIOReal implements ElevatorIO {
   public TalonFX leftMotor = new TalonFX(ElevatorConstants.CLIMB_LEFT_MOTOR, "649-Robot-CANivore");
-  public TalonFX rightMotor = new TalonFX(ElevatorConstants.CLIMB_RIGHT_MOTOR, "649-Robot-CANivore");
+  public TalonFX rightMotor =
+      new TalonFX(ElevatorConstants.CLIMB_RIGHT_MOTOR, "649-Robot-CANivore");
 
   private VoltageOut leftVoltageOut = new VoltageOut(0.0).withEnableFOC(true);
   private VoltageOut rightVoltageOut = new VoltageOut(0.0).withEnableFOC(true);
@@ -32,7 +33,6 @@ public class ElevatorIOReal implements ElevatorIO {
   private final StatusSignal<Voltage> rightVoltage = rightMotor.getMotorVoltage();
   private final StatusSignal<Current> rightStatorCurrent = rightMotor.getStatorCurrent();
   private final StatusSignal<Current> rightSupplyCurrent = rightMotor.getStatorCurrent();
-
   private final StatusSignal<Temperature> rightTemp = rightMotor.getDeviceTemp();
 
   public ElevatorIOReal() {
@@ -108,26 +108,34 @@ public class ElevatorIOReal implements ElevatorIO {
         rightSupplyCurrent,
         rightTemp);
 
-    inputs.leftCarriagePos = leftPosition.getValueAsDouble() // this returns in rotations.
-        * 2
-        * Math.PI
-        * ElevatorConstants.drumRadiusMeters
-        / ElevatorConstants.kMotorGearing;
+    inputs.elevatorPowerWatts =
+        (leftVoltage.getValueAsDouble() * leftStatorCurrent.getValueAsDouble()
+                + rightVoltage.getValueAsDouble() * rightStatorCurrent.getValueAsDouble())
+            / 2;
 
-    inputs.rightCarriagePos = rightPosition.getValueAsDouble()
-        * 2
-        * Math.PI
-        * ElevatorConstants.drumRadiusMeters
-        / ElevatorConstants.kMotorGearing;
+    inputs.leftCarriagePos =
+        leftPosition.getValueAsDouble() // this returns in rotations.
+            * 2
+            * Math.PI
+            * ElevatorConstants.drumRadiusMeters
+            / ElevatorConstants.kMotorGearing;
 
-    inputs.carriagePositionMeters = new double[] { inputs.leftCarriagePos, inputs.rightCarriagePos };
+    inputs.rightCarriagePos =
+        rightPosition.getValueAsDouble()
+            * 2
+            * Math.PI
+            * ElevatorConstants.drumRadiusMeters
+            / ElevatorConstants.kMotorGearing;
 
-    inputs.elevatorVelocityMetersPerSec = new double[] { leftVelocity.getValueAsDouble(),
-        rightVelocity.getValueAsDouble() };
-    inputs.elevatorAppliedVolts = new double[] { leftVoltage.getValueAsDouble(), rightVoltage.getValueAsDouble() };
-    inputs.elevatorCurrentAmpsStator = new double[] { leftStatorCurrent.getValueAsDouble(),
-        rightStatorCurrent.getValueAsDouble() };
-    inputs.elevatorCurrentAmpsSupply = new double[] { leftSupplyCurrent.getValueAsDouble(),
-        rightSupplyCurrent.getValueAsDouble() };
+    inputs.carriagePositionMeters = new double[] {inputs.leftCarriagePos, inputs.rightCarriagePos};
+
+    inputs.elevatorVelocityMetersPerSec =
+        new double[] {leftVelocity.getValueAsDouble(), rightVelocity.getValueAsDouble()};
+    inputs.elevatorAppliedVolts =
+        new double[] {leftVoltage.getValueAsDouble(), rightVoltage.getValueAsDouble()};
+    inputs.elevatorCurrentAmpsStator =
+        new double[] {leftStatorCurrent.getValueAsDouble(), rightStatorCurrent.getValueAsDouble()};
+    inputs.elevatorCurrentAmpsSupply =
+        new double[] {leftSupplyCurrent.getValueAsDouble(), rightSupplyCurrent.getValueAsDouble()};
   }
 }

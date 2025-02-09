@@ -28,10 +28,8 @@ import java.io.IOException;
 import org.photonvision.simulation.SimCameraProperties;
 
 /**
- * This class defines the runtime mode used by AdvantageKit. The mode is always
- * "real" when running
- * on a roboRIO. Change the value of "simMode" to switch between "sim" (physics
- * sim) and "replay"
+ * This class defines the runtime mode used by AdvantageKit. The mode is always "real" when running
+ * on a roboRIO. Change the value of "simMode" to switch between "sim" (physics sim) and "replay"
  * (log replay from a file).
  */
 public final class Constants {
@@ -68,19 +66,22 @@ public final class Constants {
   public static class VisionConstants {
 
     /* Facing toward the tag */
-    public static final Pose3d TEST_POSE3D = new Pose3d(new Translation3d(3, 0, 0), new Rotation3d(0, 0, Math.PI));
+    public static final Pose3d TEST_POSE3D =
+        new Pose3d(new Translation3d(3, 0, 0), new Rotation3d(0, 0, Math.PI));
 
-    public static final Transform3d CHUM_CAMERA = new Transform3d(
-        -Units.inchesToMeters(0.75),
-        0,
-        Units.inchesToMeters(11.12),
-        new Rotation3d(Math.PI, -Units.degreesToRadians(17), 0));
+    public static final Transform3d CHUM_CAMERA =
+        new Transform3d(
+            -Units.inchesToMeters(0.75),
+            0,
+            Units.inchesToMeters(11.12),
+            new Rotation3d(Math.PI, -Units.degreesToRadians(17), 0));
 
-    public static final Transform3d CHUM_CAMERA_2 = new Transform3d(
-        Units.inchesToMeters(12.7),
-        -Units.inchesToMeters(11.75),
-        Units.inchesToMeters(8.5),
-        new Rotation3d(Math.PI, -Units.degreesToRadians(17.5), Units.degreesToRadians(30)));
+    public static final Transform3d CHUM_CAMERA_2 =
+        new Transform3d(
+            Units.inchesToMeters(12.7),
+            -Units.inchesToMeters(11.75),
+            Units.inchesToMeters(8.5),
+            new Rotation3d(Math.PI, -Units.degreesToRadians(17.5), Units.degreesToRadians(30)));
 
     public static final Transform3d GAMEPIECE_CAMERA = new Transform3d(0, 0, 0, new Rotation3d());
 
@@ -89,10 +90,12 @@ public final class Constants {
 
     static {
       try {
-        CHUM_CAMERA_SIM_CONSTANTS = new SimCameraProperties(
-            Filesystem.getDeployDirectory().toPath().resolve("chum-9782.json"), 1280, 800);
-        CHUM_CAMERA_2_SIM_CONSTANTS = new SimCameraProperties(
-            Filesystem.getDeployDirectory().toPath().resolve("chum-9281.json"), 1280, 800);
+        CHUM_CAMERA_SIM_CONSTANTS =
+            new SimCameraProperties(
+                Filesystem.getDeployDirectory().toPath().resolve("chum-9782.json"), 1280, 800);
+        CHUM_CAMERA_2_SIM_CONSTANTS =
+            new SimCameraProperties(
+                Filesystem.getDeployDirectory().toPath().resolve("chum-9281.json"), 1280, 800);
       } catch (IOException e) {
         throw new RuntimeException(e.getMessage(), e);
       }
@@ -101,8 +104,9 @@ public final class Constants {
     public static final double distanceFactor = 0.5;
 
     public static final Matrix<N3, N1> stateSTD = VecBuilder.fill(0.25, 0.25, 0.01); // 0.995
-    public static final Matrix<N3, N1> visDataSTD = VecBuilder.fill(0.25, 0.25, 0.25); // This gets filtered by scaling
-                                                                                       // std's and whatnot.
+    public static final Matrix<N3, N1> visDataSTD =
+        VecBuilder.fill(0.25, 0.25, 0.25); // This gets filtered by scaling
+    // std's and whatnot.
 
     public static final double ALIGNMENT_ALLOWED_TOLERANCE_TRANSLATIONAL = 0.1; // meters
     public static final double ALIGNMENT_ALLOWED_TOLERANCE_ROTATIONAL = 0.122; // radians
@@ -128,8 +132,9 @@ public final class Constants {
     public static final double drumRadiusMeters = Units.inchesToMeters(0.75);
     public static final double kMotorGearing = 15.0;
     public static final double SOFT_LIMIT_HEIGHT = Units.inchesToMeters(25);
-    public static final double HARD_LIMIT_HEIGHT = Units.inchesToMeters(25); // TODO: Height Limits are subject to
-                                                                             // change. Updated 1/31
+    public static final double HARD_LIMIT_HEIGHT =
+        Units.inchesToMeters(25); // TODO: Height Limits are subject to
+    // change. Updated 1/31
 
     public static class Sim {
       public static final double kP = 9.1;
@@ -146,13 +151,16 @@ public final class Constants {
     // (1/3) * Units.poundsTokg(7) * units.inchestometers(20) *
     public static final double K_MOTOR_GEARING = 60.0; // TODO: GET VALUE FROM HARDWARE
     public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
-    public static final double JKG_METERS_SQUARED = ARM_LENGTH
-        * ARM_LENGTH
-        * Units.lbsToKilograms(2.5)
-        * 1
-        / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
-    public static final double MIN_ANGLE = Units.degreesToRadians(-90); // TODO: Get actual min angle
-    public static final double MAX_ANGLE = Units.degreesToRadians(115); // TODO: Get actual max angle
+    public static final double JKG_METERS_SQUARED =
+        ARM_LENGTH
+            * ARM_LENGTH
+            * Units.lbsToKilograms(2.5)
+            * 1
+            / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
+    public static final double MIN_ANGLE =
+        Units.degreesToRadians(-90); // TODO: Get actual min angle
+    public static final double MAX_ANGLE =
+        Units.degreesToRadians(115); // TODO: Get actual max angle
     public static final double TIME_TO_GOAL = 0.439;
 
     // simulation
@@ -179,10 +187,12 @@ public final class Constants {
   public static class CoralStrafeConstants {
     public static final double K_MOTOR_GEARING = 60.0; // TODO: GET VALUE FROM HARDWARE
     public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
-    public static final double CARRIAGE_METERS_KG = Units.lbsToKilograms(8.5); // TODO: GET VALUE FROM CAD/HARDWARE and
-                                                                               // dont leave it as 649
-    public static final double MIN_HEIGHT = 0; // TODO: Get actual min height. Not height but rather horizontal strafe
-                                               // distances
+    public static final double CARRIAGE_METERS_KG =
+        Units.lbsToKilograms(8.5); // TODO: GET VALUE FROM CAD/HARDWARE and
+    // dont leave it as 649
+    public static final double MIN_HEIGHT =
+        0; // TODO: Get actual min height. Not height but rather horizontal strafe
+    // distances
     public static final double MAX_HEIGHT = 0.6; // TODO: Get actual max height
     public static final double DRUM_RADIUS_METERS = 0.2827; // TODO: Update later
     // simulation
@@ -204,13 +214,15 @@ public final class Constants {
   public static class GroundIntakeConstants {
     public static final double K_MOTOR_GEARING = 20; // TODO: GET VALUE FROM HARDWARE
     public static final double ARM_LENGTH = Units.inchesToMeters(14); // This is in meters
-    public static final double JKG_METERS_SQUARED = ARM_LENGTH
-        * ARM_LENGTH
-        * Units.lbsToKilograms(6.49)
-        * 1
-        / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
+    public static final double JKG_METERS_SQUARED =
+        ARM_LENGTH
+            * ARM_LENGTH
+            * Units.lbsToKilograms(6.49)
+            * 1
+            / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
 
-    public static final double MIN_ANGLE = -Units.degreesToRadians(135); // TODO: Get actual min angle
+    public static final double MIN_ANGLE =
+        -Units.degreesToRadians(135); // TODO: Get actual min angle
     public static final double MAX_ANGLE = Units.degreesToRadians(45); // TODO: Get actual max angle
     public static final double TIME_TO_GOAL = 0.339;
 
@@ -232,8 +244,8 @@ public final class Constants {
   }
 
   public static class RollerConstants {
-    public static final double LOWER_MOTOR_JKG_METERS_SQUARED = ((0.1 * 5 * Units.inchesToMeters(4)
-        * Units.inchesToMeters(4)) / 2);
+    public static final double LOWER_MOTOR_JKG_METERS_SQUARED =
+        ((0.1 * 5 * Units.inchesToMeters(4) * Units.inchesToMeters(4)) / 2);
     public static final double UPPER_MOTOR_JKG_METERS_SQUARED = 0.01858;
     // ((0.1 * Units.inchesToMeters(2) * Units.inchesToMeters(2)) / 2);
 

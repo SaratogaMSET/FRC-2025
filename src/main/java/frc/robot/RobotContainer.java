@@ -199,9 +199,9 @@ public class RobotContainer {
                 elevator::atSetpoint,
                 ElevatorConstants.SOFT_LIMIT_HEIGHT));
 
-    gunner.x().onTrue(elevator.setElevatorState(1).withName("Elevator Position Command"));
-
     gunner.y().whileTrue(elevator.setElevatorState(1).withName("Elevator Position Command"));
+
+    gunner.x().onTrue(elevator.elevatorHomeCommand().withName("Elevator Home Command"));
 
     gunner.a().whileTrue(elevator.setElevatorState(0).withName("Elevator Position Command"));
 

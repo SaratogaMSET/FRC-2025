@@ -22,6 +22,7 @@ public class ElevatorIOSim implements ElevatorIO {
   @Override
   public void updateInputs(ElevatorIOInputs inputs) {
     inputs.elevatorAppliedVolts = new double[] {voltage1, voltage2};
+    inputs.elevatorPowerWatts = sim.getCurrentDrawAmps() * voltage1;
     inputs.elevatorCurrentAmpsStator =
         new double[] {sim.getCurrentDrawAmps(), sim.getCurrentDrawAmps()};
     inputs.carriagePositionMeters = new double[] {sim.getPositionMeters(), sim.getPositionMeters()};
