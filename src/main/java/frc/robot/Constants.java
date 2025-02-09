@@ -64,21 +64,21 @@ public final class Constants {
     public static final double WHEEL_RADIUS_METERS = Units.inchesToMeters(0.5);
     public static final double CLAW_MOI = 0.05;
     public static final double INTAKE_TOLERANCE = 0.4;
+    public static double ROBOT_HEIGHT = 0.25;
     public static double CLAW_OFFSET = 0;
-    public static double SHOOT_SPEED = 4;
 
     static Map.Entry<Double, Double> point1 =
-        new AbstractMap.SimpleEntry<Double, Double>(2.0, Units.degreesToRadians(85.0));
+        new AbstractMap.SimpleEntry<Double, Double>(2.0, Units.degreesToRadians(70.0));
     static Map.Entry<Double, Double> point2 =
-        new AbstractMap.SimpleEntry<Double, Double>(3.0, Units.degreesToRadians(80.0));
+        new AbstractMap.SimpleEntry<Double, Double>(3.0, Units.degreesToRadians(65.0));
     static Map.Entry<Double, Double> point3 =
-        new AbstractMap.SimpleEntry<Double, Double>(4.0, Units.degreesToRadians(75.0));
+        new AbstractMap.SimpleEntry<Double, Double>(4.0, Units.degreesToRadians(60.0));
     static Map.Entry<Double, Double> point4 =
-        new AbstractMap.SimpleEntry<Double, Double>(5.0, Units.degreesToRadians(70.0));
+        new AbstractMap.SimpleEntry<Double, Double>(5.0, Units.degreesToRadians(55.0));
     static Map.Entry<Double, Double> point5 =
-        new AbstractMap.SimpleEntry<Double, Double>(6.0, Units.degreesToRadians(65.0));
+        new AbstractMap.SimpleEntry<Double, Double>(6.0, Units.degreesToRadians(50.0));
     static Map.Entry<Double, Double> point6 =
-        new AbstractMap.SimpleEntry<Double, Double>(7.0, Units.degreesToRadians(60.0));
+        new AbstractMap.SimpleEntry<Double, Double>(7.0, Units.degreesToRadians(45.0));
     public static InterpolatingDoubleTreeMap mapRadians =
         InterpolatingDoubleTreeMap.ofEntries(point1, point2, point3, point4, point5, point6);
 
