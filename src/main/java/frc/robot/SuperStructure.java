@@ -187,7 +187,6 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.INTAKE_GROUND_CORAL_STOP)
         .onTrue(roller.setVoltage(0, Roller.INTAKE_VOLTAGE))
-        // .whileTrue(lower_rollers.stop())
         .and(() -> false || stepOverride) // TODO Remind Vibhu to implement
         .onTrue(setStateCommand(SuperStructureState.MICKEY_MOUSE_CORAL));
 
@@ -196,7 +195,6 @@ public class SuperStructure {
         .get(SuperStructureState.MICKEY_MOUSE_CORAL) // TODO sim mickey mouse arm
         .onTrue(roller.setVoltage(0, Roller.MICKEY_MOUSE_VOLTAGE))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
-        // .whileTrue(rollers.dropVeloity())
 
         // .and(() -> rollers.mickey_mouse_reached()) TO BE IMPLEMENTED
         .and(() -> false || stepOverride)
@@ -219,14 +217,13 @@ public class SuperStructure {
         .get(SuperStructureState.INTAKE_SPIN_BACKWARDS)
         .onTrue(roller.setVoltage(0, Roller.HAND_OFF_CLAW)) // Moves Mickey Mouse Backwards + Extake
         // .and(() -> !roller.beamBreak && mickeyMouse.atPosition(PICKUP))
-        // .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
         .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
 
     // INTAKE_CLAW_GRAB
     stateTriggers
         .get(SuperStructureState.INTAKE_CLAW_GRAB)
         .whileTrue(arm.closeClaw())
-        // .and(() -> )
+        // .and(() -> arm.pistonClosed.debounce(0.1))
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // PREP_SCORE
@@ -250,6 +247,7 @@ public class SuperStructure {
             arm.setScoreArmState(
                 () -> currentScoringPosition)) // move elevator and arm to scoring position
         .onTrue(elevator.setScoreElevatorState(() -> currentScoringPosition))
+        
         .and(
             () ->
                 arm.atScorePosition(currentScoringPosition)
