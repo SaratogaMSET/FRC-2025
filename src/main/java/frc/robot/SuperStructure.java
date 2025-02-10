@@ -240,7 +240,7 @@ public class SuperStructure {
             () ->
                 arm.atPrepPosition(currentScoringPosition)
                     && elevator.atPrepPosition(currentScoringPosition)
-                && scoreCoralRequest.getAsBoolean()) // at goal + score request
+                    && scoreCoralRequest.getAsBoolean()) // at goal + score request
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
 
     // SCORE_CORAL

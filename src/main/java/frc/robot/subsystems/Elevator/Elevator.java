@@ -77,56 +77,63 @@ public class Elevator extends SubsystemBase {
   public Elevator(ElevatorIO io) {
     this.io = io;
     if (Robot.isReal()) {
-      feedforward = new ElevatorFeedforward(
-          ELEVATOR_KS_SIM.get(),
-          ELEVATOR_KG_SIM.get(),
-          ELEVATOR_KV_SIM.get(),
-          ELEVATOR_KA_SIM.get());
-      profile = new ExponentialProfile(
-          ExponentialProfile.Constraints.fromCharacteristics(
-              ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
+      feedforward =
+          new ElevatorFeedforward(
+              ELEVATOR_KS_SIM.get(),
+              ELEVATOR_KG_SIM.get(),
+              ELEVATOR_KV_SIM.get(),
+              ELEVATOR_KA_SIM.get());
+      profile =
+          new ExponentialProfile(
+              ExponentialProfile.Constraints.fromCharacteristics(
+                  ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
 
       pid = new PIDController(ELEVATOR_KP_SIM.get(), 0.0, ELEVATOR_KD_SIM.get());
       resetEncoders();
 
     } else if (Robot.isSimulation()) {
-      feedforward = new ElevatorFeedforward(
-          ELEVATOR_KS_SIM.get(),
-          ELEVATOR_KG_SIM.get(),
-          ELEVATOR_KV_SIM.get(),
-          ELEVATOR_KA_SIM.get());
-      profile = new ExponentialProfile(
-          ExponentialProfile.Constraints.fromCharacteristics(
-              ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
+      feedforward =
+          new ElevatorFeedforward(
+              ELEVATOR_KS_SIM.get(),
+              ELEVATOR_KG_SIM.get(),
+              ELEVATOR_KV_SIM.get(),
+              ELEVATOR_KA_SIM.get());
+      profile =
+          new ExponentialProfile(
+              ExponentialProfile.Constraints.fromCharacteristics(
+                  ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
       pid = new PIDController(ELEVATOR_KP_SIM.get(), 0.0, ELEVATOR_KD_SIM.get());
       resetEncoders();
     } else {
-      feedforward = new ElevatorFeedforward(
-          ELEVATOR_KS_SIM.get(),
-          ELEVATOR_KG_SIM.get(),
-          ELEVATOR_KV_SIM.get(),
-          ELEVATOR_KA_SIM.get());
-      profile = new ExponentialProfile(
-          ExponentialProfile.Constraints.fromCharacteristics(
-              ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
+      feedforward =
+          new ElevatorFeedforward(
+              ELEVATOR_KS_SIM.get(),
+              ELEVATOR_KG_SIM.get(),
+              ELEVATOR_KV_SIM.get(),
+              ELEVATOR_KA_SIM.get());
+      profile =
+          new ExponentialProfile(
+              ExponentialProfile.Constraints.fromCharacteristics(
+                  ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
       pid = new PIDController(ELEVATOR_KP_SIM.get(), 0.0, ELEVATOR_KD_SIM.get());
       resetEncoders();
     }
     io.resetLeftEncoder();
     io.resetRightEncoder();
 
-    sysId = new SysIdRoutine(
-        new SysIdRoutine.Config(
-            Volts.of(0.5).per(Second),
-            Volts.of(4),
-            null,
-            (state) -> Logger.recordOutput("Elevator/SysIdState", state.toString())),
-        new SysIdRoutine.Mechanism(
-            (voltage) -> {
-              setVoltage(voltage.in(Volts), voltage.in(Volts));
-            },
-            null,
-            this));
+    sysId =
+        new SysIdRoutine(
+            new SysIdRoutine.Config(
+                Volts.of(0.5).per(Second),
+                Volts.of(4),
+                null,
+                (state) -> Logger.recordOutput("Elevator/SysIdState", state.toString())),
+            new SysIdRoutine.Mechanism(
+                (voltage) -> {
+                  setVoltage(voltage.in(Volts), voltage.in(Volts));
+                },
+                null,
+                this));
   }
 
   @Override
@@ -242,14 +249,14 @@ public class Elevator extends SubsystemBase {
   public Command elevatorHomeCommand() {
     return this.run(() -> this.clampedPID(0.0))
         .until(
-            () -> 0 < inputs.elevatorPowerWatts
-                && inputs.elevatorPowerWatts < 5
-                && inputs.elevatorCurrentAmpsStator[0] < 400
-                && inputs.elevatorCurrentAmpsStator[0] > 0)
+            () ->
+                0 < inputs.elevatorPowerWatts
+                    && inputs.elevatorPowerWatts < 5
+                    && inputs.elevatorCurrentAmpsStator[0] < 400
+                    && inputs.elevatorCurrentAmpsStator[0] > 0)
         .finallyDo(
             (interrupted) -> {
-              if (!interrupted)
-                resetEncoders();
+              if (!interrupted) resetEncoders();
               ;
             });
   }
@@ -316,11 +323,13 @@ public class Elevator extends SubsystemBase {
         ELEVATOR_KD_SIM);
     LoggedTunableNumber.ifChanged(
         hashCode(),
-        () -> feedforward = new ElevatorFeedforward(
-            ELEVATOR_KS_SIM.get(),
-            ELEVATOR_KG_SIM.get(),
-            ELEVATOR_KV_SIM.get(),
-            ELEVATOR_KA_SIM.get()),
+        () ->
+            feedforward =
+                new ElevatorFeedforward(
+                    ELEVATOR_KS_SIM.get(),
+                    ELEVATOR_KG_SIM.get(),
+                    ELEVATOR_KV_SIM.get(),
+                    ELEVATOR_KA_SIM.get()),
         ELEVATOR_KS_SIM,
         ELEVATOR_KG_SIM,
         ELEVATOR_KV_SIM,
