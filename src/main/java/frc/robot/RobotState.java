@@ -141,7 +141,5 @@ public class RobotState {
     this.coralFeederRollerRadsPerSecond = coralFeederRollerRadsPerSecond;
   }
 
-  public void setClawState(boolean clawState) {
-    
-  }
+  public void setClawState(boolean clawState) {}
 }

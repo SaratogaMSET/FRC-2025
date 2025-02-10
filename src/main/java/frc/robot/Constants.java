@@ -228,13 +228,13 @@ public final class Constants {
 
     // simulation
     public class Sim {
-      //old
+      // old
       // public static final double kP = 1.2;
       // public static final double kD = 0.00;
       // public static final double kV = 0.22;
       // public static final double kG = 0.65;
 
-      //new
+      // new
       public static final double kP = 1.5;
       public static final double kD = 0.003;
       public static final double kV = 0.18;
