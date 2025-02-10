@@ -31,6 +31,7 @@ import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Arm.Arm;
 import frc.robot.subsystems.Arm.ArmIOSim;
+import frc.robot.subsystems.Arm.CoralVisualizer;
 import frc.robot.subsystems.Elevator.Elevator;
 import frc.robot.subsystems.Elevator.ElevatorIOReal;
 import frc.robot.subsystems.Elevator.ElevatorIOSim;
@@ -125,6 +126,11 @@ public class RobotContainer {
         break;
     }
 
+    CoralVisualizer.setRobotPoseSupplier(() -> drive.getPose());
+    CoralVisualizer.setArmAngleSupplier(() -> new Rotation2d(arm.getArmPosRads()));
+    CoralVisualizer.setStrafePositionSupplier(() -> arm.getStrafePosMeters());
+    CoralVisualizer.setElevatorHeightSupplier(() -> elevator.getAverageExtension());
+
     System.out.println("Superstructure Init");
     // Set up auto routines
     superstructure = new SuperStructure(this);
@@ -161,6 +167,13 @@ public class RobotContainer {
             .alongWith(elevator.setElevatorState(1))
             .withName("Score L4"));
 
+    SmartDashboard.putData(
+        roller
+            .setVoltage(12)
+            .alongWith(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
+            .alongWith(groundIntake.setGroundIntakeState(0))
+            .withName("Run Intake"));
+
     // Configure the button bindings
     configureButtonBindings();
   }
@@ -180,6 +193,22 @@ public class RobotContainer {
             () -> -controller.getLeftX(),
             () -> -controller.getRightX()));
 
+    groundIntake.setDefaultCommand(
+        groundIntake
+            .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
+            .withName("Ground Intake Default"));
+
+    elevator.setDefaultCommand(
+        elevator.setElevatorState(0)
+        // elevator
+        //     .setVoltageState(ElevatorConstants.Sim.kG, ElevatorConstants.Sim.kG)
+        //     .withName("Elevator Default Command")
+        );
+
+    roller.setDefaultCommand(roller.setVoltage(0));
+
+    arm.setDefaultCommand(
+        arm.setArmStateAvoidingCollision(Constants.CoralArmConstants.MIN_ANGLE, 0).withName("Arm Default"));
     // Lock to 0° when A button is held
     controller
         .a()
@@ -212,15 +241,6 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), new Rotation2d())),
                     drive)
                 .ignoringDisable(true));
-
-    /**
-     * Default Commands only run on init(before the stateTriggers change state. Triggers only
-     * activate on a change in state, so if the starts in IDLE nothing happens
-     */
-    elevator.setDefaultCommand(elevator.setElevatorState(0).withName("Elevator Default"));
-    arm.setDefaultCommand(arm.setArmStateAvoidingCollision(Arm.IDLE).withName("Arm Default"));
-    groundIntake.setDefaultCommand(
-        groundIntake.setGroundIntakeState(GroundIntake.IDLE).withName("GroundIntake Default"));
   }
 
   public SendableChooser<Command> buildAutoChooser() {

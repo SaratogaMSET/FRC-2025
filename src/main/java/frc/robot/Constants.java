@@ -221,15 +221,23 @@ public final class Constants {
             / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
 
     public static final double MIN_ANGLE =
-        -Units.degreesToRadians(135); // TODO: Get actual min angle
-    public static final double MAX_ANGLE = Units.degreesToRadians(45); // TODO: Get actual max angle
+        -Units.degreesToRadians(35); // TODO: Get actual min angle
+    public static final double MAX_ANGLE =
+        Units.degreesToRadians(135); // TODO: Get actual max angle
     public static final double TIME_TO_GOAL = 0.339;
 
     // simulation
     public class Sim {
-      public static final double kP = 1.2;
-      public static final double kD = 0.00;
-      public static final double kV = 0.22;
+      //old
+      // public static final double kP = 1.2;
+      // public static final double kD = 0.00;
+      // public static final double kV = 0.22;
+      // public static final double kG = 0.65;
+
+      //new
+      public static final double kP = 1.5;
+      public static final double kD = 0.003;
+      public static final double kV = 0.18;
       public static final double kG = 0.65;
     }
 
@@ -243,9 +251,9 @@ public final class Constants {
   }
 
   public static class RollerConstants {
-    public static final double LOWER_MOTOR_JKG_METERS_SQUARED =
+    public static final double INTAKE_JKG_METERS_SQUARED =
         ((0.1 * 5 * Units.inchesToMeters(4) * Units.inchesToMeters(4)) / 2);
-    public static final double UPPER_MOTOR_JKG_METERS_SQUARED = 0.01858;
+    public static final double FEEDER_JKG_METERS_SQUARED = 0.01858;
     // ((0.1 * Units.inchesToMeters(2) * Units.inchesToMeters(2)) / 2);
 
     public static final double K_LOWER_MOTOR_GEARING = 1.0;
