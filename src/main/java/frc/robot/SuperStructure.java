@@ -3,10 +3,12 @@ package frc.robot;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.subsystems.Arm.Arm;
+import frc.robot.subsystems.Arm.CoralVisualizer;
 import frc.robot.subsystems.Elevator.Elevator;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.Roller.Roller;
@@ -169,6 +171,7 @@ public class SuperStructure {
         .onTrue(arm.setArmStateAvoidingCollision(Arm.IDLE))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING)) // Scoring position
         .whileTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE))
+        .whileTrue(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
 
         // State Transition
         .and(
@@ -226,6 +229,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.INTAKE_CLAW_GRAB)
         .whileTrue(arm.closeClaw())
+        .whileTrue(Commands.run(() -> CoralVisualizer.moveToArm()))
         // .and(() -> )
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
@@ -254,6 +258,7 @@ public class SuperStructure {
             () ->
                 arm.atScorePosition(currentScoringPosition)
                     && elevator.atScorePosition(currentScoringPosition)) // at goal + score request
+        .onTrue(Commands.run(() -> CoralVisualizer.dropCoral()))
         .onTrue(setStateCommand(SuperStructureState.IDLE));
   }
 

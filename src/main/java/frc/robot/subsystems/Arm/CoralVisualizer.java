@@ -7,7 +7,6 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.RobotState;
 import frc.robot.Constants.CoralArmConstants;
 import frc.robot.FieldConstants;
 import frc.robot.util.AllianceFlipUtil;
@@ -17,7 +16,6 @@ import java.util.Objects;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import lombok.Setter;
-import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
 public class CoralVisualizer {
@@ -30,6 +28,7 @@ public class CoralVisualizer {
   private static final List<Translation2d> autoCoral = new ArrayList<>();
 
   private static boolean hasCoral = false;
+  private static boolean inFeeder = false;
 
   public static void clearCoral() {
     autoCoral.clear();
@@ -67,6 +66,7 @@ public class CoralVisualizer {
   public static void takeAutoCoral(int coral) {
     autoCoral.set(coral, null);
     hasCoral = true;
+    inFeeder = true;
   }
 
   public static void takeAutoCoral() {
@@ -76,6 +76,7 @@ public class CoralVisualizer {
           && autoCoral.get(i).getDistance(robotPoseSupplier.get().getTranslation()) < 0.4) {
         takeAutoCoral(i);
         hasCoral = true;
+        inFeeder = true;
         break;
       }
     }
@@ -83,7 +84,9 @@ public class CoralVisualizer {
 
   public static void showHeldCoral() {
     Logger.recordOutput("CoralVisualizer/HasCoral", hasCoral);
-    if (hasCoral) {
+    if (hasCoral && inFeeder) {
+      Logger.recordOutput("CoralVisualizer/HeldCoral", new Pose3d[] {getFeederPose3d()});
+    } else if (hasCoral) {
       Logger.recordOutput("CoralVisualizer/HeldCoral", new Pose3d[] {getArmPose3d()});
     } else {
       Logger.recordOutput("CoralVisualizer/HeldCoral", new Pose3d[] {});
@@ -92,9 +95,13 @@ public class CoralVisualizer {
 
   public static void dropCoral() {
     hasCoral = false;
+    inFeeder = false;
   }
 
-  @AutoLogOutput(key = "CoralVisualizer/ArmPose3d")
+  public static void moveToArm() {
+    inFeeder = false;
+  }
+
   public static Pose3d getArmPose3d() {
     Rotation2d armAngle = armAngleSupplier.get();
     double x = CoralArmConstants.ARM_LENGTH * Math.cos(armAngle.getRadians());
@@ -105,5 +112,14 @@ public class CoralVisualizer {
             robotPoseSupplier.get().getTranslation().getY() + strafePositionSupplier.get(),
             elevatorHeightSupplier.get() + 0.7 + y),
         new Rotation3d(0, Units.degreesToRadians(135), 0));
+  }
+
+  public static Pose3d getFeederPose3d() {
+    return new Pose3d(
+      new Translation3d(
+        robotPoseSupplier.get().getTranslation().getX(), 
+        robotPoseSupplier.get().getTranslation().getY(), 
+        0),
+      new Rotation3d());
   }
 }

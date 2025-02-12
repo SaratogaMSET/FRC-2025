@@ -144,4 +144,12 @@ public class RobotState {
   public void setClawState(boolean clawState) {
     
   }
+
+  public static double metersToRotationsElevator(double meters, double drumRadiusMeters) {
+    return meters / (2 * Math.PI * drumRadiusMeters);
+  }
+
+  public static double rotationsToMetersElevator(double rotations, double drumRadiusMeters) {
+    return rotations * (2 * Math.PI * drumRadiusMeters);
+  }
 }
