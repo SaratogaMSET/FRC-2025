@@ -2,7 +2,8 @@ package frc.robot.subsystems.Hang;
 
 import org.littletonrobotics.junction.AutoLog;
 
-import com.fasterxml.jackson.annotation.JacksonInject.Value;
+import edu.wpi.first.wpilibj.DoubleSolenoid.Value;
+
 
 public interface HangIO {
   @AutoLog

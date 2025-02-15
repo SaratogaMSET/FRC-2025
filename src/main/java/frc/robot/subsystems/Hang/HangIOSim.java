@@ -6,7 +6,10 @@ import edu.wpi.first.wpilibj.simulation.DoubleSolenoidSim;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import frc.robot.Constants;
 import org.littletonrobotics.junction.Logger;
+import edu.wpi.first.wpilibj.DoubleSolenoid.Value;
+
 import edu.wpi.first.wpilibj.DigitalInput;
+import edu.wpi.first.wpilibj.DoubleSolenoid;
 import edu.wpi.first.wpilibj.PneumaticsModuleType;
 
 public class HangIOSim implements HangIO {
@@ -45,6 +48,8 @@ public class HangIOSim implements HangIO {
     inputs.hangRadPerSec = sim.getVelocityRadPerSec();
     inputs.hangVoltage = appliedVoltage;
     inputs.hangCurrent = sim.getCurrentDrawAmps();
+
+    inputs.gearboxPistonValue = gearboxPiston.get();
 
     // inputs.hangRad += appliedVoltage * 0.01; // Simplistic position update
     // inputs.hangRadPerSec = appliedVoltage * 0.1; // Simulated velocity
@@ -93,6 +98,11 @@ public class HangIOSim implements HangIO {
     // Reset the simulated arm position and velocity
     sim.setState(0.0, 0.0);
     appliedVoltage = 0.0;
+  }
+
+  @Override
+  public void setGearboxPistonState(Value value) {
+    gearboxPiston.set(value);
   }
 
   
