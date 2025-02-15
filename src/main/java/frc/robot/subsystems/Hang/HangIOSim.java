@@ -1,10 +1,13 @@
 package frc.robot.subsystems.Hang;
+import frc.robot.subsystems.Hang.SensorsIOReal;
 
 import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.wpilibj.simulation.DoubleSolenoidSim;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import frc.robot.Constants;
 import org.littletonrobotics.junction.Logger;
 import edu.wpi.first.wpilibj.DigitalInput;
+import edu.wpi.first.wpilibj.PneumaticsModuleType;
 
 public class HangIOSim implements HangIO {
 
@@ -21,7 +24,8 @@ public class HangIOSim implements HangIO {
           Math.toRadians(0) // Initial position
           );
 
-  private DigitalInput hangHallEffect = new DigitalInput(Constants.Hang.HALL_EFFECT_PORT);
+    public DoubleSolenoidSim gearboxPiston = new DoubleSolenoidSim(Constants.Hang.MODULE, PneumaticsModuleType.REVPH, Constants.Hang.FWD_SOLENOID_PORT, Constants.Hang.REV_SOLENOID_PORT);
+
   private double appliedVoltage = 0.0; // Voltage applied to motor
   private double targetPositionRad = 0.0; // Target angular position in radians
   private static final double TIME_STEP = 0.02; // 20 ms time step
@@ -31,6 +35,8 @@ public class HangIOSim implements HangIO {
   public void updateInputs(HangIOInputs inputs) {
     double torqueConstant = 0.1; // Nm per Amp for Falcon 500
     double motorTorque = sim.getCurrentDrawAmps() * torqueConstant / Constants.Hang.GEAR_RATIO;
+
+    inputs.gearboxPistonValue = gearboxPiston.get();
 
     sim.update(TIME_STEP);
 
@@ -89,14 +95,5 @@ public class HangIOSim implements HangIO {
     appliedVoltage = 0.0;
   }
 
-  public boolean isAtLimit() {
-    // Check if the arm has reached its motion limits
-    /**
-    double angle = sim.getAngleRads();
-    return angle <= Math.toRadians(Constants.Hang.MIN_ANGLE_RADIANS)
-        || angle >= Math.toRadians(Constants.Hang.MAX_ANGLE_RADIANS);
-    */
-
-    return (hangHallEffect.get());
-  }
+  
 }

@@ -50,7 +50,11 @@ public final class Constants {
     public static final double GEAR_RATIO = 500.0; // TODO: find rotor to sensor ratio
     public static final double MIN_ANGLE_RADIANS = Math.toRadians(-1000); // TODO: min radian value
     public static final double MAX_ANGLE_RADIANS = Math.toRadians(1000); // TODO: max radian value
-    public static final int HALL_EFFECT_PORT = 0; // TODO: Hall Effect Port 
+    public static final int LIMIT_HALL_EFFECT_PORT = 0; // TODO: Limit Hall Effect Port 
+    public static final int PNEUMATIC_HALL_EFFECT_PORT = 1; // TODO: Pneumatic Hall Effect Port 
+    public static final int FWD_SOLENOID_PORT = 2; // TODO: Forward Solenoid Port 
+    public static final int REV_SOLENOID_PORT = 3; // TODO: Reverse Solenoid Port 
+    public static final int MODULE = 0; // TODO: Module Port
   }
 
   public static class VisionConstants {

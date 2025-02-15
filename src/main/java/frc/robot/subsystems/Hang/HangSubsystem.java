@@ -20,6 +20,7 @@ public class HangSubsystem extends SubsystemBase {
 
   public HangSubsystem(HangIO io) {
     this.io = io;
+  
   }
 
   @Override
@@ -86,4 +87,6 @@ public class HangSubsystem extends SubsystemBase {
   public Command hangDefaultCommand() {
     return this.run(() -> io.setVoltage(0));
   }
+
+
 }

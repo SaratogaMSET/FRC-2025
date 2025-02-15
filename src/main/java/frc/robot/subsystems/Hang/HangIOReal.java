@@ -14,6 +14,9 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.Compressor;
+import edu.wpi.first.wpilibj.DoubleSolenoid;
+import edu.wpi.first.wpilibj.PneumaticsModuleType;
 import frc.robot.Constants;
 import frc.robot.Constants.Hang;
 import org.littletonrobotics.junction.Logger;
@@ -21,6 +24,8 @@ import org.littletonrobotics.junction.Logger;
 public class HangIOReal implements HangIO {
   private final TalonFX hangMotor = new TalonFX(Hang.MOTOR, Constants.CANBus);
   private final CANcoder hangEncoder = new CANcoder(Hang.ENCODER, Constants.CANBus);
+  private final DoubleSolenoid gearboxSolenoid = new DoubleSolenoid(PneumaticsModuleType.REVPH, Constants.Hang.FWD_SOLENOID_PORT, Constants.Hang.REV_SOLENOID_PORT);
+  public Compressor compressor = new Compressor(PneumaticsModuleType.REVPH);
 
   final MotionMagicVoltage MotionMagicVoltage = new MotionMagicVoltage(0);
 
@@ -135,4 +140,6 @@ public class HangIOReal implements HangIO {
   public void setVoltage(double voltage) {
     hangMotor.setVoltage(voltage);
   }
+
+  
 }
