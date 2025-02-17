@@ -55,6 +55,9 @@ public class SuperStructure {
       key = "SuperStructure/Requests/AlgaeScoreBargeRequest") // TODO: we need a prep probably
   Trigger bargeRequest;
 
+  @AutoLogOutput(key = "SuperStructure/Requests/OverrideIdleRequest")
+  Trigger overrideIdleRequest;
+
   boolean stepOverride; // TODO TEST ONLY
 
   Trigger setL2ScoringPosition;
@@ -128,6 +131,8 @@ public class SuperStructure {
 
     robot.controller.leftTrigger().onTrue(new InstantCommand(() -> stepOverride = true));
 
+    overrideIdleRequest = robot.controller.povDown();
+
     setL2ScoringPosition = robot.controller.back();
     setL3ScoringPosition = robot.controller.start();
     setL4ScoringPosition = robot.controller.povDown();
@@ -140,6 +145,9 @@ public class SuperStructure {
   }
 
   public void configureStateBindings() {
+    for (Trigger trigger : stateTriggers.values()) {
+        trigger.and(overrideIdleRequest).onTrue(setStateCommand(SuperStructureState.IDLE));
+    }
     // IDLE
     stateTriggers
         .get(SuperStructureState.IDLE)
@@ -232,10 +240,10 @@ public class SuperStructure {
     // PREP_SCORE
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
-        .onTrue(
+        .whileTrue(
             arm.setPrepArmState(
                 () -> currentScoringPosition)) // move elevator and arm to scoring position
-        .onTrue(elevator.setPrepElevatorState(() -> currentScoringPosition))
+        .whileTrue(elevator.setPrepElevatorState(() -> currentScoringPosition))
         .and(
             () ->
                 arm.atPrepPosition(currentScoringPosition)
