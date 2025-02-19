@@ -147,7 +147,7 @@ public final class Constants {
     // Mass = 7 pounds, 20 inches -> Units.inchesToMeters(), 1/3. I(MOI) =
     // (1/3) * Units.poundsTokg(7) * units.inchestometers(20) *
     public static final int K_MOTOR_PORT = 46; // TODO: GET VALUE FROM HARDWARE
-    public static final int K_ENCODER_PORT = 46; // TODO: GET VALUE FROM HARDWARE
+    public static final int K_ENCODER_PORT = 45; // TODO: GET VALUE FROM HARDWARE
 
     public static final double K_SENSOR_TO_MECHANISM = 30.0; // TODO: GET VALUE FROM HARDWARE
     public static final double K_ROTOR_TO_SENSOR = 1.0; // TODO: GET VALUE FROM HARDWARE
@@ -192,8 +192,11 @@ public final class Constants {
   /* ZERO IS DEFINED AS IDLE POSITION/PICKUP POSITION */
   public static class CoralStrafeConstants {
     public static final int K_MOTOR_PORT = 47; // TODO: GET VALUE FROM HARDWARE
-    public static final int K_ENCODER_PORT = 47; // TODO: GET VALUE FROM HARDWARE
-    public static final double K_MOTOR_GEARING = 60.0; // TODO: GET VALUE FROM HARDWARE
+    public static final int K_ENCODER_PORT = 48; // TODO: GET VALUE FROM HARDWARE
+    public static final double K_SENSOR_TO_MECHANISM = 30.0; // TODO: GET VALUE FROM HARDWARE
+    public static final double K_ROTOR_TO_SENSOR = 2.0;
+    public static final double K_MOTOR_GEARING = K_SENSOR_TO_MECHANISM*K_ROTOR_TO_SENSOR; // TODO: GET VALUE FROM HARDWARE
+
     public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
     public static final double CARRIAGE_METERS_KG =
         Units.lbsToKilograms(8.5); // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
@@ -213,6 +216,8 @@ public final class Constants {
       public static final double kP = 1;
       public static final double kD = 0.00;
       public static final double kV = 0.0;
+      public static final double kA = 0.0;
+      public static final double kS = 0.0;
     }
   }
 
