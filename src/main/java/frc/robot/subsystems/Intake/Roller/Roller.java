@@ -36,11 +36,11 @@ public class Roller extends SubsystemBase {
   }
 
   public void setLowerVoltage(double voltage) { // TODO rename to ground and feeder
-    io.setLowerVoltage(voltage);
+    io.setIntakeVoltage(voltage);
   }
 
   public void setUpperVoltage(double voltage) {
-    io.setUpperVoltage(voltage);
+    io.setFeederVoltage(voltage);
   }
 
   public Command defaultCommand() {

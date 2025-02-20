@@ -37,13 +37,13 @@ public class RollerIOSim implements RollerIO {
   }
 
   @Override
-  public void setLowerVoltage(double voltage) {
+  public void setIntakeVoltage(double voltage) {
     intakeSim.setInputVoltage(voltage);
     ;
   }
 
   @Override
-  public void setUpperVoltage(double voltage) {
+  public void setFeederVoltage(double voltage) {
     feederSim.setInputVoltage(voltage);
   }
 }

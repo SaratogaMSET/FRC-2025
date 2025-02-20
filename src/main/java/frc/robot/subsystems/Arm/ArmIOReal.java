@@ -44,7 +44,6 @@ public class ArmIOReal implements ArmIO {
     armTalon = new TalonFX(CoralArmConstants.K_MOTOR_PORT);
     armEncoder = new CANcoder(CoralArmConstants.K_ENCODER_PORT);
     
-
     armConfig.Slot0 = new Slot0Configs()
         .withKP(CoralArmConstants.Real.kP)
         .withKD(CoralArmConstants.Real.kD)
@@ -101,7 +100,6 @@ public class ArmIOReal implements ArmIO {
     strafeConfig.Feedback.RotorToSensorRatio = CoralStrafeConstants.K_ROTOR_TO_SENSOR;
     strafeConfig.TorqueCurrent.withPeakForwardTorqueCurrent(Amps.of(120))
       .withPeakReverseTorqueCurrent(Amps.of(-120));
-
     strafeTalon.getConfigurator().apply(strafeConfig);
   }
 

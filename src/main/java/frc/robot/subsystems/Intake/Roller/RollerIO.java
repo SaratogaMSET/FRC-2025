@@ -23,7 +23,7 @@ public interface RollerIO {
 
   public default void updateInputs(RollerIOInputs inputs) {}
 
-  public default void setLowerVoltage(double voltage) {}
+  public default void setIntakeVoltage(double voltage) {}
 
-  public default void setUpperVoltage(double voltage) {}
+  public default void setFeederVoltage(double voltage) {}
 }

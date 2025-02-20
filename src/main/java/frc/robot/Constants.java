@@ -230,6 +230,9 @@ public final class Constants {
             * Units.lbsToKilograms(6.49)
             * 1
             / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
+    
+    public static final int K_MOTOR_PORT = 6; // TODO: GET VALUE FROM HARDWARE
+    public static final int K_ENCODER_PORT = 9; // TODO: GET VALUE FROM HARDWARE
 
     public static final double MIN_ANGLE =
         -Units.degreesToRadians(35); // TODO: Get actual min angle
@@ -268,5 +271,9 @@ public final class Constants {
 
     public static final double K_LOWER_MOTOR_GEARING = 1.0;
     public static final double K_UPPER_MOTOR_GEARING = 60.0;
+    public static final int K_INTAKE_MOTOR_PORT = 2;
+    public static final int K_FEEDER_MOTOR_PORT = 3;
+    public static final int IR_GATE = 0;
+    public static final double NEUTRAL_VOLTAGE = 0.0;
   }
 }
