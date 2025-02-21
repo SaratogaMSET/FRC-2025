@@ -151,19 +151,19 @@ public final class Constants {
 
     public static final double K_SENSOR_TO_MECHANISM = 30.0; // TODO: GET VALUE FROM HARDWARE
     public static final double K_ROTOR_TO_SENSOR = 1.0; // TODO: GET VALUE FROM HARDWARE
-    public static final double K_MOTOR_GEARING = K_SENSOR_TO_MECHANISM*K_ROTOR_TO_SENSOR; // TODO: GET VALUE FROM HARDWARE
+    public static final double K_MOTOR_GEARING =
+        K_SENSOR_TO_MECHANISM * K_ROTOR_TO_SENSOR; // TODO: GET VALUE FROM HARDWARE
 
-    public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
+    public static final double ARM_LENGTH = Units.inchesToMeters(21); // This is in meters
     public static final double JKG_METERS_SQUARED =
         ARM_LENGTH * ARM_LENGTH * Units.lbsToKilograms(5) * 1 / 3; // TODO: get from hw
 
     public static final double MIN_ANGLE =
-        Units.degreesToRadians(-135); // TODO: Get actual min angle
+        Units.degreesToRadians(-130); // TODO: Get actual min angle
     public static final double MAX_ANGLE =
-        Units.degreesToRadians(175); // TODO: Get actual max angle
+        Units.degreesToRadians(130); // TODO: Get actual max angle
 
     public static final double TIME_TO_GOAL = 0.511;
-
 
     // simulation
     public class Sim {
@@ -195,7 +195,8 @@ public final class Constants {
     public static final int K_ENCODER_PORT = 48; // TODO: GET VALUE FROM HARDWARE
     public static final double K_SENSOR_TO_MECHANISM = 30.0; // TODO: GET VALUE FROM HARDWARE
     public static final double K_ROTOR_TO_SENSOR = 2.0;
-    public static final double K_MOTOR_GEARING = K_SENSOR_TO_MECHANISM*K_ROTOR_TO_SENSOR; // TODO: GET VALUE FROM HARDWARE
+    public static final double K_MOTOR_GEARING =
+        K_SENSOR_TO_MECHANISM * K_ROTOR_TO_SENSOR; // TODO: GET VALUE FROM HARDWARE
 
     public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
     public static final double CARRIAGE_METERS_KG =
@@ -230,7 +231,7 @@ public final class Constants {
             * Units.lbsToKilograms(6.49)
             * 1
             / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
-    
+
     public static final int K_MOTOR_PORT = 6; // TODO: GET VALUE FROM HARDWARE
     public static final int K_ENCODER_PORT = 9; // TODO: GET VALUE FROM HARDWARE
 
@@ -241,13 +242,13 @@ public final class Constants {
     public static final double TIME_TO_GOAL = 0.339;
     // simulation
     public class Sim {
-      //old
+      // old
       // public static final double kP = 1.2;
       // public static final double kD = 0.00;
       // public static final double kV = 0.22;
       // public static final double kG = 0.65;
 
-      //new
+      // new
       public static final double kP = 1.5;
       public static final double kD = 0.003;
       public static final double kV = 0.18;

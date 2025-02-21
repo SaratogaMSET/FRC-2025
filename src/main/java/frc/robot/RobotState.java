@@ -3,8 +3,10 @@ package frc.robot;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.geometry.Twist2d;
 import edu.wpi.first.math.util.Units;
+import frc.robot.Constants.CoralArmConstants;
 
 public class RobotState {
 
@@ -141,9 +143,7 @@ public class RobotState {
     this.coralFeederRollerRadsPerSecond = coralFeederRollerRadsPerSecond;
   }
 
-  public void setClawState(boolean clawState) {
-    
-  }
+  public void setClawState(boolean clawState) {}
 
   public static double metersToRotationsElevator(double meters, double drumRadiusMeters) {
     return meters / (2 * Math.PI * drumRadiusMeters);
@@ -151,5 +151,24 @@ public class RobotState {
 
   public static double rotationsToMetersElevator(double rotations, double drumRadiusMeters) {
     return rotations * (2 * Math.PI * drumRadiusMeters);
+  }
+  /**
+   * Inverse kinematics for the arm
+   *
+   * @param translation3d pose of the end effector
+   * @return [elevatorHeight, strafeHeight, armAngle]
+   */
+  public static double[] inverseKinematics(Translation3d pose) {
+    double armZ = Math.sqrt(Math.pow(CoralArmConstants.ARM_LENGTH, 2) - Math.pow(pose.getX(), 2));
+    double angle;
+    double elevatorZ;
+    if (pose.getZ() - armZ < 0) {
+      angle = Math.PI - Math.acos(pose.getX() / CoralArmConstants.ARM_LENGTH);
+      elevatorZ = pose.getZ() + armZ;
+    } else {
+      angle = -(Math.PI - Math.acos(pose.getX() / CoralArmConstants.ARM_LENGTH));
+      elevatorZ = pose.getZ() - armZ;
+    }
+    return new double[] {pose.getY(), elevatorZ, angle};
   }
 }

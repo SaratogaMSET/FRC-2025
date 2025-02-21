@@ -116,10 +116,10 @@ public class CoralVisualizer {
 
   public static Pose3d getFeederPose3d() {
     return new Pose3d(
-      new Translation3d(
-        robotPoseSupplier.get().getTranslation().getX(), 
-        robotPoseSupplier.get().getTranslation().getY(), 
-        0),
-      new Rotation3d());
+        new Translation3d(
+            robotPoseSupplier.get().getTranslation().getX(),
+            robotPoseSupplier.get().getTranslation().getY(),
+            0),
+        new Rotation3d());
   }
 }

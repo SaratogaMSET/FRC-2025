@@ -13,7 +13,6 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
-
 import edu.wpi.first.math.util.Units;
 import frc.robot.Constants.CoralArmConstants;
 import frc.robot.Constants.GroundIntakeConstants;
@@ -23,22 +22,26 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
   private final CANcoder encoder;
 
   PositionVoltage positionVoltage = new PositionVoltage(0).withSlot(0);
-  MotionMagicTorqueCurrentFOC motionMagicTorqueCurrentFOC = new MotionMagicTorqueCurrentFOC(0).withSlot(0);
+  MotionMagicTorqueCurrentFOC motionMagicTorqueCurrentFOC =
+      new MotionMagicTorqueCurrentFOC(0).withSlot(0);
+
   public GroundIntakeIOReal() {
     TalonFXConfiguration talonConfig = new TalonFXConfiguration();
     talon = new TalonFX(GroundIntakeConstants.K_MOTOR_PORT);
     encoder = new CANcoder(GroundIntakeConstants.K_ENCODER_PORT);
-    
-    talonConfig.Slot0 = new Slot0Configs()
-        .withKP(CoralArmConstants.Real.kP)
-        .withKD(CoralArmConstants.Real.kD)
-        .withKG(CoralArmConstants.Real.kG)
-        .withKA(CoralArmConstants.Real.kA)
-        .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
+
+    talonConfig.Slot0 =
+        new Slot0Configs()
+            .withKP(CoralArmConstants.Real.kP)
+            .withKD(CoralArmConstants.Real.kD)
+            .withKG(CoralArmConstants.Real.kG)
+            .withKA(CoralArmConstants.Real.kA)
+            .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
 
     MotionMagicConfigs armMotionMagicConfigs = talonConfig.MotionMagic;
     armMotionMagicConfigs.MotionMagicCruiseVelocity = 80; // Target cruise velocity of 80 rps
-    armMotionMagicConfigs.MotionMagicAcceleration = 160; // Target acceleration of 160 rps/s (0.5 seconds)
+    armMotionMagicConfigs.MotionMagicAcceleration =
+        160; // Target acceleration of 160 rps/s (0.5 seconds)
     armMotionMagicConfigs.MotionMagicJerk = 1600; // Target jerk of 1600 rps/s/s (0.1 seconds)
 
     CANcoderConfiguration armEncoderConfig = new CANcoderConfiguration();
@@ -51,8 +54,10 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
     talonConfig.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.FusedCANcoder;
     talonConfig.Feedback.SensorToMechanismRatio = CoralArmConstants.K_SENSOR_TO_MECHANISM;
     talonConfig.Feedback.RotorToSensorRatio = CoralArmConstants.K_ROTOR_TO_SENSOR;
-    talonConfig.TorqueCurrent.withPeakForwardTorqueCurrent(Amps.of(120))
-      .withPeakReverseTorqueCurrent(Amps.of(-120));
+    talonConfig
+        .TorqueCurrent
+        .withPeakForwardTorqueCurrent(Amps.of(120))
+        .withPeakReverseTorqueCurrent(Amps.of(-120));
 
     talon.getConfigurator().apply(talonConfig);
   }
@@ -78,6 +83,7 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
 
   public void setProfiledMotionMagic(double target, double additionalVoltage) {
     target = Units.rotationsToRadians(target);
-    talon.setControl(motionMagicTorqueCurrentFOC.withPosition(target).withFeedForward(additionalVoltage));
+    talon.setControl(
+        motionMagicTorqueCurrentFOC.withPosition(target).withFeedForward(additionalVoltage));
   }
 }

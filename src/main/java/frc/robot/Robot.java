@@ -183,5 +183,8 @@ public class Robot extends LoggedRobot {
   public void simulationPeriodic() {
     CoralVisualizer.showAutoCoral();
     CoralVisualizer.showHeldCoral();
+    Logger.recordOutput(
+        "Inverse Kinematics",
+        RobotState.inverseKinematics(CoralVisualizer.getArmPose3d().getTranslation()));
   }
 }

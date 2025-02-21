@@ -208,7 +208,8 @@ public class RobotContainer {
     roller.setDefaultCommand(roller.setVoltage(0));
 
     arm.setDefaultCommand(
-        arm.setArmStateAvoidingCollision(Constants.CoralArmConstants.MIN_ANGLE, 0).withName("Arm Default"));
+        arm.setArmStateAvoidingCollision(Constants.CoralArmConstants.MIN_ANGLE, 0)
+            .withName("Arm Default"));
     // Lock to 0° when A button is held
     controller
         .a()
