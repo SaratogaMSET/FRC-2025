@@ -117,6 +117,8 @@ public final class Constants {
   }
 
   public static class AlgaePivot {
+    public static final double K_SENSOR_TO_MECHANISM = 0;
+    public static final double K_ROTOR_TO_SENSOR = 0;
     public static final double OFFSET = 0.4;
     public static final double CRUISE_VELOCITY = 0.2;
     public static final double ACCELERATION = 0.4;
@@ -140,15 +142,24 @@ public final class Constants {
 
     public static final double INTAKE_ANGLE_DEGREES = 30;
 
-    public static final double kP = 1;
-    public static final double kI = 0;
-    public static final double kD = 0;
-    public static final double kF = 0;
-    public static final double kV = 0;
-    // public static final double kA = 0;
-
-    public static final double kS = 0;
-    public static final double kG = 0;
+    public static class Real {
+      public static final double kP = 0;
+      public static final double kD = 0;
+      public static final double kG = 0;
+      public static final double kA = 0;
+    }
+    public static class Sim {
+      public static final double kP = 1;
+      public static final double kI = 0;
+      public static final double kD = 0;
+      public static final double kF = 0;
+      public static final double kV = 0;
+      // public static final double kA = 0;
+  
+      public static final double kS = 0;
+      public static final double kG = 0;
+    }
+   
   }
 
   public static class DriveConstants {
