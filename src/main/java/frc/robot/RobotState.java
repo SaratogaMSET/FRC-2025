@@ -160,15 +160,13 @@ public class RobotState {
    */
   public static double[] inverseKinematics(Translation3d pose) {
     double armZ = Math.sqrt(Math.pow(CoralArmConstants.ARM_LENGTH, 2) - Math.pow(pose.getX(), 2));
-    double angle;
+    double angle = Math.atan2(armZ, pose.getX());
     double elevatorZ;
     if (pose.getZ() - armZ < 0) {
-      angle = Math.PI - Math.acos(pose.getX() / CoralArmConstants.ARM_LENGTH);
-      elevatorZ = pose.getZ() + armZ;
-    } else {
-      angle = -(Math.PI - Math.acos(pose.getX() / CoralArmConstants.ARM_LENGTH));
-      elevatorZ = pose.getZ() - armZ;
+      angle = -angle;
+      armZ = -armZ;
     }
+    elevatorZ = pose.getZ() - armZ;
     return new double[] {pose.getY(), elevatorZ, angle};
   }
 }

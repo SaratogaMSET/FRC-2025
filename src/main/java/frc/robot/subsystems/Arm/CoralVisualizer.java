@@ -102,6 +102,15 @@ public class CoralVisualizer {
     inFeeder = false;
   }
 
+  public static Pose3d getEndEffectorPose3d() {
+    Rotation2d armAngle = armAngleSupplier.get();
+    double x = CoralArmConstants.ARM_LENGTH * Math.cos(armAngle.getRadians());
+    double z = CoralArmConstants.ARM_LENGTH * Math.sin(armAngle.getRadians());
+    return new Pose3d(
+        new Translation3d(x, strafePositionSupplier.get(), elevatorHeightSupplier.get() + z),
+        new Rotation3d());
+  }
+
   public static Pose3d getArmPose3d() {
     Rotation2d armAngle = armAngleSupplier.get();
     double x = CoralArmConstants.ARM_LENGTH * Math.cos(armAngle.getRadians());

@@ -185,6 +185,7 @@ public class Robot extends LoggedRobot {
     CoralVisualizer.showHeldCoral();
     Logger.recordOutput(
         "Inverse Kinematics",
-        RobotState.inverseKinematics(CoralVisualizer.getArmPose3d().getTranslation()));
+        RobotState.inverseKinematics(CoralVisualizer.getEndEffectorPose3d().getTranslation()));
+    Logger.recordOutput("End Effector", CoralVisualizer.getEndEffectorPose3d());
   }
 }
