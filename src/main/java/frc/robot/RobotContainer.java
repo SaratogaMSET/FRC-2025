@@ -112,20 +112,20 @@ public class RobotContainer {
     SmartDashboard.putData(
         "Sim Pre-Load",
         Commands.sequence(
-            algaePivot.simSetArmPosition(AlgaePivot.INTAKE_ANGLE_DEGREES), claw.simPreLoad()));
-    SmartDashboard.putData("Sim Arm 90", algaePivot.simSetArmPosition(90)); // TODO: add WithName
-    SmartDashboard.putData("Sim Arm 180", algaePivot.simSetArmPosition(180));
-    SmartDashboard.putData("Sim Arm 135", algaePivot.simSetArmPosition(135));
+            algaePivot.setArmPosition(AlgaePivot.INTAKE_ANGLE_DEGREES), claw.simPreLoad()));
+    SmartDashboard.putData("Arm 90", algaePivot.setArmPosition(90)); // TODO: add WithName
+    SmartDashboard.putData("Arm 180", algaePivot.setArmPosition(180));
+    SmartDashboard.putData("Arm 135", algaePivot.setArmPosition(135));
     SmartDashboard.putData("Sim Algae Linear Launcher", claw.simLinearLaunchCommand());
     SmartDashboard.putData(
         "Sim Algae Launcher",
         Commands.sequence(
-            algaePivot.simSetArmPosition(AlgaeVisualizer.calculateLauncherAngle()),
+            algaePivot.setArmPosition(AlgaeVisualizer.calculateLauncherAngle()),
             claw.simLaunchCommand(Constants.Gravity.SARATOGA)));
     SmartDashboard.putData(
         "Sim Algae Intake",
         Commands.sequence(
-            algaePivot.simSetArmPosition(AlgaePivot.INTAKE_ANGLE_DEGREES), claw.simIntakeCommand()));
+            algaePivot.setArmPosition(AlgaePivot.INTAKE_ANGLE_DEGREES), claw.simIntakeCommand()));
     SmartDashboard.putData("Sim Reset Algae", Commands.runOnce(() -> AlgaeVisualizer.resetAlgae()));
     SmartDashboard.putData("Sim Clear Algae", Commands.runOnce(() -> AlgaeVisualizer.clearAlgae()));
     SmartDashboard.putData("Sim Add Algae", Commands.runOnce(() -> AlgaeVisualizer.addAlgae()));

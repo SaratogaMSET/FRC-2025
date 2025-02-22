@@ -115,12 +115,13 @@ public class AlgaePivotRealIO implements AlgaePivotIO {
     
  }
 
+ @Override
  public void setProfiledMotionMagic(double target, double additionalVoltage){
    target = Units.radiansToRotations(target);
    armMotor.setControl(pivotMotionMagicTorqueCurrentFOC.withPosition(target).withFeedForward(additionalVoltage));
-    
  }
 
+ @Override
   public void setProfiledMotionMagic(double target) {
     setProfiled(target, 0);
   }

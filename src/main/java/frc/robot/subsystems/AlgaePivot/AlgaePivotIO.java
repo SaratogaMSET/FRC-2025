@@ -30,4 +30,9 @@ public interface AlgaePivotIO {
   public default void setProfiled(double target, double additionalVoltage){}
   
   public default void setVoltage(double voltage){}
+
+  public default void setProfiledMotionMagic(double target, double additionalVoltage){}
+
+  public default void setProfiledMotionMagic(double target){}
+
 }

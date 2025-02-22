@@ -11,7 +11,6 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RepeatCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
-import frc.robot.Constants.AlgaePivot;
 import frc.robot.Constants.Claw;
 import frc.robot.util.EqualsUtil;
 import java.util.function.Supplier;
@@ -40,9 +39,9 @@ public class ClawSubsystem extends SubsystemBase {
   public ClawSubsystem(ClawIO io) {
     this.io = io;
 
-    this.leftClawController = new PIDController(Claw.kP, AlgaePivot.kI, AlgaePivot.kD);
+    this.leftClawController = new PIDController(Claw.kP, Claw.kI, Claw.kD);
     this.leftClawff = new SimpleMotorFeedforward(Claw.kS, Claw.kV, Claw.kA);
-    this.rightClawController = new PIDController(Claw.kP, AlgaePivot.kI, AlgaePivot.kD);
+    this.rightClawController = new PIDController(Claw.kP, Claw.kI, Claw.kD);
     this.rightClawff = new SimpleMotorFeedforward(Claw.kS, Claw.kV, Claw.kA);
   }
 
