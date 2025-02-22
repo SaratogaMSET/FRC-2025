@@ -59,6 +59,7 @@ public final class Constants {
   }
 
   public static class Claw {
+    public static final double STATOR_CURRENT_LIMIT = 40;
     public static final double CLAW_GEARING = 1;
     public static final int IR_GATE = 0;
     public static final double WHEEL_RADIUS_METERS = Units.inchesToMeters(0.5);
@@ -116,6 +117,12 @@ public final class Constants {
   }
 
   public static class AlgaePivot {
+    public static final double OFFSET = 0.4;
+    public static final double CRUISE_VELOCITY = 0.2;
+    public static final double ACCELERATION = 0.4;
+    public static final double JERK = 0.0;
+
+    public static final double kEncoderOffset = 0;
     public static final double ROOT_X_INCHES = 72;
     public static final double ROOT_Y_INCHES = 10;
     public static final double GEAR_RATIO = 50;

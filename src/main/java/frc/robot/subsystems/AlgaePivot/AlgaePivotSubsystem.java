@@ -37,6 +37,8 @@ public class AlgaePivotSubsystem extends SubsystemBase {
     algaePivotController.enableContinuousInput(-180, 180);
   }
 
+  double armEffort = 0;
+
   @Override
   public void periodic() {
     algaePivotIO.updateAlgaePivotInputs(algaePivotInputs);
@@ -60,7 +62,6 @@ public class AlgaePivotSubsystem extends SubsystemBase {
       Logger.recordOutput("Goal", goal);
 
       armEffort += armfeedforward;
-
       this.algaePivotIO.setVoltageState(new AlgaePivotState.OutputState(Optional.of(armEffort)));
     }
   }
@@ -70,6 +71,10 @@ public class AlgaePivotSubsystem extends SubsystemBase {
   }
 
   public Command setArmPosition(double armDegrees) {
+    return new InstantCommand(() -> algaePivotIO.setProfiled(armDegrees, armEffort));
+  }
+
+  public Command simSetArmPosition(double armDegrees) {
     return new InstantCommand(() -> this.goal = new AlgaePivotState.GoalState(armDegrees));
   }
 }

@@ -8,8 +8,6 @@ import edu.wpi.first.wpilibj.PneumaticsModuleType;
 import edu.wpi.first.wpilibj.simulation.DoubleSolenoidSim;
 import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 import frc.robot.Constants.Claw;
-// import frc.robot.subsystems.AlgaeClaw.ClawStates.InputState;
-// import frc.robot.subsystems.AlgaeClaw.ClawStates.OutputState;
 import frc.robot.Constants.Claw.Pneumatics.Clamp;
 import frc.robot.Constants.Claw.Pneumatics.Launch;
 
@@ -74,5 +72,10 @@ public class ClawIOSim implements ClawIO {
   @Override
   public void setLaunchPistonState(Value value) {
     launchPiston.set(value);
+  }
+
+  @Override
+  public boolean getBeamBreakState() {
+    return !AlgaeVisualizer.hasAlgae();
   }
 }

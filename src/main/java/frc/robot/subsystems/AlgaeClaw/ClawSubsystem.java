@@ -2,11 +2,13 @@ package frc.robot.subsystems.AlgaeClaw;
 
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.controller.SimpleMotorFeedforward;
+import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.DoubleSolenoid.Value;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.ConditionalCommand;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.RepeatCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 import frc.robot.Constants.AlgaePivot;
@@ -14,6 +16,7 @@ import frc.robot.Constants.Claw;
 import frc.robot.util.EqualsUtil;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
+import static edu.wpi.first.units.Units.Second;
 
 public class ClawSubsystem extends SubsystemBase {
   private static final double launchSpeedRight = Constants.Claw.SHOOT_SPEED;
@@ -129,10 +132,10 @@ public class ClawSubsystem extends SubsystemBase {
     io.setLaunchPistonState(Value.kReverse);
   }
 
-  public Command runIntakeCommand() {
+  public Command simRunIntakeCommand() {
     return Commands.sequence(
             setVoltageState(() -> intakeSpeedLeft, () -> intakeSpeedRight)
-                .until(() -> AlgaeVisualizer.hasAlgae()),
+                .withTimeout(Time.ofBaseUnits(0.3, Second)),
             AlgaeVisualizer.takeAlgae(),
             runOnce(
                 () -> {
@@ -141,13 +144,30 @@ public class ClawSubsystem extends SubsystemBase {
         .andThen(stopMotorsCommand());
   }
 
-  /** Returns a command that intakes a algae. */
-  public Command intakeCommand() {
-    return new ConditionalCommand(
-        stopMotorsCommand(), runIntakeCommand(), () -> AlgaeVisualizer.hasAlgae());
+  public Command runIntakeCommand() {
+    return Commands.sequence(
+            setVoltageState(() -> intakeSpeedLeft, () -> intakeSpeedRight)
+                .withTimeout(Time.ofBaseUnits(0.3, Second)),
+            new RepeatCommand(new InstantCommand()).until(() -> io.getBeamBreakState() == (false)),
+            runOnce(
+                () -> {
+                  shootClampPiston();
+                }))
+        .andThen(stopMotorsCommand());
   }
 
-  public Command runLauncherCommand(double gravity) {
+  /** Returns a command that intakes a algae. */
+  public Command simIntakeCommand() {
+    return new ConditionalCommand(
+        stopMotorsCommand(), simRunIntakeCommand(), () -> AlgaeVisualizer.hasAlgae());
+  }
+
+  public Command intakeCommand() {
+    return new ConditionalCommand(
+        stopMotorsCommand(), runIntakeCommand(), () -> !io.getBeamBreakState());
+  }
+
+  public Command simRunLauncherCommand(double gravity) {
     return Commands.sequence(
             setVoltageState(
                     () ->
@@ -178,13 +198,49 @@ public class ClawSubsystem extends SubsystemBase {
         .andThen(stopMotorsCommand());
   }
 
-  /** Returns a command that launches a algae. */
-  public Command launchCommand(double gravity) {
-    return new ConditionalCommand(
-        runLauncherCommand(gravity), stopMotorsCommand(), () -> AlgaeVisualizer.hasAlgae());
+  public Command runLauncherCommand(double gravity) {
+    return Commands.sequence(
+            setVoltageState(
+                    () ->
+                        leftCalculateEffort(
+                            calculateLinearVelocityMPS(inputs.leftVelocityRadPerSec),
+                            launchSpeedLeft),
+                    () ->
+                        rightCalculateEffort(
+                            calculateLinearVelocityMPS(inputs.rightVelocityRadPerSec),
+                            launchSpeedRight))
+                .until(
+                    () ->
+                        atSetpointVelocity(
+                            calculateLinearVelocityMPS(inputs.leftVelocityRadPerSec),
+                                launchSpeedLeft,
+                            calculateLinearVelocityMPS(inputs.rightVelocityRadPerSec),
+                                launchSpeedRight)),
+            runOnce(
+                () -> {
+                  resetClampPiston();
+                  shootLaunchPiston();
+                }),
+            new RepeatCommand(new InstantCommand()).until(() -> io.getBeamBreakState() == (true)))
+        .finallyDo(
+            () -> {
+              resetLaunchPiston();
+            })
+        .andThen(stopMotorsCommand());
   }
 
-  public Command runLinearLauncherCommand() {
+  /** Returns a command that launches a algae. */
+  public Command simLaunchCommand(double gravity) {
+    return new ConditionalCommand(
+        simRunLauncherCommand(gravity), stopMotorsCommand(), () -> AlgaeVisualizer.hasAlgae());
+  }
+
+  public Command launchCommand(double gravity) {
+    return new ConditionalCommand(
+        runLauncherCommand(gravity), stopMotorsCommand(), () -> io.getBeamBreakState());
+  }
+
+  public Command simRunLinearLauncherCommand() {
     return Commands.sequence(
             setVoltageState(
                     () ->
@@ -216,12 +272,12 @@ public class ClawSubsystem extends SubsystemBase {
   }
 
   /** Returns a command that launches a algae. */
-  public Command linearLaunchCommand() {
+  public Command simLinearLaunchCommand() {
     return new ConditionalCommand(
-        runLinearLauncherCommand(), stopMotorsCommand(), () -> AlgaeVisualizer.hasAlgae());
+        simRunLinearLauncherCommand(), stopMotorsCommand(), () -> AlgaeVisualizer.hasAlgae());
   }
 
-  public Command runPreLoad() {
+  public Command simRunPreLoad() {
     return new InstantCommand(
         () -> {
           shootClampPiston();
@@ -229,8 +285,8 @@ public class ClawSubsystem extends SubsystemBase {
         });
   }
 
-  public Command preLoad() {
+  public Command simPreLoad() {
     return new ConditionalCommand(
-        stopMotorsCommand(), runPreLoad(), () -> AlgaeVisualizer.hasAlgae());
+        stopMotorsCommand(), simRunPreLoad(), () -> AlgaeVisualizer.hasAlgae());
   }
 }
