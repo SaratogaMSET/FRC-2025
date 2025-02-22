@@ -166,7 +166,7 @@ public class ClawSubsystem extends SubsystemBase {
         stopMotorsCommand(), runIntakeCommand(), () -> !io.getBeamBreakState());
   }
 
-  public Command simRunLauncherCommand(double gravity) {
+  public Command simRunLauncherCommand(double gravity, double elevatorHeight) {
     return Commands.sequence(
             setVoltageState(
                     () ->
@@ -189,7 +189,7 @@ public class ClawSubsystem extends SubsystemBase {
                   resetClampPiston();
                   shootLaunchPiston();
                 }),
-            AlgaeVisualizer.shoot(gravity))
+            AlgaeVisualizer.shoot(gravity, elevatorHeight))
         .finallyDo(
             () -> {
               resetLaunchPiston();
@@ -229,9 +229,9 @@ public class ClawSubsystem extends SubsystemBase {
   }
 
   /** Returns a command that launches a algae. */
-  public Command simLaunchCommand(double gravity) {
+  public Command simLaunchCommand(double gravity, double elevatorHeight) {
     return new ConditionalCommand(
-        simRunLauncherCommand(gravity), stopMotorsCommand(), () -> AlgaeVisualizer.hasAlgae());
+        simRunLauncherCommand(gravity, elevatorHeight), stopMotorsCommand(), () -> AlgaeVisualizer.hasAlgae());
   }
 
   public Command launchCommand(double gravity) {
@@ -239,7 +239,7 @@ public class ClawSubsystem extends SubsystemBase {
         runLauncherCommand(gravity), stopMotorsCommand(), () -> io.getBeamBreakState());
   }
 
-  public Command simRunLinearLauncherCommand() {
+  public Command simRunLinearLauncherCommand(double elevatorHeight) {
     return Commands.sequence(
             setVoltageState(
                     () ->
@@ -262,7 +262,7 @@ public class ClawSubsystem extends SubsystemBase {
                   resetClampPiston();
                   shootLaunchPiston();
                 }),
-            AlgaeVisualizer.linearShoot())
+            AlgaeVisualizer.linearShoot(elevatorHeight))
         .finallyDo(
             () -> {
               resetLaunchPiston();
@@ -271,9 +271,9 @@ public class ClawSubsystem extends SubsystemBase {
   }
 
   /** Returns a command that launches a algae. */
-  public Command simLinearLaunchCommand() {
+  public Command simLinearLaunchCommand(double elevatorHeight) {
     return new ConditionalCommand(
-        simRunLinearLauncherCommand(), stopMotorsCommand(), () -> AlgaeVisualizer.hasAlgae());
+        simRunLinearLauncherCommand(elevatorHeight), stopMotorsCommand(), () -> AlgaeVisualizer.hasAlgae());
   }
 
   public Command simRunPreLoad() {

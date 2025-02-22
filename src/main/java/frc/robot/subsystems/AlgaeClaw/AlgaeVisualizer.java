@@ -157,13 +157,13 @@ public class AlgaeVisualizer {
   private static final Transform3d launcherTransform =
       new Transform3d(0.35, 0, 0.8, new Rotation3d(0.0, Units.degreesToRadians(-55.0), 0.0));
 
-  public static Command linearShoot() {
+  public static Command linearShoot(double elevatorHeight) {
     return new ScheduleCommand( // Branch off and exit immediately
         Commands.defer(
                 () -> {
                   isShooting = true;
                   final Pose3d startPose =
-                      new Pose3d(robotPoseSupplier.get()).transformBy(launcherTransform);
+                      new Pose3d(robotPoseSupplier.get()).transformBy(launcherTransform).transformBy(new Transform3d(0, 0, elevatorHeight, new Rotation3d()));
                   final boolean isRed =
                       DriverStation.getAlliance().isPresent()
                           && DriverStation.getAlliance().get().equals(Alliance.Red);
@@ -195,13 +195,13 @@ public class AlgaeVisualizer {
   }
 
   // not ejecting algae or launching properly
-  public static Command shoot(double gravity) {
+  public static Command shoot(double gravity, double elevatorHeight) {
     return new ScheduleCommand( // Branch off and exit immediately
         Commands.defer(
                 () -> {
                   isShooting = true;
                   final Pose3d startPose =
-                      new Pose3d(robotPoseSupplier.get()).transformBy(launcherTransform);
+                      new Pose3d(robotPoseSupplier.get()).transformBy(launcherTransform).transformBy(new Transform3d(0, 0, elevatorHeight, new Rotation3d()));
                   final double launchAngle = calculateLauncherAngle();
                   // .transformBy(alignRobot());
                   Logger.recordOutput("Start Pose", startPose);
