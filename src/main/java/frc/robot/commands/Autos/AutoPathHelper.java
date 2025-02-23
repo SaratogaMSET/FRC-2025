@@ -149,7 +149,7 @@ public class AutoPathHelper {
     return mergedPath;
   }
 
-  public static Command BasicAutoTriggers(Drive swerve, String pathName, int coralCount) {
+  public static AutoRoutine BasicAutoTriggers(Drive swerve, String pathName, int coralCount) {
     final AutoRoutine loop = autoFactory.newRoutine("mainAuto");
     int numberOfSplits = coralCount; // How many trajectories we have
     AutoTrajectory[] trajectories = generateTrajectoryList(pathName, loop, coralCount);
@@ -163,6 +163,6 @@ public class AutoPathHelper {
         .onTrue(new InstantCommand(() -> swerve.setPose(trajectories[0].getInitialPose().get())));
     // Start first trajectory
     loop.active().onTrue(trajectories[0].cmd());
-    return loop.cmd();
+    return loop;
   }
 }
