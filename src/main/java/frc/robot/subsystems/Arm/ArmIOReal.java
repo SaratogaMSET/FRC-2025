@@ -124,6 +124,7 @@ public class ArmIOReal implements ArmIO {
     inputs.strafeCurrent = strafeTalon.getStatorCurrent().getValueAsDouble();
   }
 
+  @Override
   public void setProfiledMotionMagic(double armTarget, double strafeTarget) {
     setProfiled(armTarget, 0, strafeTarget, 0);
   }

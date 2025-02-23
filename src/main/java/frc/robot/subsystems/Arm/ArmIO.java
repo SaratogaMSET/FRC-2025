@@ -30,6 +30,8 @@ public interface ArmIO {
 
   public default void setProfiled(double armTarget, double strafeTarget) {}
 
+  public default void setProfiledMotionMagic(double armTarget, double strafeTarget) {}
+
   public default void setVoltage(double armVoltage, double strafeVoltage) {}
 
   public default void setArmVoltage(double armVoltage) {}
