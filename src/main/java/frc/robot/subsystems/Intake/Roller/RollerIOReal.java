@@ -3,6 +3,8 @@ package frc.robot.subsystems.Intake.Roller;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.StaticBrake;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.wpilibj.DigitalInput;
 import frc.robot.Constants.RollerConstants;
 
@@ -11,17 +13,21 @@ public class RollerIOReal implements RollerIO {
   TalonFX feeder = new TalonFX(RollerConstants.K_FEEDER_MOTOR_PORT, "rio");
 
   DigitalInput groundIntakeIR = new DigitalInput(RollerConstants.IR_GATE);
+  TalonFXConfiguration intakeConfig = new TalonFXConfiguration();
+  TalonFXConfiguration feederConfig = new TalonFXConfiguration();
 
   public RollerIOReal() {
-    TalonFXConfiguration intakeConfig = new TalonFXConfiguration();
     intakeConfig.MotorOutput.DutyCycleNeutralDeadband = RollerConstants.NEUTRAL_VOLTAGE;
-    intakeConfig.CurrentLimits.SupplyCurrentLimit = 0;
+    intakeConfig.CurrentLimits.SupplyCurrentLimit = 40;
+    intakeConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+    intakeConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
     intake.setControl(new StaticBrake());
 
-    TalonFXConfiguration feederConfig = new TalonFXConfiguration();
     feederConfig.MotorOutput.DutyCycleNeutralDeadband = RollerConstants.NEUTRAL_VOLTAGE;
-    feederConfig.CurrentLimits.SupplyCurrentLimit = 0;
-    intake.setControl(new StaticBrake());
+    feederConfig.CurrentLimits.SupplyCurrentLimit = 40;
+    feederConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+    feederConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+
     intake.getConfigurator().apply(intakeConfig);
     feeder.setControl(new StaticBrake());
     feeder.getConfigurator().apply(feederConfig);
@@ -35,15 +41,6 @@ public class RollerIOReal implements RollerIO {
   @Override
   public void setFeederVoltage(double voltage) {
     feeder.setVoltage(voltage);
-  }
-
-  public void setIntakeMode(boolean brake) {
-    if (brake) {
-      intake.setControl(new StaticBrake());
-    } else {
-      // TODO Fix this to be coast
-      // intake.setControl(new CoastOut());
-    }
   }
 
   public void setFeederMode(boolean brake) {
@@ -60,7 +57,17 @@ public class RollerIOReal implements RollerIO {
     inputs.intakeVoltage = intake.getMotorVoltage().getValueAsDouble();
     inputs.feederVoltage = feeder.getMotorVoltage().getValueAsDouble();
     inputs.intakeCurrent = intake.getStatorCurrent().getValueAsDouble();
-    inputs.feederCurrent = feeder.getStatorCurrent().getValueAsDouble();
+    inputs.feederCurrentStator = feeder.getStatorCurrent().getValueAsDouble();
+    inputs.feederCurrentSupply = feeder.getSupplyCurrent().getValueAsDouble();
     inputs.groundIntakeIR = !groundIntakeIR.get();
+  }
+
+  @Override
+  public void setIntakeMode(boolean brake) {
+    if (brake) {
+      feederConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+    } else {
+      feederConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+    }
   }
 }

@@ -168,6 +168,8 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.IDLE)
         // Needs to be WhileTrue
+        .onTrue(roller.setIntakeMode(false))
+        .onTrue(roller.setVoltage(0))
         .whileTrue(elevator.setElevatorState(0))
         .whileTrue(arm.setArmStateAvoidingCollision(Arm.IDLE).withName("ArmToIDLE"))
         .whileTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE)) // Idle position
@@ -223,24 +225,25 @@ public class SuperStructure {
         .get(SuperStructureState.INTAKE_GROUND_CORAL_STOP)
         .onTrue(roller.setVoltage(0, Roller.INTAKE_VOLTAGE))
         // .whileTrue(lower_rollers.stop())
-        .and(() -> roller.isCurrentSpike() || stepOverride) // TODO Remind Vibhu to implement
-        .onTrue(setStateCommand(SuperStructureState.MICKEY_MOUSE_CORAL));
-
-    // MICKEY_MOUSE_CORAL
-    stateTriggers
-        .get(SuperStructureState.MICKEY_MOUSE_CORAL) // TODO sim mickey mouse arm
-        .onTrue(roller.setVoltage(0, Roller.MICKEY_MOUSE_VOLTAGE))
-        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
-        // .whileTrue(rollers.dropVeloity())
-
-        // .and(() -> rollers.mickey_mouse_reached()) TO BE IMPLEMENTED
-        .and(() -> false || stepOverride)
+        .and(
+            () -> roller.isCurrentSpike() || stepOverride && true) // TODO Remind Vibhu to implement
         .onTrue(setStateCommand(SuperStructureState.INTAKE_CORAL_STOP));
+
+    // // MICKEY_MOUSE_CORAL
+    // stateTriggers
+    //     .get(SuperStructureState.MICKEY_MOUSE_CORAL) // TODO sim mickey mouse arm
+    //     .onTrue(roller.setVoltage(0, Roller.MICKEY_MOUSE_VOLTAGE))
+
+    //     // .and(() -> rollers.mickey_mouse_reached()) TO BE IMPLEMENTED
+    //     .and(() -> false || stepOverride)
+    //     .onTrue(setStateCommand(SuperStructureState.INTAKE_CORAL_STOP));
 
     // INTAKE_CORAL_STOP
     stateTriggers
         .get(SuperStructureState.INTAKE_CORAL_STOP)
-        .onTrue(roller.setVoltage(0))
+        .onTrue(roller.setIntakeMode(true))
+        .onTrue(roller.setVoltage(1))
+        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
         .onTrue(elevator.setElevatorState(Elevator.TRANSFER))
         .onTrue(arm.setArmStateAvoidingCollision(Arm.TRANSFER))
         .and(
@@ -260,6 +263,7 @@ public class SuperStructure {
     // INTAKE_CLAW_GRAB
     stateTriggers
         .get(SuperStructureState.INTAKE_CLAW_GRAB)
+        .onTrue(roller.setIntakeMode(false))
         .whileTrue(arm.closeClaw())
         .whileTrue(Commands.run(() -> CoralVisualizer.moveToArm()))
         // .and(() -> )

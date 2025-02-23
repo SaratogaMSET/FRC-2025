@@ -30,14 +30,17 @@ import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Arm.Arm;
+import frc.robot.subsystems.Arm.ArmIOReal;
 import frc.robot.subsystems.Arm.ArmIOSim;
 import frc.robot.subsystems.Arm.CoralVisualizer;
 import frc.robot.subsystems.Elevator.Elevator;
 import frc.robot.subsystems.Elevator.ElevatorIOReal;
 import frc.robot.subsystems.Elevator.ElevatorIOSim;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
+import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOReal;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
 import frc.robot.subsystems.Intake.Roller.Roller;
+import frc.robot.subsystems.Intake.Roller.RollerIOReal;
 import frc.robot.subsystems.Intake.Roller.RollerIOSim;
 import frc.robot.subsystems.SuperstructureVisualizer;
 import frc.robot.subsystems.drive.Drive;
@@ -80,9 +83,9 @@ public class RobotContainer {
   public RobotContainer() {
     switch (Constants.currentMode) {
       case REAL:
-        arm = null;
-        groundIntake = null;
-        roller = null;
+        arm = new Arm(new ArmIOReal());
+        groundIntake = new GroundIntake(new GroundIntakeIOReal());
+        roller = new Roller(new RollerIOReal());
         drive =
             new Drive(
                 Drive.createCamerasReal(),

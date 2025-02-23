@@ -31,7 +31,7 @@ public class RollerIOSim implements RollerIO {
     inputs.intakeVoltage = intakeSim.getInputVoltage();
     inputs.intakeCurrent = intakeSim.getCurrentDrawAmps();
     inputs.feederVoltage = feederSim.getInputVoltage();
-    inputs.feederCurrent = feederSim.getCurrentDrawAmps();
+    inputs.feederCurrentStator = feederSim.getCurrentDrawAmps();
 
     inputs.angVelocityFeederRadsPerSec = feederSim.getAngularVelocityRadPerSec();
   }

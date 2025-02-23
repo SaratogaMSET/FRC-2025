@@ -11,8 +11,8 @@ public class Roller extends SubsystemBase {
   private final RollerIO io;
   private final RollerIOInputsAutoLogged inputs = new RollerIOInputsAutoLogged();
 
-  public static final double INTAKE_VOLTAGE = 7;
-  public static final double MICKEY_MOUSE_VOLTAGE = 4;
+  public static final double INTAKE_VOLTAGE = 4;
+  public static final double MICKEY_MOUSE_VOLTAGE = 2;
   public static final double HAND_OFF_CLAW = -3;
   public static final double FEEDER_ROLLER_DIAMETER_METERS = Units.inchesToMeters(4);
   public static final double INTAKE_ROLLER_DIAMETER_METERS = Units.inchesToMeters(4);
@@ -45,7 +45,11 @@ public class Roller extends SubsystemBase {
   }
 
   public boolean isCurrentSpike() {
-    return inputs.feederCurrent > 100 && Robot.isReal();
+    return inputs.feederCurrentSupply > 40 && Robot.isReal();
+  }
+
+  public Command setIntakeMode(boolean brake) {
+    return this.run(() -> io.setIntakeMode(brake));
   }
 
   public Command defaultCommand() {

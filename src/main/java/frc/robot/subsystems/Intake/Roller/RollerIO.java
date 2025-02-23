@@ -12,7 +12,8 @@ public interface RollerIO {
     public double feederVoltage = 0.0;
 
     public double intakeCurrent = 0.0;
-    public double feederCurrent = 0.0;
+    public double feederCurrentStator = 0.0;
+    public double feederCurrentSupply = 0.0;
 
     public boolean groundIntakeIR = false;
     public double mickeyMouseRads = 0.0; // TODO: I'll think about this. Is this
@@ -26,4 +27,6 @@ public interface RollerIO {
   public default void setIntakeVoltage(double voltage) {}
 
   public default void setFeederVoltage(double voltage) {}
+
+  public default void setIntakeMode(boolean brake) {}
 }
