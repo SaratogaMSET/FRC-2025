@@ -7,8 +7,8 @@ import edu.wpi.first.wpilibj.DigitalInput;
 import frc.robot.Constants.RollerConstants;
 
 public class RollerIOReal implements RollerIO {
-  TalonFX intake = new TalonFX(RollerConstants.K_INTAKE_MOTOR_PORT);
-  TalonFX feeder = new TalonFX(RollerConstants.K_FEEDER_MOTOR_PORT);
+  TalonFX intake = new TalonFX(RollerConstants.K_INTAKE_MOTOR_PORT, "rio");
+  TalonFX feeder = new TalonFX(RollerConstants.K_FEEDER_MOTOR_PORT, "rio");
 
   DigitalInput groundIntakeIR = new DigitalInput(RollerConstants.IR_GATE);
 

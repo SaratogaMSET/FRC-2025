@@ -3,6 +3,7 @@ package frc.robot.subsystems.Intake.Roller;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Robot;
 import frc.robot.RobotState;
 import org.littletonrobotics.junction.Logger;
 
@@ -41,6 +42,10 @@ public class Roller extends SubsystemBase {
 
   public void setUpperVoltage(double voltage) {
     io.setFeederVoltage(voltage);
+  }
+
+  public boolean isCurrentSpike() {
+    return inputs.feederCurrent > 100 && Robot.isReal();
   }
 
   public Command defaultCommand() {

@@ -272,8 +272,8 @@ public final class Constants {
 
     public static final double K_LOWER_MOTOR_GEARING = 1.0;
     public static final double K_UPPER_MOTOR_GEARING = 60.0;
-    public static final int K_INTAKE_MOTOR_PORT = 2;
-    public static final int K_FEEDER_MOTOR_PORT = 3;
+    public static final int K_INTAKE_MOTOR_PORT = 12;
+    public static final int K_FEEDER_MOTOR_PORT = 13;
     public static final int IR_GATE = 0;
     public static final double NEUTRAL_VOLTAGE = 0.0;
   }

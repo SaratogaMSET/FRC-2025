@@ -223,7 +223,7 @@ public class SuperStructure {
         .get(SuperStructureState.INTAKE_GROUND_CORAL_STOP)
         .onTrue(roller.setVoltage(0, Roller.INTAKE_VOLTAGE))
         // .whileTrue(lower_rollers.stop())
-        .and(() -> false || stepOverride) // TODO Remind Vibhu to implement
+        .and(() -> roller.isCurrentSpike() || stepOverride) // TODO Remind Vibhu to implement
         .onTrue(setStateCommand(SuperStructureState.MICKEY_MOUSE_CORAL));
 
     // MICKEY_MOUSE_CORAL
