@@ -221,6 +221,7 @@ public class SuperStructure {
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // INTAKE_GROUND_CORAL_STOP
+    // TOOD: probably remove this?
     stateTriggers
         .get(SuperStructureState.INTAKE_GROUND_CORAL_STOP)
         .onTrue(roller.setVoltage(0, Roller.INTAKE_VOLTAGE))
@@ -242,7 +243,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.INTAKE_CORAL_STOP)
         .onTrue(roller.setIntakeMode(true))
-        .onTrue(roller.setVoltage(1))
+        .onTrue(roller.setFeederCurrent(10))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
         .onTrue(elevator.setElevatorState(Elevator.TRANSFER))
         .onTrue(arm.setArmStateAvoidingCollision(Arm.TRANSFER))
@@ -257,6 +258,7 @@ public class SuperStructure {
         .get(SuperStructureState.INTAKE_SPIN_BACKWARDS)
         .onTrue(roller.setVoltage(0, Roller.HAND_OFF_CLAW)) // Moves Mickey Mouse Backwards + Extake
         // .and(() -> !roller.beamBreak && mickeyMouse.atPosition(PICKUP))
+        .and(() -> stepOverride)
         // .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
         .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
 

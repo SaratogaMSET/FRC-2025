@@ -1,46 +1,147 @@
 package frc.robot.subsystems.Intake.Roller;
 
+import com.ctre.phoenix6.BaseStatusSignal;
+import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.CoastOut;
 import com.ctre.phoenix6.controls.StaticBrake;
+import com.ctre.phoenix6.controls.TorqueCurrentFOC;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Temperature;
+import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DigitalInput;
 import frc.robot.Constants.RollerConstants;
 
 public class RollerIOReal implements RollerIO {
+
+  private final StatusSignal<Voltage> intakeAppliedVolts;
+  private final StatusSignal<Current> intakeSupplyCurrentAmps;
+  private final StatusSignal<Current> intakeTorqueCurrentAmps;
+  private final StatusSignal<Temperature> intakeTemperature;
+
+  private final StatusSignal<Voltage> feederAppliedVolts;
+  private final StatusSignal<Current> feederSupplyCurrentAmps;
+  private final StatusSignal<Current> feederTorqueCurrentAmps;
+  private final StatusSignal<Temperature> feederTemperature;
+
   TalonFX intake = new TalonFX(RollerConstants.K_INTAKE_MOTOR_PORT, "rio");
   TalonFX feeder = new TalonFX(RollerConstants.K_FEEDER_MOTOR_PORT, "rio");
 
-  DigitalInput groundIntakeIR = new DigitalInput(RollerConstants.IR_GATE);
+  DigitalInput groundIntakeIR = new DigitalInput(1);
+
+  /* true when the limit switch is tripped. */
+  DigitalInput mickyMouseLimitSwitch = new DigitalInput(0); //Placeholders
+
   TalonFXConfiguration intakeConfig = new TalonFXConfiguration();
   TalonFXConfiguration feederConfig = new TalonFXConfiguration();
 
+  private final TorqueCurrentFOC intakeTorqueCurrentFOC =
+      new TorqueCurrentFOC(0.0).withUpdateFreqHz(0.0);
+  private final VoltageOut intakeVoltage = new VoltageOut(0.0).withUpdateFreqHz(0.0);
+
+  private final TorqueCurrentFOC feederTorqueCurrentFOC =
+      new TorqueCurrentFOC(0.0).withUpdateFreqHz(0.0);
+  private final VoltageOut feederVoltage = new VoltageOut(0.0).withUpdateFreqHz(0.0);
+
   public RollerIOReal() {
-    intakeConfig.MotorOutput.DutyCycleNeutralDeadband = RollerConstants.NEUTRAL_VOLTAGE;
-    intakeConfig.CurrentLimits.SupplyCurrentLimit = 40;
     intakeConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
     intakeConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
-    intake.setControl(new StaticBrake());
+    intakeConfig.TorqueCurrent.PeakForwardTorqueCurrent = 160.0;
+    intakeConfig.TorqueCurrent.PeakReverseTorqueCurrent = -160.0;
+    intakeConfig.CurrentLimits.StatorCurrentLimit = 160.0;
+    intakeConfig.CurrentLimits.StatorCurrentLimitEnable = true;
+    intakeConfig.CurrentLimits.SupplyCurrentLimit = 30;
+    intakeConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
 
-    feederConfig.MotorOutput.DutyCycleNeutralDeadband = RollerConstants.NEUTRAL_VOLTAGE;
-    feederConfig.CurrentLimits.SupplyCurrentLimit = 40;
     feederConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
     feederConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+    feederConfig.TorqueCurrent.PeakForwardTorqueCurrent = 160.0;
+    feederConfig.TorqueCurrent.PeakReverseTorqueCurrent = -160.0;
+    feederConfig.CurrentLimits.StatorCurrentLimit = 160.0;
+    feederConfig.CurrentLimits.StatorCurrentLimitEnable = true;
+    feederConfig.CurrentLimits.SupplyCurrentLimit = 30;
+    feederConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
 
+    // intake.setControl(new StaticBrake());
     intake.getConfigurator().apply(intakeConfig);
-    feeder.setControl(new StaticBrake());
+    // feeder.setControl(new StaticBrake());
     feeder.getConfigurator().apply(feederConfig);
+
+    intakeAppliedVolts = intake.getMotorVoltage();
+    intakeSupplyCurrentAmps = intake.getSupplyCurrent();
+    intakeTorqueCurrentAmps = intake.getTorqueCurrent();
+    intakeTemperature = intake.getDeviceTemp();
+
+    feederAppliedVolts = feeder.getMotorVoltage();
+    feederSupplyCurrentAmps = feeder.getSupplyCurrent();
+    feederTorqueCurrentAmps = feeder.getTorqueCurrent();
+    feederTemperature = feeder.getDeviceTemp();
+
+    // BaseStatusSignal.setUpdateFrequencyForAll(
+    //     50.0,
+    //     intakeAppliedVolts,
+    //     intakeSupplyCurrentAmps,
+    //     intakeTorqueCurrentAmps,
+    //     intakeTemperature,
+    //     feederAppliedVolts,
+    //     feederSupplyCurrentAmps,
+    //     feederTorqueCurrentAmps,
+    //     feederTemperature
+    // );
+    // ParentDevice.optimizeBusUtilizationForAll(intake, feeder);
+  }
+
+  @Override
+  public void updateInputs(RollerIOInputs inputs) {
+
+    BaseStatusSignal.refreshAll(
+        intakeAppliedVolts,
+        intakeSupplyCurrentAmps,
+        intakeTorqueCurrentAmps,
+        intakeTemperature,
+        feederAppliedVolts,
+        feederSupplyCurrentAmps,
+        feederTorqueCurrentAmps,
+        feederTemperature);
+
+    inputs.intakeVoltage = intakeAppliedVolts.getValueAsDouble();
+    inputs.feederVoltage = feederAppliedVolts.getValueAsDouble();
+
+    inputs.intakeTorqueCurrent = intakeTorqueCurrentAmps.getValueAsDouble();
+    inputs.feederTorqueCurrent = feederTorqueCurrentAmps.getValueAsDouble();
+
+    inputs.intakeSupplyCurrent = intakeSupplyCurrentAmps.getValueAsDouble();
+    inputs.feederSupplyCurrent = feederSupplyCurrentAmps.getValueAsDouble();
+
+    inputs.intakeTemp = intakeTemperature.getValueAsDouble();
+    inputs.feederTemp = feederTemperature.getValueAsDouble();
+
+    inputs.groundIntakeIR = !groundIntakeIR.get();
+    inputs.mickyMouseLimitSwitch = mickyMouseLimitSwitch.get();
   }
 
   @Override
   public void setIntakeVoltage(double voltage) {
-    intake.setVoltage(voltage);
+    intake.setControl(intakeVoltage.withOutput(voltage));
+  }
+
+  @Override
+  public void setIntakeAmps(double amps) {
+    intake.setControl(intakeTorqueCurrentFOC.withOutput(amps));
   }
 
   @Override
   public void setFeederVoltage(double voltage) {
-    feeder.setVoltage(voltage);
+    feeder.setControl(feederVoltage.withOutput(voltage));
+  }
+
+  @Override
+  public void setFeederAmps(double amps) {
+    feeder.setControl(feederTorqueCurrentFOC.withOutput(amps));
   }
 
   public void setFeederMode(boolean brake) {
@@ -48,18 +149,8 @@ public class RollerIOReal implements RollerIO {
       feeder.setControl(new StaticBrake());
     } else {
       // TODO Fix this to be coast
-      // feeder.setControl(new CoastOut());
+      feeder.setControl(new CoastOut());
     }
-  }
-
-  @Override
-  public void updateInputs(RollerIOInputs inputs) {
-    inputs.intakeVoltage = intake.getMotorVoltage().getValueAsDouble();
-    inputs.feederVoltage = feeder.getMotorVoltage().getValueAsDouble();
-    inputs.intakeCurrent = intake.getStatorCurrent().getValueAsDouble();
-    inputs.feederCurrentStator = feeder.getStatorCurrent().getValueAsDouble();
-    inputs.feederCurrentSupply = feeder.getSupplyCurrent().getValueAsDouble();
-    inputs.groundIntakeIR = !groundIntakeIR.get();
   }
 
   @Override

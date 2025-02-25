@@ -5,6 +5,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Robot;
 import frc.robot.RobotState;
+import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
 public class Roller extends SubsystemBase {
@@ -26,6 +27,7 @@ public class Roller extends SubsystemBase {
     io.updateInputs(inputs);
     Logger.processInputs("Roller", inputs);
 
+    /* For visualizer. Delete for robot */
     RobotState.getInstance().setCoralFeederRollerRadsPerSecond(inputs.angVelocityFeederRadsPerSec);
 
     if (this.getCurrentCommand() != null)
@@ -44,8 +46,13 @@ public class Roller extends SubsystemBase {
     io.setFeederVoltage(voltage);
   }
 
+  public Command setFeederCurrent(double amps) {
+    return this.run(() -> io.setFeederAmps(amps));
+  }
+
+  @AutoLogOutput(key = "Roller/MickyMouseIsCurrentSpiked?")
   public boolean isCurrentSpike() {
-    return inputs.feederCurrentSupply > 40 && Robot.isReal();
+    return inputs.feederSupplyCurrent > 25 && inputs.feederTorqueCurrent > 120 && Robot.isReal();
   }
 
   public Command setIntakeMode(boolean brake) {
@@ -70,6 +77,7 @@ public class Roller extends SubsystemBase {
         .withName("Set Voltage Command");
   }
 
+  // TODO: rename these variables bruh
   public Command setVoltage(double voltageLower, double voltageUpper) {
     return this.run(
             () -> {
