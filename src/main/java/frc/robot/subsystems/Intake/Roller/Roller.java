@@ -38,11 +38,11 @@ public class Roller extends SubsystemBase {
     return inputs.groundIntakeIR;
   }
 
-  public void setLowerVoltage(double voltage) { // TODO rename to ground and feeder
+  public void setIntakeVoltage(double voltage) { // TODO rename to ground and feeder
     io.setIntakeVoltage(voltage);
   }
 
-  public void setUpperVoltage(double voltage) {
+  public void setFeederVoltage(double voltage) {
     io.setFeederVoltage(voltage);
   }
 
@@ -62,8 +62,8 @@ public class Roller extends SubsystemBase {
   public Command defaultCommand() {
     return this.run(
             () -> {
-              setLowerVoltage(0);
-              setUpperVoltage(0);
+              setIntakeVoltage(0);
+              setFeederVoltage(0);
             })
         .withName("Default Command");
   }
@@ -71,8 +71,8 @@ public class Roller extends SubsystemBase {
   public Command setVoltage(double voltage) {
     return this.run(
             () -> {
-              setLowerVoltage(voltage);
-              setUpperVoltage(voltage);
+              setIntakeVoltage(voltage);
+              setFeederVoltage(voltage);
             })
         .withName("Set Voltage Command");
   }
@@ -81,8 +81,8 @@ public class Roller extends SubsystemBase {
   public Command setVoltage(double voltageLower, double voltageUpper) {
     return this.run(
             () -> {
-              setLowerVoltage(voltageLower);
-              setUpperVoltage(voltageUpper);
+              setIntakeVoltage(voltageLower);
+              setFeederVoltage(voltageUpper);
             })
         .withName("Set Voltage Command");
   }
