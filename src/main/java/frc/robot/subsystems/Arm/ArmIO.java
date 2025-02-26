@@ -13,11 +13,15 @@ public interface ArmIO {
     public double armVoltage = 0.0;
     public double armCurrent = 0.0;
 
+    public double armTemp;
+
     public double strafeMeters;
     public double strafeMetersPerSec;
 
     public double strafeVoltage = 0.0;
     public double strafeCurrent = 0.0;
+
+    public double strafeTemp;
   }
 
   public default void updateInputs(ArmIOInputs inputs) {}

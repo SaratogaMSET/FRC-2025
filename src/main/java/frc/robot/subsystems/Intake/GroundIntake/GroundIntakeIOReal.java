@@ -1,7 +1,8 @@
 package frc.robot.subsystems.Intake.GroundIntake;
 
-import static edu.wpi.first.units.Units.Amps;
+import org.littletonrobotics.junction.Logger;
 
+import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
@@ -11,15 +12,28 @@ import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Temperature;
+import edu.wpi.first.units.measure.Voltage;
 import frc.robot.Constants.CoralArmConstants;
 import frc.robot.Constants.GroundIntakeConstants;
 
 public class GroundIntakeIOReal implements GroundIntakeIO {
   private final TalonFX talon;
   private final CANcoder encoder;
+
+  private final StatusSignal<Angle> rotations;
+  private final StatusSignal<AngularVelocity> rotationsPerSec;
+  private final StatusSignal<Voltage> voltage;
+  private final StatusSignal<Current> current;
+  private final StatusSignal<Temperature> temp;
 
   PositionVoltage positionVoltage = new PositionVoltage(0).withSlot(0);
   MotionMagicTorqueCurrentFOC motionMagicTorqueCurrentFOC =
@@ -54,20 +68,32 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
     talonConfig.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.FusedCANcoder;
     talonConfig.Feedback.SensorToMechanismRatio = CoralArmConstants.K_SENSOR_TO_MECHANISM;
     talonConfig.Feedback.RotorToSensorRatio = CoralArmConstants.K_ROTOR_TO_SENSOR;
-    talonConfig
-        .TorqueCurrent
-        .withPeakForwardTorqueCurrent(Amps.of(120))
-        .withPeakReverseTorqueCurrent(Amps.of(-120));
+
+    talonConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+    talonConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+    talonConfig.TorqueCurrent.PeakForwardTorqueCurrent = 160.0;
+    talonConfig.TorqueCurrent.PeakReverseTorqueCurrent = -160.0;
+    talonConfig.CurrentLimits.StatorCurrentLimit = 160.0;
+    talonConfig.CurrentLimits.StatorCurrentLimitEnable = true;
+    talonConfig.CurrentLimits.SupplyCurrentLimit = 30;
+    talonConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
 
     talon.getConfigurator().apply(talonConfig);
+
+    rotations = talon.getPosition();
+    rotationsPerSec = talon.getVelocity();
+    voltage = talon.getMotorVoltage();
+    current = talon.getStatorCurrent();
+    temp = talon.getDeviceTemp();
   }
 
   @Override
   public void updateInputs(GroundIntakeIOInputs inputs) {
-    inputs.groundIntakeVoltage = talon.getMotorVoltage().getValueAsDouble();
-    inputs.groundIntakeCurrent = talon.getStatorCurrent().getValueAsDouble();
-    inputs.groundIntakeRad = encoder.getPosition().getValueAsDouble();
-    inputs.groundIntakeRadPerSec = encoder.getVelocity().getValueAsDouble();
+    inputs.groundIntakeRad = Units.rotationsToRadians(rotations.getValueAsDouble());
+    inputs.groundIntakeRadPerSec = Units.rotationsToRadians(rotationsPerSec.getValueAsDouble());
+    inputs.groundIntakeVoltage = voltage.getValueAsDouble();
+    inputs.groundIntakeCurrent = current.getValueAsDouble();
+    inputs.groundIntakeTemp = temp.getValueAsDouble();
   }
 
   @Override
@@ -82,6 +108,7 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
   }
 
   public void setProfiledMotionMagic(double target, double additionalVoltage) {
+    Logger.recordOutput("Ground Intake/Target", target);
     target = Units.rotationsToRadians(target);
     talon.setControl(
         motionMagicTorqueCurrentFOC.withPosition(target).withFeedForward(additionalVoltage));

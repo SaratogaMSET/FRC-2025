@@ -34,7 +34,7 @@ public class RollerIOReal implements RollerIO {
   DigitalInput groundIntakeIR = new DigitalInput(1);
 
   /* true when the limit switch is tripped. */
-  DigitalInput mickyMouseLimitSwitch = new DigitalInput(0); //Placeholders
+  DigitalInput mickyMouseLimitSwitch = new DigitalInput(0); // Placeholders
 
   TalonFXConfiguration intakeConfig = new TalonFXConfiguration();
   TalonFXConfiguration feederConfig = new TalonFXConfiguration();
