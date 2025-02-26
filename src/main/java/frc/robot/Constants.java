@@ -193,9 +193,9 @@ public final class Constants {
   public static class CoralStrafeConstants {
     public static final int K_MOTOR_PORT = 47; // TODO: GET VALUE FROM HARDWARE
     public static final int K_ENCODER_PORT = 48; // TODO: GET VALUE FROM HARDWARE
-    //(Ratio to spool not to the actual mechanism)
-    public static final double K_SENSOR_TO_MECHANISM = 30.0; // TODO: GET VALUE FROM HARDWARE 
-    public static final double K_ROTOR_TO_SENSOR = 1.0; 
+    // (Ratio to spool not to the actual mechanism)
+    public static final double K_SENSOR_TO_MECHANISM = 30.0; // TODO: GET VALUE FROM HARDWARE
+    public static final double K_ROTOR_TO_SENSOR = 1.0;
     public static final double K_MOTOR_GEARING =
         K_SENSOR_TO_MECHANISM * K_ROTOR_TO_SENSOR; // TODO: GET VALUE FROM HARDWARE
 

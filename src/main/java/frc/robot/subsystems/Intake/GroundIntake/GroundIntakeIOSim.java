@@ -34,5 +34,5 @@ public class GroundIntakeIOSim implements GroundIntakeIO {
   }
 
   @Override
-  public void setProfiled(double armTarget, double strafeTarget) {}
+  public void setPositionVoltage(double armTarget, double strafeTarget) {}
 }

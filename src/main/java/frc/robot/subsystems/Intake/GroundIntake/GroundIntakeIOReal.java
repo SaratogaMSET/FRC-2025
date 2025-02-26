@@ -1,7 +1,6 @@
 package frc.robot.subsystems.Intake.GroundIntake;
 
-import org.littletonrobotics.junction.Logger;
-
+import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
@@ -10,6 +9,7 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicTorqueCurrentFOC;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.CANcoder;
+import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.InvertedValue;
@@ -24,6 +24,7 @@ import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import frc.robot.Constants.CoralArmConstants;
 import frc.robot.Constants.GroundIntakeConstants;
+import org.littletonrobotics.junction.Logger;
 
 public class GroundIntakeIOReal implements GroundIntakeIO {
   private final TalonFX talon;
@@ -85,10 +86,15 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
     voltage = talon.getMotorVoltage();
     current = talon.getStatorCurrent();
     temp = talon.getDeviceTemp();
+    // BaseStatusSignal.setUpdateFrequencyForAll(
+    //     50.0, rotations, rotationsPerSec, voltage, current, temp);
+    // ParentDevice.optimizeBusUtilizationForAll(talon);
   }
 
   @Override
   public void updateInputs(GroundIntakeIOInputs inputs) {
+    BaseStatusSignal.refreshAll(rotations, rotationsPerSec, voltage, current, temp);
+
     inputs.groundIntakeRad = Units.rotationsToRadians(rotations.getValueAsDouble());
     inputs.groundIntakeRadPerSec = Units.rotationsToRadians(rotationsPerSec.getValueAsDouble());
     inputs.groundIntakeVoltage = voltage.getValueAsDouble();
@@ -102,15 +108,26 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
   }
 
   @Override
-  public void setProfiled(double target, double additionalVoltage) {
+  public void setPositionVoltage(double target, double additionalVoltage) {
     target = Units.rotationsToRadians(target);
     talon.setControl(positionVoltage.withPosition(target).withFeedForward(additionalVoltage));
   }
 
-  public void setProfiledMotionMagic(double target, double additionalVoltage) {
+  @Override
+  public void setPositionVoltage(double target) {
+    setPositionVoltage(target, 0);
+  }
+
+  @Override
+  public void setProfiledMotionMagicTorque(double target, double additionalCurrent) {
+    target = Units.radiansToRotations(target);
     Logger.recordOutput("Ground Intake/Target", target);
-    target = Units.rotationsToRadians(target);
     talon.setControl(
-        motionMagicTorqueCurrentFOC.withPosition(target).withFeedForward(additionalVoltage));
+        motionMagicTorqueCurrentFOC.withPosition(target).withFeedForward(additionalCurrent));
+  }
+
+  @Override
+  public void setProfiledMotionMagicTorque(double target) {
+    setProfiledMotionMagicTorque(target, 0);
   }
 }

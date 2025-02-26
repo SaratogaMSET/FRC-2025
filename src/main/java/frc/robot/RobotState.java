@@ -165,8 +165,9 @@ public class RobotState {
   /**
    * Inverse kinematics for the arm
    *
-   * @param translation3d pose of the end effector (negative x is towards the reef, positive x is inside the robot)
-   * @return [elevatorHeight, strafeHeight, armAngle]
+   * @param translation3d pose of the end effector (negative x is towards the reef, positive x is
+   *     inside the robot)
+   * @return [strafeHeight, elevatorHeight, armAngle]
    */
   public static double[] coralInverseKinematics(Translation3d pose) {
     double armZ = Math.sqrt(Math.pow(CoralArmConstants.ARM_LENGTH, 2) - Math.pow(pose.getX(), 2));

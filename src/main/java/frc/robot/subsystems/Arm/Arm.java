@@ -217,7 +217,7 @@ public class Arm extends SubsystemBase {
     this.strafeGoalDistanceMeters = strafeDistance;
 
     if (Robot.isReal()) {
-      armIO.setProfiledMotionMagic(armAngle, strafeDistance);
+      armIO.setProfiledMotionMagicTorque(armAngle, strafeDistance);
     } else if (Robot.isSimulation()) {
       armAndStrafePID(armAngle, strafeDistance);
     }

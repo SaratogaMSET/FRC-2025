@@ -26,15 +26,21 @@ public interface ArmIO {
 
   public default void updateInputs(ArmIOInputs inputs) {}
 
-  public default void setProfiled(
+  public default void setPositionVoltage(
       double armTarget,
       double additionalVoltageArm,
       double strafeTarget,
       double additionalVoltageStrafe) {}
 
-  public default void setProfiled(double armTarget, double strafeTarget) {}
+  public default void setPositionVoltage(double armTarget, double strafeTarget) {}
 
-  public default void setProfiledMotionMagic(double armTarget, double strafeTarget) {}
+  public default void setProfiledMotionMagicTorque(
+      double armTarget,
+      double additionalCurrentArm,
+      double strafeTarget,
+      double additionalCurrentStrafe) {}
+
+  public default void setProfiledMotionMagicTorque(double armTarget, double strafeTarget) {}
 
   public default void setVoltage(double armVoltage, double strafeVoltage) {}
 

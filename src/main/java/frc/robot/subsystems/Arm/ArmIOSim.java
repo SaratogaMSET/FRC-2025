@@ -55,7 +55,7 @@ public class ArmIOSim implements ArmIO {
   }
 
   @Override
-  public void setProfiled(double armTarget, double strafeTarget) {}
+  public void setPositionVoltage(double armTarget, double strafeTarget) {}
 
   @Override
   public void setClaw(boolean claw) {

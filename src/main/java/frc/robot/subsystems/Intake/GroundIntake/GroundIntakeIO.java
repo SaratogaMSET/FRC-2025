@@ -18,7 +18,11 @@ public interface GroundIntakeIO {
 
   public default void setVoltage(double voltage) {}
 
-  public default void setProfiled(double target, double additionalVoltage) {}
+  public default void setPositionVoltage(double target, double additionalVoltage) {}
 
-  public default void setProfiled(double target) {}
+  public default void setPositionVoltage(double target) {}
+
+  public default void setProfiledMotionMagicTorque(double target, double additionalCurrent) {}
+
+  public default void setProfiledMotionMagicTorque(double target) {}
 }
