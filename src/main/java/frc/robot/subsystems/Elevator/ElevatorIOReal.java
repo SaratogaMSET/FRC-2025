@@ -5,6 +5,7 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -41,12 +42,21 @@ public class ElevatorIOReal implements ElevatorIO {
     config.CurrentLimits.SupplyCurrentLimitEnable = true;
     config.CurrentLimits.StatorCurrentLimitEnable = true;
     config.Feedback.SensorToMechanismRatio = 1;
+
+    var config2 = new TalonFXConfiguration();
+    config2.CurrentLimits.StatorCurrentLimit = 50.0;
+    config2.CurrentLimits.SupplyCurrentLimit = 40.0;
+    config2.CurrentLimits.SupplyCurrentLimitEnable = true;
+    config2.CurrentLimits.StatorCurrentLimitEnable = true;
+    config2.Feedback.SensorToMechanismRatio = 1;
+
+    config2.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+
     leftMotor.getConfigurator().apply(config);
-    rightMotor.getConfigurator().apply(config);
+    rightMotor.getConfigurator().apply(config2);
 
     leftMotor.setNeutralMode(NeutralModeValue.Brake);
     rightMotor.setNeutralMode(NeutralModeValue.Brake); // SHOULD BE BRAKE
-    rightMotor.setInverted(true);
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0,
@@ -98,6 +108,11 @@ public class ElevatorIOReal implements ElevatorIO {
         rightSupplyCurrent,
         rightTemp);
 
+    inputs.elevatorPowerWatts =
+        (leftVoltage.getValueAsDouble() * leftStatorCurrent.getValueAsDouble()
+                + rightVoltage.getValueAsDouble() * rightStatorCurrent.getValueAsDouble())
+            / 2;
+
     inputs.leftCarriagePos =
         leftPosition.getValueAsDouble() // this returns in rotations.
             * 2
@@ -122,9 +137,5 @@ public class ElevatorIOReal implements ElevatorIO {
         new double[] {leftStatorCurrent.getValueAsDouble(), rightStatorCurrent.getValueAsDouble()};
     inputs.elevatorCurrentAmpsSupply =
         new double[] {leftSupplyCurrent.getValueAsDouble(), rightSupplyCurrent.getValueAsDouble()};
-
-    inputs.heightLimitTriggered =
-        ((inputs.carriagePositionMeters[0] + inputs.carriagePositionMeters[1]) / 2.0)
-            >= ElevatorConstants.SOFT_LIMIT_HEIGHT;
   }
 }

@@ -28,6 +28,7 @@ public class SuperstructureVisualizer extends SubsystemBase {
   private double elevatorHeightMeters;
   private double strafePosMeters;
   private double armAngleRadians;
+  private double groundIntakeRadians;
 
   public SuperstructureVisualizer(String logKey, Color8Bit colorOverride) { // Not updated Color8Bit
     this.logKey = logKey;
@@ -66,6 +67,7 @@ public class SuperstructureVisualizer extends SubsystemBase {
     elevatorHeightMeters = RobotState.getInstance().getElevatorHeightMeters();
     strafePosMeters = RobotState.getInstance().getStrafePosMeters();
     armAngleRadians = Units.degreesToRadians(180) - RobotState.getInstance().getArmAngleRads();
+    groundIntakeRadians = RobotState.getInstance().getGroundIntakeRads();
 
     // Use cached values to update visualizer
     elevator.setLength(elevatorHeightMeters);
@@ -97,6 +99,11 @@ public class SuperstructureVisualizer extends SubsystemBase {
                 new Rotation3d(0, -armAngleRadians, Units.degreesToRadians(180))));
 
     Logger.recordOutput(
-        "Mechanism3d/" + logKey, new Pose3d(), elevatorPose, strafePose, armPose, new Pose3d());
+        "Mechanism3d/" + logKey,
+        new Pose3d(new Translation3d(), new Rotation3d(0, groundIntakeRadians, 0)),
+        elevatorPose,
+        strafePose,
+        armPose,
+        new Pose3d());
   }
 }

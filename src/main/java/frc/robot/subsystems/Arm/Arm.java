@@ -291,9 +291,9 @@ public class Arm extends SubsystemBase {
   public Command setScoreArmState(Supplier<ScoringPosition> state) {
     return Commands.defer(
         () -> {
-          if (state.get() == ScoringPosition.L2) return setArmStateNaive(SCOREL2);
-          if (state.get() == ScoringPosition.L3) return setArmStateNaive(SCOREL3);
-          if (state.get() == ScoringPosition.L4) return setArmStateNaive(SCOREL4);
+          if (state.get() == ScoringPosition.L2) return setArmStateNaive(SCOREL2, ClawState.OPEN);
+          if (state.get() == ScoringPosition.L3) return setArmStateNaive(SCOREL3, ClawState.OPEN);
+          if (state.get() == ScoringPosition.L4) return setArmStateNaive(SCOREL4, ClawState.OPEN);
           return new InstantCommand();
         },
         Set.of(this));
@@ -383,6 +383,10 @@ public class Arm extends SubsystemBase {
     return setArmStateNaive(armAngle, strafeDistance)
         .until(() -> atPosition(armAngle, strafeDistance))
         .andThen(this.runOnce(() -> setClawState(claw))); // Instantly Ends
+  }
+
+  public Command setArmStateNaive(ArmState armState, ClawState claw) {
+    return setArmStateNaive(armState.armAngleRad, armState.strafeDistanceMeters, claw); // Instantly Ends
   }
 
   /**

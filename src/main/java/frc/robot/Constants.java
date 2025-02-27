@@ -59,9 +59,9 @@ public final class Constants {
   public static final double GRAVITY = Gravity.SARATOGA;
 
   public static class DriveConstants {
-    // CHOREO THEORETICALS GIVEN 90 AMP CURRENT LIMIT OF FALCON 500 WITH
-    // 150 LBS WEIGHT AND 6KGM^2
-    // MOI
+    // CHOREO THEORETICALS GIVEN 90 AMP CURRENT LIMIT OF FALCON 500 WITH 150 LBS
+    // WEIGHT AND 6KGM^2
+
 
     /* METERS / SECOND */
     public static final double MAX_LINEAR_VELOCITY = 4.023;
@@ -114,7 +114,8 @@ public final class Constants {
 
     public static final Matrix<N3, N1> stateSTD = VecBuilder.fill(0.25, 0.25, 0.01); // 0.995
     public static final Matrix<N3, N1> visDataSTD =
-        VecBuilder.fill(0.25, 0.25, 0.25); // This gets filtered by scaling std's and whatnot.
+        VecBuilder.fill(0.25, 0.25, 0.25); // This gets filtered by scaling
+    // std's and whatnot.
 
     public static final double ALIGNMENT_ALLOWED_TOLERANCE_TRANSLATIONAL = 0.1; // meters
     public static final double ALIGNMENT_ALLOWED_TOLERANCE_ROTATIONAL = 0.122; // radians
@@ -141,10 +142,11 @@ public final class Constants {
     public static final double kMotorGearing = 15.0;
     public static final double SOFT_LIMIT_HEIGHT = Units.inchesToMeters(25);
     public static final double HARD_LIMIT_HEIGHT =
-        Units.inchesToMeters(25); // TODO: Height Limits are subject to change. Updated 1/31
+        Units.inchesToMeters(25); // TODO: Height Limits are subject to
+    // change. Updated 1/31
 
     public static class Sim {
-      public static final double kP = 25;
+      public static final double kP = 9.1;
       public static final double kD = 0;
       public static final double kV = 15.18; // 4.15
       public static final double kA = 0.01;
@@ -197,9 +199,11 @@ public final class Constants {
     public static final double CARRIAGE_METERS_KG = Units.lbsToKilograms(8.5);
     // TODO: Get actual min height. Not height but rather horizontal strafe distances
     public static final double MIN_HEIGHT = 0;
+
     public static final double MAX_HEIGHT = 0.6; // TODO: Get actual max height
     public static final double DRUM_RADIUS_METERS = 0.2827; // TODO: Update later
     // simulation
+
     public class Sim {
       public static final double kP = 60;
       public static final double kD = 0.00;
@@ -225,14 +229,23 @@ public final class Constants {
             / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
 
     public static final double MIN_ANGLE =
-        -Units.degreesToRadians(135); // TODO: Get actual min angle
-    public static final double MAX_ANGLE = Units.degreesToRadians(45); // TODO: Get actual max angle
+        -Units.degreesToRadians(35); // TODO: Get actual min angle
+    public static final double MAX_ANGLE =
+        Units.degreesToRadians(135); // TODO: Get actual max angle
     public static final double TIME_TO_GOAL = 0.339;
+
     // simulation
     public class Sim {
-      public static final double kP = 1.2;
-      public static final double kD = 0.00;
-      public static final double kV = 0.22;
+      // old
+      // public static final double kP = 1.2;
+      // public static final double kD = 0.00;
+      // public static final double kV = 0.22;
+      // public static final double kG = 0.65;
+
+      // new
+      public static final double kP = 1.5;
+      public static final double kD = 0.003;
+      public static final double kV = 0.18;
       public static final double kG = 0.65;
     }
 
@@ -246,9 +259,9 @@ public final class Constants {
   }
 
   public static class RollerConstants {
-    public static final double LOWER_MOTOR_JKG_METERS_SQUARED =
+    public static final double INTAKE_JKG_METERS_SQUARED =
         ((0.1 * 5 * Units.inchesToMeters(4) * Units.inchesToMeters(4)) / 2);
-    public static final double UPPER_MOTOR_JKG_METERS_SQUARED = 0.01858;
+    public static final double FEEDER_JKG_METERS_SQUARED = 0.01858;
     // ((0.1 * Units.inchesToMeters(2) * Units.inchesToMeters(2)) / 2);
 
     public static final double K_LOWER_MOTOR_GEARING = 1.0;

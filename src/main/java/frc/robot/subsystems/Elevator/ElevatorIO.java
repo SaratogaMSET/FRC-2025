@@ -12,8 +12,7 @@ public interface ElevatorIO {
     public double[] elevatorAppliedVolts = {0.0, 0.0};
     public double[] elevatorCurrentAmpsStator = {0.0, 0.0};
     public double[] elevatorCurrentAmpsSupply = {0.0, 0.0};
-
-    public boolean heightLimitTriggered = false;
+    public double elevatorPowerWatts = elevatorCurrentAmpsStator[0] * elevatorAppliedVolts[0];
   }
 
   public default void updateInputs(ElevatorIOInputs inputs) {}
