@@ -5,22 +5,23 @@ import org.littletonrobotics.junction.AutoLog;
 public interface ElevatorIO {
   @AutoLog
   public static class ElevatorIOInputs {
-    public double leftCarriagePos = 0.0;
-    public double rightCarriagePos = 0.0;
-    public double[] carriagePositionMeters = {0.0, 0.0};
-    public double[] elevatorVelocityMetersPerSec = {0.0, 0.0};
-    public double[] elevatorAppliedVolts = {0.0, 0.0};
-    public double[] elevatorCurrentAmpsStator = {0.0, 0.0};
-    public double[] elevatorCurrentAmpsSupply = {0.0, 0.0};
-
-    public boolean heightLimitTriggered = false;
+      double positionMeters;
+      double velocityMetersPerSec; 
+      double appliedVolts;
+      double torqueCurrentAmps;
+      double supplyCurrentAmps;
+      double tempCelsius;
+      double followerAppliedVolts;
+      double followerTorqueCurrentAmps;
+      double followerSupplyCurrentAmps;
+      double followerTempCelsius;
   }
 
   public default void updateInputs(ElevatorIOInputs inputs) {}
 
   public default void setDesiredHeight(double desiredHeight) {}
 
-  public default void setVoltage(double voltageLeft, double voltageRight) {}
+  public default void setVoltage(double voltage) {}
 
   public default void resetLeftEncoder() {}
 

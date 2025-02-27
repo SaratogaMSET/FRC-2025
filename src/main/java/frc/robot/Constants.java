@@ -114,8 +114,8 @@ public final class Constants {
   }
 
   public static class ElevatorConstants {
-    public static final int CLIMB_RIGHT_MOTOR = 46;
-    public static final int CLIMB_LEFT_MOTOR = 45;
+    public static final int CLIMB_RIGHT_MOTOR = 56;
+    public static final int CLIMB_LEFT_MOTOR = 55;
 
     public static final double kP = 35; // 8
     public static final double kD = 0.0;
@@ -131,7 +131,7 @@ public final class Constants {
     public static final double kMotorGearing = 15.0;
     public static final double SOFT_LIMIT_HEIGHT = Units.inchesToMeters(25);
     public static final double HARD_LIMIT_HEIGHT =
-        Units.inchesToMeters(25); // TODO: Height Limits are subject to change. Updated 1/31
+        Units.inchesToMeters(25); // TODO: Height Limits are subject to
 
     public static class Sim {
       public static final double kP = 25;

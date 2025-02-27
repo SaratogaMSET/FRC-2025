@@ -32,9 +32,9 @@ public class ElevatorIOSim implements ElevatorIO {
   }
 
   @Override
-  public void setVoltage(double voltage1, double voltage2) {
+  public void setVoltage(double voltage1) {
     this.voltage1 = voltage1;
-    this.voltage2 = voltage2;
+    this.voltage2 = voltage1;
     sim.setInputVoltage(voltage1);
   }
 
