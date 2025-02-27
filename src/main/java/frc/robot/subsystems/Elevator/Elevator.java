@@ -166,6 +166,10 @@ public class Elevator extends SubsystemBase {
     return this.run(() -> setVoltage(voltage1, voltage2));
   }
 
+  public double getElevatorHeight() {
+    return getAverageExtension();
+  }
+
   public void setVoltage(double voltage1, double voltage2) {
     if (Robot.isReal()) {
       if ((getAverageExtension() >= ElevatorConstants.SOFT_LIMIT_HEIGHT && voltage1 > 0)
@@ -242,16 +246,20 @@ public class Elevator extends SubsystemBase {
         Set.of(this));
   }
 
-  /*public Command elevatorHomeCommand() {
-    return this.run(() -> clampedPID(0.0))
-        .until(() -> inputs.elevatorCurrentAmpsStator[0] < -20.0)
+  public Command elevatorHomeCommand() {
+    return this.run(() -> this.clampedPID(0.0))
+        .until(
+            () ->
+                0 < inputs.elevatorPowerWatts
+                    && inputs.elevatorPowerWatts < 5
+                    && inputs.elevatorCurrentAmpsStator[0] < 400
+                    && inputs.elevatorCurrentAmpsStator[0] > 0)
         .finallyDo(
             (interrupted) -> {
-              io.setVoltage(0.0, 0.0);
               if (!interrupted) resetEncoders();
               ;
             });
-  }*/
+  }
 
   // Checks if the elevator is at the setpoint
 

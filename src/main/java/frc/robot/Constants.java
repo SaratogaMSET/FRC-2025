@@ -50,7 +50,8 @@ public final class Constants {
   }
 
   public static class DriveConstants {
-    // CHOREO THEORETICALS GIVEN 90 AMP CURRENT LIMIT OF FALCON 500 WITH 150 LBS WEIGHT AND 6KGM^2
+    // CHOREO THEORETICALS GIVEN 90 AMP CURRENT LIMIT OF FALCON 500 WITH 150 LBS
+    // WEIGHT AND 6KGM^2
     // MOI
 
     /* METERS / SECOND */
@@ -104,7 +105,8 @@ public final class Constants {
 
     public static final Matrix<N3, N1> stateSTD = VecBuilder.fill(0.25, 0.25, 0.01); // 0.995
     public static final Matrix<N3, N1> visDataSTD =
-        VecBuilder.fill(0.25, 0.25, 0.25); // This gets filtered by scaling std's and whatnot.
+        VecBuilder.fill(0.25, 0.25, 0.25); // This gets filtered by scaling
+    // std's and whatnot.
 
     public static final double ALIGNMENT_ALLOWED_TOLERANCE_TRANSLATIONAL = 0.1; // meters
     public static final double ALIGNMENT_ALLOWED_TOLERANCE_ROTATIONAL = 0.122; // radians
@@ -131,10 +133,11 @@ public final class Constants {
     public static final double kMotorGearing = 15.0;
     public static final double SOFT_LIMIT_HEIGHT = Units.inchesToMeters(25);
     public static final double HARD_LIMIT_HEIGHT =
-        Units.inchesToMeters(25); // TODO: Height Limits are subject to change. Updated 1/31
+        Units.inchesToMeters(25); // TODO: Height Limits are subject to
+    // change. Updated 1/31
 
     public static class Sim {
-      public static final double kP = 25;
+      public static final double kP = 9.1;
       public static final double kD = 0;
       public static final double kV = 15.18; // 4.15
       public static final double kA = 0.01;
@@ -201,12 +204,15 @@ public final class Constants {
 
     public static final double ARM_LENGTH = Units.inchesToMeters(20); // This is in meters
     public static final double CARRIAGE_METERS_KG =
-        Units.lbsToKilograms(8.5); // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
+        Units.lbsToKilograms(8.5); // TODO: GET VALUE FROM CAD/HARDWARE and
+    // dont leave it as 649
     public static final double MIN_HEIGHT =
-        0; // TODO: Get actual min height. Not height but rather horizontal strafe distances
+        0; // TODO: Get actual min height. Not height but rather horizontal strafe
+    // distances
     public static final double MAX_HEIGHT = 0.6; // TODO: Get actual max height
     public static final double DRUM_RADIUS_METERS = 0.2827; // TODO: Update later
     // simulation
+
     public class Sim {
       public static final double kP = 60;
       public static final double kD = 0.00;
@@ -241,6 +247,7 @@ public final class Constants {
     public static final double MAX_ANGLE =
         Units.degreesToRadians(135); // TODO: Get actual max angle
     public static final double TIME_TO_GOAL = 0.339;
+
     // simulation
     public class Sim {
       // old
