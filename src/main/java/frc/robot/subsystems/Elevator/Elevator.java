@@ -151,11 +151,11 @@ public class Elevator extends SubsystemBase {
   }
 
   public double getAverageExtension() {
-    return (inputs.carriagePositionMeters[0] + inputs.carriagePositionMeters[1]) / 2;
+    return 0; //(inputs.carriagePositionMeters[0] + inputs.carriagePositionMeters[1]) / 2;
   }
 
   public double getAverageVelocity() {
-    return (inputs.elevatorVelocityMetersPerSec[0] + inputs.elevatorVelocityMetersPerSec[1]) / 2;
+    return 0; // (inputs.elevatorVelocityMetersPerSec[0] + inputs.elevatorVelocityMetersPerSec[1]) / 2;
   }
 
   public void setVoltageKG() {
@@ -174,12 +174,12 @@ public class Elevator extends SubsystemBase {
     if (Robot.isReal()) {
       if ((getAverageExtension() >= ElevatorConstants.SOFT_LIMIT_HEIGHT && voltage1 > 0)
           || (getAverageExtension() <= 0.0 && voltage1 < 0)) {
-        io.setVoltage(0.0, 0.0);
+        io.setVoltage(0.0);
       } else {
-        io.setVoltage(voltage1, voltage2);
+        io.setVoltage(voltage1);
       }
     } else {
-      io.setVoltage(voltage1, voltage2);
+      io.setVoltage(voltage1);
     }
   }
 
@@ -198,14 +198,14 @@ public class Elevator extends SubsystemBase {
     var next = profile.calculate(0.020, currentState, goalState);
 
     // With the setpoint value we run PID control like normal
-    double pidOutput1 = pid.calculate(inputs.carriagePositionMeters[0], next.position) / speed;
-    double pidOutput2 = pid.calculate(inputs.carriagePositionMeters[1], next.position) / speed;
+    // double pidOutput1 = pid.calculate(inputs.carriagePositionMeters[0], next.position) / speed;
+    // double pidOutput2 = pid.calculate(inputs.carriagePositionMeters[1], next.position) / speed;
 
     double ff = feedforward.calculate(next.velocity);
 
     setpointVisualizer.update(next.position);
 
-    setVoltage(pidOutput1 + ff, pidOutput2 + ff);
+    // setVoltage(pidOutput1 + ff, pidOutput2 + ff);
   }
 
   public void resetController() {

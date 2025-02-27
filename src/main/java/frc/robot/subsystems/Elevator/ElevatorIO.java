@@ -19,7 +19,9 @@ public interface ElevatorIO {
 
   public default void updateInputs(ElevatorIOInputs inputs) {}
 
-  public default void setDesiredHeight(double desiredHeight) {}
+  public default void setProfiledMotionMagicTorque(double desiredPositionMeters) {}
+
+  public default void setProfiledMotionMagicTorque(double desiredPositionMeters, double additionalVoltage) {}
 
   public default void setVoltage(double voltage) {}
 
