@@ -227,7 +227,7 @@ public class SuperStructure {
         .onTrue(roller.setVoltage(0, Roller.INTAKE_VOLTAGE))
         // .whileTrue(lower_rollers.stop())
         .and(
-            () -> roller.isCurrentSpike() || stepOverride && true) // TODO Remind Vibhu to implement
+            () -> roller.isCurrentSpike() || stepOverride) // TODO Remind Vibhu to implement
         .onTrue(setStateCommand(SuperStructureState.INTAKE_CORAL_STOP));
 
     // // MICKEY_MOUSE_CORAL
@@ -292,6 +292,7 @@ public class SuperStructure {
             arm.setScoreArmState(
                 () -> currentScoringPosition)) // move elevator and arm to scoring position
         .onTrue(elevator.setScoreElevatorState(() -> currentScoringPosition))
+        
         .and(
             () ->
                 arm.atScorePosition(currentScoringPosition)
