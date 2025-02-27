@@ -48,12 +48,18 @@ public class SuperStructure {
   Trigger algaeIceCreamRequest;
 
   @AutoLogOutput(
-      key = "SuperStructure/Requests/AlgaeScoreProcessorRequest") // TODO: we need a prep probably
+      key = "SuperStructure/Requests/AlgaePrepProcessorRequest") // TODO: we need a prep probably
   Trigger processorRequest;
 
   @AutoLogOutput(
-      key = "SuperStructure/Requests/AlgaeScoreBargeRequest") // TODO: we need a prep probably
+      key = "SuperStructure/Requests/AlgaePrepBargeRequest") // TODO: we need a prep probably
   Trigger bargeRequest;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/AlgaeScoreRequest") // TODO: we need a prep probably
+  Trigger algaeScoreRequest;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/OverrideIdleRequest")
+  Trigger overrideIdleRequest;
 
   boolean stepOverride; // TODO TEST ONLY
 
@@ -80,8 +86,19 @@ public class SuperStructure {
     INTAKE_CORAL_STOP,
     INTAKE_SPIN_BACKWARDS,
     INTAKE_CLAW_GRAB,
+
     PREP_SCORE_CORAL,
     SCORE_CORAL,
+
+    ALGAE_ICECREAM_INTAKE,
+    ALGAE_REEF_INTAKE,
+    ALGAE_GROUND_INTAKE,
+    ALGAE_STORE,
+
+    ALGAE_BARGE_PREP,
+    ALGAE_PROCESSER_PREP,
+    ALGAE_SCORE,
+
     TEST_STATE
   }
 
@@ -128,6 +145,8 @@ public class SuperStructure {
 
     robot.controller.leftTrigger().onTrue(new InstantCommand(() -> stepOverride = true));
 
+    overrideIdleRequest = robot.controller.povDown();
+
     setL2ScoringPosition = robot.controller.back();
     setL3ScoringPosition = robot.controller.start();
     setL4ScoringPosition = robot.controller.povDown();
@@ -140,6 +159,9 @@ public class SuperStructure {
   }
 
   public void configureStateBindings() {
+    for (Trigger trigger : stateTriggers.values()) {
+      trigger.and(overrideIdleRequest).onTrue(setStateCommand(SuperStructureState.IDLE));
+    }
     // IDLE
     stateTriggers
         .get(SuperStructureState.IDLE)
@@ -155,7 +177,17 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.IDLE)
         .and(algaeGroundRequest)
-        .onTrue(setStateCommand(SuperStructureState.TEST_STATE));
+        .onTrue(setStateCommand(SuperStructureState.ALGAE_GROUND_INTAKE));
+
+    stateTriggers
+        .get(SuperStructureState.IDLE)
+        .and(algaeIceCreamRequest)
+        .onTrue(setStateCommand(SuperStructureState.ALGAE_ICECREAM_INTAKE));
+
+    stateTriggers
+        .get(SuperStructureState.IDLE)
+        .and(algaeReefRequest)
+        .onTrue(setStateCommand(SuperStructureState.ALGAE_REEF_INTAKE));
 
     stateTriggers
         .get(SuperStructureState.IDLE)
@@ -229,10 +261,10 @@ public class SuperStructure {
     // PREP_SCORE
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
-        .onTrue(
+        .whileTrue(
             arm.setPrepArmState(
                 () -> currentScoringPosition)) // move elevator and arm to scoring position
-        .onTrue(elevator.setPrepElevatorState(() -> currentScoringPosition))
+        .whileTrue(elevator.setPrepElevatorState(() -> currentScoringPosition))
         .and(
             () ->
                 arm.atPrepPosition(currentScoringPosition)
@@ -252,6 +284,72 @@ public class SuperStructure {
             () ->
                 arm.atScorePosition(currentScoringPosition)
                     && elevator.atScorePosition(currentScoringPosition)) // at goal + score request
+        .onTrue(setStateCommand(SuperStructureState.IDLE));
+
+    // All ALGAE_INTAKE states (grouped to reduce redundancy)
+    for (SuperStructureState algaeIntakeState :
+        new SuperStructureState[] {
+          SuperStructureState.ALGAE_GROUND_INTAKE,
+          SuperStructureState.ALGAE_ICECREAM_INTAKE,
+          SuperStructureState.ALGAE_REEF_INTAKE
+        }) {
+      stateTriggers
+          .get(algaeIntakeState)
+          // .onTrue(arm.setState(algaeIntakeState))
+          // .onTrue(elevator.setState())
+          // .onTrue(spin in?)
+          .and(() -> RobotState.getInstance().hasAlgae())
+          .onTrue(setStateCommand(SuperStructureState.ALGAE_STORE));
+    }
+
+    // ALGAE_INTAKE negate state transitions
+    stateTriggers
+        .get(SuperStructureState.ALGAE_GROUND_INTAKE)
+        .and(algaeGroundRequest.negate())
+        .onTrue(setStateCommand(SuperStructureState.IDLE));
+
+    stateTriggers
+        .get(SuperStructureState.ALGAE_ICECREAM_INTAKE)
+        .and(algaeIceCreamRequest.negate())
+        .onTrue(setStateCommand(SuperStructureState.IDLE));
+
+    stateTriggers
+        .get(SuperStructureState.ALGAE_REEF_INTAKE)
+        .and(algaeReefRequest.negate())
+        .onTrue(setStateCommand(SuperStructureState.IDLE));
+
+    // ALGAE_STORE
+    stateTriggers
+        .get(SuperStructureState.ALGAE_STORE)
+        // .whileTrue(algae.clampHoldingPiston())
+        // .and(algae.pistonClamped())
+        .onTrue(setStateCommand(SuperStructureState.IDLE));
+
+    // The following two triggers may be able to be refactored, so keep that in mind
+    stateTriggers
+        .get(SuperStructureState.ALGAE_PROCESSER_PREP)
+        // .onTrue(algae.setState(processor))
+        // .onTrue(elevator.setState(processor))
+        // .onTrue(algae.flywheel(revVoltage))
+        // .and(everything at specified setpoints?)
+        .and(algaeScoreRequest)
+        .onTrue(setStateCommand(SuperStructureState.ALGAE_SCORE));
+
+    stateTriggers
+        .get(SuperStructureState.ALGAE_BARGE_PREP)
+        // .onTrue(some algae solver code here???)
+        // .onTrue(algae.setState(algaeSolve))
+        // .onTrue(elevator.setState(algaeSolve))
+        // .onTrue(algae.flywheel(revVoltage))
+        // .and(everything at specified setpoints?)
+        .and(algaeScoreRequest)
+        .onTrue(setStateCommand(SuperStructureState.ALGAE_SCORE));
+
+    stateTriggers
+        .get(SuperStructureState.ALGAE_SCORE)
+        // .whileTrue(algae.retractClampPiston())
+        // .whileTrue(algae.pushLaunchPiston())
+        .and(() -> !RobotState.getInstance().hasAlgae())
         .onTrue(setStateCommand(SuperStructureState.IDLE));
   }
 

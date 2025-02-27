@@ -26,6 +26,8 @@ public class RobotState {
   /** Dependent on Arm Subsystem Piston (Closed --> Coral, Open --> No Coral) */
   private boolean hasCoral = false;
 
+  private boolean hasAlgae = false;
+
   // Ground Intake
   private double groundIntakeRads = 0;
   private double groundIntakeRollerRadsPerSecond = 0;
@@ -118,6 +120,14 @@ public class RobotState {
 
   public void setCoralState(boolean hasCoral) {
     this.hasCoral = hasCoral;
+  }
+
+  public boolean hasAlgae() {
+    return hasAlgae;
+  }
+
+  public void setAlgaeState(boolean hasAlgae) {
+    this.hasAlgae = hasAlgae;
   }
 
   /* TODO: Update this */

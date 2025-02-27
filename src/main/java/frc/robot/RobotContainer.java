@@ -13,13 +13,13 @@
 
 package frc.robot;
 
+import choreo.auto.AutoChooser;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
-import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -46,7 +46,7 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
-import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
+import frc.robot.util.RepulsorFieldPlanner;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -74,11 +74,14 @@ public class RobotContainer {
   private final SuperstructureVisualizer superstructureVisualizer;
 
   // Dashboard inputs
-  private final LoggedDashboardChooser<Command> autoChooser;
+  private final AutoChooser autoChooser;
   public final SuperStructure superstructure;
+
+  private final RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
+
     switch (Constants.currentMode) {
       case REAL:
         arm = null;
@@ -135,7 +138,8 @@ public class RobotContainer {
     // Set up auto routines
     superstructure = new SuperStructure(this);
     AutoPathHelper.createFactory(drive, superstructure);
-    autoChooser = new LoggedDashboardChooser<>("Auto Choices", buildAutoChooser());
+    autoChooser = buildAutoChooser();
+    SmartDashboard.putData("AutoChooser", autoChooser);
     superstructureVisualizer = new SuperstructureVisualizer("SuperStructure", null);
 
     SmartDashboard.putData(
@@ -211,14 +215,26 @@ public class RobotContainer {
         arm.setArmStateAvoidingCollision(Constants.CoralArmConstants.MIN_ANGLE, 0)
             .withName("Arm Default"));
     // Lock to 0° when A button is held
+    // controller
+    //     .a()
+    //     .whileTrue(
+    //         DriveCommands.joystickDriveAtAngle(
+    //             drive,
+    //             () -> -controller.getLeftY(),
+    //             () -> -controller.getLeftX(),
+    //             () -> new Rotation2d()));
     controller
         .a()
         .whileTrue(
-            DriveCommands.joystickDriveAtAngle(
-                drive,
-                () -> -controller.getLeftY(),
-                () -> -controller.getLeftX(),
-                () -> new Rotation2d()));
+            DriveCommands.autoAlignToPose(
+                    drive,
+                    () -> VisionConstants.TEST_POSE3D.toPose2d(),
+                    () -> new Translation2d(),
+                    false)
+                .withName("AutoAlign"));
+    // DriveCommands.alignToFieldPoseWithObstacles(
+    //     drive, new Pose2d(2.5, 1.5, Rotation2d.fromDegrees(90)) // Target pose
+    //     ));
 
     // Switch to X pattern when X button is pressed
     controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
@@ -244,31 +260,33 @@ public class RobotContainer {
                 .ignoringDisable(true));
   }
 
-  public SendableChooser<Command> buildAutoChooser() {
-    SendableChooser<Command> out = new SendableChooser<Command>();
+  public AutoChooser buildAutoChooser() {
+    AutoChooser out = new AutoChooser();
 
     // Set up SysId routines
-    out.addOption(
-        "Drive Wheel Radius Characterization", DriveCommands.wheelRadiusCharacterization(drive));
-    out.addOption(
-        "Drive Simple FF Characterization", DriveCommands.feedforwardCharacterization(drive));
-    out.addOption(
+    out.addCmd(
+        "Drive Wheel Radius Characterization",
+        () -> DriveCommands.wheelRadiusCharacterization(drive));
+    out.addCmd(
+        "Drive Simple FF Characterization", () -> DriveCommands.feedforwardCharacterization(drive));
+    out.addCmd(
         "Drive SysId (Quasistatic Forward)",
-        drive.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
-    out.addOption(
+        () -> drive.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
+    out.addCmd(
         "Drive SysId (Quasistatic Reverse)",
-        drive.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
-    out.addOption(
-        "Drive SysId (Dynamic Forward)", drive.sysIdDynamic(SysIdRoutine.Direction.kForward));
-    out.addOption(
-        "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
-    out.addOption("Basic Auto", AutoPathHelper.choreoCommand(drive, "Right 1 Coral"));
-    out.addOption("Basic Path Merger", AutoPathHelper.BasicAutoTriggers(drive, "Right Coral", 2));
+        () -> drive.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
+    out.addCmd(
+        "Drive SysId (Dynamic Forward)", () -> drive.sysIdDynamic(SysIdRoutine.Direction.kForward));
+    out.addCmd(
+        "Drive SysId (Dynamic Reverse)", () -> drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
+    out.addCmd("Basic Auto", () -> AutoPathHelper.choreoCommand(drive, "Right 1 Coral"));
+    out.addRoutine(
+        "Basic Path Merger", () -> AutoPathHelper.BasicAutoTriggers(drive, "Right Coral", 2));
 
-    out.addOption("Elevator SysId (Quasistatic Forward)", elevator.sysIdQuasistaticFront());
-    out.addOption("Elevator SysId (Quasistatic Reverse)", elevator.sysIdQuasistaticReverse());
-    out.addOption("Elevator SysId (Dynamic Forward)", elevator.sysIdDynamicFront());
-    out.addOption("Elevator SysId (Dynamic Reverse)", elevator.sysIdDynamicReverse());
+    out.addCmd("Elevator SysId (Quasistatic Forward)", () -> elevator.sysIdQuasistaticFront());
+    out.addCmd("Elevator SysId (Quasistatic Reverse)", () -> elevator.sysIdQuasistaticReverse());
+    out.addCmd("Elevator SysId (Dynamic Forward)", () -> elevator.sysIdDynamicFront());
+    out.addCmd("Elevator SysId (Dynamic Reverse)", () -> elevator.sysIdDynamicReverse());
 
     return out;
   }
@@ -279,6 +297,6 @@ public class RobotContainer {
    * @return the command to run in autonomous
    */
   public Command getAutonomousCommand() {
-    return autoChooser.get();
+    return autoChooser.selectedCommand();
   }
 }
