@@ -45,6 +45,7 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
+import frc.robot.util.RepulsorFieldPlanner;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -75,8 +76,11 @@ public class RobotContainer {
   private final AutoChooser autoChooser;
   public final SuperStructure superstructure;
 
+  private final RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
+
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
+
     switch (Constants.currentMode) {
       case REAL:
         arm = null;
@@ -181,14 +185,26 @@ public class RobotContainer {
             () -> -controller.getRightX()));
 
     // Lock to 0° when A button is held
+    // controller
+    //     .a()
+    //     .whileTrue(
+    //         DriveCommands.joystickDriveAtAngle(
+    //             drive,
+    //             () -> -controller.getLeftY(),
+    //             () -> -controller.getLeftX(),
+    //             () -> new Rotation2d()));
     controller
         .a()
         .whileTrue(
-            DriveCommands.joystickDriveAtAngle(
-                drive,
-                () -> -controller.getLeftY(),
-                () -> -controller.getLeftX(),
-                () -> new Rotation2d()));
+            DriveCommands.autoAlignToPose(
+                    drive,
+                    () -> VisionConstants.TEST_POSE3D.toPose2d(),
+                    () -> new Translation2d(),
+                    false)
+                .withName("AutoAlign"));
+    // DriveCommands.alignToFieldPoseWithObstacles(
+    //     drive, new Pose2d(2.5, 1.5, Rotation2d.fromDegrees(90)) // Target pose
+    //     ));
 
     // Switch to X pattern when X button is pressed
     controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));

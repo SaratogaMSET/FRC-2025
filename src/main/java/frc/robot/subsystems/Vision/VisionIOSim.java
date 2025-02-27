@@ -44,22 +44,22 @@ public class VisionIOSim implements VisionIO {
           camera = new PhotonCamera("SimCam1");
 
           cameraSim = new PhotonCameraSim(camera, cameraProperties, field);
-          robotToCam =
-              new Transform3d(
-                  -Units.inchesToMeters(12),
-                  Units.inchesToMeters(11),
-                  Units.inchesToMeters(6.5),
-                  new Rotation3d(0, -Units.degreesToRadians(10), Units.degreesToRadians(0)));
+          robotToCam = Constants.VisionConstants.CHUM_CAMERA;
+          // new Transform3d(
+          //     -Units.inchesToMeters(12),
+          //     Units.inchesToMeters(11),
+          //     Units.inchesToMeters(6.5),
+          //     new Rotation3d(0, -Units.degreesToRadians(10), Units.degreesToRadians(0)));
           break;
         case 1:
           camera = new PhotonCamera("SimCam2");
           cameraSim = new PhotonCameraSim(camera, cameraProperties, field);
-          robotToCam =
-              new Transform3d(
-                  -Units.inchesToMeters(12),
-                  -Units.inchesToMeters(11),
-                  Units.inchesToMeters(6.5),
-                  new Rotation3d(0, -Units.degreesToRadians(12), Units.degreesToRadians(60)));
+          robotToCam = Constants.VisionConstants.CHUM_CAMERA_2;
+          // new Transform3d(
+          //     -Units.inchesToMeters(12),
+          //     -Units.inchesToMeters(11),
+          //     Units.inchesToMeters(6.5),
+          //     new Rotation3d(0, -Units.degreesToRadians(12), Units.degreesToRadians(60)));
           break;
         case 2:
           camera = new PhotonCamera("SimCam3");
@@ -133,6 +133,7 @@ public class VisionIOSim implements VisionIO {
             / result.getTargets().size();
     inputs.targetCount = result.getTargets().size();
     inputs.estPose = photonPoseEstimator.update(result);
+    inputs.cameraTransform = robotToCam;
   }
 
   /** A Field2d for visualizing our robot and objects on the field. */
