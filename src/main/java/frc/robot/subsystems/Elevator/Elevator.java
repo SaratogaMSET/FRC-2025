@@ -118,6 +118,7 @@ public class Elevator extends SubsystemBase {
       pid = new PIDController(ELEVATOR_KP_SIM.get(), 0.0, ELEVATOR_KD_SIM.get());
       resetEncoders();
     }
+
     io.resetLeftEncoder();
     io.resetRightEncoder();
 
@@ -130,7 +131,7 @@ public class Elevator extends SubsystemBase {
                 (state) -> Logger.recordOutput("Elevator/SysIdState", state.toString())),
             new SysIdRoutine.Mechanism(
                 (voltage) -> {
-                  setVoltage(voltage.in(Volts), voltage.in(Volts));
+                  setVoltage(voltage.in(Volts));
                 },
                 null,
                 this));
@@ -151,26 +152,27 @@ public class Elevator extends SubsystemBase {
   }
 
   public double getAverageExtension() {
-    return 0; //(inputs.carriagePositionMeters[0] + inputs.carriagePositionMeters[1]) / 2;
+    return inputs.positionMeters;
   }
 
   public double getAverageVelocity() {
-    return 0; // (inputs.elevatorVelocityMetersPerSec[0] + inputs.elevatorVelocityMetersPerSec[1]) / 2;
+    return inputs.velocityMetersPerSec;
   }
 
   public void setVoltageKG() {
-    setVoltage(ELEVATOR_KG_SIM.get(), ELEVATOR_KG_SIM.get());
+    setVoltage(ELEVATOR_KG_SIM.get());
   }
 
-  public Command setVoltageState(double voltage1, double voltage2) {
-    return this.run(() -> setVoltage(voltage1, voltage2));
+  public Command setVoltageState(double voltage1) {
+    return this.run(() -> setVoltage(voltage1));
   }
 
   public double getElevatorHeight() {
     return getAverageExtension();
   }
 
-  public void setVoltage(double voltage1, double voltage2) {
+  //TODO: refactor
+  public void setVoltage(double voltage1) {
     if (Robot.isReal()) {
       if ((getAverageExtension() >= ElevatorConstants.SOFT_LIMIT_HEIGHT && voltage1 > 0)
           || (getAverageExtension() <= 0.0 && voltage1 < 0)) {
@@ -198,14 +200,14 @@ public class Elevator extends SubsystemBase {
     var next = profile.calculate(0.020, currentState, goalState);
 
     // With the setpoint value we run PID control like normal
-    // double pidOutput1 = pid.calculate(inputs.carriagePositionMeters[0], next.position) / speed;
+    double pidOutput1 = pid.calculate(getAverageExtension(), next.position) / speed;
     // double pidOutput2 = pid.calculate(inputs.carriagePositionMeters[1], next.position) / speed;
 
     double ff = feedforward.calculate(next.velocity);
 
     setpointVisualizer.update(next.position);
 
-    // setVoltage(pidOutput1 + ff, pidOutput2 + ff);
+    setVoltage(pidOutput1 + ff); // TODO: If is real, use IO.positionToruqeCurrentThing(just pass in the clamped goal).
   }
 
   public void resetController() {
@@ -246,19 +248,21 @@ public class Elevator extends SubsystemBase {
         Set.of(this));
   }
 
+  // TODO: write these
   public Command elevatorHomeCommand() {
-    return this.run(() -> this.clampedPID(0.0))
-        .until(
-            () ->
-                0 < inputs.elevatorPowerWatts
-                    && inputs.elevatorPowerWatts < 5
-                    && inputs.elevatorCurrentAmpsStator[0] < 400
-                    && inputs.elevatorCurrentAmpsStator[0] > 0)
-        .finallyDo(
-            (interrupted) -> {
-              if (!interrupted) resetEncoders();
-              ;
-            });
+    return Commands.none();
+    // return this.run(() -> this.clampedPID(0.0))
+        // .until(
+        //     () ->
+        //         0 < inputs.elevatorPowerWatts
+        //             && inputs.elevatorPowerWatts < 5
+        //             && inputs.elevatorCurrentAmpsStator[0] < 400
+        //             && inputs.elevatorCurrentAmpsStator[0] > 0)
+        // .finallyDo(
+        //     (interrupted) -> {
+        //       if (!interrupted) resetEncoders();
+        //       ;
+        //     });
   }
 
   // Checks if the elevator is at the setpoint

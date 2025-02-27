@@ -52,7 +52,7 @@ public class ElevatorIOReal implements ElevatorIO {
     followerMotor.setControl(new Follower(masterMotor.getDeviceID(), true));
 
     var config = new TalonFXConfiguration();
-    config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+    config.MotorOutput.NeutralMode = NeutralModeValue.Coast; // change to brake for comp.
     config.Slot0 = new Slot0Configs().withKP(1).withKI(0).withKD(0);
     config.Feedback.SensorToMechanismRatio = 12.0; // TODO: make this a constant in fil
     config.TorqueCurrent.PeakForwardTorqueCurrent = 120.0;
