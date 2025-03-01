@@ -24,7 +24,11 @@ import org.littletonrobotics.junction.Logger;
 public class HangIOReal implements HangIO {
   private final TalonFX hangMotor = new TalonFX(Hang.MOTOR, Constants.CANBus);
   private final CANcoder hangEncoder = new CANcoder(Hang.ENCODER, Constants.CANBus);
-  private final DoubleSolenoid gearboxSolenoid = new DoubleSolenoid(PneumaticsModuleType.REVPH, Constants.Hang.FWD_SOLENOID_PORT, Constants.Hang.REV_SOLENOID_PORT);
+  private final DoubleSolenoid gearboxSolenoid =
+      new DoubleSolenoid(
+          PneumaticsModuleType.REVPH,
+          Constants.Hang.FWD_SOLENOID_PORT,
+          Constants.Hang.REV_SOLENOID_PORT);
   public Compressor compressor = new Compressor(PneumaticsModuleType.REVPH);
 
   final MotionMagicVoltage MotionMagicVoltage = new MotionMagicVoltage(0);
@@ -140,6 +144,4 @@ public class HangIOReal implements HangIO {
   public void setVoltage(double voltage) {
     hangMotor.setVoltage(voltage);
   }
-
-  
 }

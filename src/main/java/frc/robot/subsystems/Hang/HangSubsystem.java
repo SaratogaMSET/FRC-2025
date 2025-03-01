@@ -20,7 +20,6 @@ public class HangSubsystem extends SubsystemBase {
 
   public HangSubsystem(HangIO io) {
     this.io = io;
-  
   }
 
   @Override
@@ -33,6 +32,7 @@ public class HangSubsystem extends SubsystemBase {
     Logger.recordOutput("HangSubsystem/VelocityRadiansPerSec", inputs.hangRadPerSec);
     Logger.recordOutput("HangSubsystem/Voltage", inputs.hangVoltage);
     Logger.recordOutput("HangSubsystem/Current", inputs.hangCurrent);
+    Logger.recordOutput("HangSubsystem/PistonExtended", inputs.gearboxPistonValue);
 
     // Example control logic: Move to a target position using PID
     double pidOutput = pidController.calculate(inputs.hangRad, targetRadians);
@@ -88,5 +88,7 @@ public class HangSubsystem extends SubsystemBase {
     return this.run(() -> io.setVoltage(0));
   }
 
-
+  public void shootGearboxPiston() {
+    // io.setGearboxPistonState(Value.kForward);
+  }
 }

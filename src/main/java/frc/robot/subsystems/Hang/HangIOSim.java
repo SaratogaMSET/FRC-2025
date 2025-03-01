@@ -1,16 +1,12 @@
 package frc.robot.subsystems.Hang;
-import frc.robot.subsystems.Hang.SensorsIOReal;
 
 import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.wpilibj.DoubleSolenoid.Value;
+import edu.wpi.first.wpilibj.PneumaticsModuleType;
 import edu.wpi.first.wpilibj.simulation.DoubleSolenoidSim;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import frc.robot.Constants;
 import org.littletonrobotics.junction.Logger;
-import edu.wpi.first.wpilibj.DoubleSolenoid.Value;
-
-import edu.wpi.first.wpilibj.DigitalInput;
-import edu.wpi.first.wpilibj.DoubleSolenoid;
-import edu.wpi.first.wpilibj.PneumaticsModuleType;
 
 public class HangIOSim implements HangIO {
 
@@ -27,7 +23,12 @@ public class HangIOSim implements HangIO {
           Math.toRadians(0) // Initial position
           );
 
-    public DoubleSolenoidSim gearboxPiston = new DoubleSolenoidSim(Constants.Hang.MODULE, PneumaticsModuleType.REVPH, Constants.Hang.FWD_SOLENOID_PORT, Constants.Hang.REV_SOLENOID_PORT);
+  public DoubleSolenoidSim gearboxPiston =
+      new DoubleSolenoidSim(
+          Constants.Hang.MODULE,
+          PneumaticsModuleType.REVPH,
+          Constants.Hang.FWD_SOLENOID_PORT,
+          Constants.Hang.REV_SOLENOID_PORT);
 
   private double appliedVoltage = 0.0; // Voltage applied to motor
   private double targetPositionRad = 0.0; // Target angular position in radians
@@ -104,6 +105,4 @@ public class HangIOSim implements HangIO {
   public void setGearboxPistonState(Value value) {
     gearboxPiston.set(value);
   }
-
-  
 }

@@ -1,9 +1,7 @@
 package frc.robot.subsystems.Hang;
 
-import org.littletonrobotics.junction.AutoLog;
-
 import edu.wpi.first.wpilibj.DoubleSolenoid.Value;
-
+import org.littletonrobotics.junction.AutoLog;
 
 public interface HangIO {
   @AutoLog
@@ -26,6 +24,4 @@ public interface HangIO {
   public default void setProfiled(double target, double FF) {}
 
   public default void setGearboxPistonState(Value value) {}
-
 }
-
