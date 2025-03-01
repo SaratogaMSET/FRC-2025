@@ -1,6 +1,7 @@
 package frc.robot.subsystems.Hang;
 
 import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.wpilibj.DoubleSolenoid.Value;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.littletonrobotics.junction.Logger;
@@ -80,7 +81,11 @@ public class HangSubsystem extends SubsystemBase {
     // if (Constants.Hang.MIN_ANGLE_RADIANS >= targetAngleRadiansn && targetAngleRadians >=
     // Constants.Hang.MAX_ANGLE_RADIANS) {
     return this.run(
-        () -> io.setVoltage(pidController.calculate(inputs.hangRad, targetAngleRadians)));
+        () -> {
+          double volts = pidController.calculate(inputs.hangRad, targetAngleRadians);
+          Logger.recordOutput("Voltage:", volts);
+          io.setVoltage(volts);
+        });
     // return this.run(() -> io.setVoltage(0));
   }
 
@@ -89,6 +94,6 @@ public class HangSubsystem extends SubsystemBase {
   }
 
   public void shootGearboxPiston() {
-    // io.setGearboxPistonState(Value.kForward);
+    io.setGearboxPistonState(Value.kForward);
   }
 }

@@ -12,7 +12,7 @@ public interface HangIO {
     public double hangVoltage = 0.0;
     public double hangCurrent = 0.0;
 
-    public edu.wpi.first.wpilibj.DoubleSolenoid.Value gearboxPistonValue;
+    public Value gearboxPistonValue;
   }
 
   public default void updateInputs(HangIOInputs inputs) {}
@@ -23,5 +23,5 @@ public interface HangIO {
 
   public default void setProfiled(double target, double FF) {}
 
-  public default void setGearboxPistonState(Value value) {}
+  public default void setGearboxPistonState(Value condition) {}
 }
