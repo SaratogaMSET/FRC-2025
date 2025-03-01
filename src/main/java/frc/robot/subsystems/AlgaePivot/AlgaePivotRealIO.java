@@ -1,27 +1,26 @@
 package frc.robot.subsystems.AlgaePivot;
 
+import static edu.wpi.first.units.Units.*;
+
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.ClosedLoopRampsConfigs;
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
+import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.MotionMagicTorqueCurrentFOC;
+import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.controls.StaticBrake;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
-import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
-import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
-
-import static edu.wpi.first.units.Units.*;
 import edu.wpi.first.math.util.Units;
 import frc.robot.Constants;
 import frc.robot.Constants.AlgaePivot;
-import frc.robot.subsystems.AlgaePivot.AlgaePivotState.InputState;
-import com.ctre.phoenix6.controls.MotionMagicTorqueCurrentFOC;
-import com.ctre.phoenix6.controls.PositionVoltage;
 
 public class AlgaePivotRealIO implements AlgaePivotIO {
   private final TalonFX armMotor;
@@ -33,8 +32,7 @@ public class AlgaePivotRealIO implements AlgaePivotIO {
 
   PositionVoltage pivotPositionVoltage = new PositionVoltage(0).withSlot(0);
 
-
-  public AlgaePivotRealIO(){
+  public AlgaePivotRealIO() {
     TalonFXConfiguration generalConfig = new TalonFXConfiguration();
     MotorOutputConfigs motorConfig = new MotorOutputConfigs();
     ClosedLoopRampsConfigs voltageRampConfig = new ClosedLoopRampsConfigs();
@@ -45,7 +43,7 @@ public class AlgaePivotRealIO implements AlgaePivotIO {
 
     motorConfig.withPeakForwardDutyCycle(1);
     motorConfig.withPeakReverseDutyCycle(1);
-        
+
     voltageRampConfig.withVoltageClosedLoopRampPeriod(0.5);
 
     currentLimitConfig.withStatorCurrentLimit(20);
@@ -69,7 +67,6 @@ public class AlgaePivotRealIO implements AlgaePivotIO {
             .withKA(AlgaePivot.Real.kA)
             .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
 
-
     generalConfig.Feedback.FeedbackRemoteSensorID = armEncoder.getDeviceID();
     generalConfig.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.FusedCANcoder;
     generalConfig.Feedback.SensorToMechanismRatio = AlgaePivot.K_SENSOR_TO_MECHANISM;
@@ -90,53 +87,67 @@ public class AlgaePivotRealIO implements AlgaePivotIO {
     armEncoder.getConfigurator().apply(armEncoderConfig);
   }
 
-  double currentAngleDegrees = 0;
-  double currentVelocityDegreesPerSecond = 0;
+  double currentAngleRadians = 0;
+  double currentVelocityRadiansPerSecond = 0;
 
   @Override
   public void updateAlgaePivotInputs(AlgaePivotIOInputs inputs) {
-    currentAngleDegrees = Units.radiansToDegrees(2 * Math.PI * (armEncoder.getAbsolutePosition().getValueAsDouble() - Constants.AlgaePivot.kEncoderOffset));
-    currentVelocityDegreesPerSecond = Units.rotationsToDegrees(Units.radiansPerSecondToRotationsPerMinute(armMotor.getVelocity().getValueAsDouble() * 2 * Math.PI /  Constants.AlgaePivot.GEAR_RATIO));
-    
-    inputs.currentAngleDegrees = currentAngleDegrees;
-    inputs.currentVelocityDegreesPerSecond = currentVelocityDegreesPerSecond;
+    currentAngleRadians =
+        2
+            * Math.PI
+            * (armEncoder.getAbsolutePosition().getValueAsDouble()
+                - Constants.AlgaePivot.kEncoderOffset);
+    currentVelocityRadiansPerSecond =
+        Units.radiansPerSecondToRotationsPerMinute(
+            armMotor.getVelocity().getValueAsDouble()
+                * 2
+                * Math.PI
+                / Constants.AlgaePivot.GEAR_RATIO);
 
-    inputs.currentAngleRadians = 2 * Math.PI * (armEncoder.getAbsolutePosition().getValueAsDouble() - Constants.AlgaePivot.kEncoderOffset);
-    inputs.currentVelocityRadiansPerSecond =  armMotor.getVelocity().getValueAsDouble() * 2 * Math.PI /  Constants.AlgaePivot.GEAR_RATIO;
+    inputs.currentAngleDegrees =
+        Units.radiansToDegrees(
+            2
+                * Math.PI
+                * (armEncoder.getAbsolutePosition().getValueAsDouble()
+                    - Constants.AlgaePivot.kEncoderOffset));
+    ;
+    inputs.currentVelocityDegreesPerSecond =
+        Units.rotationsToDegrees(
+            Units.radiansPerSecondToRotationsPerMinute(
+                armMotor.getVelocity().getValueAsDouble()
+                    * 2
+                    * Math.PI
+                    / Constants.AlgaePivot.GEAR_RATIO));
+    ;
+
+    inputs.currentAngleRadians = currentAngleRadians;
+    inputs.currentVelocityRadiansPerSecond = currentVelocityRadiansPerSecond;
 
     inputs.pivotVoltage = armMotor.getSupplyVoltage().getValueAsDouble();
     inputs.pivotCurrent = armMotor.getStatorCurrent().getValueAsDouble();
   }
 
   @Override
- public void setProfiled(double target, double additionalVoltage){
-   target = Units.radiansToRotations(target);
-   armMotor.setControl(pivotPositionVoltage.withPosition(target).withFeedForward(additionalVoltage));
-    
- }
+  public void setProfiled(double target, double additionalVoltage) {
+    target = Units.radiansToRotations(target);
+    armMotor.setControl(
+        pivotPositionVoltage.withPosition(target).withFeedForward(additionalVoltage));
+  }
 
- @Override
- public void setProfiledMotionMagic(double target, double additionalVoltage){
-   target = Units.radiansToRotations(target);
-   armMotor.setControl(pivotMotionMagicTorqueCurrentFOC.withPosition(target).withFeedForward(additionalVoltage));
- }
+  @Override
+  public void setProfiledMotionMagic(double target, double additionalVoltage) {
+    target = Units.radiansToRotations(target);
+    armMotor.setControl(
+        pivotMotionMagicTorqueCurrentFOC.withPosition(target).withFeedForward(additionalVoltage));
+  }
 
- @Override
+  @Override
   public void setProfiledMotionMagic(double target) {
     setProfiled(target, 0);
   }
- 
+
   @Override
-  public void setVoltage(double voltage){
-      armMotor.setVoltage(voltage);
+  public void setVoltage(double voltage) {
+    armMotor.setVoltage(voltage);
   }
-
-    @Override
-    public InputState getAlgaePivotState() {
-      return new AlgaePivotState.InputState(
-        currentAngleDegrees,
-        currentVelocityDegreesPerSecond);
-    }
- }
-
-
+}

@@ -65,6 +65,7 @@ public class RobotContainer {
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
     switch (Constants.currentMode) {
+        // TODO: add actual stuff for real
       case REAL:
         algaePivot = null;
         claw = null;
@@ -110,25 +111,38 @@ public class RobotContainer {
     sim = new AlgaePivotVizualizer(algaePivot);
 
     SmartDashboard.putData(
-        "Sim Pre-Load",
+        "Pre-Load",
         Commands.sequence(
-            algaePivot.setArmPosition(AlgaePivot.INTAKE_ANGLE_DEGREES), claw.simPreLoad()).withName("Sim Pre-Load"));
+                algaePivot.setArmPosition(AlgaePivot.INTAKE_ANGLE_DEGREES), claw.simPreLoad())
+            .withName("Pre-Load"));
     SmartDashboard.putData("Arm 90", algaePivot.setArmPosition(90).withName("Arm 90"));
     SmartDashboard.putData("Arm 180", algaePivot.setArmPosition(180).withName("Arm 180"));
     SmartDashboard.putData("Arm 135", algaePivot.setArmPosition(135).withName("Arm 135"));
-    SmartDashboard.putData("Sim Algae Linear Launcher", claw.simLinearLaunchCommand(0).withName("Sim Algae Linear Launcher"));
     SmartDashboard.putData(
-        "Sim Algae Launcher",
+        "Algae Linear Launcher",
         Commands.sequence(
-            algaePivot.setArmPosition(AlgaeVisualizer.calculateLauncherAngle()),
-            claw.simLaunchCommand(Constants.Gravity.SARATOGA, 0)).withName("Aim Algae Launcher"));
+                algaePivot.setArmPosition(AlgaePivot.DEFAULT_LAUNCH_ANGLE_DEGREES),
+                claw.simLinearLaunchCommand(0))
+            .withName("Sim Algae Linear Launcher"));
     SmartDashboard.putData(
-        "Sim Algae Intake",
+        "Algae Launcher",
         Commands.sequence(
-            algaePivot.setArmPosition(AlgaePivot.INTAKE_ANGLE_DEGREES), claw.simIntakeCommand()).withName("Sim Algae Intake"));
-    SmartDashboard.putData("Sim Reset Algae", Commands.runOnce(() -> AlgaeVisualizer.resetAlgae()).withName("Sim Reset Algae"));
-    SmartDashboard.putData("Sim Clear Algae", Commands.runOnce(() -> AlgaeVisualizer.clearAlgae()).withName("Sim Clear Algae"));
-    SmartDashboard.putData("Sim Add Algae", Commands.runOnce(() -> AlgaeVisualizer.addAlgae()).withName("Sim Add Algae"));
+                algaePivot.setArmPosition(AlgaeVisualizer.calculateLauncherAngle()),
+                claw.simLaunchCommand(Constants.Gravity.SARATOGA, 0))
+            .withName("Sim Algae Launcher"));
+    SmartDashboard.putData(
+        "Algae Intake",
+        Commands.sequence(
+                algaePivot.setArmPosition(AlgaePivot.INTAKE_ANGLE_DEGREES), claw.simIntakeCommand())
+            .withName(" Algae Intake"));
+    SmartDashboard.putData(
+        "Reset Algae",
+        Commands.runOnce(() -> AlgaeVisualizer.resetAlgae()).withName("Sim Reset Algae"));
+    SmartDashboard.putData(
+        "Clear Algae",
+        Commands.runOnce(() -> AlgaeVisualizer.clearAlgae()).withName("Sim Clear Algae"));
+    SmartDashboard.putData(
+        "Add Algae", Commands.runOnce(() -> AlgaeVisualizer.addAlgae()).withName("Sim Add Algae"));
 
     // Set up auto routines
 

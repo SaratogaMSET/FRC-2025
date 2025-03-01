@@ -1,5 +1,7 @@
 package frc.robot.subsystems.AlgaeClaw;
 
+import static edu.wpi.first.units.Units.Second;
+
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.units.measure.Time;
@@ -15,7 +17,6 @@ import frc.robot.Constants.Claw;
 import frc.robot.util.EqualsUtil;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
-import static edu.wpi.first.units.Units.Second;
 
 public class ClawSubsystem extends SubsystemBase {
   private static final double launchSpeedRight = Constants.Claw.SHOOT_SPEED;
@@ -231,7 +232,9 @@ public class ClawSubsystem extends SubsystemBase {
   /** Returns a command that launches a algae. */
   public Command simLaunchCommand(double gravity, double elevatorHeight) {
     return new ConditionalCommand(
-        simRunLauncherCommand(gravity, elevatorHeight), stopMotorsCommand(), () -> AlgaeVisualizer.hasAlgae());
+        simRunLauncherCommand(gravity, elevatorHeight),
+        stopMotorsCommand(),
+        () -> AlgaeVisualizer.hasAlgae());
   }
 
   public Command launchCommand(double gravity) {
@@ -273,7 +276,9 @@ public class ClawSubsystem extends SubsystemBase {
   /** Returns a command that launches a algae. */
   public Command simLinearLaunchCommand(double elevatorHeight) {
     return new ConditionalCommand(
-        simRunLinearLauncherCommand(elevatorHeight), stopMotorsCommand(), () -> AlgaeVisualizer.hasAlgae());
+        simRunLinearLauncherCommand(elevatorHeight),
+        stopMotorsCommand(),
+        () -> AlgaeVisualizer.hasAlgae());
   }
 
   public Command simRunPreLoad() {

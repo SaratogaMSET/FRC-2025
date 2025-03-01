@@ -4,10 +4,9 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import frc.robot.Constants.AlgaePivot;
-import frc.robot.subsystems.AlgaePivot.AlgaePivotState.OutputState;
 
 public class AlgaePivotSimIO implements AlgaePivotIO {
-
+  private double voltage = 0;
   private final SingleJointedArmSim sim =
       new SingleJointedArmSim(
           DCMotor.getFalcon500(1),
@@ -15,10 +14,10 @@ public class AlgaePivotSimIO implements AlgaePivotIO {
           SingleJointedArmSim.estimateMOI(
               Units.inchesToMeters(AlgaePivot.LEGNTH), Units.lbsToKilograms(AlgaePivot.MASS)),
           Units.inchesToMeters(AlgaePivot.LEGNTH),
-          Units.degreesToRadians(AlgaePivot.MIN_ANGLE_DEGREES),
-          Units.degreesToRadians(AlgaePivot.MAX_ANGLE_DEGREES),
+          AlgaePivot.MIN_ANGLE_RADIANS,
+          AlgaePivot.MAX_ANGLE_RADIANS,
           true,
-          Units.degreesToRadians(AlgaePivot.STARTING_ANGLE_DEGREES));
+          AlgaePivot.STARTING_ANGLE_RADIANS);
 
   @Override
   public void updateAlgaePivotInputs(AlgaePivotIOInputs inputs) {
@@ -27,24 +26,16 @@ public class AlgaePivotSimIO implements AlgaePivotIO {
     inputs.currentVelocityDegreesPerSecond =
         Units.rotationsToDegrees(
             Units.radiansPerSecondToRotationsPerMinute(sim.getVelocityRadPerSec()));
-    inputs.voltage = sim.getCurrentDrawAmps();
+    inputs.pivotCurrent = sim.getCurrentDrawAmps();
+    inputs.pivotVoltage = voltage;
+
+    inputs.currentAngleRadians = sim.getAngleRads();
+    inputs.currentVelocityRadiansPerSecond = sim.getVelocityRadPerSec();
   }
 
   @Override
-  public AlgaePivotState.InputState getAlgaePivotState() {
-    sim.update(0.02);
-    return new AlgaePivotState.InputState(
-        Units.radiansToDegrees(sim.getAngleRads()),
-        Units.radiansToDegrees(sim.getVelocityRadPerSec()));
-  }
-
-  @Override
-  public void setVoltageState(OutputState output) {
-    output
-        .voltage()
-        .ifPresent(
-            (volts) -> {
-              sim.setInputVoltage(volts);
-            });
+  public void setVoltage(double volts) {
+    voltage = volts;
+    sim.setInputVoltage(volts);
   }
 }

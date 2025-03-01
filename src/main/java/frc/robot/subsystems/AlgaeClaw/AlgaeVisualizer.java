@@ -163,7 +163,9 @@ public class AlgaeVisualizer {
                 () -> {
                   isShooting = true;
                   final Pose3d startPose =
-                      new Pose3d(robotPoseSupplier.get()).transformBy(launcherTransform).transformBy(new Transform3d(0, 0, elevatorHeight, new Rotation3d()));
+                      new Pose3d(robotPoseSupplier.get())
+                          .transformBy(launcherTransform)
+                          .transformBy(new Transform3d(0, 0, elevatorHeight, new Rotation3d()));
                   final boolean isRed =
                       DriverStation.getAlliance().isPresent()
                           && DriverStation.getAlliance().get().equals(Alliance.Red);
@@ -201,7 +203,9 @@ public class AlgaeVisualizer {
                 () -> {
                   isShooting = true;
                   final Pose3d startPose =
-                      new Pose3d(robotPoseSupplier.get()).transformBy(launcherTransform).transformBy(new Transform3d(0, 0, elevatorHeight, new Rotation3d()));
+                      new Pose3d(robotPoseSupplier.get())
+                          .transformBy(launcherTransform)
+                          .transformBy(new Transform3d(0, 0, elevatorHeight, new Rotation3d()));
                   final double launchAngle = calculateLauncherAngle();
                   // .transformBy(alignRobot());
                   Logger.recordOutput("Start Pose", startPose);

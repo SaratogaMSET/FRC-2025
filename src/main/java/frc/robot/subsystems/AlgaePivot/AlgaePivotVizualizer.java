@@ -13,12 +13,10 @@ public class AlgaePivotVizualizer {
   private final LoggedMechanism2d panel;
   private final LoggedMechanismRoot2d root;
   private final LoggedMechanismLigament2d algaePivot;
-
-  private final AlgaePivotSubsystem algaePivotSubsystemSubsystem;
+  private final AlgaePivotSubsystem algaePivotSystem;
 
   public AlgaePivotVizualizer(AlgaePivotSubsystem algaePivotS) {
-    this.algaePivotSubsystemSubsystem = algaePivotS;
-
+    this.algaePivotSystem = algaePivotS;
     this.panel = new LoggedMechanism2d(4, 4);
     this.root =
         panel.getRoot(
@@ -30,18 +28,16 @@ public class AlgaePivotVizualizer {
             new LoggedMechanismLigament2d(
                 "algaePivot",
                 Units.inchesToMeters(AlgaePivot.LEGNTH),
-                AlgaePivot.STARTING_ANGLE_DEGREES,
+                AlgaePivot.STARTING_ANGLE_RADIANS,
                 6,
                 new Color8Bit(Color.kYellow)));
   }
 
   public void periodic() {
-    AlgaePivotState.InputState algaePivotCurrentState = algaePivotSubsystemSubsystem.getArmState();
+    double algaePivotCurrentAngleDegrees = algaePivotSystem.inputs().currentAngleDegrees;
 
-    if (algaePivotCurrentState != null) {
-      this.algaePivot.setAngle(algaePivotCurrentState.currentAngleDegrees());
-      Logger.recordOutput("algaePivotAngle", algaePivotCurrentState.currentAngleDegrees());
-    }
+    this.algaePivot.setAngle(algaePivotCurrentAngleDegrees);
+    Logger.recordOutput("algaePivotAngleDegrees", algaePivotCurrentAngleDegrees);
 
     Logger.recordOutput("AlgaePivot Simulation", panel);
   }

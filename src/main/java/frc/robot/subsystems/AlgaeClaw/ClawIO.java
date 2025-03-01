@@ -37,6 +37,5 @@ public interface ClawIO {
 
   public default void setLaunchPistonState(Value value) {}
 
-
   public boolean getBeamBreakState();
 }
