@@ -1,7 +1,5 @@
 package frc.robot.subsystems.Elevator;
 
-import org.littletonrobotics.junction.Logger;
-
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.Slot0Configs;
@@ -21,13 +19,14 @@ import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.RobotState;
+import org.littletonrobotics.junction.Logger;
 
 public class ElevatorIOReal implements ElevatorIO {
-  public TalonFX followerMotor; 
-  public TalonFX masterMotor; 
+  public TalonFX followerMotor;
+  public TalonFX masterMotor;
 
   private final TorqueCurrentFOC torqueCurrentRequest =
-        new TorqueCurrentFOC(0.0).withUpdateFreqHz(0.0);
+      new TorqueCurrentFOC(0.0).withUpdateFreqHz(0.0);
   private final PositionTorqueCurrentFOC positionTorqueCurrentRequest =
       new PositionTorqueCurrentFOC(0.0).withUpdateFreqHz(0.0);
   private final VoltageOut voltageRequest = new VoltageOut(0.0).withUpdateFreqHz(0.0);
@@ -62,7 +61,7 @@ public class ElevatorIOReal implements ElevatorIO {
     config.CurrentLimits.SupplyCurrentLimit = 40.0;
     config.CurrentLimits.SupplyCurrentLimitEnable = true;
     config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
-    
+
     // var config2 = new TalonFXConfiguration();
     // config2.CurrentLimits.StatorCurrentLimit = 160.0;
     // config2.CurrentLimits.SupplyCurrentLimit = 40.0;
@@ -105,17 +104,20 @@ public class ElevatorIOReal implements ElevatorIO {
         masterVoltage,
         masterTorqueCurrent,
         masterSupplyCurrent,
-        masterTemp
-    );
-    
-    inputs.positionMeters = RobotState.rotationsToMetersElevator(positionRotations.getValueAsDouble(), ElevatorConstants.drumRadiusMeters);
-    inputs.velocityMetersPerSec = RobotState.rotationsToMetersElevator(velocityRotations.getValueAsDouble(), ElevatorConstants.drumRadiusMeters);
-  
+        masterTemp);
+
+    inputs.positionMeters =
+        RobotState.rotationsToMetersElevator(
+            positionRotations.getValueAsDouble(), ElevatorConstants.drumRadiusMeters);
+    inputs.velocityMetersPerSec =
+        RobotState.rotationsToMetersElevator(
+            velocityRotations.getValueAsDouble(), ElevatorConstants.drumRadiusMeters);
+
     inputs.appliedVolts = masterVoltage.getValueAsDouble();
     inputs.torqueCurrentAmps = masterTorqueCurrent.getValueAsDouble();
     inputs.supplyCurrentAmps = masterSupplyCurrent.getValueAsDouble();
     inputs.tempCelsius = masterTemp.getValueAsDouble();
-    
+
     inputs.followerAppliedVolts = followerVoltage.getValueAsDouble();
     inputs.followerTorqueCurrentAmps = followerTorqueCurrent.getValueAsDouble();
     inputs.followerSupplyCurrentAmps = followerSupplyCurrent.getValueAsDouble();
@@ -123,21 +125,21 @@ public class ElevatorIOReal implements ElevatorIO {
   }
 
   @Override
-  public void setProfiledMotionMagicTorque(
-      double elevatorTargetMeters,
-      double additionalCurrent) {
+  public void setProfiledMotionMagicTorque(double elevatorTargetMeters, double additionalCurrent) {
     var elevatorTargetRotations =
-        RobotState.metersToRotationsElevator(elevatorTargetMeters, ElevatorConstants.drumRadiusMeters);
+        RobotState.metersToRotationsElevator(
+            elevatorTargetMeters, ElevatorConstants.drumRadiusMeters);
     Logger.recordOutput("Elevator/TargetPositionRotations", elevatorTargetRotations);
     masterMotor.setControl(
-      positionTorqueCurrentRequest.withPosition(elevatorTargetRotations).withFeedForward(additionalCurrent));
+        positionTorqueCurrentRequest
+            .withPosition(elevatorTargetRotations)
+            .withFeedForward(additionalCurrent));
   }
 
   @Override
-  public void setProfiledMotionMagicTorque(double elevatorTargetMeter){
+  public void setProfiledMotionMagicTorque(double elevatorTargetMeter) {
     setProfiledMotionMagicTorque(elevatorTargetMeter, 0);
   }
-
 
   @Override
   public void resetLeftEncoder() {
@@ -153,5 +155,4 @@ public class ElevatorIOReal implements ElevatorIO {
   public void setVoltage(double voltage) {
     masterMotor.setControl(voltageRequest.withOutput(voltage));
   }
-
 }

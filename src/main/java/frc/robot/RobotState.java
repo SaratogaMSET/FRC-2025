@@ -1,11 +1,9 @@
 package frc.robot;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.TreeMap;
-
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.geometry.Twist2d;
@@ -15,6 +13,9 @@ import edu.wpi.first.wpilibj.Alert.AlertType;
 import frc.robot.Constants.CoralArmConstants;
 import frc.robot.Constants.CoralStrafeConstants;
 import frc.robot.Constants.ElevatorConstants;
+import java.util.Map;
+import java.util.TreeMap;
+import org.littletonrobotics.junction.Logger;
 
 public class RobotState {
 
@@ -170,6 +171,7 @@ public class RobotState {
   public static double rotationsToMetersElevator(double rotations, double drumRadiusMeters) {
     return rotations * (2 * Math.PI * drumRadiusMeters);
   }
+
   /**
    * Inverse kinematics for the arm
    *
@@ -186,18 +188,32 @@ public class RobotState {
       armZ = -armZ;
     }
     elevatorZ = pose.getZ() - armZ;
-    if (angle < CoralArmConstants.MIN_ANGLE || angle > CoralArmConstants.MAX_ANGLE || elevatorZ < 0 || elevatorZ > ElevatorConstants.SOFT_LIMIT_HEIGHT || pose.getY() < 0 || pose.getY() > CoralStrafeConstants.MAX_HEIGHT) {
+    if (angle < CoralArmConstants.MIN_ANGLE
+        || angle > CoralArmConstants.MAX_ANGLE
+        || elevatorZ < 0
+        || elevatorZ > ElevatorConstants.SOFT_LIMIT_HEIGHT
+        || pose.getY() < 0
+        || pose.getY() > CoralStrafeConstants.MAX_HEIGHT) {
       Alert alert = new Alert("Coral Inverse Kinematics out of bounds", AlertType.kWarning);
       alert.set(true);
+      alert.close();
     }
-    return new double[] {pose.getY(), elevatorZ, angle};
+    return new double[] {pose.getX(), elevatorZ, angle};
   }
 
-  public static TreeMap<Double, Translation3d> coralScoreTranslations(Translation3d start, Translation3d end) {
+  public static Pose3d coralForwardKinematics(
+      double strafeHeight, double elevatorHeight, double armAngle) {
+    double x = CoralArmConstants.ARM_LENGTH * Math.cos(armAngle);
+    double z = CoralArmConstants.ARM_LENGTH * Math.sin(armAngle);
+    return new Pose3d(new Translation3d(x, strafeHeight, elevatorHeight + z), new Rotation3d());
+  }
+
+  public static TreeMap<Double, Translation3d> coralScoreTranslations(
+      Translation3d start, Translation3d end) {
     double dx = end.getX() - start.getX();
     double dy = end.getY() - start.getY();
     double dz = end.getZ() - start.getZ();
-    // map timestamp to translation3d's. 
+    // map timestamp to translation3d's.
     // total time: 0.3s -> 20ms per step
     double time_per_step = 0.02;
     double steps = 0.3 / time_per_step;
@@ -205,7 +221,9 @@ public class RobotState {
     for (int i = 0; i < steps; i++) {
       double t = i / steps;
       double time = i * time_per_step;
-      path.put(time, new Translation3d(start.getX() + dx * t, start.getY() + dy * t, start.getZ() + dz * t));
+      path.put(
+          time,
+          new Translation3d(start.getX() + dx * t, start.getY() + dy * t, start.getZ() + dz * t));
     }
     return path;
   }
@@ -213,10 +231,15 @@ public class RobotState {
   public static TreeMap<Double, double[]> coralScorePoses(Translation3d start, Translation3d end) {
     TreeMap<Double, Translation3d> path = coralScoreTranslations(start, end);
     TreeMap<Double, double[]> pose = new TreeMap<>();
+    double[][] startAngles = new double[path.size()][3];
+    int i = 0;
     for (Map.Entry<Double, Translation3d> entry : path.entrySet()) {
       double[] angles = coralInverseKinematics(entry.getValue());
       pose.put(entry.getKey(), angles);
+      startAngles[i] = angles;
+      i++;
     }
+    Logger.recordOutput("Start Angles", startAngles);
     return pose;
   }
 }
