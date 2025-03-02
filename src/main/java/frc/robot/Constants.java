@@ -185,9 +185,9 @@ public final class Constants {
         // public static final double kG = 0.36;
         // public static final double kA = 0.01;
         public static final double kP = 1.88;
-        public static final double kD = 0.0095;
+        public static final double kD = 0.017;
         public static final double kV = 0.46;
-        public static final double kG = 0.36;
+        public static final double kG = 0.5;
         public static final double kA = 0.01;
       }
 

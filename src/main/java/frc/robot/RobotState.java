@@ -246,7 +246,7 @@ public class RobotState {
     }
     return path;
   }
-  
+
   public static TreeMap<Double, double[]> coralScorePoses(Translation3d start, Translation3d end) {
     TreeMap<Double, Translation3d> path = coralScoreTranslations(start, end);
     TreeMap<Double, double[]> pose = new TreeMap<>();
