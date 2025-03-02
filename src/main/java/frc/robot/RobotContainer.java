@@ -17,6 +17,7 @@ import choreo.auto.AutoChooser;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
@@ -28,6 +29,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.DriveCommands;
+import frc.robot.commands.SuperStructure.FollowCommand;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Arm.Arm;
 import frc.robot.subsystems.Arm.ArmIOReal;
@@ -169,6 +171,16 @@ public class RobotContainer {
                 Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT)
             .alongWith(elevator.setElevatorState(1))
             .withName("Score L4"));
+
+    SmartDashboard.putData(
+        new FollowCommand(
+            arm,
+            elevator,
+            RobotState.coralScorePoses(
+                new Translation3d(-0.290, 0.6, 1.083),
+                RobotState.coralForwardKinematics(
+                        Constants.CoralStrafeConstants.MAX_HEIGHT, 0.5, Units.degreesToRadians(90))
+                    .getTranslation())));
 
     SmartDashboard.putData(
         roller

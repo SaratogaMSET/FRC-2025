@@ -171,7 +171,7 @@ public class Elevator extends SubsystemBase {
     return getAverageExtension();
   }
 
-  //TODO: refactor
+  // TODO: refactor
   public void setVoltage(double voltage1) {
     if (Robot.isReal()) {
       if ((getAverageExtension() >= ElevatorConstants.SOFT_LIMIT_HEIGHT && voltage1 > 0)
@@ -193,6 +193,7 @@ public class Elevator extends SubsystemBase {
   // Extends the Elevator
   public void clampedPID(double goal) {
     goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.HARD_LIMIT_HEIGHT);
+    Logger.recordOutput("Elevator/Goal", goal);
 
     currentState = new ExponentialProfile.State(getAverageExtension(), getAverageVelocity());
     var goalState = new ExponentialProfile.State(goal, 0);
@@ -207,7 +208,10 @@ public class Elevator extends SubsystemBase {
 
     setpointVisualizer.update(next.position);
 
-    setVoltage(pidOutput1 + ff); // TODO: If is real, use IO.positionToruqeCurrentThing(just pass in the clamped goal).
+    setVoltage(
+        pidOutput1
+            + ff); // TODO: If is real, use IO.positionToruqeCurrentThing(just pass in the clamped
+    // goal).
   }
 
   public void resetController() {
@@ -252,17 +256,17 @@ public class Elevator extends SubsystemBase {
   public Command elevatorHomeCommand() {
     return Commands.none();
     // return this.run(() -> this.clampedPID(0.0))
-        // .until(
-        //     () ->
-        //         0 < inputs.elevatorPowerWatts
-        //             && inputs.elevatorPowerWatts < 5
-        //             && inputs.elevatorCurrentAmpsStator[0] < 400
-        //             && inputs.elevatorCurrentAmpsStator[0] > 0)
-        // .finallyDo(
-        //     (interrupted) -> {
-        //       if (!interrupted) resetEncoders();
-        //       ;
-        //     });
+    // .until(
+    //     () ->
+    //         0 < inputs.elevatorPowerWatts
+    //             && inputs.elevatorPowerWatts < 5
+    //             && inputs.elevatorCurrentAmpsStator[0] < 400
+    //             && inputs.elevatorCurrentAmpsStator[0] > 0)
+    // .finallyDo(
+    //     (interrupted) -> {
+    //       if (!interrupted) resetEncoders();
+    //       ;
+    //     });
   }
 
   // Checks if the elevator is at the setpoint
@@ -275,7 +279,7 @@ public class Elevator extends SubsystemBase {
    */
   public boolean atPosition(double goal) {
     goal = MathUtil.clamp(goal, 0, ElevatorConstants.HARD_LIMIT_HEIGHT);
-    boolean atGoal = EqualsUtil.epsilonEquals(getAverageExtension(), goal, Units.inchesToMeters(3));
+    boolean atGoal = EqualsUtil.epsilonEquals(getAverageExtension(), goal, Units.inchesToMeters(1));
     Logger.recordOutput("Elevator/atGoal?", atGoal);
     return atGoal;
   }

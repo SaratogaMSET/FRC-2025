@@ -208,7 +208,7 @@ public class Arm extends SubsystemBase {
    * @param armAngle Radians
    * @param strafeDistance Meters
    */
-  private void armAndStrafeClampedPID(double armAngle, double strafeDistance) {
+  public void armAndStrafeClampedPID(double armAngle, double strafeDistance) {
     MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
     MathUtil.clamp(
         strafeDistance, CoralStrafeConstants.MIN_HEIGHT, CoralStrafeConstants.MAX_HEIGHT);
@@ -332,7 +332,7 @@ public class Arm extends SubsystemBase {
             strafeDistance, CoralStrafeConstants.MIN_HEIGHT, CoralStrafeConstants.MAX_HEIGHT);
 
     boolean armAtGoal =
-        EqualsUtil.epsilonEquals(getArmPosRads(), armAngle, Units.degreesToRadians(6));
+        EqualsUtil.epsilonEquals(getArmPosRads(), armAngle, Units.degreesToRadians(2));
     boolean strafeAtGoal =
         EqualsUtil.epsilonEquals(getStrafePosMeters(), strafeDistance, Units.inchesToMeters(2));
 
@@ -386,7 +386,8 @@ public class Arm extends SubsystemBase {
   }
 
   public Command setArmStateNaive(ArmState armState, ClawState claw) {
-    return setArmStateNaive(armState.armAngleRad, armState.strafeDistanceMeters, claw); // Instantly Ends
+    return setArmStateNaive(
+        armState.armAngleRad, armState.strafeDistanceMeters, claw); // Instantly Ends
   }
 
   /**

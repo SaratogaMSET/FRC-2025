@@ -1,45 +1,61 @@
 package frc.robot.commands.SuperStructure;
 
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.TreeMap;
-
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.Arm.Arm;
 import frc.robot.subsystems.Elevator.Elevator;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import org.littletonrobotics.junction.Logger;
 
 public class FollowCommand extends Command {
-    private final Arm arm;
-    private final Elevator elevator;
-    private final TreeMap<Double, double[]> path;
-    private final Timer timer = new Timer();
-    
-    public FollowCommand(Arm arm, Elevator elevator, TreeMap<Double, double[]> path) {
-        this.elevator = elevator;
-        this.arm = arm;
-        this.path = path;
-        addRequirements(elevator, arm);
-    }
+  private final Arm arm;
+  private final Elevator elevator;
+  private final TreeMap<Double, double[]> path;
+  private final Timer timer = new Timer();
+  private double[] currentSetpoint = new double[3];
 
-    @Override
-    public void initialize() {
-        timer.start();
-    }
+  public FollowCommand(Arm arm, Elevator elevator, TreeMap<Double, double[]> path) {
+    this.elevator = elevator;
+    this.arm = arm;
+    this.path = path;
+    addRequirements(elevator, arm);
+    Set<Double> keySet = path.keySet();
+    Double[] keys = keySet.toArray(new Double[0]);
 
-    @Override
-    public void execute() {
-        double time = timer.get();
-        double[] setpoints = path.get(time);
-        if (setpoints != null) {
-            arm.setArmStateNaive(setpoints[2], setpoints[0]);
-            elevator.clampedPID(setpoints[1]);
-        }
-    }
+    double[] keysArray = new double[keySet.size()];
 
-    @Override
-    public boolean isFinished() {
-        Map.Entry<Double, double[]> lastEntry = path.lastEntry();
-        return arm.atPosition(lastEntry.getValue()[2], lastEntry.getValue()[0]) && elevator.atPosition(lastEntry.getValue()[1]);
+    for (int i = 0; i < keySet.size(); i++) {
+      keysArray[i] = keys[i];
     }
+    Logger.recordOutput("Keys", keysArray);
+  }
+
+  @Override
+  public void initialize() {
+    timer.start();
+    timer.reset();
+    currentSetpoint = path.firstEntry().getValue();
+  }
+
+  @Override
+  public void execute() {
+    Double time = Math.round(timer.get() * 100) / 100.0;
+    if (path.containsKey(time)) {
+      currentSetpoint = path.get(time);
+    }
+    arm.armAndStrafeClampedPID(currentSetpoint[2], currentSetpoint[0]);
+    elevator.clampedPID(currentSetpoint[1]);
+  }
+
+  @Override
+  public void end(boolean interrupted) {}
+
+  @Override
+  public boolean isFinished() {
+    Map.Entry<Double, double[]> lastEntry = path.lastEntry();
+    return arm.atPosition(lastEntry.getValue()[2], lastEntry.getValue()[0])
+        & elevator.atPosition(lastEntry.getValue()[1]);
+  }
 }
