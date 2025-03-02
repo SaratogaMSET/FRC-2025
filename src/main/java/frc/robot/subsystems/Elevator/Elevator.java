@@ -1,7 +1,6 @@
 package frc.robot.subsystems.Elevator;
 
-import static edu.wpi.first.units.Units.Second;
-import static edu.wpi.first.units.Units.Volts;
+
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ElevatorFeedforward;
@@ -14,7 +13,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Robot;
@@ -65,7 +63,6 @@ public class Elevator extends SubsystemBase {
   private ElevatorVisualizer setpointVisualizer =
       new ElevatorVisualizer("ElevatorSetpoint", new Color8Bit(Color.kTeal));
 
-  private final SysIdRoutine sysId;
   private ElevatorFeedforward feedforward;
   public static double step = 0.0;
   public static double speed = 1.0;
@@ -76,35 +73,8 @@ public class Elevator extends SubsystemBase {
 
   public Elevator(ElevatorIO io) {
     this.io = io;
-    if (Robot.isReal()) {
-      feedforward =
-          new ElevatorFeedforward(
-              ELEVATOR_KS_SIM.get(),
-              ELEVATOR_KG_SIM.get(),
-              ELEVATOR_KV_SIM.get(),
-              ELEVATOR_KA_SIM.get());
-      profile =
-          new ExponentialProfile(
-              ExponentialProfile.Constraints.fromCharacteristics(
-                  ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
-
-      pid = new PIDController(ELEVATOR_KP_SIM.get(), 0.0, ELEVATOR_KD_SIM.get());
-      resetEncoders();
-
-    } else if (Robot.isSimulation()) {
-      feedforward =
-          new ElevatorFeedforward(
-              ELEVATOR_KS_SIM.get(),
-              ELEVATOR_KG_SIM.get(),
-              ELEVATOR_KV_SIM.get(),
-              ELEVATOR_KA_SIM.get());
-      profile =
-          new ExponentialProfile(
-              ExponentialProfile.Constraints.fromCharacteristics(
-                  ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
-      pid = new PIDController(ELEVATOR_KP_SIM.get(), 0.0, ELEVATOR_KD_SIM.get());
-      resetEncoders();
-    } else {
+   
+     if (Robot.isSimulation()) {
       feedforward =
           new ElevatorFeedforward(
               ELEVATOR_KS_SIM.get(),
@@ -122,19 +92,6 @@ public class Elevator extends SubsystemBase {
     io.resetLeftEncoder();
     io.resetRightEncoder();
 
-    sysId =
-        new SysIdRoutine(
-            new SysIdRoutine.Config(
-                Volts.of(0.5).per(Second),
-                Volts.of(4),
-                null,
-                (state) -> Logger.recordOutput("Elevator/SysIdState", state.toString())),
-            new SysIdRoutine.Mechanism(
-                (voltage) -> {
-                  setVoltage(voltage.in(Volts));
-                },
-                null,
-                this));
   }
 
   @Override
@@ -158,7 +115,8 @@ public class Elevator extends SubsystemBase {
   public double getAverageVelocity() {
     return inputs.velocityMetersPerSec;
   }
-
+  
+  @Deprecated(forRemoval = true)
   public void setVoltageKG() {
     setVoltage(ELEVATOR_KG_SIM.get());
   }
@@ -171,18 +129,8 @@ public class Elevator extends SubsystemBase {
     return getAverageExtension();
   }
 
-  // TODO: refactor
   public void setVoltage(double voltage1) {
-    if (Robot.isReal()) {
-      if ((getAverageExtension() >= ElevatorConstants.SOFT_LIMIT_HEIGHT && voltage1 > 0)
-          || (getAverageExtension() <= 0.0 && voltage1 < 0)) {
-        io.setVoltage(0.0);
-      } else {
-        io.setVoltage(voltage1);
-      }
-    } else {
       io.setVoltage(voltage1);
-    }
   }
 
   public void resetEncoders() {
@@ -192,6 +140,11 @@ public class Elevator extends SubsystemBase {
 
   // Extends the Elevator
   public void clampedPID(double goal) {
+    
+    if (Robot.isReal()) {
+      io.setProfiledMotionMagicTorque(goal);
+    } else {
+
     goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.HARD_LIMIT_HEIGHT);
     Logger.recordOutput("Elevator/Goal", goal);
 
@@ -210,21 +163,13 @@ public class Elevator extends SubsystemBase {
 
     setVoltage(
         pidOutput1
-            + ff); // TODO: If is real, use IO.positionToruqeCurrentThing(just pass in the clamped
-    // goal).
+            + ff); 
+    }
   }
-
   public void resetController() {
     pid.reset();
   }
 
-  public static void stepIncrement() {
-    step += 1.0 / 3.0;
-    if (step > 1) {
-      step = 0;
-    }
-    Logger.recordOutput("Step Value", step);
-  }
 
   public Command setElevatorState(double meters) {
     return this.run(() -> this.clampedPID(meters)); // .until(() -> atSetpoint(meters));
@@ -254,23 +199,16 @@ public class Elevator extends SubsystemBase {
 
   // TODO: write these
   public Command elevatorHomeCommand() {
-    return Commands.none();
-    // return this.run(() -> this.clampedPID(0.0))
-    // .until(
-    //     () ->
-    //         0 < inputs.elevatorPowerWatts
-    //             && inputs.elevatorPowerWatts < 5
-    //             && inputs.elevatorCurrentAmpsStator[0] < 400
-    //             && inputs.elevatorCurrentAmpsStator[0] > 0)
-    // .finallyDo(
-    //     (interrupted) -> {
-    //       if (!interrupted) resetEncoders();
-    //       ;
-    //     });
-  }
-
+    return this.run(() -> io.setProfiledMotionMagicTorque(0.0))
+    .until(() -> inputs.torqueCurrentAmps > 20.0)
+    .finallyDo(
+      (interrupted) -> {
+          io.setVoltage(0.0);
+          if (!interrupted) resetEncoders();
+        }
+      );
+ }
   // Checks if the elevator is at the setpoint
-
   /**
    * THIS SHOULD BE THE ONLY BOUNDS CHECKING CODE RUN FROM THIS SUBSYSTEM. IT HAS TUNED UNITS
    *
@@ -298,31 +236,7 @@ public class Elevator extends SubsystemBase {
     return false;
   }
 
-  /** Returns a command to run a dynamic test in the specified direction. */
-  public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
-    return sysId.quasistatic(direction);
-  }
-
-  public Command sysIdDynamic(SysIdRoutine.Direction direction) {
-    return sysId.dynamic(direction);
-  }
-
-  public Command sysIdDynamicFront() {
-    return sysIdDynamic(SysIdRoutine.Direction.kForward);
-  }
-
-  public Command sysIdDynamicReverse() {
-    return sysIdDynamic(SysIdRoutine.Direction.kForward);
-  }
-
-  public Command sysIdQuasistaticFront() {
-    return sysIdQuasistatic(SysIdRoutine.Direction.kForward);
-  }
-
-  public Command sysIdQuasistaticReverse() {
-    return sysIdQuasistatic(SysIdRoutine.Direction.kForward);
-  }
-
+  // Doesnt do anything for real robot
   private void updateControllers() {
     LoggedTunableNumber.ifChanged(
         hashCode(),
