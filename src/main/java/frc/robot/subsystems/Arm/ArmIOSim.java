@@ -15,7 +15,7 @@ public class ArmIOSim implements ArmIO {
           CoralArmConstants.K_MOTOR_GEARING,
           CoralArmConstants.JKG_METERS_SQUARED,
           CoralArmConstants.ARM_LENGTH,
-          CoralArmConstants.MIN_ANGLE - 1,
+          CoralArmConstants.MIN_ANGLE,
           CoralArmConstants.MAX_ANGLE,
           true,
           Units.degreesToRadians(0));

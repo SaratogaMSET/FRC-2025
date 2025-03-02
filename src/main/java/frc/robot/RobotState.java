@@ -8,11 +8,14 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.geometry.Twist2d;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.Alert;
+import edu.wpi.first.wpilibj.Alert.AlertType;
 import frc.robot.Constants.CoralConstants;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Constants.ElevatorConstants;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import org.littletonrobotics.junction.Logger;
 
@@ -177,7 +180,7 @@ public class RobotState {
    * @param translation3d pose of the end effector relative to the robot center.
    * @return [strafeHeight, elevatorHeight, armAngle]
    */
-  public static double[] coralInverseKinematics(Translation3d pose) {
+  public static Optional<double[]> coralInverseKinematics(Translation3d pose) {
 
     /* coordinates from arm base to end effector, still in the WPILIB coordinate system */
     double effectiveX = pose.getX() - CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX();
@@ -200,11 +203,12 @@ public class RobotState {
         || elevatorZ > ElevatorConstants.SOFT_LIMIT_HEIGHT
         || effectiveX < CoralStrafeConstants.MIN_HEIGHT
         || effectiveX > CoralStrafeConstants.MAX_HEIGHT) {
-      // Alert alert = new Alert("Coral Inverse Kinematics out of bounds", AlertType.kWarning);
-      // alert.set(true);
-      System.out.println("HI");
+      Alert alert = new Alert("Coral Inverse Kinematics out of bounds", AlertType.kWarning);
+      alert.set(true);
+
+      return Optional.empty();
     }
-    return new double[] {effectiveX, elevatorZ, angle};
+    return Optional.of(new double[] {effectiveX, elevatorZ, angle});
   }
 
   // Pose3d Relative to the robotCenter
@@ -247,15 +251,17 @@ public class RobotState {
     return path;
   }
 
-  public static TreeMap<Double, double[]> coralScorePoses(Translation3d start, Translation3d end) {
+  public static TreeMap<Double, Optional<double[]>> coralScorePoses(Translation3d start, Translation3d end) {
     TreeMap<Double, Translation3d> path = coralScoreTranslations(start, end);
-    TreeMap<Double, double[]> pose = new TreeMap<>();
+    TreeMap<Double, Optional<double[]>> pose = new TreeMap<>();
     double[][] startAngles = new double[path.size()][3];
     int i = 0;
     for (Map.Entry<Double, Translation3d> entry : path.entrySet()) {
-      double[] angles = coralInverseKinematics(entry.getValue());
+      Optional<double[]> angles = coralInverseKinematics(entry.getValue());
       pose.put(entry.getKey(), angles);
-      startAngles[i] = angles;
+      if (!angles.isEmpty()) {
+        startAngles[i] = angles.get();
+      }
       i++;
     }
     Logger.recordOutput("Coral Inverse Kinematics/Robot Setpoints", startAngles);

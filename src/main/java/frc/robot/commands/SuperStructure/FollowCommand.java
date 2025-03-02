@@ -8,19 +8,20 @@ import frc.robot.subsystems.Arm.Arm;
 import frc.robot.subsystems.Elevator.Elevator;
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import org.littletonrobotics.junction.Logger;
 
 public class FollowCommand extends Command {
   private final Arm arm;
   private final Elevator elevator;
-  private final TreeMap<Double, double[]> path;
+  private final TreeMap<Double, Optional<double[]>> path;
   private final Timer timer = new Timer();
   private double[] currentSetpoint = new double[3];
   private ArrayList<Translation2d> endEffector;
   private ArrayList<Translation2d> endEffectorSetpoints;
 
-  public FollowCommand(Arm arm, Elevator elevator, TreeMap<Double, double[]> path) {
+  public FollowCommand(Arm arm, Elevator elevator, TreeMap<Double, Optional<double[]>> path) {
     this.elevator = elevator;
     this.arm = arm;
     this.path = path;
@@ -36,14 +37,20 @@ public class FollowCommand extends Command {
     timer.reset();
     endEffector = new ArrayList<Translation2d>();
     endEffectorSetpoints = new ArrayList<Translation2d>();
-    currentSetpoint = path.firstEntry().getValue();
+    for (Map.Entry<Double, Optional<double[]>> entry : path.entrySet()) {
+      if (entry.getValue().isEmpty()) {
+        cancel();
+        return;
+      }
+    }
+    currentSetpoint = path.firstEntry().getValue().get();
   }
 
   @Override
   public void execute() {
     Double time = Math.round(timer.get() * 100) / 100.0;
-    if (path.containsKey(time)) {
-      currentSetpoint = path.get(time);
+    if (path.containsKey(time) && path.get(time).isPresent()) {
+      currentSetpoint = path.get(time).get();
       endEffector.add(
           new Translation2d(
               RobotState.coralEndEffectorPose().getY(), RobotState.coralEndEffectorPose().getZ()));
@@ -68,8 +75,11 @@ public class FollowCommand extends Command {
 
   @Override
   public boolean isFinished() {
-    Map.Entry<Double, double[]> lastEntry = path.lastEntry();
-    return arm.atPosition(lastEntry.getValue()[2], lastEntry.getValue()[0])
-        & elevator.atPosition(lastEntry.getValue()[1]);
+    if (path.lastEntry().getValue().isEmpty()) {
+      return true;
+    }
+    Map.Entry<Double, Optional<double[]>> lastEntry = path.lastEntry();
+    return arm.atPosition(lastEntry.getValue().get()[2], lastEntry.getValue().get()[0])
+        & elevator.atPosition(lastEntry.getValue().get()[1]);
   }
 }
