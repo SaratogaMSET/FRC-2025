@@ -17,6 +17,7 @@ import choreo.auto.AutoChooser;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
@@ -169,8 +170,8 @@ public class RobotContainer {
 
     SmartDashboard.putData(
         arm.setArmStateAvoidingCollision(
-                Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT)
-            .alongWith(elevator.setElevatorState(1))
+                Units.degreesToRadians(90), CoralStrafeConstants.MAX_HEIGHT)
+            .alongWith(elevator.setElevatorState(0.3))
             .withName("Score L4"));
 
     SmartDashboard.putData(
@@ -179,11 +180,16 @@ public class RobotContainer {
             elevator,
             RobotState.coralScorePoses(
                 RobotState.coralForwardKinematics(
-                        CoralStrafeConstants.MAX_HEIGHT, 0.635, Units.degreesToRadians(120))
+                        CoralStrafeConstants.MAX_HEIGHT, 0.3, Units.degreesToRadians(90))
                     .getTranslation(),
                 RobotState.coralForwardKinematics(
-                        CoralStrafeConstants.MAX_HEIGHT, 0.5, Units.degreesToRadians(90))
-                    .getTranslation())));
+                        CoralStrafeConstants.MAX_HEIGHT, 0.3, Units.degreesToRadians(90))
+                    .getTranslation()
+                    .plus(new Translation3d(0, 0.2, -0.2))
+                // RobotState.coralForwardKinematics(
+                //         CoralStrafeConstants.MAX_HEIGHT, 0.635, Units.degreesToRadians(135))
+                //     .getTranslation()
+                )));
 
     SmartDashboard.putData(
         roller

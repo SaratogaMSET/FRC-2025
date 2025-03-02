@@ -8,8 +8,6 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.geometry.Twist2d;
 import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.Alert;
-import edu.wpi.first.wpilibj.Alert.AlertType;
 import frc.robot.Constants.CoralConstants;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
@@ -176,45 +174,57 @@ public class RobotState {
   /**
    * Inverse kinematics for the arm
    *
-   * @param translation3d pose of the end effector (negative x is towards the reef, positive x is
-   *     inside the robot)
+   * @param translation3d pose of the end effector relative to the robot center.
    * @return [strafeHeight, elevatorHeight, armAngle]
    */
   public static double[] coralInverseKinematics(Translation3d pose) {
-    double armZ = Math.sqrt(Math.pow(CoralArmConstants.ARM_LENGTH, 2) - Math.pow(pose.getX(), 2));
-    double angle =
-        Math.atan2(armZ, (pose.getY() + CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getY()));
+
+    /* coordinates from arm base to end effector, still in the WPILIB coordinate system */
+    double effectiveX = pose.getX() - CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX();
+    double effectiveY = pose.getY() - CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getY();
+    double effectiveZ = pose.getZ() - CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getZ();
+    double armZ = Math.sqrt(Math.pow(CoralArmConstants.ARM_LENGTH, 2) - Math.pow(effectiveY, 2));
+    double angle = Math.atan2(armZ, effectiveY);
+    if (effectiveY > 0) {
+      angle = Units.degreesToRadians(180) - angle;
+    }
     double elevatorZ;
-    if ((pose.getZ() - CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getZ()) - armZ < 0) {
+    if (effectiveZ - armZ < 0) {
       angle = -angle;
       armZ = -armZ;
     }
-    elevatorZ = pose.getZ() - CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getZ() - armZ;
+    elevatorZ = effectiveZ - armZ;
     if (angle < CoralArmConstants.MIN_ANGLE
         || angle > CoralArmConstants.MAX_ANGLE
         || elevatorZ < 0
         || elevatorZ > ElevatorConstants.SOFT_LIMIT_HEIGHT
-        || pose.getY() < CoralStrafeConstants.MIN_HEIGHT
-        || pose.getY() > CoralStrafeConstants.MAX_HEIGHT) {
-      Alert alert = new Alert("Coral Inverse Kinematics out of bounds", AlertType.kWarning);
-      alert.set(true);
-      alert.close();
+        || effectiveX < CoralStrafeConstants.MIN_HEIGHT
+        || effectiveX > CoralStrafeConstants.MAX_HEIGHT) {
+      // Alert alert = new Alert("Coral Inverse Kinematics out of bounds", AlertType.kWarning);
+      // alert.set(true);
+      System.out.println("HI");
     }
-    return new double[] {
-      pose.getX() + CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX(), elevatorZ, angle
-    };
+    return new double[] {effectiveX, elevatorZ, angle};
   }
 
+  // Pose3d Relative to the robotCenter
   public static Pose3d coralForwardKinematics(
       double strafeHeight, double elevatorHeight, double armAngle) {
-    double y = CoralArmConstants.ARM_LENGTH * Math.cos(armAngle);
+    double y = -CoralArmConstants.ARM_LENGTH * Math.cos(armAngle);
     double z = CoralArmConstants.ARM_LENGTH * Math.sin(armAngle);
     return new Pose3d(
         new Translation3d(
-            strafeHeight - CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX(),
-            y - CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getY(),
+            strafeHeight + CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX(),
+            y + CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getY(),
             CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getZ() + elevatorHeight + z),
         new Rotation3d());
+  }
+
+  public static Pose3d coralEndEffectorPose() {
+    return coralForwardKinematics(
+        RobotState.getInstance().getStrafePosMeters(),
+        RobotState.getInstance().getElevatorHeightMeters(),
+        RobotState.getInstance().getArmAngleRads());
   }
 
   public static TreeMap<Double, Translation3d> coralScoreTranslations(
@@ -225,18 +235,18 @@ public class RobotState {
     // map timestamp to translation3d's.
     // total time: 0.3s -> 20ms per step
     double time_per_step = 0.02;
-    double steps = 0.3 / time_per_step;
+    double steps = 0.3 / time_per_step; // number of steps
     TreeMap<Double, Translation3d> path = new TreeMap<>();
     for (int i = 0; i < steps; i++) {
-      double t = i / steps;
-      double time = i * time_per_step;
+      double current_time = i * time_per_step;
+      double t = i / steps; // percentage of the way through the path
       path.put(
-          time,
+          current_time,
           new Translation3d(start.getX() + dx * t, start.getY() + dy * t, start.getZ() + dz * t));
     }
     return path;
   }
-
+  
   public static TreeMap<Double, double[]> coralScorePoses(Translation3d start, Translation3d end) {
     TreeMap<Double, Translation3d> path = coralScoreTranslations(start, end);
     TreeMap<Double, double[]> pose = new TreeMap<>();
@@ -248,7 +258,12 @@ public class RobotState {
       startAngles[i] = angles;
       i++;
     }
-    Logger.recordOutput("Start Angles", startAngles);
+    Logger.recordOutput("Coral Inverse Kinematics/Robot Setpoints", startAngles);
+    Logger.recordOutput(
+        "Coral Inverse Kinematics/Calculated Setpoints",
+        path.values().stream()
+            .map(x -> new Translation2d(x.getY(), x.getZ()))
+            .toArray(Translation2d[]::new));
     return pose;
   }
 }

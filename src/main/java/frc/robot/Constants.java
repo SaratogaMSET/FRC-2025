@@ -146,6 +146,8 @@ public final class Constants {
   }
 
   public static class CoralConstants {
+    // Center of Laterator at 0 meters extended, elevator fully down. tranform relative to robot
+    // center.
     public static Transform3d LATERATOR_TO_CENTER_OF_ROBOT =
         new Transform3d(
             Units.inchesToMeters(-0.75),
