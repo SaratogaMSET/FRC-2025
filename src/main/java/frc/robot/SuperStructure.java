@@ -279,7 +279,6 @@ public class SuperStructure {
             arm.setScoreArmState(
                 () -> currentScoringPosition)) // move elevator and arm to scoring position
         .onTrue(elevator.setScoreElevatorState(() -> currentScoringPosition))
-        
         .and(
             () ->
                 arm.atScorePosition(currentScoringPosition)

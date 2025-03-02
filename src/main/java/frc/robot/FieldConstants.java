@@ -11,6 +11,7 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Filesystem;
+import frc.robot.util.AllianceFlipUtil;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -80,6 +81,7 @@ public class FieldConstants {
         new Pose2d[6]; // Starting facing the driver station in clockwise order
     public static final List<Map<ReefHeight, Pose3d>> branchPositions =
         new ArrayList<>(); // Starting at the right branch facing the driver station in clockwise
+    public static final List<Pose2d> branchLocations = new ArrayList<>();
 
     static {
       // Initialize faces
@@ -116,12 +118,32 @@ public class FieldConstants {
 
       // Initialize branch positions
       for (int face = 0; face < 6; face++) {
+        Pose2d poseDirection = new Pose2d(center, Rotation2d.fromDegrees(180 - (60 * face)));
         Map<ReefHeight, Pose3d> fillRight = new HashMap<>();
         Map<ReefHeight, Pose3d> fillLeft = new HashMap<>();
+        double adjustX = Units.inchesToMeters(30.738);
+        double adjustY = Units.inchesToMeters(6.469);
+        branchLocations.add(
+            new Pose2d(
+                new Translation2d(
+                    poseDirection
+                        .transformBy(new Transform2d(adjustX, adjustY, new Rotation2d()))
+                        .getX(),
+                    poseDirection
+                        .transformBy(new Transform2d(adjustX, adjustY, new Rotation2d()))
+                        .getY()),
+                new Rotation2d(poseDirection.getRotation().getRadians())));
+        branchLocations.add(
+            new Pose2d(
+                new Translation2d(
+                    poseDirection
+                        .transformBy(new Transform2d(adjustX, -adjustY, new Rotation2d()))
+                        .getX(),
+                    poseDirection
+                        .transformBy(new Transform2d(adjustX, -adjustY, new Rotation2d()))
+                        .getY()),
+                new Rotation2d(poseDirection.getRotation().getRadians())));
         for (var level : ReefHeight.values()) {
-          Pose2d poseDirection = new Pose2d(center, Rotation2d.fromDegrees(180 - (60 * face)));
-          double adjustX = Units.inchesToMeters(30.738);
-          double adjustY = Units.inchesToMeters(6.469);
 
           fillRight.put(
               level,
@@ -156,6 +178,11 @@ public class FieldConstants {
         }
         branchPositions.add(fillRight);
         branchPositions.add(fillLeft);
+      }
+      int length = branchLocations.size();
+      for (int i = 0; i < length; i++) {
+        branchLocations.add(
+            AllianceFlipUtil.flipToOtherAlliance(FieldConstants.Reef.branchLocations.get(i)));
       }
     }
   }

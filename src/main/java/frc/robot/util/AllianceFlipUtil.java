@@ -20,6 +20,13 @@ import frc.robot.FieldConstants;
 public class AllianceFlipUtil {
   private static double fieldLength = FieldConstants.fieldLength;
 
+  public static Pose2d flipToOtherAlliance(Pose2d pose) {
+    return new Pose2d(
+        fieldLength - pose.getX(),
+        pose.getY(),
+        new Rotation2d(-pose.getRotation().getCos(), pose.getRotation().getSin()));
+  }
+
   public static double apply(double xCoordinate) {
     if (shouldFlip()) {
       return fieldLength - xCoordinate;

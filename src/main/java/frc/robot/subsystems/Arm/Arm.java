@@ -386,7 +386,8 @@ public class Arm extends SubsystemBase {
   }
 
   public Command setArmStateNaive(ArmState armState, ClawState claw) {
-    return setArmStateNaive(armState.armAngleRad, armState.strafeDistanceMeters, claw); // Instantly Ends
+    return setArmStateNaive(
+        armState.armAngleRad, armState.strafeDistanceMeters, claw); // Instantly Ends
   }
 
   /**
