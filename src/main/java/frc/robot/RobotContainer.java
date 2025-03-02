@@ -109,12 +109,14 @@ public class RobotContainer {
     }
 
     sim = new AlgaePivotVizualizer(algaePivot);
+    algaePivot.setDefaultCommand(algaePivot.holdArmPosition());
 
     SmartDashboard.putData(
         "Pre-Load",
         Commands.sequence(
                 algaePivot.setArmPosition(AlgaePivot.INTAKE_ANGLE_DEGREES), claw.simPreLoad())
             .withName("Pre-Load"));
+    SmartDashboard.putData("Arm 0", algaePivot.setArmPosition(0).withName("Arm 0"));
     SmartDashboard.putData("Arm 90", algaePivot.setArmPosition(90).withName("Arm 90"));
     SmartDashboard.putData("Arm 180", algaePivot.setArmPosition(180).withName("Arm 180"));
     SmartDashboard.putData("Arm 135", algaePivot.setArmPosition(135).withName("Arm 135"));

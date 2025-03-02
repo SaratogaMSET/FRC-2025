@@ -17,7 +17,8 @@ public class AlgaePivotSimIO implements AlgaePivotIO {
           AlgaePivot.MIN_ANGLE_RADIANS,
           AlgaePivot.MAX_ANGLE_RADIANS,
           true,
-          AlgaePivot.STARTING_ANGLE_RADIANS);
+          0 // AlgaePivot.STARTING_ANGLE_RADIANS
+          );
 
   @Override
   public void updateAlgaePivotInputs(AlgaePivotIOInputs inputs) {

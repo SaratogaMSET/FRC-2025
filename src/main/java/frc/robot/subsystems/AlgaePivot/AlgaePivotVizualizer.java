@@ -28,7 +28,7 @@ public class AlgaePivotVizualizer {
             new LoggedMechanismLigament2d(
                 "algaePivot",
                 Units.inchesToMeters(AlgaePivot.LEGNTH),
-                AlgaePivot.STARTING_ANGLE_RADIANS,
+                0, // Units.radiansToDegrees(AlgaePivot.STARTING_ANGLE_RADIANS),
                 6,
                 new Color8Bit(Color.kYellow)));
   }

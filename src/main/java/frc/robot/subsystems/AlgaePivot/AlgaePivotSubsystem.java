@@ -33,7 +33,7 @@ public class AlgaePivotSubsystem extends SubsystemBase {
 
     this.algaePivotController =
         new ProfiledPIDController(
-            AlgaePivot.Real.kP, AlgaePivot.Real.kI, AlgaePivot.Real.kD, new Constraints(100, 100));
+            AlgaePivot.Sim.kP, AlgaePivot.Sim.kI, AlgaePivot.Sim.kD, new Constraints(100, 100));
     algaePivotController.enableContinuousInput(-180, 180);
 
     if (Robot.isSimulation()) {
@@ -90,12 +90,12 @@ public class AlgaePivotSubsystem extends SubsystemBase {
   public Command realSetArmPosition(double armDegrees) {
     double target = Units.degreesToRadians(armDegrees);
     return run(() -> algaePivotIO.setProfiledMotionMagic(target, calculateFeedForward(target)))
-        .until(() -> EqualsUtil.epsilonEquals(algaePivotInputs.currentAngleDegrees, armDegrees, 2));
+        .until(() -> EqualsUtil.epsilonEquals(algaePivotInputs.currentAngleDegrees, armDegrees, 1));
   }
 
   public Command simSetArmPosition(double armDegrees) {
     return run(() -> algaePivotIO.setVoltage(calculateEffort(Units.degreesToRadians(armDegrees))))
-        .until(() -> EqualsUtil.epsilonEquals(algaePivotInputs.currentAngleDegrees, armDegrees, 2));
+        .until(() -> EqualsUtil.epsilonEquals(algaePivotInputs.currentAngleDegrees, armDegrees, 1));
   }
 
   public Command setArmPosition(double armDegrees) {
@@ -108,5 +108,11 @@ public class AlgaePivotSubsystem extends SubsystemBase {
               realSetArmPosition(armDegrees), simSetArmPosition(armDegrees), () -> Robot.isReal());
         },
         Set.of(this));
+  }
+
+  public Command holdArmPosition() {
+    return run(
+        () ->
+            algaePivotIO.setVoltage(calculateEffort(Units.degreesToRadians(goalPositionDegrees))));
   }
 }
