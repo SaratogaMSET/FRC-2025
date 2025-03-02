@@ -272,8 +272,8 @@ public final class Constants {
       // public static final double kG = 0.65;
 
       // new
-      public static final double kP = 1.5;
-      public static final double kD = 0.003;
+      public static final double kP = 3.5;
+      public static final double kD = 0.125;
       public static final double kV = 0.18;
       public static final double kG = 0.65;
     }
