@@ -161,8 +161,8 @@ public final class Constants {
       public static final int K_MOTOR_PORT = 46; // TODO: GET VALUE FROM HARDWARE
       public static final int K_ENCODER_PORT = 45; // TODO: GET VALUE FROM HARDWARE
 
-      public static final double K_SENSOR_TO_MECHANISM = 30.0; // TODO: GET VALUE FROM HARDWARE
-      public static final double K_ROTOR_TO_SENSOR = 1.0; // TODO: GET VALUE FROM HARDWARE
+      public static final double K_SENSOR_TO_MECHANISM = 1.0; // TODO: GET VALUE FROM HARDWARE
+      public static final double K_ROTOR_TO_SENSOR = 45.0; // TODO: GET VALUE FROM HARDWARE
       public static final double K_MOTOR_GEARING =
           K_SENSOR_TO_MECHANISM * K_ROTOR_TO_SENSOR; // TODO: GET VALUE FROM HARDWARE
 
@@ -184,10 +184,10 @@ public final class Constants {
         // public static final double kV = 0.45;
         // public static final double kG = 0.36;
         // public static final double kA = 0.01;
-        public static final double kP = 1.88;
-        public static final double kD = 0.0095;
-        public static final double kV = 0.46;
-        public static final double kG = 0.36;
+        public static final double kP = 1.9;
+        public static final double kD = 0.389;
+        public static final double kV = 0.5;
+        public static final double kG = 0.5;
         public static final double kA = 0.01;
       }
 
