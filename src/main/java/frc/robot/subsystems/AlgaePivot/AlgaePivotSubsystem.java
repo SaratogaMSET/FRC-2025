@@ -60,6 +60,9 @@ public class AlgaePivotSubsystem extends SubsystemBase {
     Logger.recordOutput("Arm Effort", currentEffort);
 
     Logger.recordOutput("Error", goalPositionDegrees - algaePivotInputs.currentAngleDegrees);
+
+    if (this.getCurrentCommand() != null)
+      Logger.recordOutput("CurrentCommands/AlgaePivotCommand", this.getCurrentCommand().getName());
   }
 
   private double calculateFeedForward(double goalRadians) {

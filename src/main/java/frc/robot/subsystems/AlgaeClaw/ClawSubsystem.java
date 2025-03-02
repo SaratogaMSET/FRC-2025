@@ -81,6 +81,9 @@ public class ClawSubsystem extends SubsystemBase {
     Logger.recordOutput("Right Setpoint Reached", rightSetpointReached);
     Logger.recordOutput("Left Setpoint Reached", leftSetpointReached);
     Logger.recordOutput("MOI", Constants.Claw.CLAW_MOI);
+
+    if (this.getCurrentCommand() != null)
+      Logger.recordOutput("CurrentCommands/AlgaeClawCommand", this.getCurrentCommand().getName());
   }
 
   public void setVoltages(double voltageLeft, double voltageRight) {
