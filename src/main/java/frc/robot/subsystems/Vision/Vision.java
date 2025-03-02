@@ -15,6 +15,10 @@ public class Vision {
     this.index = io.index();
   }
 
+  public void setPipeline(int pipeline) {
+    io.setPipeline(pipeline);
+  }
+
   public double getIndex() {
     return index;
   }

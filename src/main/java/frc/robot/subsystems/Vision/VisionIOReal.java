@@ -24,7 +24,7 @@ public class VisionIOReal implements VisionIO {
     // Allows for easy organization of multiple cameras.
     switch (index) {
       case 0:
-        camera = new PhotonCamera("Chum_Camera");
+        camera = new PhotonCamera("Chum_Camera"); // Objects only
         robotToCamera = VisionConstants.CHUM_CAMERA;
         break;
       case 1:
@@ -58,6 +58,10 @@ public class VisionIOReal implements VisionIO {
     inputs.targetCount = result.getTargets().size();
     inputs.estPose = photonPoseEstimator.update(result);
     inputs.cameraTransform = robotToCamera;
+  }
+
+  public void setPipeline(int pipeline) {
+    camera.setPipelineIndex(pipeline);
   }
 
   public int index() {

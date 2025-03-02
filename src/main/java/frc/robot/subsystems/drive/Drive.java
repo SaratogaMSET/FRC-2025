@@ -224,7 +224,12 @@ public class Drive extends SubsystemBase {
   }
 
   public static Vision[] createCamerasReal() {
-    return new Vision[] {new Vision(new VisionIOReal(0)), new Vision(new VisionIOReal(1))};
+    int last_index = 1;
+    Vision[] cams = new Vision[last_index + 1];
+    for (int i = 0; i <= last_index; i++) {
+      cams[i] = new Vision(new VisionIOReal(i));
+    }
+    return cams;
   }
 
   public static Vision[] createCamerasSim() {
@@ -764,11 +769,34 @@ public class Drive extends SubsystemBase {
    *
    * @return Robot relative transform to gamepiece.
    */
-  public static Translation2d distanceToGamepiece() {
-    double heightDifference =
-        Constants.VisionConstants.GAMEPIECE_CAMERA.getZ() - FieldConstants.ALGAE_DIAMETER_METERS;
-    double ty = 0; // TODO: get from camera
-    double depressionAngle = Constants.VisionConstants.GAMEPIECE_CAMERA.getRotation().getY() + ty;
-    return new Translation2d(Math.tan(depressionAngle) * heightDifference, 0);
+  // get the closest game piece to the robot
+  public Optional<Translation2d> distanceToGamepiece() {
+    // 0 is the game piece camera
+    cameras[0].setPipeline(2);
+    if (cameras[0].inputs.targetCount == 0) {
+      return Optional.empty();
+    }
+    double closest_dist = Integer.MAX_VALUE;
+    Optional<Translation2d> translation = Optional.empty();
+    double dist;
+    Transform3d transform3d;
+    for (PhotonTrackedTarget target : cameras[0].inputs.pipelineResult.getTargets()) {
+      // TODO: Figure out which variable and value corresponds to coral
+      if (target.objDetectId == 0) {
+        transform3d = target.getBestCameraToTarget();
+        dist = transform3d.getTranslation().toTranslation2d().getDistance(Translation2d.kZero);
+        if (closest_dist > dist) {
+          closest_dist = dist;
+          translation.of(transform3d.getTranslation().toTranslation2d());
+        }
+      }
+    }
+    return translation;
+    // double heightDifference =
+    //     Constants.VisionConstants.GAMEPIECE_CAMERA.getZ() - FieldConstants.ALGAE_DIAMETER_METERS;
+    // double ty = 0; // TODO: get from camera
+    // double depressionAngle = Constants.VisionConstants.GAMEPIECE_CAMERA.getRotation().getY() +
+    // ty;
+    // return new Translation2d(Math.tan(depressionAngle) * heightDifference, 0);
   }
 }
