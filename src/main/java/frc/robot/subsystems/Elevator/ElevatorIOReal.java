@@ -49,7 +49,7 @@ public class ElevatorIOReal implements ElevatorIO {
     masterMotor = new TalonFX(ElevatorConstants.CLIMB_RIGHT_MOTOR, "649-Robot-CANivore");
     followerMotor = new TalonFX(ElevatorConstants.CLIMB_LEFT_MOTOR, "649-Robot-CANivore");
 
-    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), true));
+    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false));
 
     var config = new TalonFXConfiguration();
     config.MotorOutput.NeutralMode = NeutralModeValue.Coast; // change to brake for comp.
@@ -72,7 +72,6 @@ public class ElevatorIOReal implements ElevatorIO {
 
     // config2.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
 
-    // leftMotor.getConfigurator().apply(config);
     masterMotor.getConfigurator().apply(config);
 
     // leftMotor.setNeutralMode(NeutralModeValue.Brake);
@@ -138,7 +137,6 @@ public class ElevatorIOReal implements ElevatorIO {
     setProfiledMotionMagicTorque(elevatorTargetMeter, 0);
   }
 
-
   @Override
   public void resetLeftEncoder() {
     followerMotor.setPosition(0.0);
@@ -153,5 +151,4 @@ public class ElevatorIOReal implements ElevatorIO {
   public void setVoltage(double voltage) {
     masterMotor.setControl(voltageRequest.withOutput(voltage));
   }
-
 }
