@@ -24,6 +24,7 @@ import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.VisionConstants;
@@ -162,9 +163,9 @@ public class RobotContainer {
 
     SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("Ground Intake Down"));
 
-    SmartDashboard.putData(elevator.setElevatorState(1).withName("Elevator Up"));
+    SmartDashboard.putData(elevator.setVoltageState(1).withName("Elevator Up"));
 
-    SmartDashboard.putData(elevator.setElevatorState(0).withName("Elevator Down"));
+    SmartDashboard.putData(elevator.setVoltageState(0).withName("Elevator Down"));
 
     SmartDashboard.putData(
         arm.setArmStateAvoidingCollision(
@@ -213,7 +214,7 @@ public class RobotContainer {
             .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
             .withName("Ground Intake Default"));
 
-    elevator.setDefaultCommand(elevator.setElevatorState(0));
+    //elevator.setDefaultCommand(elevator.setElevatorState(0));
 
     roller.setDefaultCommand(roller.setVoltage(0));
 
@@ -232,6 +233,11 @@ public class RobotContainer {
 
     // Switch to X pattern when X button is pressed
     controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
+
+    SmartDashboard.putData(
+        "shootGearboxPiston", new InstantCommand(() -> elevator.shootGearboxPiston()));
+
+    int counter = 0;
 
     // Align to a specific field pose when Y button is pressed
     controller

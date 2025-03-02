@@ -17,6 +17,10 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.Compressor;
+import edu.wpi.first.wpilibj.DoubleSolenoid;
+import edu.wpi.first.wpilibj.PneumaticsModuleType;
+import frc.robot.Constants;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.RobotState;
 import org.littletonrobotics.junction.Logger;
@@ -24,6 +28,13 @@ import org.littletonrobotics.junction.Logger;
 public class ElevatorIOReal implements ElevatorIO {
   public TalonFX followerMotor;
   public TalonFX masterMotor;
+
+  private final DoubleSolenoid gearboxSolenoid =
+      new DoubleSolenoid(
+          PneumaticsModuleType.REVPH,
+          Constants.Hang.FWD_SOLENOID_PORT,
+          Constants.Hang.REV_SOLENOID_PORT);
+  public Compressor compressor = new Compressor(PneumaticsModuleType.REVPH);
 
   private final TorqueCurrentFOC torqueCurrentRequest =
       new TorqueCurrentFOC(0.0).withUpdateFreqHz(0.0);
@@ -48,7 +59,7 @@ public class ElevatorIOReal implements ElevatorIO {
     masterMotor = new TalonFX(ElevatorConstants.CLIMB_RIGHT_MOTOR, "649-Robot-CANivore");
     followerMotor = new TalonFX(ElevatorConstants.CLIMB_LEFT_MOTOR, "649-Robot-CANivore");
 
-    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), true));
+    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false));
 
     var config = new TalonFXConfiguration();
     config.MotorOutput.NeutralMode = NeutralModeValue.Coast; // change to brake for comp.

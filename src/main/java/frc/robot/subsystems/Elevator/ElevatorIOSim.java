@@ -1,7 +1,11 @@
 package frc.robot.subsystems.Elevator;
 
 import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.wpilibj.DoubleSolenoid.Value;
+import edu.wpi.first.wpilibj.PneumaticsModuleType;
+import edu.wpi.first.wpilibj.simulation.DoubleSolenoidSim;
 import edu.wpi.first.wpilibj.simulation.ElevatorSim;
+import frc.robot.Constants;
 import frc.robot.Constants.ElevatorConstants;
 
 public class ElevatorIOSim implements ElevatorIO {
@@ -15,6 +19,13 @@ public class ElevatorIOSim implements ElevatorIO {
           ElevatorConstants.HARD_LIMIT_HEIGHT,
           true,
           0);
+
+  public DoubleSolenoidSim gearboxPiston =
+      new DoubleSolenoidSim(
+          Constants.Hang.MODULE,
+          PneumaticsModuleType.REVPH,
+          Constants.Hang.FWD_SOLENOID_PORT,
+          Constants.Hang.REV_SOLENOID_PORT);
 
   double voltage1 = 0.0;
   double voltage2 = 0.0;
@@ -34,6 +45,8 @@ public class ElevatorIOSim implements ElevatorIO {
     inputs.followerSupplyCurrentAmps = sim.getCurrentDrawAmps();
     inputs.followerTempCelsius = 0.0;
 
+    inputs.gearboxPistonValue = gearboxPiston.get();
+
     sim.update(0.02);
   }
 
@@ -52,5 +65,10 @@ public class ElevatorIOSim implements ElevatorIO {
   @Override
   public void resetRightEncoder() {
     sim.setState(0.0, 0.0);
+  }
+
+  @Override
+  public void setGearboxPistonState(Value value) {
+    gearboxPiston.set(value);
   }
 }

@@ -49,6 +49,12 @@ public final class Constants {
     REPLAY
   }
 
+  public static class Hang {
+    public static final int FWD_SOLENOID_PORT = 0;
+    public static final int REV_SOLENOID_PORT = 1;
+    public static final int MODULE = 3;
+  }
+
   public static class DriveConstants {
     // CHOREO THEORETICALS GIVEN 90 AMP CURRENT LIMIT OF FALCON 500 WITH 150 LBS
     // WEIGHT AND 6KGM^2

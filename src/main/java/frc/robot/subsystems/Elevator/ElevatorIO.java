@@ -1,5 +1,6 @@
 package frc.robot.subsystems.Elevator;
 
+import edu.wpi.first.wpilibj.DoubleSolenoid.Value;
 import org.littletonrobotics.junction.AutoLog;
 
 public interface ElevatorIO {
@@ -15,6 +16,8 @@ public interface ElevatorIO {
     double followerTorqueCurrentAmps;
     double followerSupplyCurrentAmps;
     double followerTempCelsius;
+
+    public Value gearboxPistonValue;
   }
 
   public default void updateInputs(ElevatorIOInputs inputs) {}
@@ -29,4 +32,6 @@ public interface ElevatorIO {
   public default void resetLeftEncoder() {}
 
   public default void resetRightEncoder() {}
+
+  public default void setGearboxPistonState(Value condition) {}
 }

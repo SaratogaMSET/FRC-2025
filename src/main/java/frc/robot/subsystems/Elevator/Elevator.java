@@ -8,6 +8,7 @@ import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.trajectory.ExponentialProfile;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.DoubleSolenoid.Value;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -149,6 +150,7 @@ public class Elevator extends SubsystemBase {
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/Elevator", this.getCurrentCommand().getName());
+    Logger.recordOutput("HangSubsystem/PistonExtended", inputs.gearboxPistonValue);
   }
 
   public double getAverageExtension() {
@@ -230,6 +232,8 @@ public class Elevator extends SubsystemBase {
     return this.run(() -> this.clampedPID(meters)); // .until(() -> atSetpoint(meters));
   }
 
+  
+
   public Command setPrepElevatorState(Supplier<ScoringPosition> state) {
     return Commands.defer(
         () -> {
@@ -250,6 +254,11 @@ public class Elevator extends SubsystemBase {
           return new InstantCommand();
         },
         Set.of(this));
+  }
+
+  public Command shootGearboxPiston() {
+    return Commands.runOnce(() -> io.setGearboxPistonState(Value.kForward));
+    // return this.run(() -> io.setGearboxPistonState(Value.kForward));
   }
 
   // TODO: write these
@@ -342,5 +351,13 @@ public class Elevator extends SubsystemBase {
         ELEVATOR_KG_SIM,
         ELEVATOR_KV_SIM,
         ELEVATOR_KA_SIM);
+  }
+
+  public Command upSixInches() {
+    return setElevatorState(Units.inchesToMeters(6));
+  }
+
+  public Command downToZero() {
+    return setElevatorState(0);
   }
 }

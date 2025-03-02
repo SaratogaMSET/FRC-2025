@@ -1,5 +1,6 @@
 package frc.robot;
 
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -63,11 +64,19 @@ public class SuperStructure {
   @AutoLogOutput(key = "SuperStructure/Requests/OverrideIdleRequest")
   Trigger overrideIdleRequest;
 
+  @AutoLogOutput(key = "SuperStructure/Requests/HangUpRequest")
+  Trigger hangUpRequest;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/HangDownRequest")
+  Trigger hangDownRequest;
+
   boolean stepOverride; // TODO TEST ONLY
 
   Trigger setL2ScoringPosition;
   Trigger setL3ScoringPosition;
   Trigger setL4ScoringPosition;
+  Trigger setHangUpPosition;
+  Trigger setHangDownPosition;
 
   Trigger autoIntakeRequest =
       new Trigger(() -> AutoPathHelper.getIntakeRequest() && DriverStation.isAutonomousEnabled());
@@ -101,6 +110,9 @@ public class SuperStructure {
     ALGAE_PROCESSER_PREP,
     ALGAE_SCORE,
 
+    HANG_UP,
+    HANG_DOWN,
+
     TEST_STATE
   }
 
@@ -111,7 +123,7 @@ public class SuperStructure {
     L4,
     ALGAE_PROCESSER,
     ALGAE_BARGE,
-    CORAL
+    CORAL,
   }
 
   public SuperStructure(RobotContainer robot) {
@@ -144,6 +156,9 @@ public class SuperStructure {
 
     bargeRequest = robot.controller.povDown();
     processorRequest = robot.controller.povUpLeft();
+
+    hangUpRequest = robot.controller.y();
+    hangDownRequest = robot.controller.y();
 
     robot.controller.leftTrigger().onTrue(new InstantCommand(() -> stepOverride = true));
 
@@ -197,6 +212,12 @@ public class SuperStructure {
         .get(SuperStructureState.IDLE)
         .and(() -> prepScoreCoralRequest.getAsBoolean() && RobotState.getInstance().hasCoral())
         .onTrue(setStateCommand(SuperStructureState.PREP_SCORE_CORAL));
+
+    // HANG_UP
+    stateTriggers
+        .get(SuperStructureState.IDLE)
+        .and(hangUpRequest)
+        .onTrue(setStateCommand(SuperStructureState.HANG_UP));
 
     // INTAKE_GROUND_CORAL
     stateTriggers
@@ -363,6 +384,18 @@ public class SuperStructure {
         // .whileTrue(algae.pushLaunchPiston())
         .and(() -> !RobotState.getInstance().hasAlgae())
         .onTrue(setStateCommand(SuperStructureState.IDLE));
+
+    // HANG_DOWN
+    stateTriggers
+        .get(SuperStructureState.HANG_UP)
+        .onTrue(elevator.upSixInches())
+        .and(() -> elevator.atPosition(Units.inchesToMeters(6)) && hangDownRequest.getAsBoolean())
+        .onTrue(setStateCommand(SuperStructureState.HANG_DOWN));
+
+    stateTriggers
+        .get(SuperStructureState.HANG_DOWN)
+        .onTrue(elevator.downToZero())
+        .onTrue(elevator.shootGearboxPiston());
   }
 
   public void periodic() {
