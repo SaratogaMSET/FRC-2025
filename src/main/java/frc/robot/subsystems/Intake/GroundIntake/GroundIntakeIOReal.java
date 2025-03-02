@@ -21,7 +21,6 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
-import frc.robot.Constants.CoralArmConstants;
 import frc.robot.Constants.GroundIntakeConstants;
 import org.littletonrobotics.junction.Logger;
 
@@ -46,10 +45,10 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
 
     talonConfig.Slot0 =
         new Slot0Configs()
-            .withKP(CoralArmConstants.Real.kP)
-            .withKD(CoralArmConstants.Real.kD)
-            .withKG(CoralArmConstants.Real.kG)
-            .withKA(CoralArmConstants.Real.kA)
+            .withKP(GroundIntakeConstants.Real.kP)
+            .withKD(GroundIntakeConstants.Real.kD)
+            .withKG(GroundIntakeConstants.Real.kG)
+            .withKA(GroundIntakeConstants.Real.kA)
             .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
 
     MotionMagicConfigs armMotionMagicConfigs = talonConfig.MotionMagic;
@@ -66,8 +65,8 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
 
     talonConfig.Feedback.FeedbackRemoteSensorID = encoder.getDeviceID();
     talonConfig.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.FusedCANcoder;
-    talonConfig.Feedback.SensorToMechanismRatio = CoralArmConstants.K_SENSOR_TO_MECHANISM;
-    talonConfig.Feedback.RotorToSensorRatio = CoralArmConstants.K_ROTOR_TO_SENSOR;
+    talonConfig.Feedback.SensorToMechanismRatio = GroundIntakeConstants.K_SENSOR_TO_MECHANISM;
+    talonConfig.Feedback.RotorToSensorRatio = GroundIntakeConstants.K_ROTOR_TO_SENSOR;
 
     talonConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
     talonConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;

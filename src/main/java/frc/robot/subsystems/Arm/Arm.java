@@ -16,9 +16,8 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.Constants;
-import frc.robot.Constants.CoralArmConstants;
-import frc.robot.Constants.CoralStrafeConstants;
+import frc.robot.Constants.CoralConstants.CoralArmConstants;
+import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
 import frc.robot.SuperStructure.ScoringPosition;
@@ -64,26 +63,21 @@ public class Arm extends SubsystemBase {
   private ArmVisualizer visualizer;
   private ArmVisualizer armSetpointVisualizer;
 
-  public static final ArmState IDLE = new ArmState(Constants.CoralArmConstants.MIN_ANGLE, 0);
-  public static final ArmState TRANSFER = new ArmState(Constants.CoralArmConstants.MIN_ANGLE, 0);
+  public static final ArmState IDLE = new ArmState(CoralArmConstants.MIN_ANGLE, 0);
+  public static final ArmState TRANSFER = new ArmState(CoralArmConstants.MIN_ANGLE, 0);
   public static final ArmState PREPL4 =
-      new ArmState(
-          Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT); // TODO change
+      new ArmState(Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT); // TODO change
   public static final ArmState PREPL3 =
-      new ArmState(Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT);
+      new ArmState(Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT);
   public static final ArmState PREPL2 =
-      new ArmState(Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT);
+      new ArmState(Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT);
 
   public static final ArmState SCOREL4 =
-      new ArmState(
-          Constants.CoralArmConstants.MAX_ANGLE,
-          Constants.CoralStrafeConstants.MAX_HEIGHT); // TODO change
+      new ArmState(CoralArmConstants.MAX_ANGLE, CoralStrafeConstants.MAX_HEIGHT); // TODO change
   public static final ArmState SCOREL3 =
-      new ArmState(
-          Constants.CoralArmConstants.MAX_ANGLE, Constants.CoralStrafeConstants.MAX_HEIGHT);
+      new ArmState(CoralArmConstants.MAX_ANGLE, CoralStrafeConstants.MAX_HEIGHT);
   public static final ArmState SCOREL2 =
-      new ArmState(
-          Constants.CoralArmConstants.MAX_ANGLE, Constants.CoralStrafeConstants.MAX_HEIGHT);
+      new ArmState(CoralArmConstants.MAX_ANGLE, CoralStrafeConstants.MAX_HEIGHT);
 
   private static final LoggedTunableNumber ARM_KP_SIM =
       new LoggedTunableNumber(TAG + "/armKP", CoralArmConstants.Sim.kP);
@@ -324,9 +318,7 @@ public class Arm extends SubsystemBase {
    * @return True if the subsystem is currently at the passed in goal position. False if not.
    */
   public boolean atPosition(double armAngle, double strafeDistance) {
-    armAngle =
-        MathUtil.clamp(
-            armAngle, Constants.CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
+    armAngle = MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
     strafeDistance =
         MathUtil.clamp(
             strafeDistance, CoralStrafeConstants.MIN_HEIGHT, CoralStrafeConstants.MAX_HEIGHT);

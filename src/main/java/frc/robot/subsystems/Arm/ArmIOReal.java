@@ -23,8 +23,8 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
-import frc.robot.Constants.CoralArmConstants;
-import frc.robot.Constants.CoralStrafeConstants;
+import frc.robot.Constants.CoralConstants.CoralArmConstants;
+import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.RobotState;
 import org.littletonrobotics.junction.Logger;
 

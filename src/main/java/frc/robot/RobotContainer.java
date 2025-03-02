@@ -17,7 +17,6 @@ import choreo.auto.AutoChooser;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
@@ -26,6 +25,8 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.Constants.CoralConstants.CoralArmConstants;
+import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.DriveCommands;
@@ -157,7 +158,7 @@ public class RobotContainer {
 
     SmartDashboard.putData(
         arm.setArmStateAvoidingCollision(
-                Units.degreesToRadians(60), Constants.CoralStrafeConstants.MAX_HEIGHT)
+                Units.degreesToRadians(60), CoralStrafeConstants.MAX_HEIGHT)
             .withName("Score Right"));
 
     SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("Ground Intake Down"));
@@ -168,7 +169,7 @@ public class RobotContainer {
 
     SmartDashboard.putData(
         arm.setArmStateAvoidingCollision(
-                Units.degreesToRadians(120), Constants.CoralStrafeConstants.MAX_HEIGHT)
+                Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT)
             .alongWith(elevator.setElevatorState(1))
             .withName("Score L4"));
 
@@ -177,9 +178,11 @@ public class RobotContainer {
             arm,
             elevator,
             RobotState.coralScorePoses(
-                new Translation3d(-0.290, 0.6, 1.083),
                 RobotState.coralForwardKinematics(
-                        Constants.CoralStrafeConstants.MAX_HEIGHT, 0.5, Units.degreesToRadians(90))
+                        CoralStrafeConstants.MAX_HEIGHT, 0.635, Units.degreesToRadians(120))
+                    .getTranslation(),
+                RobotState.coralForwardKinematics(
+                        CoralStrafeConstants.MAX_HEIGHT, 0.5, Units.degreesToRadians(90))
                     .getTranslation())));
 
     SmartDashboard.putData(
@@ -218,8 +221,7 @@ public class RobotContainer {
     roller.setDefaultCommand(roller.setVoltage(0));
 
     arm.setDefaultCommand(
-        arm.setArmStateAvoidingCollision(Constants.CoralArmConstants.MIN_ANGLE, 0)
-            .withName("Arm Default"));
+        arm.setArmStateAvoidingCollision(CoralArmConstants.MIN_ANGLE, 0).withName("Arm Default"));
     // Lock to 0° when A button is held
     controller
         .a()
