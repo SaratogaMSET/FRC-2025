@@ -253,6 +253,13 @@ public class ArmIOReal implements ArmIO {
   }
 
   @Override
+  public void resetStrafeEncoder() {
+    strafeTalon.setPosition(
+        RobotState.metersToRotationsElevator(
+            CoralStrafeConstants.MAX_HEIGHT, CoralStrafeConstants.DRUM_RADIUS_METERS));
+  }
+
+  @Override
   public void setStrafeVoltage(double strafeVoltage) {
     strafeTalon.setVoltage(strafeVoltage);
   }

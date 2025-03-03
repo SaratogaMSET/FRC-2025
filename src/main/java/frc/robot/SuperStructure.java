@@ -210,9 +210,9 @@ public class SuperStructure {
         // State Transition
         .and(
             () ->
-                (roller.getGroundIntakeIR())
+                (roller.isCurrentSpike() || stepOverride)
                     || stepOverride) // TODO: These need to be exposed through robotState
-        .onTrue(setStateCommand(SuperStructureState.INTAKE_GROUND_CORAL_STOP));
+        .onTrue(setStateCommand(SuperStructureState.INTAKE_CORAL_STOP));
 
     // GROUND INTAKE NEGATE CONDITION
     stateTriggers
@@ -222,12 +222,12 @@ public class SuperStructure {
 
     // INTAKE_GROUND_CORAL_STOP
     // TOOD: probably remove this?
-    stateTriggers
-        .get(SuperStructureState.INTAKE_GROUND_CORAL_STOP)
-        .onTrue(roller.setVoltage(0, Roller.INTAKE_VOLTAGE))
-        // .whileTrue(lower_rollers.stop())
-        .and(() -> roller.isCurrentSpike() || stepOverride) // TODO Remind Vibhu to implement
-        .onTrue(setStateCommand(SuperStructureState.INTAKE_CORAL_STOP));
+    // stateTriggers
+    //     .get(SuperStructureState.INTAKE_GROUND_CORAL_STOP)
+    //     .onTrue(roller.setVoltage(0, Roller.INTAKE_VOLTAGE))
+    //     // .whileTrue(lower_rollers.stop())
+    //     .and(() -> roller.isCurrentSpike() || stepOverride) // TODO Remind Vibhu to implement
+    //     .onTrue(setStateCommand(SuperStructureState.INTAKE_CORAL_STOP));
 
     // // MICKEY_MOUSE_CORAL
     // stateTriggers

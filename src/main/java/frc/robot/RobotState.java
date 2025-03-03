@@ -188,9 +188,9 @@ public class RobotState {
     double effectiveZ = pose.getZ() - CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getZ();
     double armZ = Math.sqrt(Math.pow(CoralArmConstants.ARM_LENGTH, 2) - Math.pow(effectiveY, 2));
     double angle = Math.atan2(armZ, effectiveY);
-    if (effectiveY > 0) {
-      angle = Units.degreesToRadians(180) - angle;
-    }
+
+    angle = Units.degreesToRadians(180) - angle;
+
     double elevatorZ;
     if (effectiveZ - armZ < 0) {
       angle = -angle;
@@ -251,7 +251,8 @@ public class RobotState {
     return path;
   }
 
-  public static TreeMap<Double, Optional<double[]>> coralScorePoses(Translation3d start, Translation3d end) {
+  public static TreeMap<Double, Optional<double[]>> coralScorePoses(
+      Translation3d start, Translation3d end) {
     TreeMap<Double, Translation3d> path = coralScoreTranslations(start, end);
     TreeMap<Double, Optional<double[]>> pose = new TreeMap<>();
     double[][] startAngles = new double[path.size()][3];

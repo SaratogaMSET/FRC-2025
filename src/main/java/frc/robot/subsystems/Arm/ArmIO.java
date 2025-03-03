@@ -48,5 +48,7 @@ public interface ArmIO {
 
   public default void setStrafeVoltage(double strafeVoltage) {}
 
+  public default void resetStrafeEncoder() {}
+
   public default void setClaw(boolean claw) {}
 }
