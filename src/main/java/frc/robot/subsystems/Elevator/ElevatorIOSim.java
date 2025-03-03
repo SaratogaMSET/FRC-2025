@@ -11,7 +11,7 @@ public class ElevatorIOSim implements ElevatorIO {
           ElevatorConstants.kMotorGearing,
           ElevatorConstants.carriageMassKg,
           ElevatorConstants.drumRadiusMeters,
-          0.0,
+          -1,
           ElevatorConstants.HARD_LIMIT_HEIGHT,
           true,
           0);
