@@ -478,4 +478,14 @@ public class Arm extends SubsystemBase {
   public Command reverseCommandStrafe(SysIdRoutine.Direction direction) {
     return sysIdQuasistaticStrafe(SysIdRoutine.Direction.kReverse);
   }
+
+  public Command zero() {
+    return this.run(() -> armIO.setStrafeVoltage(-1.0))
+        .until(() -> armInputs.strafeCurrent > 20.0)
+        .finallyDo(
+            (interrupted) -> {
+              armIO.setStrafeVoltage(0.0);
+              if (!interrupted) armIO.resetStrafeEncoder();
+            });
+  }
 }

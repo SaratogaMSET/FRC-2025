@@ -176,8 +176,8 @@ public class RobotContainer {
 
     SmartDashboard.putData(
         arm.setArmStateAvoidingCollision(
-                Units.degreesToRadians(-45), CoralStrafeConstants.MIN_HEIGHT)
-            .alongWith(elevator.setElevatorState(0))
+                Units.degreesToRadians(30), CoralStrafeConstants.MAX_HEIGHT)
+            .alongWith(elevator.setElevatorState(0.3))
             .withName("Test"));
 
     SmartDashboard.putData(
@@ -203,16 +203,15 @@ public class RobotContainer {
                 elevator,
                 RobotState.coralScorePoses(
                     RobotState.coralForwardKinematics(
-                            CoralStrafeConstants.MIN_HEIGHT, 0, Units.degreesToRadians(-45))
+                            CoralStrafeConstants.MAX_HEIGHT, 0.3, Units.degreesToRadians(30))
                         .getTranslation(),
                     RobotState.coralForwardKinematics(
-                            CoralStrafeConstants.MIN_HEIGHT, 0.3, Units.degreesToRadians(30))
-                        .getTranslation()
-                        .plus(new Translation3d(0, 0.2, -0.2))
-                    // RobotState.coralForwardKinematics(
-                    //         CoralStrafeConstants.MAX_HEIGHT, 0.635, Units.degreesToRadians(135))
-                    //     .getTranslation()
-                    ))
+                            CoralStrafeConstants.MAX_HEIGHT, 0.3, Units.degreesToRadians(120))
+                        .getTranslation())
+                // RobotState.coralForwardKinematics(
+                //         CoralStrafeConstants.MAX_HEIGHT, 0.635, Units.degreesToRadians(135))
+                //     .getTranslation()
+                )
             .withName("Test2"));
 
     SmartDashboard.putData(
