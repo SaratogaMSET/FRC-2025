@@ -28,6 +28,7 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
+import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.DriveCommands;
@@ -164,7 +165,7 @@ public class RobotContainer {
 
     SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("Ground Intake Down"));
 
-    SmartDashboard.putData(elevator.setElevatorState(1).withName("Elevator Up"));
+    SmartDashboard.putData(elevator.setElevatorState(ElevatorConstants.SOFT_LIMIT_HEIGHT).withName("Elevator Up"));
 
     SmartDashboard.putData(elevator.setElevatorState(0).withName("Elevator Down"));
 
@@ -309,11 +310,7 @@ public class RobotContainer {
     out.addRoutine(
         "Basic Path Merger", () -> AutoPathHelper.BasicAutoTriggers(drive, "Right Coral", 2));
 
-    out.addCmd("Elevator SysId (Quasistatic Forward)", () -> elevator.sysIdQuasistaticFront());
-    out.addCmd("Elevator SysId (Quasistatic Reverse)", () -> elevator.sysIdQuasistaticReverse());
-    out.addCmd("Elevator SysId (Dynamic Forward)", () -> elevator.sysIdDynamicFront());
-    out.addCmd("Elevator SysId (Dynamic Reverse)", () -> elevator.sysIdDynamicReverse());
-
+   
     return out;
   }
 

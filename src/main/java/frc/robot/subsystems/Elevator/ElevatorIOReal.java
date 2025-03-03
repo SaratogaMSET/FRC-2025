@@ -136,8 +136,8 @@ public class ElevatorIOReal implements ElevatorIO {
   }
 
   @Override
-  public void setProfiledMotionMagicTorque(double elevatorTargetMeter) {
-    setProfiledMotionMagicTorque(elevatorTargetMeter, 0);
+  public void setProfiledMotionMagicTorque(double elevatorTargetMeters) {
+    setProfiledMotionMagicTorque(elevatorTargetMeters, 0);
   }
 
   @Override
