@@ -2,6 +2,7 @@ package frc.robot.subsystems.Elevator;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
@@ -50,7 +51,8 @@ public class ElevatorIOReal implements ElevatorIO {
 
     followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false));
 
-    var config = new TalonFXConfiguration();
+    TalonFXConfiguration config = new TalonFXConfiguration();
+    
     config.MotorOutput.NeutralMode = NeutralModeValue.Coast; // change to brake for comp.
     config.Slot0 = new Slot0Configs().withKP(1).withKI(0).withKD(0);
     config.Feedback.SensorToMechanismRatio = 12.0; // TODO: make this a constant in fil
@@ -61,6 +63,14 @@ public class ElevatorIOReal implements ElevatorIO {
     config.CurrentLimits.SupplyCurrentLimit = 40.0;
     config.CurrentLimits.SupplyCurrentLimitEnable = true;
     config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+    
+    double max_vel= RobotState.metersToRotationsElevator(0.9,ElevatorConstants.drumRadiusMeters);
+    double max_acc= RobotState.metersToRotationsElevator(42.19,ElevatorConstants.drumRadiusMeters);
+    MotionMagicConfigs elevatorMotionMagicConfigs = config.MotionMagic;
+    elevatorMotionMagicConfigs.MotionMagicCruiseVelocity = max_vel; // Target cruise velocity of 80 rps
+    elevatorMotionMagicConfigs.MotionMagicAcceleration =
+        max_acc; // Target acceleration of 160 rps/s (0.5 seconds)
+    elevatorMotionMagicConfigs.MotionMagicJerk = 1600; // Target jerk of 1600 rps/s/s (0.1 seconds)
 
     // var config2 = new TalonFXConfiguration();
     // config2.CurrentLimits.StatorCurrentLimit = 160.0;
@@ -121,8 +131,10 @@ public class ElevatorIOReal implements ElevatorIO {
     inputs.followerTorqueCurrentAmps = followerTorqueCurrent.getValueAsDouble();
     inputs.followerSupplyCurrentAmps = followerSupplyCurrent.getValueAsDouble();
     inputs.followerTempCelsius = followerTemp.getValueAsDouble();
-  }
+  
 
+   
+  }
   @Override
   public void setProfiledMotionMagicTorque(double elevatorTargetMeters, double additionalCurrent) {
     var elevatorTargetRotations =
