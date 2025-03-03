@@ -133,13 +133,13 @@ public final class Constants {
     public static final double kMotorGearing = 12.0;
     public static final double SOFT_LIMIT_HEIGHT = Units.inchesToMeters(25);
     public static final double HARD_LIMIT_HEIGHT =
-        Units.inchesToMeters(25); // TODO: Height Limits are subject to
+        Units.inchesToMeters(30); // TODO: Height Limits are subject to
 
     public static class Sim {
-      public static final double kP = 9.1;
-      public static final double kD = 0;
-      public static final double kV = 15.18; // 4.15
-      public static final double kA = 0.01;
+      public static final double kP = 7;
+      public static final double kD = 0.05;
+      public static final double kV = 6; // 4.15
+      public static final double kA = 0.4;
       public static final double kS = 0.0;
       public static final double kG = 0.0144445;
     }
@@ -272,8 +272,8 @@ public final class Constants {
       // public static final double kG = 0.65;
 
       // new
-      public static final double kP = 1.5;
-      public static final double kD = 0.003;
+      public static final double kP = 3.5;
+      public static final double kD = 0.125;
       public static final double kV = 0.18;
       public static final double kG = 0.65;
     }
