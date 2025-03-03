@@ -205,7 +205,6 @@ public class RobotState {
         || effectiveX > CoralStrafeConstants.MAX_HEIGHT) {
       Alert alert = new Alert("Coral Inverse Kinematics out of bounds", AlertType.kWarning);
       alert.set(true);
-      Logger.recordOutput("Skibidi/Toilet", new double[] {effectiveX, elevatorZ, angle});
 
       return Optional.empty();
     }

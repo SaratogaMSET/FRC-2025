@@ -176,12 +176,6 @@ public class RobotContainer {
             .withName("Score L4"));
 
     SmartDashboard.putData(
-        arm.setArmStateAvoidingCollision(
-                Units.degreesToRadians(30), CoralStrafeConstants.MAX_HEIGHT)
-            .alongWith(elevator.setElevatorState(0.3))
-            .withName("Test"));
-
-    SmartDashboard.putData(
         new FollowCommand(
             arm,
             elevator,
@@ -197,23 +191,6 @@ public class RobotContainer {
                 //         CoralStrafeConstants.MAX_HEIGHT, 0.635, Units.degreesToRadians(135))
                 //     .getTranslation()
                 )));
-
-    SmartDashboard.putData(
-        new FollowCommand(
-                arm,
-                elevator,
-                RobotState.coralScorePoses(
-                    RobotState.coralForwardKinematics(
-                            CoralStrafeConstants.MAX_HEIGHT, 0.3, Units.degreesToRadians(30))
-                        .getTranslation(),
-                    RobotState.coralForwardKinematics(
-                            CoralStrafeConstants.MAX_HEIGHT, 0.3, Units.degreesToRadians(120))
-                        .getTranslation())
-                // RobotState.coralForwardKinematics(
-                //         CoralStrafeConstants.MAX_HEIGHT, 0.635, Units.degreesToRadians(135))
-                //     .getTranslation()
-                )
-            .withName("Test2"));
 
     SmartDashboard.putData(
         roller
