@@ -165,7 +165,8 @@ public class RobotContainer {
 
     SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("Ground Intake Down"));
 
-    SmartDashboard.putData(elevator.setElevatorState(ElevatorConstants.SOFT_LIMIT_HEIGHT).withName("Elevator Up"));
+    SmartDashboard.putData(
+        elevator.setElevatorState(ElevatorConstants.SOFT_LIMIT_HEIGHT).withName("Elevator Up"));
 
     SmartDashboard.putData(elevator.setElevatorState(0).withName("Elevator Down"));
 
@@ -310,7 +311,6 @@ public class RobotContainer {
     out.addRoutine(
         "Basic Path Merger", () -> AutoPathHelper.BasicAutoTriggers(drive, "Right Coral", 2));
 
-   
     return out;
   }
 

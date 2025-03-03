@@ -1,7 +1,5 @@
 package frc.robot.subsystems.Elevator;
 
-
-
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.PIDController;
@@ -73,8 +71,8 @@ public class Elevator extends SubsystemBase {
 
   public Elevator(ElevatorIO io) {
     this.io = io;
-   
-     if (Robot.isSimulation()) {
+
+    if (Robot.isSimulation()) {
       feedforward =
           new ElevatorFeedforward(
               ELEVATOR_KS_SIM.get(),
@@ -91,7 +89,6 @@ public class Elevator extends SubsystemBase {
 
     io.resetLeftEncoder();
     io.resetRightEncoder();
-
   }
 
   @Override
@@ -115,7 +112,7 @@ public class Elevator extends SubsystemBase {
   public double getAverageVelocity() {
     return inputs.velocityMetersPerSec;
   }
-  
+
   @Deprecated(forRemoval = true)
   public void setVoltageKG() {
     setVoltage(ELEVATOR_KG_SIM.get());
@@ -130,7 +127,7 @@ public class Elevator extends SubsystemBase {
   }
 
   public void setVoltage(double voltage1) {
-      io.setVoltage(voltage1);
+    io.setVoltage(voltage1);
   }
 
   public void resetEncoders() {
@@ -140,36 +137,34 @@ public class Elevator extends SubsystemBase {
 
   // Extends the Elevator
   public void clampedPID(double goal) {
-    
+
     if (Robot.isReal()) {
       io.setProfiledMotionMagicTorque(goal);
     } else {
 
-    goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.HARD_LIMIT_HEIGHT);
-    Logger.recordOutput("Elevator/Goal", goal);
+      goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.HARD_LIMIT_HEIGHT);
+      Logger.recordOutput("Elevator/Goal", goal);
 
-    currentState = new ExponentialProfile.State(getAverageExtension(), getAverageVelocity());
-    var goalState = new ExponentialProfile.State(goal, 0);
+      currentState = new ExponentialProfile.State(getAverageExtension(), getAverageVelocity());
+      var goalState = new ExponentialProfile.State(goal, 0);
 
-    var next = profile.calculate(0.020, currentState, goalState);
+      var next = profile.calculate(0.020, currentState, goalState);
 
-    // With the setpoint value we run PID control like normal
-    double pidOutput1 = pid.calculate(getAverageExtension(), next.position) / speed;
-    // double pidOutput2 = pid.calculate(inputs.carriagePositionMeters[1], next.position) / speed;
+      // With the setpoint value we run PID control like normal
+      double pidOutput1 = pid.calculate(getAverageExtension(), next.position) / speed;
+      // double pidOutput2 = pid.calculate(inputs.carriagePositionMeters[1], next.position) / speed;
 
-    double ff = feedforward.calculate(next.velocity);
+      double ff = feedforward.calculate(next.velocity);
 
-    setpointVisualizer.update(next.position);
+      setpointVisualizer.update(next.position);
 
-    setVoltage(
-        pidOutput1
-            + ff); 
+      setVoltage(pidOutput1 + ff);
     }
   }
+
   public void resetController() {
     pid.reset();
   }
-
 
   public Command setElevatorState(double meters) {
     return this.run(() -> this.clampedPID(meters)); // .until(() -> atSetpoint(meters));
@@ -200,14 +195,13 @@ public class Elevator extends SubsystemBase {
   // TODO: write these
   public Command elevatorHomeCommand() {
     return this.run(() -> io.setProfiledMotionMagicTorque(0.0))
-    .until(() -> inputs.torqueCurrentAmps > 20.0)
-    .finallyDo(
-      (interrupted) -> {
-          io.setVoltage(0.0);
-          if (!interrupted) resetEncoders();
-        }
-      );
- }
+        .until(() -> inputs.torqueCurrentAmps > 20.0)
+        .finallyDo(
+            (interrupted) -> {
+              io.setVoltage(0.0);
+              if (!interrupted) resetEncoders();
+            });
+  }
   // Checks if the elevator is at the setpoint
   /**
    * THIS SHOULD BE THE ONLY BOUNDS CHECKING CODE RUN FROM THIS SUBSYSTEM. IT HAS TUNED UNITS
