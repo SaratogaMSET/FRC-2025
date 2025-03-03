@@ -72,20 +72,20 @@ public class Elevator extends SubsystemBase {
   public Elevator(ElevatorIO io) {
     this.io = io;
 
-    if (Robot.isSimulation()) {
-      feedforward =
-          new ElevatorFeedforward(
-              ELEVATOR_KS_SIM.get(),
-              ELEVATOR_KG_SIM.get(),
-              ELEVATOR_KV_SIM.get(),
-              ELEVATOR_KA_SIM.get());
-      profile =
-          new ExponentialProfile(
-              ExponentialProfile.Constraints.fromCharacteristics(
-                  ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
-      pid = new PIDController(ELEVATOR_KP_SIM.get(), 0.0, ELEVATOR_KD_SIM.get());
-      resetEncoders();
-    }
+    // if (Robot.isSimulation()) {
+    feedforward =
+        new ElevatorFeedforward(
+            ELEVATOR_KS_SIM.get(),
+            ELEVATOR_KG_SIM.get(),
+            ELEVATOR_KV_SIM.get(),
+            ELEVATOR_KA_SIM.get());
+    profile =
+        new ExponentialProfile(
+            ExponentialProfile.Constraints.fromCharacteristics(
+                ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
+    pid = new PIDController(ELEVATOR_KP_SIM.get(), 0.0, ELEVATOR_KD_SIM.get());
+    resetEncoders();
+    // }
 
     io.resetLeftEncoder();
     io.resetRightEncoder();

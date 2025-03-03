@@ -32,22 +32,35 @@ public class ElevatorIOReal implements ElevatorIO {
       new PositionTorqueCurrentFOC(0.0).withUpdateFreqHz(0.0);
   private final VoltageOut voltageRequest = new VoltageOut(0.0).withUpdateFreqHz(0.0);
 
-  private final StatusSignal<Angle> positionRotations = masterMotor.getPosition();
-  private final StatusSignal<AngularVelocity> velocityRotations = masterMotor.getVelocity();
+  private final StatusSignal<Angle> positionRotations;
+  private final StatusSignal<AngularVelocity> velocityRotations;
 
-  private final StatusSignal<Voltage> followerVoltage = followerMotor.getMotorVoltage();
-  private final StatusSignal<Current> followerTorqueCurrent = followerMotor.getTorqueCurrent();
-  private final StatusSignal<Current> followerSupplyCurrent = followerMotor.getSupplyCurrent();
-  private final StatusSignal<Temperature> followerTemp = followerMotor.getDeviceTemp();
+  private final StatusSignal<Voltage> followerVoltage;
+  private final StatusSignal<Current> followerTorqueCurrent;
+  private final StatusSignal<Current> followerSupplyCurrent;
+  private final StatusSignal<Temperature> followerTemp;
 
-  private final StatusSignal<Voltage> masterVoltage = masterMotor.getMotorVoltage();
-  private final StatusSignal<Current> masterTorqueCurrent = masterMotor.getTorqueCurrent();
-  private final StatusSignal<Current> masterSupplyCurrent = masterMotor.getStatorCurrent();
-  private final StatusSignal<Temperature> masterTemp = masterMotor.getDeviceTemp();
+  private final StatusSignal<Voltage> masterVoltage;
+  private final StatusSignal<Current> masterTorqueCurrent;
+  private final StatusSignal<Current> masterSupplyCurrent;
+  private final StatusSignal<Temperature> masterTemp;
 
   public ElevatorIOReal() {
     masterMotor = new TalonFX(ElevatorConstants.CLIMB_RIGHT_MOTOR, "649-Robot-CANivore");
     followerMotor = new TalonFX(ElevatorConstants.CLIMB_LEFT_MOTOR, "649-Robot-CANivore");
+
+    positionRotations = masterMotor.getPosition();
+    velocityRotations = masterMotor.getVelocity();
+
+    followerVoltage = followerMotor.getMotorVoltage();
+    followerTorqueCurrent = followerMotor.getTorqueCurrent();
+    followerSupplyCurrent = followerMotor.getSupplyCurrent();
+    followerTemp = followerMotor.getDeviceTemp();
+
+    masterVoltage = masterMotor.getMotorVoltage();
+    masterTorqueCurrent = masterMotor.getTorqueCurrent();
+    masterSupplyCurrent = masterMotor.getStatorCurrent();
+    masterTemp = masterMotor.getDeviceTemp();
 
     followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false));
 
