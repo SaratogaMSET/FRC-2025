@@ -66,8 +66,8 @@ public class ElevatorIOReal implements ElevatorIO {
 
     TalonFXConfiguration config = new TalonFXConfiguration();
     
-    config.MotorOutput.NeutralMode = NeutralModeValue.Coast; // change to brake for comp.
-    config.Slot0 = new Slot0Configs().withKP(1).withKI(0).withKD(0);
+    config.MotorOutput.NeutralMode = NeutralModeValue.Brake; // change to brake for comp.
+    config.Slot0 = new Slot0Configs().withKP(0.55).withKI(0).withKD(0.22).withKS(0.2).withKV(1.5).withKA(0.1);
     config.Feedback.SensorToMechanismRatio = 12.0; // TODO: make this a constant in fil
     config.TorqueCurrent.PeakForwardTorqueCurrent = 120.0;
     config.TorqueCurrent.PeakReverseTorqueCurrent = -120.0;
@@ -79,6 +79,7 @@ public class ElevatorIOReal implements ElevatorIO {
     
     double max_vel= RobotState.metersToRotationsElevator(0.9,ElevatorConstants.drumRadiusMeters);
     double max_acc= RobotState.metersToRotationsElevator(42.19,ElevatorConstants.drumRadiusMeters);
+
     MotionMagicConfigs elevatorMotionMagicConfigs = config.MotionMagic;
     elevatorMotionMagicConfigs.MotionMagicCruiseVelocity = max_vel; // Target cruise velocity of 80 rps
     elevatorMotionMagicConfigs.MotionMagicAcceleration =
@@ -144,9 +145,6 @@ public class ElevatorIOReal implements ElevatorIO {
     inputs.followerTorqueCurrentAmps = followerTorqueCurrent.getValueAsDouble();
     inputs.followerSupplyCurrentAmps = followerSupplyCurrent.getValueAsDouble();
     inputs.followerTempCelsius = followerTemp.getValueAsDouble();
-  
-
-   
   }
   @Override
   public void setProfiledMotionMagicTorque(double elevatorTargetMeters, double additionalCurrent) {
