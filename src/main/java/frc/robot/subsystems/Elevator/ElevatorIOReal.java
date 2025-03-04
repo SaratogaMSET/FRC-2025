@@ -62,7 +62,7 @@ public class ElevatorIOReal implements ElevatorIO {
     masterSupplyCurrent = masterMotor.getStatorCurrent();
     masterTemp = masterMotor.getDeviceTemp();
 
-    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false));
+    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false).withUpdateFreqHz(0));
 
     TalonFXConfiguration config = new TalonFXConfiguration();
     
