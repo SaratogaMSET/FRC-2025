@@ -70,10 +70,12 @@ public class ArmIOReal implements ArmIO {
 
     armConfig.Slot0 =
         new Slot0Configs()
-            .withKP(0)
+            .withKP(30)
             .withKD(0)
+            .withKS(0.29)
+            .withKV(4.5)
             .withKG(0)
-            .withKA(0)
+            .withKA(0.2)
             .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
 
     MotionMagicConfigs armMotionMagicConfigs = armConfig.MotionMagic;
@@ -108,7 +110,7 @@ public class ArmIOReal implements ArmIO {
     armCurrent = armTalon.getStatorCurrent();
     armTemp = armTalon.getDeviceTemp();
 
-    strafeTalon = new TalonFX(CoralArmConstants.K_MOTOR_PORT, "649-Robot-CANivore");
+    strafeTalon = new TalonFX(CoralStrafeConstants.K_MOTOR_PORT, "649-Robot-CANivore");
     // strafeEncoder = new CANcoder(CoralArmConstants.K_ENCODER_PORT, "649-Robot-CANivore");
 
     TalonFXConfiguration strafeConfig = new TalonFXConfiguration();
