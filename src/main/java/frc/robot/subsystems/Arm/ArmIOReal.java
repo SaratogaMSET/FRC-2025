@@ -70,12 +70,12 @@ public class ArmIOReal implements ArmIO {
 
     armConfig.Slot0 =
         new Slot0Configs()
-            .withKP(30)
-            .withKD(0)
-            .withKS(0.29)
-            .withKV(4.5)
+            .withKP(40)
+            .withKD(3)
+            .withKS(0.25)
+            .withKV(4.8)
             .withKG(0)
-            .withKA(0.2)
+            .withKA(0)
             .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
 
     MotionMagicConfigs armMotionMagicConfigs = armConfig.MotionMagic;
@@ -117,28 +117,37 @@ public class ArmIOReal implements ArmIO {
 
     strafeConfig.Slot0 =
         new Slot0Configs()
-            .withKP(0)
+            .withKP(0.4)
             .withKD(0)
-            .withKA(0)
-            .withKS(0)
+            .withKA(0.01)
+            .withKV(0.45)
+            .withKS(0.3)
             .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
 
     MotionMagicConfigs strafeMotionMagicConfigs = strafeConfig.MotionMagic; // tune these
-    strafeMotionMagicConfigs.MotionMagicCruiseVelocity = 80; // Target cruise velocity of 80 rps
+    strafeMotionMagicConfigs.MotionMagicCruiseVelocity =
+        RobotState.metersToRotationsElevator(
+            2.97, CoralStrafeConstants.DRUM_RADIUS_METERS); // Target cruise velocity of 80 rps
     strafeMotionMagicConfigs.MotionMagicAcceleration =
-        160; // Target acceleration of 160 rps/s (0.5 seconds)
-    strafeMotionMagicConfigs.MotionMagicJerk = 1600; // Target jerk of 1600 rps/s/s (0.1 seconds)
+        RobotState.metersToRotationsElevator(
+            19.07,
+            CoralStrafeConstants
+                .DRUM_RADIUS_METERS); // Target acceleration of 160 rps/s (0.5 seconds)
+    strafeMotionMagicConfigs.MotionMagicJerk =
+        4
+            * strafeMotionMagicConfigs
+                .MotionMagicAcceleration; // Target jerk of 1600 rps/s/s (0.1 seconds)
 
-    // strafeConfig.Feedback.SensorToMechanismRatio = CoralStrafeConstants.K_SENSOR_TO_MECHANISM;
-    // strafeConfig.Feedback.RotorToSensorRatio = CoralStrafeConstants.K_ROTOR_TO_SENSOR;
+    strafeConfig.Feedback.SensorToMechanismRatio = CoralStrafeConstants.K_SENSOR_TO_MECHANISM;
+    strafeConfig.Feedback.RotorToSensorRatio = CoralStrafeConstants.K_ROTOR_TO_SENSOR;
     strafeConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
     strafeConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
     strafeConfig.TorqueCurrent.PeakForwardTorqueCurrent = 160.0;
     strafeConfig.TorqueCurrent.PeakReverseTorqueCurrent = -160.0;
-    strafeConfig.CurrentLimits.StatorCurrentLimit = 160.0;
+    strafeConfig.CurrentLimits.StatorCurrentLimit = 40;
     strafeConfig.CurrentLimits.StatorCurrentLimitEnable = true;
     strafeConfig.CurrentLimits.SupplyCurrentLimit = 30;
-    strafeConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
+    strafeConfig.CurrentLimits.SupplyCurrentLimitEnable = false;
     PhoenixUtil.tryUntilOk(5, () -> strafeTalon.getConfigurator().apply(strafeConfig));
 
     strafeRotations = strafeTalon.getPosition();

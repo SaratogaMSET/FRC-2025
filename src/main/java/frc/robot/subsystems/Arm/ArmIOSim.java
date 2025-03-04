@@ -24,7 +24,7 @@ public class ArmIOSim implements ArmIO {
       new ElevatorSim(
           DCMotor.getFalcon500(1),
           CoralStrafeConstants.K_MOTOR_GEARING,
-          CoralStrafeConstants.CARRIAGE_METERS_KG,
+          CoralStrafeConstants.CARRIAGE_MASS_KG,
           CoralStrafeConstants.DRUM_RADIUS_METERS,
           CoralStrafeConstants.MIN_HEIGHT,
           CoralStrafeConstants.MAX_HEIGHT,
