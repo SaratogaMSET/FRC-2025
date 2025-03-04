@@ -248,7 +248,7 @@ public class RobotContainer {
             .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
             .withName("Ground Intake Default"));
 
-    elevator.setDefaultCommand(elevator.setElevatorState(0));
+    // elevator.setDefaultCommand(elevator.setElevatorState(0));
 
     roller.setDefaultCommand(roller.setVoltage(0));
 

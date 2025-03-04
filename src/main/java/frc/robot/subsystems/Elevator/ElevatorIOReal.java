@@ -6,6 +6,7 @@ import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
+import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionTorqueCurrentFOC;
 import com.ctre.phoenix6.controls.TorqueCurrentFOC;
 import com.ctre.phoenix6.controls.VoltageOut;
@@ -13,6 +14,7 @@ import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -30,6 +32,9 @@ public class ElevatorIOReal implements ElevatorIO {
       new TorqueCurrentFOC(0.0).withUpdateFreqHz(0.0);
   private final PositionTorqueCurrentFOC positionTorqueCurrentRequest =
       new PositionTorqueCurrentFOC(0.0).withUpdateFreqHz(0.0);
+
+  private final MotionMagicVoltage motionMagicVoltage =
+      new MotionMagicVoltage(0.0).withUpdateFreqHz(0.0).withEnableFOC(true);
   private final VoltageOut voltageRequest = new VoltageOut(0.0).withUpdateFreqHz(0.0);
 
   private final StatusSignal<Angle> positionRotations;
@@ -65,9 +70,17 @@ public class ElevatorIOReal implements ElevatorIO {
     followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false).withUpdateFreqHz(0));
 
     TalonFXConfiguration config = new TalonFXConfiguration();
-    
+
     config.MotorOutput.NeutralMode = NeutralModeValue.Brake; // change to brake for comp.
-    config.Slot0 = new Slot0Configs().withKP(0.55).withKI(0).withKD(0.22).withKS(0.2).withKV(1.5).withKA(0.1);
+    config.Slot0 =
+        new Slot0Configs()
+            .withKP(0.55)
+            .withKI(0)
+            .withKD(0.22)
+            .withKS(0.2)
+            .withKV(1.5)
+            .withKA(0.1)
+            .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
     config.Feedback.SensorToMechanismRatio = 12.0; // TODO: make this a constant in fil
     config.TorqueCurrent.PeakForwardTorqueCurrent = 120.0;
     config.TorqueCurrent.PeakReverseTorqueCurrent = -120.0;
@@ -76,12 +89,14 @@ public class ElevatorIOReal implements ElevatorIO {
     config.CurrentLimits.SupplyCurrentLimit = 40.0;
     config.CurrentLimits.SupplyCurrentLimitEnable = true;
     config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
-    
-    double max_vel= RobotState.metersToRotationsElevator(0.9,ElevatorConstants.drumRadiusMeters);
-    double max_acc= RobotState.metersToRotationsElevator(42.19,ElevatorConstants.drumRadiusMeters);
+
+    double max_vel = RobotState.metersToRotationsElevator(0.9, ElevatorConstants.drumRadiusMeters);
+    double max_acc =
+        RobotState.metersToRotationsElevator(42.19, ElevatorConstants.drumRadiusMeters);
 
     MotionMagicConfigs elevatorMotionMagicConfigs = config.MotionMagic;
-    elevatorMotionMagicConfigs.MotionMagicCruiseVelocity = max_vel; // Target cruise velocity of 80 rps
+    elevatorMotionMagicConfigs.MotionMagicCruiseVelocity =
+        max_vel; // Target cruise velocity of 80 rps
     elevatorMotionMagicConfigs.MotionMagicAcceleration =
         max_acc; // Target acceleration of 160 rps/s (0.5 seconds)
     elevatorMotionMagicConfigs.MotionMagicJerk = 1600; // Target jerk of 1600 rps/s/s (0.1 seconds)
@@ -146,7 +161,9 @@ public class ElevatorIOReal implements ElevatorIO {
     inputs.followerSupplyCurrentAmps = followerSupplyCurrent.getValueAsDouble();
     inputs.followerTempCelsius = followerTemp.getValueAsDouble();
   }
+
   @Override
+  @Deprecated(forRemoval = true)
   public void setProfiledMotionMagicTorque(double elevatorTargetMeters, double additionalCurrent) {
     var elevatorTargetRotations =
         RobotState.metersToRotationsElevator(
@@ -159,8 +176,24 @@ public class ElevatorIOReal implements ElevatorIO {
   }
 
   @Override
+  @Deprecated(forRemoval = true)
   public void setProfiledMotionMagicTorque(double elevatorTargetMeters) {
     setProfiledMotionMagicTorque(elevatorTargetMeters, 0);
+  }
+
+  public void setProfiledMotionMagicVoltage(double elevatorTargetMeters, double additionalVoltage) {
+    var elevatorTargetRotations =
+        RobotState.metersToRotationsElevator(
+            elevatorTargetMeters, ElevatorConstants.drumRadiusMeters);
+    Logger.recordOutput("Elevator/TargetPositionRotations", elevatorTargetRotations);
+    masterMotor.setControl(
+        motionMagicVoltage
+            .withPosition(elevatorTargetRotations)
+            .withFeedForward(additionalVoltage));
+  }
+
+  public void setProfiledMotionMagicVoltage(double elevatorTargetMeters) {
+    setProfiledMotionMagicVoltage(elevatorTargetMeters, 0);
   }
 
   @Override

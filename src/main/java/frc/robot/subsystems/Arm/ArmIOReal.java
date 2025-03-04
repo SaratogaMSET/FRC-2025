@@ -9,6 +9,7 @@ import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicTorqueCurrentFOC;
+import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -26,6 +27,7 @@ import edu.wpi.first.units.measure.Voltage;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.RobotState;
+import frc.robot.util.PhoenixUtil;
 import org.littletonrobotics.junction.Logger;
 
 public class ArmIOReal implements ArmIO {
@@ -39,7 +41,7 @@ public class ArmIOReal implements ArmIO {
   private final StatusSignal<Temperature> armTemp;
 
   private final TalonFX strafeTalon;
-  private final CANcoder strafeEncoder;
+  // private final CANcoder strafeEncoder;
 
   private final StatusSignal<Angle> strafeRotations;
   private final StatusSignal<AngularVelocity> strafeRotationsPerSec;
@@ -47,39 +49,44 @@ public class ArmIOReal implements ArmIO {
   private final StatusSignal<Current> strafeCurrent;
   private final StatusSignal<Temperature> strafeTemp;
 
-  PositionVoltage armPositionVoltage = new PositionVoltage(0).withSlot(0);
-  PositionVoltage strafePositionVoltage = new PositionVoltage(0).withSlot(0);
+  PositionVoltage armPositionVoltage = new PositionVoltage(0).withSlot(0).withUpdateFreqHz(0);
+  PositionVoltage strafePositionVoltage = new PositionVoltage(0).withSlot(0).withUpdateFreqHz(0);
+
+  MotionMagicVoltage armMotionMagicVoltage =
+      new MotionMagicVoltage(0).withSlot(0).withUpdateFreqHz(0).withEnableFOC(true);
+  MotionMagicVoltage strafeMotionMagicVoltage =
+      new MotionMagicVoltage(0).withSlot(0).withUpdateFreqHz(0).withEnableFOC(true);
 
   MotionMagicTorqueCurrentFOC armMotionMagicTorqueCurrentFOC =
       new MotionMagicTorqueCurrentFOC(0).withSlot(0);
-  MotionMagicTorqueCurrentFOC strafeMotionMagicVoltage =
+  MotionMagicTorqueCurrentFOC strafeMotionMagicTorqueCurrentFOC =
       new MotionMagicTorqueCurrentFOC(0).withSlot(0);
 
   public ArmIOReal() {
+    // System.out.println("Enter Arm IO REAL");
     TalonFXConfiguration armConfig = new TalonFXConfiguration();
-    armTalon = new TalonFX(CoralArmConstants.K_MOTOR_PORT);
-    armEncoder = new CANcoder(CoralArmConstants.K_ENCODER_PORT);
+    armTalon = new TalonFX(CoralArmConstants.K_MOTOR_PORT, "649-Robot-CANivore");
+    armEncoder = new CANcoder(CoralArmConstants.K_ENCODER_PORT, "649-Robot-CANivore");
 
     armConfig.Slot0 =
         new Slot0Configs()
-            .withKP(CoralArmConstants.Real.kP)
-            .withKD(CoralArmConstants.Real.kD)
-            .withKG(CoralArmConstants.Real.kG)
-            .withKA(CoralArmConstants.Real.kA)
+            .withKP(0)
+            .withKD(0)
+            .withKG(0)
+            .withKA(0)
             .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
 
     MotionMagicConfigs armMotionMagicConfigs = armConfig.MotionMagic;
-    armMotionMagicConfigs.MotionMagicCruiseVelocity = 80; // Target cruise velocity of 80 rps
-    armMotionMagicConfigs.MotionMagicAcceleration =
-        160; // Target acceleration of 160 rps/s (0.5 seconds)
-    armMotionMagicConfigs.MotionMagicJerk = 1600; // Target jerk of 1600 rps/s/s (0.1 seconds)
+    armMotionMagicConfigs.MotionMagicCruiseVelocity = 2.14; // Target cruise velocity of 2.14 rps
+    armMotionMagicConfigs.MotionMagicAcceleration = 8.56; // Target acceleration of 8.56 rps/s
+    armMotionMagicConfigs.MotionMagicJerk = 34; // Target jerk of 34 rps/s/s
 
     // TODO update with real values
     CANcoderConfiguration armEncoderConfig = new CANcoderConfiguration();
     armEncoderConfig.MagnetSensor.AbsoluteSensorDiscontinuityPoint = 0.5;
-    armEncoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
-    armEncoderConfig.MagnetSensor.MagnetOffset = 0.4; // TODO update this value
-    armEncoder.getConfigurator().apply(armEncoderConfig);
+    armEncoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.Clockwise_Positive;
+    armEncoderConfig.MagnetSensor.MagnetOffset = 0.387305;
+    PhoenixUtil.tryUntilOk(5, () -> armEncoder.getConfigurator().apply(armEncoderConfig));
 
     armConfig.Feedback.FeedbackRemoteSensorID = armEncoder.getDeviceID();
     armConfig.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.FusedCANcoder;
@@ -89,12 +96,11 @@ public class ArmIOReal implements ArmIO {
     armConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
     armConfig.TorqueCurrent.PeakForwardTorqueCurrent = 160.0;
     armConfig.TorqueCurrent.PeakReverseTorqueCurrent = -160.0;
-    armConfig.CurrentLimits.StatorCurrentLimit = 160.0;
+    armConfig.CurrentLimits.StatorCurrentLimit = 70.0;
     armConfig.CurrentLimits.StatorCurrentLimitEnable = true;
     armConfig.CurrentLimits.SupplyCurrentLimit = 30;
     armConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
-
-    armTalon.getConfigurator().apply(armConfig);
+    PhoenixUtil.tryUntilOk(5, () -> armTalon.getConfigurator().apply(armConfig));
 
     armRotations = armTalon.getPosition();
     armRotationsPerSec = armTalon.getVelocity();
@@ -102,36 +108,27 @@ public class ArmIOReal implements ArmIO {
     armCurrent = armTalon.getStatorCurrent();
     armTemp = armTalon.getDeviceTemp();
 
-    strafeTalon = new TalonFX(CoralArmConstants.K_MOTOR_PORT);
-    strafeEncoder = new CANcoder(CoralArmConstants.K_ENCODER_PORT);
+    strafeTalon = new TalonFX(CoralArmConstants.K_MOTOR_PORT, "649-Robot-CANivore");
+    // strafeEncoder = new CANcoder(CoralArmConstants.K_ENCODER_PORT, "649-Robot-CANivore");
 
     TalonFXConfiguration strafeConfig = new TalonFXConfiguration();
 
     strafeConfig.Slot0 =
         new Slot0Configs()
-            .withKP(CoralStrafeConstants.Real.kP)
-            .withKD(CoralStrafeConstants.Real.kD)
-            .withKA(CoralStrafeConstants.Real.kA)
-            .withKS(CoralStrafeConstants.Real.kS)
+            .withKP(0)
+            .withKD(0)
+            .withKA(0)
+            .withKS(0)
             .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
 
-    MotionMagicConfigs strafeMotionMagicConfigs = strafeConfig.MotionMagic;
+    MotionMagicConfigs strafeMotionMagicConfigs = strafeConfig.MotionMagic; // tune these
     strafeMotionMagicConfigs.MotionMagicCruiseVelocity = 80; // Target cruise velocity of 80 rps
     strafeMotionMagicConfigs.MotionMagicAcceleration =
         160; // Target acceleration of 160 rps/s (0.5 seconds)
     strafeMotionMagicConfigs.MotionMagicJerk = 1600; // Target jerk of 1600 rps/s/s (0.1 seconds)
 
-    CANcoderConfiguration strafeEncoderConfiguration = new CANcoderConfiguration();
-    strafeEncoderConfiguration.MagnetSensor.AbsoluteSensorDiscontinuityPoint = 0.5;
-    strafeEncoderConfiguration.MagnetSensor.SensorDirection =
-        SensorDirectionValue.CounterClockwise_Positive;
-    strafeEncoderConfiguration.MagnetSensor.MagnetOffset = 0.4; // TODO update this value
-    strafeEncoder.getConfigurator().apply(strafeEncoderConfiguration);
-
-    strafeConfig.Feedback.FeedbackRemoteSensorID = armEncoder.getDeviceID();
-    strafeConfig.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.FusedCANcoder;
-    strafeConfig.Feedback.SensorToMechanismRatio = CoralStrafeConstants.K_SENSOR_TO_MECHANISM;
-    strafeConfig.Feedback.RotorToSensorRatio = CoralStrafeConstants.K_ROTOR_TO_SENSOR;
+    // strafeConfig.Feedback.SensorToMechanismRatio = CoralStrafeConstants.K_SENSOR_TO_MECHANISM;
+    // strafeConfig.Feedback.RotorToSensorRatio = CoralStrafeConstants.K_ROTOR_TO_SENSOR;
     strafeConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
     strafeConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
     strafeConfig.TorqueCurrent.PeakForwardTorqueCurrent = 160.0;
@@ -140,7 +137,7 @@ public class ArmIOReal implements ArmIO {
     strafeConfig.CurrentLimits.StatorCurrentLimitEnable = true;
     strafeConfig.CurrentLimits.SupplyCurrentLimit = 30;
     strafeConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
-    strafeTalon.getConfigurator().apply(strafeConfig);
+    PhoenixUtil.tryUntilOk(5, () -> strafeTalon.getConfigurator().apply(strafeConfig));
 
     strafeRotations = strafeTalon.getPosition();
     strafeRotationsPerSec = strafeTalon.getVelocity();
@@ -148,18 +145,20 @@ public class ArmIOReal implements ArmIO {
     strafeCurrent = strafeTalon.getStatorCurrent();
     strafeTemp = strafeTalon.getDeviceTemp();
 
-    // BaseStatusSignal.setUpdateFrequencyForAll(
-    //     50.0,
-    //     armRotations,
-    //     armRotationsPerSec,
-    //     armVoltage,
-    //     armCurrent,
-    //     armTemp,
-    //     strafeRotations,
-    //     strafeRotationsPerSec,
-    //     strafeVoltage,
-    //     strafeCurrent,
-    //     strafeTemp);
+    BaseStatusSignal.setUpdateFrequencyForAll(
+        50.0,
+        armRotations,
+        armRotationsPerSec,
+        armVoltage,
+        armCurrent,
+        armTemp,
+        strafeRotations,
+        strafeRotationsPerSec,
+        strafeVoltage,
+        strafeCurrent,
+        strafeTemp);
+
+    // System.out.println("Arm IO End");
     // ParentDevice.optimizeBusUtilizationForAll(armTalon, strafeTalon);
   }
 

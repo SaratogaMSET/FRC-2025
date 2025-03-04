@@ -72,7 +72,6 @@ public class Elevator extends SubsystemBase {
   public Elevator(ElevatorIO io) {
     this.io = io;
 
-    // if (Robot.isSimulation()) {
     feedforward =
         new ElevatorFeedforward(
             ELEVATOR_KS_SIM.get(),
@@ -85,7 +84,6 @@ public class Elevator extends SubsystemBase {
                 ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
     pid = new PIDController(ELEVATOR_KP_SIM.get(), 0.0, ELEVATOR_KD_SIM.get());
     resetEncoders();
-    // }
 
     io.resetLeftEncoder();
     io.resetRightEncoder();
@@ -137,14 +135,12 @@ public class Elevator extends SubsystemBase {
 
   // Extends the Elevator
   public void clampedPID(double goal) {
+    goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.HARD_LIMIT_HEIGHT);
+    Logger.recordOutput("Elevator/Goal", goal);
 
     if (Robot.isReal()) {
-      io.setProfiledMotionMagicTorque(goal);
+      io.setProfiledMotionMagicVoltage(goal);
     } else {
-
-      goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.HARD_LIMIT_HEIGHT);
-      Logger.recordOutput("Elevator/Goal", goal);
-
       currentState = new ExponentialProfile.State(getAverageExtension(), getAverageVelocity());
       var goalState = new ExponentialProfile.State(goal, 0);
 
@@ -211,7 +207,7 @@ public class Elevator extends SubsystemBase {
    */
   public boolean atPosition(double goal) {
     goal = MathUtil.clamp(goal, 0, ElevatorConstants.HARD_LIMIT_HEIGHT);
-    boolean atGoal = EqualsUtil.epsilonEquals(getAverageExtension(), goal, Units.inchesToMeters(1));
+    boolean atGoal = EqualsUtil.epsilonEquals(getAverageExtension(), goal, Units.inchesToMeters(2));
     Logger.recordOutput("Elevator/atGoal?", atGoal);
     return atGoal;
   }

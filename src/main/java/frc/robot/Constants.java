@@ -158,8 +158,8 @@ public final class Constants {
     public static class CoralArmConstants {
       // Mass = 7 pounds, 20 inches -> Units.inchesToMeters(), 1/3. I(MOI) =
       // (1/3) * Units.poundsTokg(7) * units.inchestometers(20) *
-      public static final int K_MOTOR_PORT = 46; // TODO: GET VALUE FROM HARDWARE
-      public static final int K_ENCODER_PORT = 45; // TODO: GET VALUE FROM HARDWARE
+      public static final int K_MOTOR_PORT = 50; // TODO: GET VALUE FROM HARDWARE
+      public static final int K_ENCODER_PORT = 52; // TODO: GET VALUE FROM HARDWARE
 
       public static final double K_SENSOR_TO_MECHANISM = 1.0; // TODO: GET VALUE FROM HARDWARE
       public static final double K_ROTOR_TO_SENSOR = 45.0; // TODO: GET VALUE FROM HARDWARE
@@ -170,20 +170,14 @@ public final class Constants {
       public static final double JKG_METERS_SQUARED =
           ARM_LENGTH * ARM_LENGTH * Units.lbsToKilograms(5) * 1 / 3; // TODO: get from hw
 
-      public static final double MIN_ANGLE =
-          Units.degreesToRadians(-130); // TODO: Get actual min angle
-      public static final double MAX_ANGLE =
-          Units.degreesToRadians(130); // TODO: Get actual max angle
+      public static final double MIN_ANGLE = -0.353271;
+      // Units.degreesToRadians(-130); // TODO: Get actual min angle
+      public static final double MAX_ANGLE = 0.361084;
 
       public static final double TIME_TO_GOAL = 0.511;
 
       // simulation
       public class Sim {
-        // public static final double kP = 2;
-        // public static final double kD = 0.01;
-        // public static final double kV = 0.45;
-        // public static final double kG = 0.36;
-        // public static final double kA = 0.01;
         public static final double kP = 18;
         public static final double kD = 0.5;
         public static final double kV = 0.5;
@@ -203,11 +197,11 @@ public final class Constants {
 
     /* ZERO IS DEFINED AS IDLE POSITION/PICKUP POSITION */
     public static class CoralStrafeConstants {
-      public static final int K_MOTOR_PORT = 47; // TODO: GET VALUE FROM HARDWARE
-      public static final int K_ENCODER_PORT = 48; // TODO: GET VALUE FROM HARDWARE
+      public static final int K_MOTOR_PORT = 51;
+      // public static final int K_ENCODER_PORT = 48;
       // (Ratio to spool not to the actual mechanism)
-      public static final double K_SENSOR_TO_MECHANISM = 30.0; // TODO: GET VALUE FROM HARDWARE
-      public static final double K_ROTOR_TO_SENSOR = 1.0;
+      public static final double K_SENSOR_TO_MECHANISM = 5;
+      public static final double K_ROTOR_TO_SENSOR = 1;
       public static final double K_MOTOR_GEARING =
           K_SENSOR_TO_MECHANISM * K_ROTOR_TO_SENSOR; // TODO: GET VALUE FROM HARDWARE
 
