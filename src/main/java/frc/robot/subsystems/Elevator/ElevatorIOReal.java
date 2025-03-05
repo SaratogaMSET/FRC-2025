@@ -79,9 +79,10 @@ public class ElevatorIOReal implements ElevatorIO {
             .withKD(0.22)
             .withKS(0.2)
             .withKV(1.5)
-            .withKA(0.1)
+            .withKA(0.01)
             .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
-    config.Feedback.SensorToMechanismRatio = 12.0; // TODO: make this a constant in fil
+
+    config.Feedback.SensorToMechanismRatio = 12.0;
     config.TorqueCurrent.PeakForwardTorqueCurrent = 120.0;
     config.TorqueCurrent.PeakReverseTorqueCurrent = -120.0;
     config.CurrentLimits.StatorCurrentLimit = 100.0;
@@ -100,20 +101,10 @@ public class ElevatorIOReal implements ElevatorIO {
     elevatorMotionMagicConfigs.MotionMagicAcceleration =
         max_acc; // Target acceleration of 160 rps/s (0.5 seconds)
     elevatorMotionMagicConfigs.MotionMagicJerk = 1600; // Target jerk of 1600 rps/s/s (0.1 seconds)
-
-    // var config2 = new TalonFXConfiguration();
-    // config2.CurrentLimits.StatorCurrentLimit = 160.0;
-    // config2.CurrentLimits.SupplyCurrentLimit = 40.0;
-    // config2.CurrentLimits.SupplyCurrentLimitEnable = true;
-    // config2.CurrentLimits.StatorCurrentLimitEnable = true;
-    // config2.Feedback.SensorToMechanismRatio = 1;
-
-    // config2.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
-
     masterMotor.getConfigurator().apply(config);
 
-    // leftMotor.setNeutralMode(NeutralModeValue.Brake);
-    // rightMotor.setNeutralMode(NeutralModeValue.Brake); // SHOULD BE BRAKE
+    masterMotor.setNeutralMode(NeutralModeValue.Brake);
+    followerMotor.setNeutralMode(NeutralModeValue.Brake);
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0,
@@ -162,24 +153,25 @@ public class ElevatorIOReal implements ElevatorIO {
     inputs.followerTempCelsius = followerTemp.getValueAsDouble();
   }
 
-  @Override
-  @Deprecated(forRemoval = true)
-  public void setProfiledMotionMagicTorque(double elevatorTargetMeters, double additionalCurrent) {
-    var elevatorTargetRotations =
-        RobotState.metersToRotationsElevator(
-            elevatorTargetMeters, ElevatorConstants.drumRadiusMeters);
-    Logger.recordOutput("Elevator/TargetPositionRotations", elevatorTargetRotations);
-    masterMotor.setControl(
-        positionTorqueCurrentRequest
-            .withPosition(elevatorTargetRotations)
-            .withFeedForward(additionalCurrent));
-  }
+  // @Override
+  // @Deprecated(forRemoval = true)
+  // public void setProfiledMotionMagicTorque(double elevatorTargetMeters, double additionalCurrent)
+  // {
+  //   var elevatorTargetRotations =
+  //       RobotState.metersToRotationsElevator(
+  //           elevatorTargetMeters, ElevatorConstants.drumRadiusMeters);
+  //   Logger.recordOutput("Elevator/TargetPositionRotations", elevatorTargetRotations);
+  //   masterMotor.setControl(
+  //       positionTorqueCurrentRequest
+  //           .withPosition(elevatorTargetRotations)
+  //           .withFeedForward(additionalCurrent));
+  // }
 
-  @Override
-  @Deprecated(forRemoval = true)
-  public void setProfiledMotionMagicTorque(double elevatorTargetMeters) {
-    setProfiledMotionMagicTorque(elevatorTargetMeters, 0);
-  }
+  // @Override
+  // @Deprecated(forRemoval = true)
+  // public void setProfiledMotionMagicTorque(double elevatorTargetMeters) {
+  //   setProfiledMotionMagicTorque(elevatorTargetMeters, 0);
+  // }
 
   public void setProfiledMotionMagicVoltage(double elevatorTargetMeters, double additionalVoltage) {
     var elevatorTargetRotations =
@@ -197,17 +189,28 @@ public class ElevatorIOReal implements ElevatorIO {
   }
 
   @Override
-  public void resetLeftEncoder() {
-    followerMotor.setPosition(0.0);
-  }
-
-  @Override
-  public void resetRightEncoder() {
+  public void resetEncoder() {
     masterMotor.setPosition(0.0);
   }
 
   @Override
   public void setVoltage(double voltage) {
     masterMotor.setControl(voltageRequest.withOutput(voltage));
+  }
+
+  @Override
+  public void stop() {
+    masterMotor.stopMotor();
+  }
+
+  @Override
+  public void setBrakeMode(boolean enabled) {
+    new Thread(
+            () -> {
+              masterMotor.setNeutralMode(enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast);
+              followerMotor.setNeutralMode(
+                  enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast);
+            })
+        .start();
   }
 }

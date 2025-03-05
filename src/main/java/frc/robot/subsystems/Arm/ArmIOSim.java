@@ -39,11 +39,13 @@ public class ArmIOSim implements ArmIO {
     inputs.armRad = armSim.getAngleRads();
     inputs.armRadPerSec = armSim.getVelocityRadPerSec();
     inputs.armVoltage = armSim.getInput(0);
-    inputs.armCurrent = armSim.getCurrentDrawAmps();
+    inputs.armTorqueCurrent = armSim.getCurrentDrawAmps();
+    inputs.armSupplyCurrent = armSim.getCurrentDrawAmps();
     inputs.strafeMeters = strafeSim.getPositionMeters();
     inputs.strafeMetersPerSec = strafeSim.getVelocityMetersPerSecond();
     inputs.strafeVoltage = strafeSim.getInput(0);
-    inputs.strafeCurrent = strafeSim.getCurrentDrawAmps();
+    inputs.strafeTorqueCurrent = strafeSim.getCurrentDrawAmps();
+    inputs.strafeSupplyCurrent = strafeSim.getCurrentDrawAmps();
     inputs.claw = claw;
   }
 
@@ -53,9 +55,6 @@ public class ArmIOSim implements ArmIO {
     armSim.setInputVoltage(armVoltage);
     strafeSim.setInputVoltage(strafeVoltage);
   }
-
-  @Override
-  public void setPositionVoltage(double armTarget, double strafeTarget) {}
 
   @Override
   public void setClaw(boolean claw) {

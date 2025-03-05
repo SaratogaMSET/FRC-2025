@@ -11,7 +11,8 @@ public interface ArmIO {
     public double armRadPerSec;
 
     public double armVoltage = 0.0;
-    public double armCurrent = 0.0;
+    public double armTorqueCurrent = 0.0;
+    public double armSupplyCurrent = 0.0;
 
     public double armTemp;
 
@@ -19,28 +20,54 @@ public interface ArmIO {
     public double strafeMetersPerSec;
 
     public double strafeVoltage = 0.0;
-    public double strafeCurrent = 0.0;
+    public double strafeTorqueCurrent = 0.0;
+    public double strafeSupplyCurrent = 0.0;
 
     public double strafeTemp;
   }
 
   public default void updateInputs(ArmIOInputs inputs) {}
 
-  public default void setPositionVoltage(
+  public default void setMotionMagicVoltage(
       double armTarget,
       double additionalVoltageArm,
       double strafeTarget,
       double additionalVoltageStrafe) {}
 
-  public default void setPositionVoltage(double armTarget, double strafeTarget) {}
+  public default void setMotionMagicVoltage(double armTarget, double strafeTarget) {}
 
-  public default void setProfiledMotionMagicTorque(
-      double armTarget,
-      double additionalCurrentArm,
-      double strafeTarget,
-      double additionalCurrentStrafe) {}
+  public default void setMotionMagicVoltageArm(double armTarget, double additionalVoltageArm) {}
 
-  public default void setProfiledMotionMagicTorque(double armTarget, double strafeTarget) {}
+  public default void setMotionMagicVoltageArm(double armTarget) {}
+
+  public default void setMotionMagicVoltageStrafe(
+      double strafeTarget, double additionalVoltageStrafe) {}
+
+  public default void setMotionMagicVoltageStrafe(double strafeTarget) {}
+
+  // public default void setPositionVoltage(
+  //     double armTarget,
+  //     double additionalVoltageArm,
+  //     double strafeTarget,
+  //     double additionalVoltageStrafe) {}
+
+  // public default void setPositionVoltage(double armTarget, double strafeTarget) {}
+
+  // public default void setProfiledMotionMagicTorque(
+  //     double armTarget,
+  //     double additionalCurrentArm,
+  //     double strafeTarget,
+  //     double additionalCurrentStrafe) {}
+
+  // public default void setProfiledMotionMagicTorque(double armTarget, double strafeTarget) {}
+
+  public default void stopArm() {}
+
+  public default void stopStrafe() {}
+
+  public default void setBrakeModeArm(boolean enabled) {}
+
+  public default void setBrakeModeStrafe(boolean enabled) {}
 
   public default void setVoltage(double armVoltage, double strafeVoltage) {}
 

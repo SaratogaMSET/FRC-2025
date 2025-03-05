@@ -26,7 +26,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.Constants.CoralConstants.CoralArmConstants;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Constants.VisionConstants;
@@ -71,12 +70,7 @@ public class RobotContainer {
   public final Arm arm;
   public final GroundIntake groundIntake;
   public final Roller roller;
-
-  public final Elevator elevator =
-      new Elevator(
-          Constants.currentMode == Constants.Mode.REAL
-              ? new ElevatorIOReal()
-              : new ElevatorIOSim());
+  public final Elevator elevator;
 
   private final SuperstructureVisualizer superstructureVisualizer;
 
@@ -91,6 +85,7 @@ public class RobotContainer {
         arm = new Arm(new ArmIOReal());
         groundIntake = new GroundIntake(new GroundIntakeIOReal());
         roller = new Roller(new RollerIOReal());
+        elevator = new Elevator(new ElevatorIOReal());
         drive =
             new Drive(
                 Drive.createCamerasReal(),
@@ -107,6 +102,7 @@ public class RobotContainer {
         arm = new Arm(new ArmIOSim());
         groundIntake = new GroundIntake(new GroundIntakeIOSim());
         roller = new Roller(new RollerIOSim());
+        elevator = new Elevator(new ElevatorIOSim());
         drive =
             new Drive(
                 Drive.createCamerasSim(),
@@ -122,6 +118,7 @@ public class RobotContainer {
         arm = null;
         groundIntake = null;
         roller = null;
+        elevator = null;
         drive =
             new Drive(
                 Drive.createVisionIOs(),
@@ -171,16 +168,21 @@ public class RobotContainer {
     SmartDashboard.putData(elevator.setElevatorState(0).withName("Elevator Down"));
 
     SmartDashboard.putData(
-        arm.setArmStateAvoidingCollision(
-                Units.degreesToRadians(90), CoralStrafeConstants.MAX_HEIGHT)
-            .alongWith(elevator.setElevatorState(0.3))
-            .withName("Score L4"));
+        arm.setArmStateNaive(Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT / 2)
+            .alongWith(elevator.setElevatorState(0.62))
+            .withName("Score L4 Naive"));
 
     SmartDashboard.putData(
         arm.setArmStateAvoidingCollision(
-                Units.degreesToRadians(-45), CoralStrafeConstants.MIN_HEIGHT)
-            .alongWith(elevator.setElevatorState(0))
-            .withName("Test"));
+                Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT)
+            .alongWith(elevator.setElevatorState(0.3))
+            .withName("Score L4"));
+
+    // SmartDashboard.putData(
+    //     arm.setArmStateAvoidingCollision(
+    //             Units.degreesToRadians(-45), CoralStrafeConstants.MIN_HEIGHT)
+    //         .alongWith(elevator.setElevatorState(0))
+    //         .withName("Test"));
 
     SmartDashboard.putData(
         new FollowCommand(
@@ -224,8 +226,32 @@ public class RobotContainer {
             .alongWith(groundIntake.setGroundIntakeState(0))
             .withName("Run Intake"));
 
+    SmartDashboard.putData(
+        Commands.runOnce(() -> elevator.resetEncoders(), elevator)
+            .withName("Reset Elevator")
+            .ignoringDisable(true));
+
+    SmartDashboard.putData(
+        Commands.runOnce(() -> arm.resetStrafeEncoder(), arm)
+            .withName("Reset Strafe")
+            .ignoringDisable(true));
+
+    SmartDashboard.putData(
+        Commands.runOnce(() -> elevator.setBrakeMode(false), elevator)
+            .withName("Elevator Coast")
+            .ignoringDisable(true));
+
+    SmartDashboard.putData(arm.homeStrafe().withName("Home Arm"));
+
+    SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
+
     // Configure the button bindings
     configureButtonBindings();
+
+    // Testing only
+    arm.setBrakeModeArm(false);
+    arm.setBrakeModeStrafe(false);
+    elevator.setBrakeMode(false);
   }
 
   /**
@@ -248,12 +274,13 @@ public class RobotContainer {
             .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
             .withName("Ground Intake Default"));
 
-    // elevator.setDefaultCommand(elevator.setElevatorState(0));
+    elevator.setDefaultCommand(elevator.setElevatorState(0.1));
 
     roller.setDefaultCommand(roller.setVoltage(0));
 
     arm.setDefaultCommand(
-        arm.setArmStateAvoidingCollision(CoralArmConstants.MIN_ANGLE, 0).withName("Arm Default"));
+        arm.setArmStateNaive(Units.degreesToRadians(90), 0).withName("Arm Default"));
+
     // Lock to 0° when A button is held
     controller
         .a()

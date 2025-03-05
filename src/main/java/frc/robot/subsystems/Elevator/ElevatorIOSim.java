@@ -45,12 +45,7 @@ public class ElevatorIOSim implements ElevatorIO {
   }
 
   @Override
-  public void resetLeftEncoder() {
-    sim.setState(0.0, 0.0);
-  }
-
-  @Override
-  public void resetRightEncoder() {
+  public void resetEncoder() {
     sim.setState(0.0, 0.0);
   }
 }

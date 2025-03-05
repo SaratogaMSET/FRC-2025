@@ -19,10 +19,10 @@ public interface ElevatorIO {
 
   public default void updateInputs(ElevatorIOInputs inputs) {}
 
-  public default void setProfiledMotionMagicTorque(double desiredPositionMeters) {}
+  // public default void setProfiledMotionMagicTorque(double desiredPositionMeters) {}
 
-  public default void setProfiledMotionMagicTorque(
-      double desiredPositionMeters, double additionalCurrent) {}
+  // public default void setProfiledMotionMagicTorque(
+  //     double desiredPositionMeters, double additionalCurrent) {}
 
   public default void setProfiledMotionMagicVoltage(
       double desiredPositionMeters, double additionalVoltage) {}
@@ -31,7 +31,9 @@ public interface ElevatorIO {
 
   public default void setVoltage(double voltage) {}
 
-  public default void resetLeftEncoder() {}
+  public default void resetEncoder() {}
 
-  public default void resetRightEncoder() {}
+  public default void stop() {}
+
+  public default void setBrakeMode(boolean enabled) {}
 }

@@ -1,8 +1,5 @@
 package frc.robot.subsystems.Arm;
 
-import static edu.wpi.first.units.Units.Second;
-import static edu.wpi.first.units.Units.Volts;
-
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ArmFeedforward;
 import edu.wpi.first.math.controller.ElevatorFeedforward;
@@ -15,7 +12,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Robot;
@@ -94,9 +90,6 @@ public class Arm extends SubsystemBase {
   private static final LoggedTunableNumber STRAFE_KV_SIM =
       new LoggedTunableNumber(TAG + "Strafe/strafeKV", CoralStrafeConstants.Sim.kV);
 
-  private final SysIdRoutine sysIdArm;
-  private final SysIdRoutine sysIdStrafe;
-
   private ProfiledPIDController armPID;
   private ArmFeedforward armFF;
 
@@ -108,12 +101,6 @@ public class Arm extends SubsystemBase {
 
   public Arm(ArmIO armIO) {
     this.armIO = armIO;
-
-    // Logger.recordOutput("Max Velocity Arm", 3 * Math.PI / CoralArmConstants.TIME_TO_GOAL);
-    // Logger.recordOutput(
-    //     "Max Accel Arm",
-    //     6 * Math.PI / (CoralArmConstants.TIME_TO_GOAL * CoralArmConstants.TIME_TO_GOAL)); for
-    // logging only
 
     armPID =
         new ProfiledPIDController(
@@ -133,26 +120,6 @@ public class Arm extends SubsystemBase {
             STRAFE_KD_SIM.get(),
             new TrapezoidProfile.Constraints(1.5739618, 22.19198));
     strafeFF = new ElevatorFeedforward(0, 0, STRAFE_KV_SIM.get());
-
-    sysIdArm =
-        new SysIdRoutine(
-            new SysIdRoutine.Config(
-                Volts.of(0.5).per(Second),
-                Volts.of(4),
-                null,
-                (state) -> Logger.recordOutput("Arm/SysIdState", state.toString())),
-            new SysIdRoutine.Mechanism(
-                (voltage) -> armIO.setArmVoltage(voltage.in(Volts)), null, this));
-
-    sysIdStrafe =
-        new SysIdRoutine(
-            new SysIdRoutine.Config(
-                Volts.of(0.5).per(Second),
-                Volts.of(4),
-                null,
-                (state) -> Logger.recordOutput("Strafe/SysIdState", state.toString())),
-            new SysIdRoutine.Mechanism(
-                (voltage) -> armIO.setStrafeVoltage(voltage.in(Volts)), null, this));
 
     visualizer = new ArmVisualizer("ArmReal", null);
     armSetpointVisualizer = new ArmVisualizer("ArmSetpoint", new Color8Bit(Color.kBlueViolet));
@@ -174,6 +141,7 @@ public class Arm extends SubsystemBase {
       Logger.recordOutput("CurrentCommands/ArmCommand", this.getCurrentCommand().getName());
   }
 
+  /* Not usable in Real */
   private void updateControllers() {
     LoggedTunableNumber.ifChanged(
         hashCode(),
@@ -196,6 +164,31 @@ public class Arm extends SubsystemBase {
         STRAFE_KD_SIM);
   }
 
+  public void armClampedPID(double armAngle) {
+    MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
+
+    if (Robot.isReal()) {
+      armIO.setMotionMagicVoltageArm(armAngle);
+    } else {
+      armPID(armAngle);
+    }
+
+    Logger.recordOutput("Arm/Arm Setpoint Radians", armAngle);
+  }
+
+  public void strafeClampedPID(double strafeDistance) {
+    MathUtil.clamp(
+        strafeDistance, CoralStrafeConstants.MIN_HEIGHT, CoralStrafeConstants.MAX_HEIGHT);
+
+    if (Robot.isReal()) {
+      armIO.setMotionMagicVoltageStrafe(strafeDistance);
+    } else {
+      strafePID(strafeDistance);
+    }
+
+    Logger.recordOutput("Arm/Strafe Setpoint Meters", strafeDistance);
+  }
+
   /**
    * This should always be run instead of setArmPID
    *
@@ -203,34 +196,48 @@ public class Arm extends SubsystemBase {
    * @param strafeDistance Meters
    */
   public void armAndStrafeClampedPID(double armAngle, double strafeDistance) {
-    MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
-    MathUtil.clamp(
-        strafeDistance, CoralStrafeConstants.MIN_HEIGHT, CoralStrafeConstants.MAX_HEIGHT);
-
-    this.armGoalAngleRadians = armAngle;
-    this.strafeGoalDistanceMeters = strafeDistance;
-
-    if (Robot.isReal()) {
-      armIO.setProfiledMotionMagicTorque(armAngle, strafeDistance);
-    } else if (Robot.isSimulation()) {
-      armAndStrafePID(armAngle, strafeDistance);
-    }
-
-    Logger.recordOutput("Arm/Arm Setpoint Radians", armAngle);
-    Logger.recordOutput("Arm/Strafe Setpoint Meters", strafeDistance);
+    armClampedPID(armAngle);
+    strafeClampedPID(strafeDistance);
   }
 
+  /**
+   * This runs unclamped. NOT SAFE.
+   *
+   * <p>Simulation Only
+   *
+   * @param armAngle Radians
+   * @param strafeDistance Meters
+   */
   private void armAndStrafePID(double armAngle, double strafeDistance) {
+    armPID(armAngle);
+    strafePID(strafeDistance);
+  }
+
+  /**
+   * Unclamped
+   *
+   * @param armAngle radians
+   */
+  private void armPID(double armAngle) {
     armSetpointVisualizer.update(strafePID.getSetpoint().position, armPID.getSetpoint().position);
 
-    armIO.setVoltage(
+    armIO.setArmVoltage(
         armPID.calculate(armInputs.armRad, armAngle)
-            + armFF.calculate(armPID.getSetpoint().position, armPID.getSetpoint().velocity),
-        strafePID.calculate(armInputs.strafeMeters, strafeDistance)
-            + strafeFF.calculate(strafePID.getSetpoint().velocity));
+            + armFF.calculate(armPID.getSetpoint().position, armPID.getSetpoint().velocity));
+  }
 
-    Logger.recordOutput(
-        TAG + "/Arm Feedforward", armFF.calculate(armAngle, armPID.getSetpoint().velocity));
+  /**
+   * Unclamped
+   *
+   * @param strafeDistance meters
+   */
+  private void strafePID(double strafeDistance) {
+    armSetpointVisualizer.update(strafePID.getSetpoint().position, armPID.getSetpoint().position);
+
+    armIO.setStrafeVoltage(
+        strafePID.calculate(armInputs.strafeMeters, strafeDistance)
+            + strafeFF.calculate(
+                strafePID.getSetpoint().position, strafePID.getSetpoint().velocity));
   }
 
   public double getArmPosRads() {
@@ -324,9 +331,9 @@ public class Arm extends SubsystemBase {
             strafeDistance, CoralStrafeConstants.MIN_HEIGHT, CoralStrafeConstants.MAX_HEIGHT);
 
     boolean armAtGoal =
-        EqualsUtil.epsilonEquals(getArmPosRads(), armAngle, Units.degreesToRadians(2));
+        EqualsUtil.epsilonEquals(getArmPosRads(), armAngle, Units.degreesToRadians(3));
     boolean strafeAtGoal =
-        EqualsUtil.epsilonEquals(getStrafePosMeters(), strafeDistance, Units.inchesToMeters(2));
+        EqualsUtil.epsilonEquals(getStrafePosMeters(), strafeDistance, Units.inchesToMeters(3));
 
     Logger.recordOutput("Arm/armAtGoal?", armAtGoal);
     Logger.recordOutput("Arm/lateratorAtGoal?", strafeAtGoal);
@@ -374,12 +381,15 @@ public class Arm extends SubsystemBase {
   public Command setArmStateNaive(double armAngle, double strafeDistance, ClawState claw) {
     return setArmStateNaive(armAngle, strafeDistance)
         .until(() -> atPosition(armAngle, strafeDistance))
-        .andThen(this.runOnce(() -> setClawState(claw))); // Instantly Ends
+        .andThen(this.runOnce(() -> setClawState(claw)))
+        .andThen(setArmStateNaive(armAngle, strafeDistance));
+    // Holds in place after depositing claw
   }
 
   public Command setArmStateNaive(ArmState armState, ClawState claw) {
-    return setArmStateNaive(
-        armState.armAngleRad, armState.strafeDistanceMeters, claw); // Instantly Ends
+    return setArmStateNaive(armState.armAngleRad, armState.strafeDistanceMeters, claw);
+
+    // Holds in place after depositing claw
   }
 
   /**
@@ -406,10 +416,12 @@ public class Arm extends SubsystemBase {
   }
 
   /**
-   * SHOULD BE CALLED 99% OF TIME FOR EVERY ARM MOVEMENT WHERE WE ARE CONFIDENT THAT THE ARM CAN
-   * MOVE WITHOUT COLLIDING INTO THE ALGAE SHOOTER.
+   * SHOULD BE CALLED 99% OF TIME FOR EVERY ARM MOVEMENT WHERE WE ARE NOT sCONFIDENT THAT THE ARM
+   * CAN MOVE WITHOUT COLLIDING INTO THE ALGAE SHOOTER.
    *
    * <p>Moves Laterator to 0 before moving the Arm
+   *
+   * <p>Holds Arm in place after scoring position
    *
    * @param armAngle Radians
    * @param strafeDistance Meters
@@ -420,72 +432,43 @@ public class Arm extends SubsystemBase {
       double armAngle, double strafeDistance, ClawState claw) {
     return setArmStateAvoidingCollision(armAngle, strafeDistance)
         .until(() -> atPosition(armAngle, strafeDistance))
-        .andThen(this.runOnce(() -> setClawState(claw))); // Instantly Ends
-
-    // return this.run(
-    //         () -> {
-    //           armAndStrafeClampedPID(armAngle, strafeDistance);
-    //           setClawState(claw);
-    //         })
-    //     .beforeStarting(resetPIDControllers());
+        .andThen(this.runOnce(() -> setClawState(claw)))
+        .andThen(setArmStateNaive(armAngle, strafeDistance));
   }
 
-  /**
-   * Cursed Command. Do not run. Why this even public still
-   *
-   * @return
-   */
-  public Command resetPIDControllers() {
-    return this.runOnce(
-        () -> {
-          armPID.reset(armInputs.armRad);
-          strafePID.reset(armInputs.strafeMeters);
-        });
-  }
-
-  /** Returns a command to run a quasistatic test in the specified direction. */
-  public Command sysIdQuasistaticArm(SysIdRoutine.Direction direction) {
-    return sysIdArm.quasistatic(direction);
-  }
-
-  /** Returns a command to run a dynamic test in the specified direction. */
-  public Command sysIdDynamicArm(SysIdRoutine.Direction direction) {
-    return sysIdArm.dynamic(direction);
-  }
-
-  public Command forwardCommandArm(SysIdRoutine.Direction direction) {
-    return sysIdQuasistaticArm(SysIdRoutine.Direction.kForward);
-  }
-
-  public Command reverseCommandArm(SysIdRoutine.Direction direction) {
-    return sysIdQuasistaticArm(SysIdRoutine.Direction.kReverse);
-  }
-
-  /** Returns a command to run a quasistatic test in the specified direction. */
-  public Command sysIdQuasistaticStrafe(SysIdRoutine.Direction direction) {
-    return sysIdStrafe.quasistatic(direction);
-  }
-
-  /** Returns a command to run a dynamic test in the specified direction. */
-  public Command sysIdDynamicStrafe(SysIdRoutine.Direction direction) {
-    return sysIdStrafe.dynamic(direction);
-  }
-
-  public Command forwardCommandStrafe(SysIdRoutine.Direction direction) {
-    return sysIdQuasistaticStrafe(SysIdRoutine.Direction.kForward);
-  }
-
-  public Command reverseCommandStrafe(SysIdRoutine.Direction direction) {
-    return sysIdQuasistaticStrafe(SysIdRoutine.Direction.kReverse);
-  }
-
-  public Command zero() {
+  public Command homeStrafe() {
     return this.run(() -> armIO.setStrafeVoltage(-1.0))
-        .until(() -> armInputs.strafeCurrent > 20.0)
+        .until(() -> armInputs.strafeTorqueCurrent < -20.0)
         .finallyDo(
             (interrupted) -> {
               armIO.setStrafeVoltage(0.0);
               if (!interrupted) armIO.resetStrafeEncoder();
             });
+  }
+
+  public void stopArm() {
+    armIO.stopArm();
+  }
+
+  public void resetStrafeEncoder() {
+    armIO.resetStrafeEncoder();
+  }
+
+  /**
+   * @param enabled True = brake, False = coast
+   */
+  public void setBrakeModeArm(boolean enabled) {
+    armIO.setBrakeModeArm(enabled);
+  }
+
+  public void stopStrafe() {
+    armIO.stopStrafe();
+  }
+
+  /**
+   * @param enabled True = brake, False = coast
+   */
+  public void setBrakeModeStrafe(boolean enabled) {
+    armIO.setBrakeModeStrafe(enabled);
   }
 }

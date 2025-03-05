@@ -106,13 +106,6 @@ public final class Constants {
     public static final Matrix<N3, N1> stateSTD = VecBuilder.fill(0.25, 0.25, 0.01); // 0.995
     public static final Matrix<N3, N1> visDataSTD =
         VecBuilder.fill(0.25, 0.25, 0.25); // This gets filtered by scaling
-    // std's and whatnot.
-
-    public static final double ALIGNMENT_ALLOWED_TOLERANCE_TRANSLATIONAL = 0.1; // meters
-    public static final double ALIGNMENT_ALLOWED_TOLERANCE_ROTATIONAL = 0.122; // radians
-
-    public static double xyCoeff = 0.01; // TODO: FIX, THESE VALUES ARE NOT TUNED
-    public static double rotationCoeff = 0.01; // TODO: FIX, THESE VALUES ARE NOT TUNED
   }
 
   public static class ElevatorConstants {
@@ -131,9 +124,8 @@ public final class Constants {
     public static final double carriageMassKg = Units.lbsToKilograms(2);
     public static final double drumRadiusMeters = Units.inchesToMeters(0.75);
     public static final double kMotorGearing = 12.0;
-    public static final double SOFT_LIMIT_HEIGHT = Units.inchesToMeters(25);
-    public static final double HARD_LIMIT_HEIGHT =
-        Units.inchesToMeters(30); // TODO: Height Limits are subject to
+    public static final double SOFT_LIMIT_HEIGHT = 0.6668828;
+    public static final double HARD_LIMIT_HEIGHT = 0.6668828;
 
     public static class Sim {
       public static final double kP = 7;
@@ -170,9 +162,9 @@ public final class Constants {
       public static final double JKG_METERS_SQUARED =
           ARM_LENGTH * ARM_LENGTH * Units.lbsToKilograms(5) * 1 / 3; // TODO: get from hw
 
-      public static final double MIN_ANGLE = -0.353271;
+      public static final double MIN_ANGLE = -1.754874;
       // Units.degreesToRadians(-130); // TODO: Get actual min angle
-      public static final double MAX_ANGLE = 0.361084;
+      public static final double MAX_ANGLE = 2.22;
 
       public static final double TIME_TO_GOAL = 0.511;
 
@@ -209,10 +201,8 @@ public final class Constants {
           Units.lbsToKilograms(9); // TODO: GET VALUE FROM CAD/HARDWARE and
       // dont leave it as 649
       public static final double MIN_HEIGHT =
-          0; // TODO: Get actual min height. Not height but rather horizontal strafe
-      // distances
-      public static final double MAX_HEIGHT =
-          Units.inchesToMeters(11); // TODO: Get actual max height
+          0; // Not height but rather horizontal strafe distances
+      public static final double MAX_HEIGHT = 0.2921; // TODO: Get actual max height
       public static final double DRUM_RADIUS_METERS = Units.inchesToMeters(0.77);
       // simulation
 

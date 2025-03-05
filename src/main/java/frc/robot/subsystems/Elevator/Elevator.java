@@ -84,9 +84,6 @@ public class Elevator extends SubsystemBase {
                 ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
     pid = new PIDController(ELEVATOR_KP_SIM.get(), 0.0, ELEVATOR_KD_SIM.get());
     resetEncoders();
-
-    io.resetLeftEncoder();
-    io.resetRightEncoder();
   }
 
   @Override
@@ -129,8 +126,18 @@ public class Elevator extends SubsystemBase {
   }
 
   public void resetEncoders() {
-    io.resetLeftEncoder();
-    io.resetRightEncoder();
+    io.resetEncoder();
+  }
+
+  public void stopElevator() {
+    io.stop();
+  }
+
+  /**
+   * @param enabled True = brake, False = coast
+   */
+  public void setBrakeMode(boolean enabled) {
+    io.setBrakeMode(enabled);
   }
 
   // Extends the Elevator
@@ -190,17 +197,18 @@ public class Elevator extends SubsystemBase {
 
   // TODO: write these
   public Command elevatorHomeCommand() {
-    return this.run(() -> io.setProfiledMotionMagicTorque(0.0))
-        .until(() -> inputs.torqueCurrentAmps > 20.0)
+    return this.run(() -> io.setVoltage(-1))
+        .until(() -> inputs.torqueCurrentAmps < -20.0)
         .finallyDo(
             (interrupted) -> {
               io.setVoltage(0.0);
               if (!interrupted) resetEncoders();
             });
   }
-  // Checks if the elevator is at the setpoint
+
   /**
-   * THIS SHOULD BE THE ONLY BOUNDS CHECKING CODE RUN FROM THIS SUBSYSTEM. IT HAS TUNED UNITS
+   * THIS SHOULD BE THE ONLY BOUNDS CHECKING CODE RUN FROM THIS SUBSYSTEM. IT HAS TUNED UNITS Checks
+   * if the elevator is at the setpoint
    *
    * @param goal Position Meters
    * @return True if at position, false if not
