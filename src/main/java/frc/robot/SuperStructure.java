@@ -7,8 +7,8 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.commands.Autos.AutoPathHelper;
-import frc.robot.subsystems.Arm.Arm;
-import frc.robot.subsystems.Arm.CoralVisualizer;
+import frc.robot.subsystems.Coral.CoralVisualizer;
+import frc.robot.subsystems.Coral.Arm.Arm;
 import frc.robot.subsystems.Elevator.Elevator;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.Roller.Roller;
@@ -171,7 +171,7 @@ public class SuperStructure {
         .onTrue(roller.setIntakeMode(false))
         .onTrue(roller.setVoltage(0))
         .whileTrue(elevator.setElevatorState(0))
-        .whileTrue(arm.setArmStateAvoidingCollision(Arm.IDLE).withName("ArmToIDLE"))
+        // .whileTrue(arm.setArmStateAvoidingCollision(Arm.IDLE).withName("ArmToIDLE")) TODO fix this with new setArmStateAvoidingCollision
         .whileTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE)) // Idle position
 
         // State Transition.
@@ -202,7 +202,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.INTAKE_GROUND_CORAL)
         .onTrue(elevator.setElevatorState(0))
-        .onTrue(arm.setArmStateAvoidingCollision(Arm.IDLE))
+        // .onTrue(RobotContainer.setArmStateAvoidingCollision(Arm.IDLE)) TODO fix this with new function
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING)) // Scoring position
         .whileTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE))
         .whileTrue(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
@@ -245,7 +245,7 @@ public class SuperStructure {
         .onTrue(roller.setFeederCurrent(10))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
         .onTrue(elevator.setElevatorState(Elevator.TRANSFER))
-        .onTrue(arm.setArmStateAvoidingCollision(Arm.TRANSFER))
+        //.onTrue(arm.setArmStateAvoidingCollision(Arm.TRANSFER)) TODO fix this with new function setArmStateAvoidingCollision
         .and(
             () ->
                 arm.atPosition(Arm.TRANSFER) && elevator.atPosition(Elevator.TRANSFER)
@@ -265,7 +265,6 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.INTAKE_CLAW_GRAB)
         .onTrue(roller.setIntakeMode(false))
-        .whileTrue(arm.closeClaw())
         .whileTrue(Commands.run(() -> CoralVisualizer.moveToArm()))
         // .and(() -> )
         .onTrue(setStateCommand(SuperStructureState.IDLE));
@@ -273,9 +272,9 @@ public class SuperStructure {
     // PREP_SCORE
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
-        .whileTrue(
-            arm.setPrepArmState(
-                () -> currentScoringPosition)) // move elevator and arm to scoring position
+        // .whileTrue(
+        //     arm.setPrepArmState(
+        //         () -> currentScoringPosition)) // move elevator and arm to scoring position TODO fix this with new functionsetArmStateAvoidingCollision
         .whileTrue(elevator.setPrepElevatorState(() -> currentScoringPosition))
         .and(
             () ->

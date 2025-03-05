@@ -1,4 +1,4 @@
-package frc.robot.subsystems.Arm;
+package frc.robot.subsystems.Coral;
 
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
@@ -8,6 +8,10 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
+import frc.robot.RobotState;
+
+import java.util.function.DoubleSupplier;
+
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.mechanism.LoggedMechanism2d;
 import org.littletonrobotics.junction.mechanism.LoggedMechanismLigament2d;
@@ -22,7 +26,10 @@ public class ArmVisualizer {
   private final LoggedMechanismLigament2d strafe;
   private final LoggedMechanismLigament2d arm;
 
-  public ArmVisualizer(String logKey, Color8Bit colorOverride) {
+  private final DoubleSupplier strafePosMetersSupplier;
+  private final DoubleSupplier coralArmRadiansSupplier;
+
+  public ArmVisualizer(String logKey, Color8Bit colorOverride, DoubleSupplier strafePosMetersSupplier, DoubleSupplier coralArmRadiansSupplier) {
     this.logKey = logKey;
     this.panel = new LoggedMechanism2d(4, 4);
     this.root = panel.getRoot("root", 2, 2); // TODO: change to physical constants
@@ -43,10 +50,13 @@ public class ArmVisualizer {
                 10,
                 colorOverride != null ? colorOverride : new Color8Bit(Color.kAntiqueWhite)));
     Logger.recordOutput("Mechanism2d/" + logKey, panel);
+    this.strafePosMetersSupplier = strafePosMetersSupplier;
+    this.coralArmRadiansSupplier = coralArmRadiansSupplier;
   }
 
-  public void update(double strafePosMeters, double coralArmRadians) {
-    coralArmRadians = Units.degreesToRadians(180) - coralArmRadians;
+  public void update() {
+    double strafePosMeters = RobotState.getInstance().getStrafePosMeters();
+    double coralArmRadians = Units.degreesToRadians(180) - RobotState.getInstance().getArmAngleRads();
     strafe.setLength(strafePosMeters); //
     arm.setAngle(Units.radiansToDegrees(coralArmRadians)); // In degrees!
     Logger.recordOutput("Mechanism2d/" + logKey, panel);

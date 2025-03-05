@@ -33,10 +33,13 @@ import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.SuperStructure.FollowCommand;
 import frc.robot.generated.TunerConstants;
-import frc.robot.subsystems.Arm.Arm;
-import frc.robot.subsystems.Arm.ArmIOReal;
-import frc.robot.subsystems.Arm.ArmIOSim;
-import frc.robot.subsystems.Arm.CoralVisualizer;
+import frc.robot.subsystems.Coral.CoralVisualizer;
+import frc.robot.subsystems.Coral.Arm.Arm;
+import frc.robot.subsystems.Coral.Arm.ArmIOReal;
+import frc.robot.subsystems.Coral.Arm.ArmIOSim;
+import frc.robot.subsystems.Coral.Strafe.Strafe;
+import frc.robot.subsystems.Coral.Strafe.StrafeIOReal;
+import frc.robot.subsystems.Coral.Strafe.StrafeIOSim;
 import frc.robot.subsystems.Elevator.Elevator;
 import frc.robot.subsystems.Elevator.ElevatorIOReal;
 import frc.robot.subsystems.Elevator.ElevatorIOSim;
@@ -68,6 +71,7 @@ public class RobotContainer {
   public final CommandXboxController gunner = new CommandXboxController(1);
 
   public final Arm arm;
+  public final Strafe strafe;
   public final GroundIntake groundIntake;
   public final Roller roller;
   public final Elevator elevator;
@@ -83,6 +87,7 @@ public class RobotContainer {
     switch (Constants.currentMode) {
       case REAL:
         arm = new Arm(new ArmIOReal());
+        strafe = new Strafe(new StrafeIOReal());
         groundIntake = new GroundIntake(new GroundIntakeIOReal());
         roller = new Roller(new RollerIOReal());
         elevator = new Elevator(new ElevatorIOReal());
@@ -100,6 +105,7 @@ public class RobotContainer {
       case SIM:
         // Sim robot, instantiate physics sim IO implementations
         arm = new Arm(new ArmIOSim());
+        strafe = new Strafe(new StrafeIOSim());
         groundIntake = new GroundIntake(new GroundIntakeIOSim());
         roller = new Roller(new RollerIOSim());
         elevator = new Elevator(new ElevatorIOSim());
@@ -116,6 +122,7 @@ public class RobotContainer {
       default:
         // Replayed robot, disable IO implementations
         arm = null;
+        strafe = null;
         groundIntake = null;
         roller = null;
         elevator = null;
@@ -131,8 +138,8 @@ public class RobotContainer {
     }
 
     CoralVisualizer.setRobotPoseSupplier(() -> drive.getPose());
-    CoralVisualizer.setArmAngleSupplier(() -> new Rotation2d(arm.getArmPosRads()));
-    CoralVisualizer.setStrafePositionSupplier(() -> arm.getStrafePosMeters());
+    CoralVisualizer.setArmAngleSupplier(() -> new Rotation2d(arm.getPosRads()));
+    CoralVisualizer.setStrafePositionSupplier(() -> strafe.getPosMeters());
     CoralVisualizer.setElevatorHeightSupplier(() -> elevator.getAverageExtension());
 
     System.out.println("Superstructure Init");
@@ -156,7 +163,7 @@ public class RobotContainer {
             .withName("AutoAlign -> AKIT DEFAULT"));
 
     SmartDashboard.putData(
-        arm.setArmStateAvoidingCollision(
+        setArmStateAvoidingCollision(
                 Units.degreesToRadians(60), CoralStrafeConstants.MAX_HEIGHT)
             .withName("Score Right"));
 
@@ -168,12 +175,12 @@ public class RobotContainer {
     SmartDashboard.putData(elevator.setElevatorState(0).withName("Elevator Down"));
 
     SmartDashboard.putData(
-        arm.setArmStateNaive(Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT / 2)
+        arm.setStateNaive(Units.degreesToRadians(120)).alongWith(strafe.setStateNaive(CoralStrafeConstants.MAX_HEIGHT / 2))
             .alongWith(elevator.setElevatorState(0.62))
             .withName("Score L4 Naive"));
 
     SmartDashboard.putData(
-        arm.setArmStateAvoidingCollision(
+        setArmStateAvoidingCollision(
                 Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT)
             .alongWith(elevator.setElevatorState(0.3))
             .withName("Score L4"));
@@ -186,7 +193,7 @@ public class RobotContainer {
 
     SmartDashboard.putData(
         new FollowCommand(
-            arm,
+            arm, strafe,
             elevator,
             RobotState.coralScorePoses(
                 RobotState.coralForwardKinematics(
@@ -203,7 +210,7 @@ public class RobotContainer {
 
     SmartDashboard.putData(
         new FollowCommand(
-                arm,
+                arm, strafe, 
                 elevator,
                 RobotState.coralScorePoses(
                     RobotState.coralForwardKinematics(
@@ -219,7 +226,7 @@ public class RobotContainer {
                     ))
             .withName("Test2"));
 
-    SmartDashboard.putData(arm.alignStrafeWithReef());
+    SmartDashboard.putData(strafe.alignWithReef());
 
     SmartDashboard.putData(
         roller
@@ -234,7 +241,7 @@ public class RobotContainer {
             .ignoringDisable(true));
 
     SmartDashboard.putData(
-        Commands.runOnce(() -> arm.resetStrafeEncoder(), arm)
+        Commands.runOnce(() -> strafe.resetEncoder(), arm)
             .withName("Reset Strafe")
             .ignoringDisable(true));
 
@@ -243,7 +250,7 @@ public class RobotContainer {
             .withName("Elevator Coast")
             .ignoringDisable(true));
 
-    SmartDashboard.putData(arm.homeStrafe().withName("Home Arm"));
+    SmartDashboard.putData(strafe.home().withName("Home Arm"));
 
     SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
 
@@ -251,8 +258,8 @@ public class RobotContainer {
     configureButtonBindings();
 
     // Testing only
-    arm.setBrakeModeArm(false);
-    arm.setBrakeModeStrafe(false);
+    arm.setBrakeMode(false);
+    strafe.setBrakeMode(false);
     elevator.setBrakeMode(false);
   }
 
@@ -281,7 +288,9 @@ public class RobotContainer {
     roller.setDefaultCommand(roller.setVoltage(0));
 
     arm.setDefaultCommand(
-        arm.setArmStateNaive(Units.degreesToRadians(90), 0).withName("Arm Default"));
+        arm.setStateNaive(Units.degreesToRadians(90)).withName("Arm Default"));
+    
+    strafe.setDefaultCommand(strafe.setStateNaive(0));
 
     // Lock to 0° when A button is held
     controller
@@ -351,4 +360,15 @@ public class RobotContainer {
   public Command getAutonomousCommand() {
     return autoChooser.selectedCommand();
   }
+
+  public Command setArmStateAvoidingCollision(double armAngle, double strafeDistance) {
+      return strafe.setStateNaive(0) // Laterator zero
+          .until(() -> strafe.atPosition(0)) // Bring in(laterator zero)
+          .andThen(arm.setStateNaive(armAngle)) // Arm to Goal
+          .until(() -> arm.atPosition(armAngle)) // Arm at Goal
+          .andThen(
+              arm.setStateNaive(armAngle))
+              .alongWith(strafe.setStateNaive(strafeDistance)) // Move Latertor to goal. Runs indefinetly
+          .withName("Collision Check Arm Set State");
+    }
 }

@@ -4,7 +4,8 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.RobotState;
-import frc.robot.subsystems.Arm.Arm;
+import frc.robot.subsystems.Coral.Arm.Arm;
+import frc.robot.subsystems.Coral.Strafe.Strafe;
 import frc.robot.subsystems.Elevator.Elevator;
 import java.util.ArrayList;
 import java.util.Map;
@@ -14,6 +15,7 @@ import org.littletonrobotics.junction.Logger;
 
 public class FollowCommand extends Command {
   private final Arm arm;
+  private final Strafe strafe;
   private final Elevator elevator;
   private final TreeMap<Double, Optional<double[]>> path;
   private final Timer timer = new Timer();
@@ -21,8 +23,8 @@ public class FollowCommand extends Command {
   private ArrayList<Translation2d> endEffector;
   private ArrayList<Translation2d> endEffectorSetpoints;
 
-  public FollowCommand(Arm arm, Elevator elevator, TreeMap<Double, Optional<double[]>> path) {
     this.elevator = elevator;
+    this.strafe = strafe;
     this.arm = arm;
     this.path = path;
     endEffector = new ArrayList<Translation2d>();
@@ -63,7 +65,8 @@ public class FollowCommand extends Command {
                       currentSetpoint[0], currentSetpoint[1], currentSetpoint[2])
                   .getZ()));
     }
-    arm.armAndStrafeClampedPID(currentSetpoint[2], currentSetpoint[0]);
+    arm.clampedPID(currentSetpoint[2]);
+    strafe.clampedPID(currentSetpoint[0]);
     elevator.clampedPID(currentSetpoint[1]);
     Logger.recordOutput("Follow Command/EndEffector", endEffector.toArray(Translation2d[]::new));
     Logger.recordOutput(
@@ -79,7 +82,7 @@ public class FollowCommand extends Command {
       return true;
     }
     Map.Entry<Double, Optional<double[]>> lastEntry = path.lastEntry();
-    return arm.atPosition(lastEntry.getValue().get()[2], lastEntry.getValue().get()[0])
+    return arm.atPosition(lastEntry.getValue().get()[2]) & strafe.atPosition(lastEntry.getValue().get()[0])
         & elevator.atPosition(lastEntry.getValue().get()[1]);
   }
 }
