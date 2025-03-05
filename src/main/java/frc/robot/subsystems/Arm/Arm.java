@@ -471,4 +471,19 @@ public class Arm extends SubsystemBase {
   public void setBrakeModeStrafe(boolean enabled) {
     armIO.setBrakeModeStrafe(enabled);
   }
+
+  public boolean didStrafeHitReef() {
+    return armInputs.strafeTorqueCurrent > 20.0;
+  }
+
+  public Command alignStrafeWithReef() {
+    return this.run(() -> armIO.setStrafeVoltage(1.0))
+        .until(
+            () ->
+                didStrafeHitReef()
+                    || armInputs.strafeMeters
+                        >= (CoralStrafeConstants.MAX_HEIGHT)) // TODO: make this not with 0.1 offset
+        .finallyDo((interrupted) -> armIO.setStrafeVoltage(0.0))
+        .withName("Align Strafe with Reef");
+  }
 }

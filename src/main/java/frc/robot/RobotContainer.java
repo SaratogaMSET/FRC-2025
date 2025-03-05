@@ -219,6 +219,8 @@ public class RobotContainer {
                     ))
             .withName("Test2"));
 
+    SmartDashboard.putData(arm.alignStrafeWithReef());
+
     SmartDashboard.putData(
         roller
             .setVoltage(12)
