@@ -23,6 +23,7 @@ public class FollowCommand extends Command {
   private ArrayList<Translation2d> endEffector;
   private ArrayList<Translation2d> endEffectorSetpoints;
 
+  public FollowCommand(Arm arm, Strafe strafe, Elevator elevator, TreeMap<Double, Optional<double[]>> path) {
     this.elevator = elevator;
     this.strafe = strafe;
     this.arm = arm;
