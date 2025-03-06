@@ -202,14 +202,13 @@ public class RobotContainer {
     SmartDashboard.putData(
         new FollowCommand(
             arm,
-            strafe,
             elevator,
             RobotState.coralScorePoses(
                 RobotState.coralForwardKinematics(
-                        CoralStrafeConstants.MAX_HEIGHT, 0.3, Units.degreesToRadians(90))
+                         0.3, Units.degreesToRadians(90))
                     .getTranslation(),
                 RobotState.coralForwardKinematics(
-                        CoralStrafeConstants.MAX_HEIGHT, 0.3, Units.degreesToRadians(90))
+                        0.3, Units.degreesToRadians(90))
                     .getTranslation()
                     .plus(new Translation3d(0, 0.2, -0.2))
                 // RobotState.coralForwardKinematics(
@@ -220,14 +219,13 @@ public class RobotContainer {
     SmartDashboard.putData(
         new FollowCommand(
                 arm,
-                strafe,
                 elevator,
                 RobotState.coralScorePoses(
                     RobotState.coralForwardKinematics(
-                            CoralStrafeConstants.MIN_HEIGHT, 0, Units.degreesToRadians(-45))
+                            0, Units.degreesToRadians(-45))
                         .getTranslation(),
                     RobotState.coralForwardKinematics(
-                            CoralStrafeConstants.MIN_HEIGHT, 0.3, Units.degreesToRadians(30))
+                            0.3, Units.degreesToRadians(30))
                         .getTranslation()
                         .plus(new Translation3d(0, 0.2, -0.2))
                     // RobotState.coralForwardKinematics(

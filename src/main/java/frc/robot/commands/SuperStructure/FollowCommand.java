@@ -15,7 +15,6 @@ import org.littletonrobotics.junction.Logger;
 
 public class FollowCommand extends Command {
   private final Arm arm;
-  private final Strafe strafe;
   private final Elevator elevator;
   private final TreeMap<Double, Optional<double[]>> path;
   private final Timer timer = new Timer();
@@ -24,9 +23,8 @@ public class FollowCommand extends Command {
   private ArrayList<Translation2d> endEffectorSetpoints;
 
   public FollowCommand(
-      Arm arm, Strafe strafe, Elevator elevator, TreeMap<Double, Optional<double[]>> path) {
+      Arm arm, Elevator elevator, TreeMap<Double, Optional<double[]>> path) {
     this.elevator = elevator;
-    this.strafe = strafe;
     this.arm = arm;
     this.path = path;
     endEffector = new ArrayList<Translation2d>();
@@ -61,14 +59,13 @@ public class FollowCommand extends Command {
       endEffectorSetpoints.add(
           new Translation2d(
               RobotState.coralForwardKinematics(
-                      currentSetpoint[0], currentSetpoint[1], currentSetpoint[2])
+                      currentSetpoint[1], currentSetpoint[2])
                   .getY(),
               RobotState.coralForwardKinematics(
-                      currentSetpoint[0], currentSetpoint[1], currentSetpoint[2])
+                      currentSetpoint[1], currentSetpoint[2])
                   .getZ()));
     }
     arm.clampedPID(currentSetpoint[2]);
-    strafe.clampedPID(currentSetpoint[0]);
     elevator.clampedPID(currentSetpoint[1]);
     Logger.recordOutput("Follow Command/EndEffector", endEffector.toArray(Translation2d[]::new));
     Logger.recordOutput(
@@ -85,7 +82,6 @@ public class FollowCommand extends Command {
     }
     Map.Entry<Double, Optional<double[]>> lastEntry = path.lastEntry();
     return arm.atPosition(lastEntry.getValue().get()[2])
-        & strafe.atPosition(lastEntry.getValue().get()[0])
         & elevator.atPosition(lastEntry.getValue().get()[1]);
   }
 }
