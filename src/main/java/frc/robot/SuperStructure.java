@@ -242,7 +242,7 @@ public class SuperStructure {
 
     // // MICKEY_MOUSE_CORAL
     // stateTriggers
-    //     .get(SuperStructureState.MICKEY_MOUSE_CORAL) // TODO sim mickey mouse arm
+    //     .get(SuperStructureState.MICKEY_MOUSE_CORAL)
     //     .onTrue(roller.setVoltage(0, Roller.MICKEY_MOUSE_VOLTAGE))
 
     //     // .and(() -> rollers.mickey_mouse_reached()) TO BE IMPLEMENTED

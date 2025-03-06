@@ -12,7 +12,6 @@ import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import frc.robot.Constants.CoralConstants;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
-import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Constants.ElevatorConstants;
 import java.util.Map;
 import java.util.Optional;
@@ -211,8 +210,7 @@ public class RobotState {
   }
 
   // Pose3d Relative to the robotCenter
-  public static Pose3d coralForwardKinematics(
-      double elevatorHeight, double armAngle) {
+  public static Pose3d coralForwardKinematics(double elevatorHeight, double armAngle) {
     double y = -CoralArmConstants.ARM_LENGTH * Math.cos(armAngle);
     double z = CoralArmConstants.ARM_LENGTH * Math.sin(armAngle);
     return new Pose3d(
@@ -241,9 +239,7 @@ public class RobotState {
     for (int i = 0; i < steps; i++) {
       double current_time = i * time_per_step;
       double t = i / steps; // percentage of the way through the path
-      path.put(
-          current_time,
-          new Translation3d(0, start.getY() + dy * t, start.getZ() + dz * t));
+      path.put(current_time, new Translation3d(0, start.getY() + dy * t, start.getZ() + dz * t));
     }
     return path;
   }

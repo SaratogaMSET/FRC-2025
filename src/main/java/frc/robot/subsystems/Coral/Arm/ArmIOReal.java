@@ -11,6 +11,7 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.CANcoder;
+import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.InvertedValue;
@@ -23,6 +24,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.Timer;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
 import frc.robot.util.PhoenixUtil;
 import org.littletonrobotics.junction.Logger;
@@ -151,27 +153,16 @@ public class ArmIOReal implements ArmIO {
     // strafeTemp = strafeTalon.getDeviceTemp();
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        50.0, armRotations, armRotationsPerSec, armVoltage, armTorqueCurrent, armTemp
-        // ,strafeRotations,
-        // strafeRotationsPerSec,
-        // strafeVoltage,
-        // strafeTorqueCurrent,
-        // strafeTemp
-        );
+        50.0, armRotations, armRotationsPerSec, armVoltage, armTorqueCurrent, armTemp);
 
-    // ParentDevice.optimizeBusUtilizationForAll(armTalon, strafeTalon);
+    ParentDevice.optimizeBusUtilizationForAll(armTalon);
   }
 
   @Override
   public void updateInputs(ArmIOInputs inputs) {
+    double entryTime = Timer.getFPGATimestamp();
     BaseStatusSignal.refreshAll(
-        armRotations, armRotationsPerSec, armVoltage, armTorqueCurrent, armTemp
-        // ,strafeRotations,
-        // strafeRotationsPerSec,
-        // strafeVoltage,
-        // strafeTorqueCurrent,
-        // strafeTemp
-        );
+        armRotations, armRotationsPerSec, armVoltage, armTorqueCurrent, armTemp);
 
     inputs.armRad = Units.rotationsToRadians(armRotations.getValueAsDouble());
     inputs.armRadPerSec = Units.rotationsToRadians(armRotationsPerSec.getValueAsDouble());
@@ -180,6 +171,8 @@ public class ArmIOReal implements ArmIO {
     inputs.armSupplyCurrent = armSupplyCurrent.getValueAsDouble();
     inputs.armTemp = armTemp.getValueAsDouble();
 
+    double exitTime = Timer.getFPGATimestamp();
+    Logger.recordOutput("Input Time/Arm", exitTime - entryTime);
     // inputs.strafeMeters =
     //     RobotState.rotationsToMetersElevator(
     //         strafeRotations.getValueAsDouble(), CoralStrafeConstants.DRUM_RADIUS_METERS);

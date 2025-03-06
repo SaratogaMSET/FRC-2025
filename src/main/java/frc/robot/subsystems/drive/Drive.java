@@ -83,15 +83,15 @@ public class Drive extends SubsystemBase {
   public static final double DRIVE_WIDTH = TunerConstants.FrontLeft.LocationX * 2;
   public static final double DRIVE_HEIGHT = TunerConstants.FrontLeft.LocationY * 2;
 
-  private static final double ROBOT_MASS_KG = Units.lbsToKilograms(70); // TODO: UPDATE
-  private static final double ROBOT_MOI = 1.12; // TODO: UPDATE
+  private static final double ROBOT_MASS_KG = Units.lbsToKilograms(135); // TODO: UPDATE
+  private static final double ROBOT_MOI = 17.42; // TODO: 21 inch square of 135 pounds
   /*
     4 * 6.3 * DRIVE_BASE_RADIUS * DRIVE_BASE_RADIUS
             + (57 - 4 * 6.3)
                 * DRIVE_WIDTH
                 * DRIVE_HEIGHT; // https://choreo.autos/usage/estimating-moi/
   */
-  private static final double WHEEL_COF = 1.5; // TODO: UPDATE
+  private static final double WHEEL_COF = 1.542; // Black nitrile
   private static final RobotConfig PP_CONFIG =
       new RobotConfig(
           ROBOT_MASS_KG,

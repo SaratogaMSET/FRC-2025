@@ -154,6 +154,10 @@ public class RobotContainer {
     SmartDashboard.putData(elevator.runServo().withName("Servo"));
 
     SmartDashboard.putData(
+        DriveCommands.joystickDrive(drive, () -> 2, () -> 0, () -> 0)
+            .withName("Drivetrain Forward"));
+
+    SmartDashboard.putData(
         DriveCommands.autoAlignToPose(
                 drive,
                 () -> VisionConstants.TEST_POSE3D.toPose2d(),
@@ -204,11 +208,8 @@ public class RobotContainer {
             arm,
             elevator,
             RobotState.coralScorePoses(
-                RobotState.coralForwardKinematics(
-                         0.3, Units.degreesToRadians(90))
-                    .getTranslation(),
-                RobotState.coralForwardKinematics(
-                        0.3, Units.degreesToRadians(90))
+                RobotState.coralForwardKinematics(0.3, Units.degreesToRadians(90)).getTranslation(),
+                RobotState.coralForwardKinematics(0.3, Units.degreesToRadians(90))
                     .getTranslation()
                     .plus(new Translation3d(0, 0.2, -0.2))
                 // RobotState.coralForwardKinematics(
@@ -221,11 +222,9 @@ public class RobotContainer {
                 arm,
                 elevator,
                 RobotState.coralScorePoses(
-                    RobotState.coralForwardKinematics(
-                            0, Units.degreesToRadians(-45))
+                    RobotState.coralForwardKinematics(0, Units.degreesToRadians(-45))
                         .getTranslation(),
-                    RobotState.coralForwardKinematics(
-                            0.3, Units.degreesToRadians(30))
+                    RobotState.coralForwardKinematics(0.3, Units.degreesToRadians(30))
                         .getTranslation()
                         .plus(new Translation3d(0, 0.2, -0.2))
                     // RobotState.coralForwardKinematics(

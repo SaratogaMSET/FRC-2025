@@ -14,7 +14,9 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DigitalInput;
+import edu.wpi.first.wpilibj.Timer;
 import frc.robot.Constants.RollerConstants;
+import org.littletonrobotics.junction.Logger;
 
 public class RollerIOReal implements RollerIO {
 
@@ -98,6 +100,8 @@ public class RollerIOReal implements RollerIO {
   @Override
   public void updateInputs(RollerIOInputs inputs) {
 
+    double entryTime = Timer.getFPGATimestamp();
+
     BaseStatusSignal.refreshAll(
         intakeAppliedVolts,
         intakeSupplyCurrentAmps,
@@ -122,6 +126,9 @@ public class RollerIOReal implements RollerIO {
 
     inputs.groundIntakeIR = !groundIntakeIR.get();
     inputs.mickyMouseLimitSwitch = mickyMouseLimitSwitch.get();
+
+    double exitTime = Timer.getFPGATimestamp();
+    Logger.recordOutput("Input Time/Roller", exitTime - entryTime);
   }
 
   @Override

@@ -5,7 +5,6 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.RobotState;
 import frc.robot.subsystems.Coral.Arm.Arm;
-import frc.robot.subsystems.Coral.Strafe.Strafe;
 import frc.robot.subsystems.Elevator.Elevator;
 import java.util.ArrayList;
 import java.util.Map;
@@ -22,8 +21,7 @@ public class FollowCommand extends Command {
   private ArrayList<Translation2d> endEffector;
   private ArrayList<Translation2d> endEffectorSetpoints;
 
-  public FollowCommand(
-      Arm arm, Elevator elevator, TreeMap<Double, Optional<double[]>> path) {
+  public FollowCommand(Arm arm, Elevator elevator, TreeMap<Double, Optional<double[]>> path) {
     this.elevator = elevator;
     this.arm = arm;
     this.path = path;
@@ -58,12 +56,8 @@ public class FollowCommand extends Command {
               RobotState.coralEndEffectorPose().getY(), RobotState.coralEndEffectorPose().getZ()));
       endEffectorSetpoints.add(
           new Translation2d(
-              RobotState.coralForwardKinematics(
-                      currentSetpoint[1], currentSetpoint[2])
-                  .getY(),
-              RobotState.coralForwardKinematics(
-                      currentSetpoint[1], currentSetpoint[2])
-                  .getZ()));
+              RobotState.coralForwardKinematics(currentSetpoint[1], currentSetpoint[2]).getY(),
+              RobotState.coralForwardKinematics(currentSetpoint[1], currentSetpoint[2]).getZ()));
     }
     arm.clampedPID(currentSetpoint[2]);
     elevator.clampedPID(currentSetpoint[1]);

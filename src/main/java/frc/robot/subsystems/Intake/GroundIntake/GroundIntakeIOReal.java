@@ -21,6 +21,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.Timer;
 import frc.robot.Constants.GroundIntakeConstants;
 import org.littletonrobotics.junction.Logger;
 
@@ -84,13 +85,14 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
     voltage = talon.getMotorVoltage();
     current = talon.getStatorCurrent();
     temp = talon.getDeviceTemp();
-    // BaseStatusSignal.setUpdateFrequencyForAll(
-    //     50.0, rotations, rotationsPerSec, voltage, current, temp);
+    BaseStatusSignal.setUpdateFrequencyForAll(
+        50.0, rotations, rotationsPerSec, voltage, current, temp);
     // ParentDevice.optimizeBusUtilizationForAll(talon);
   }
 
   @Override
   public void updateInputs(GroundIntakeIOInputs inputs) {
+    double entryTime = Timer.getFPGATimestamp();
     BaseStatusSignal.refreshAll(rotations, rotationsPerSec, voltage, current, temp);
 
     inputs.groundIntakeRad = Units.rotationsToRadians(rotations.getValueAsDouble());
@@ -98,6 +100,10 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
     inputs.groundIntakeVoltage = voltage.getValueAsDouble();
     inputs.groundIntakeCurrent = current.getValueAsDouble();
     inputs.groundIntakeTemp = temp.getValueAsDouble();
+
+    double exitTime = Timer.getFPGATimestamp();
+
+    Logger.recordOutput("Input Time/Ground Intake", exitTime - entryTime);
   }
 
   @Override

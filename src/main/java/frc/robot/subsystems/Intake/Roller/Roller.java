@@ -14,6 +14,7 @@ public class Roller extends SubsystemBase {
 
   public static final double INTAKE_VOLTAGE = 4;
   public static final double MICKEY_MOUSE_VOLTAGE = 2;
+  public static final double MICKY_MOUSE_HOLD_CURRENT = 10;
   public static final double HAND_OFF_CLAW = -3;
   public static final double FEEDER_ROLLER_DIAMETER_METERS = Units.inchesToMeters(4);
   public static final double INTAKE_ROLLER_DIAMETER_METERS = Units.inchesToMeters(4);
@@ -57,15 +58,6 @@ public class Roller extends SubsystemBase {
 
   public Command setIntakeMode(boolean brake) {
     return this.run(() -> io.setIntakeMode(brake));
-  }
-
-  public Command defaultCommand() {
-    return this.run(
-            () -> {
-              setIntakeVoltage(0);
-              setFeederVoltage(0);
-            })
-        .withName("Default Command");
   }
 
   public Command setVoltage(double voltage) {

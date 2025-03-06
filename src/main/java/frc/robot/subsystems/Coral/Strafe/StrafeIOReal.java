@@ -16,6 +16,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.Timer;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.RobotState;
 import frc.robot.util.PhoenixUtil;
@@ -87,6 +88,7 @@ public class StrafeIOReal implements StrafeIO {
   }
 
   public void updateInputs(StrafeIOInputs inputs) {
+    double entryTime = Timer.getFPGATimestamp();
     BaseStatusSignal.refreshAll(
         rotations, rotationsPerSec, voltage, torqueCurrent, supplyCurrent, temp);
 
@@ -101,6 +103,9 @@ public class StrafeIOReal implements StrafeIO {
     inputs.torqueCurrent = torqueCurrent.getValueAsDouble();
     inputs.supplyCurrent = supplyCurrent.getValueAsDouble();
     inputs.temp = temp.getValueAsDouble();
+
+    double exitTime = Timer.getFPGATimestamp();
+    Logger.recordOutput("Input Time/Strafe", exitTime - entryTime);
   }
 
   @Override

@@ -10,7 +10,6 @@ import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionTorqueCurrentFOC;
 import com.ctre.phoenix6.controls.TorqueCurrentFOC;
 import com.ctre.phoenix6.controls.VoltageOut;
-import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -20,6 +19,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.Timer;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.RobotState;
 import org.littletonrobotics.junction.Logger;
@@ -118,7 +118,7 @@ public class ElevatorIOReal implements ElevatorIO {
         masterTorqueCurrent,
         masterSupplyCurrent,
         masterTemp);
-    ParentDevice.optimizeBusUtilizationForAll(followerMotor, masterMotor);
+    // ParentDevice.optimizeBusUtilizationForAll(followerMotor, masterMotor);
   }
 
   @Override
@@ -134,6 +134,8 @@ public class ElevatorIOReal implements ElevatorIO {
         masterTorqueCurrent,
         masterSupplyCurrent,
         masterTemp);
+
+    double entryTime = Timer.getFPGATimestamp();
 
     inputs.positionMeters =
         RobotState.rotationsToMetersElevator(
@@ -151,6 +153,9 @@ public class ElevatorIOReal implements ElevatorIO {
     inputs.followerTorqueCurrentAmps = followerTorqueCurrent.getValueAsDouble();
     inputs.followerSupplyCurrentAmps = followerSupplyCurrent.getValueAsDouble();
     inputs.followerTempCelsius = followerTemp.getValueAsDouble();
+
+    double exitTime = Timer.getFPGATimestamp();
+    Logger.recordOutput("Input Time/Elevator", exitTime - entryTime);
   }
 
   // @Override
