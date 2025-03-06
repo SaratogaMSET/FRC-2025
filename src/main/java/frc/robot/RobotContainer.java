@@ -30,13 +30,14 @@ import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
+import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.SuperStructure.FollowCommand;
 import frc.robot.generated.TunerConstants;
-import frc.robot.subsystems.Coral.CoralVisualizer;
 import frc.robot.subsystems.Coral.Arm.Arm;
 import frc.robot.subsystems.Coral.Arm.ArmIOReal;
 import frc.robot.subsystems.Coral.Arm.ArmIOSim;
+import frc.robot.subsystems.Coral.CoralVisualizer;
 import frc.robot.subsystems.Coral.Strafe.Strafe;
 import frc.robot.subsystems.Coral.Strafe.StrafeIOReal;
 import frc.robot.subsystems.Coral.Strafe.StrafeIOSim;
@@ -163,8 +164,10 @@ public class RobotContainer {
             .withName("AutoAlign -> AKIT DEFAULT"));
 
     SmartDashboard.putData(
-        setArmStateAvoidingCollision(
-                Units.degreesToRadians(60), CoralStrafeConstants.MAX_HEIGHT)
+        CoralCommands.setArmAndStrafeStateAvoidingCollision(
+                strafe, arm, Units.degreesToRadians(60), CoralStrafeConstants.MAX_HEIGHT)
+            // setArmStateAvoidingCollision(Units.degreesToRadians(60),
+            // CoralStrafeConstants.MAX_HEIGHT)
             .withName("Score Right"));
 
     SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("Ground Intake Down"));
@@ -175,13 +178,16 @@ public class RobotContainer {
     SmartDashboard.putData(elevator.setElevatorState(0).withName("Elevator Down"));
 
     SmartDashboard.putData(
-        arm.setStateNaive(Units.degreesToRadians(120)).alongWith(strafe.setStateNaive(CoralStrafeConstants.MAX_HEIGHT / 2))
+        arm.setStateNaive(Units.degreesToRadians(120))
+            .alongWith(strafe.setStateNaive(CoralStrafeConstants.MAX_HEIGHT / 2))
             .alongWith(elevator.setElevatorState(0.62))
             .withName("Score L4 Naive"));
 
     SmartDashboard.putData(
-        setArmStateAvoidingCollision(
-                Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT)
+        CoralCommands.setArmAndStrafeStateAvoidingCollision(
+                strafe, arm, Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT)
+            // setArmStateAvoidingCollision(Units.degreesToRadians(120),
+            // CoralStrafeConstants.MAX_HEIGHT)
             .alongWith(elevator.setElevatorState(0.3))
             .withName("Score L4"));
 
@@ -193,7 +199,8 @@ public class RobotContainer {
 
     SmartDashboard.putData(
         new FollowCommand(
-            arm, strafe,
+            arm,
+            strafe,
             elevator,
             RobotState.coralScorePoses(
                 RobotState.coralForwardKinematics(
@@ -210,7 +217,8 @@ public class RobotContainer {
 
     SmartDashboard.putData(
         new FollowCommand(
-                arm, strafe, 
+                arm,
+                strafe,
                 elevator,
                 RobotState.coralScorePoses(
                     RobotState.coralForwardKinematics(
@@ -287,9 +295,8 @@ public class RobotContainer {
 
     roller.setDefaultCommand(roller.setVoltage(0));
 
-    arm.setDefaultCommand(
-        arm.setStateNaive(Units.degreesToRadians(90)).withName("Arm Default"));
-    
+    arm.setDefaultCommand(arm.setStateNaive(Units.degreesToRadians(90)).withName("Arm Default"));
+
     strafe.setDefaultCommand(strafe.setStateNaive(0));
 
     // Lock to 0° when A button is held
@@ -361,14 +368,15 @@ public class RobotContainer {
     return autoChooser.selectedCommand();
   }
 
-  public Command setArmStateAvoidingCollision(double armAngle, double strafeDistance) {
-      return strafe.setStateNaive(0) // Laterator zero
-          .until(() -> strafe.atPosition(0)) // Bring in(laterator zero)
-          .andThen(arm.setStateNaive(armAngle)) // Arm to Goal
-          .until(() -> arm.atPosition(armAngle)) // Arm at Goal
-          .andThen(
-              arm.setStateNaive(armAngle))
-              .alongWith(strafe.setStateNaive(strafeDistance)) // Move Latertor to goal. Runs indefinetly
-          .withName("Collision Check Arm Set State");
-    }
+  //   public Command setArmStateAvoidingCollision(double armAngle, double strafeDistance) {
+  //     return strafe
+  //         .setStateNaive(0) // Laterator zero
+  //         .until(() -> strafe.atPosition(0)) // Bring in(laterator zero)
+  //         .andThen(arm.setStateNaive(armAngle)) // Arm to Goal
+  //         .until(() -> arm.atPosition(armAngle)) // Arm at Goal
+  //         .andThen(arm.setStateNaive(armAngle))
+  //         .alongWith(strafe.setStateNaive(strafeDistance)) // Move Latertor to goal. Runs
+  // indefinetly
+  //         .withName("Collision Check Arm Set State");
+  //   }
 }

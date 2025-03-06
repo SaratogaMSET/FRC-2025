@@ -1,0 +1,150 @@
+package frc.robot.commands.Coral;
+
+import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
+import frc.robot.Constants.CoralConstants.CoralArmConstants;
+import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
+import frc.robot.RobotState;
+import frc.robot.RobotState.ArmStrafeState;
+import frc.robot.SuperStructure.ScoringPosition;
+import frc.robot.subsystems.Coral.Arm.Arm;
+import frc.robot.subsystems.Coral.Strafe.Strafe;
+import java.util.Set;
+import java.util.function.Supplier;
+
+public class CoralCommands {
+
+  public static class CoralPositions {
+    public static final ArmStrafeState IDLE = new ArmStrafeState(CoralArmConstants.MIN_ANGLE, 0);
+    public static final ArmStrafeState TRANSFER =
+        new ArmStrafeState(CoralArmConstants.MIN_ANGLE, 0);
+    public static final ArmStrafeState PREPL4 =
+        new ArmStrafeState(
+            Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT); // TODO change
+    public static final ArmStrafeState PREPL3 =
+        new ArmStrafeState(Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT);
+    public static final ArmStrafeState PREPL2 =
+        new ArmStrafeState(Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT);
+
+    public static final ArmStrafeState SCOREL4 =
+        new ArmStrafeState(
+            CoralArmConstants.MAX_ANGLE, CoralStrafeConstants.MAX_HEIGHT); // TODO change
+    public static final ArmStrafeState SCOREL3 =
+        new ArmStrafeState(CoralArmConstants.MAX_ANGLE, CoralStrafeConstants.MAX_HEIGHT);
+    public static final ArmStrafeState SCOREL2 =
+        new ArmStrafeState(CoralArmConstants.MAX_ANGLE, CoralStrafeConstants.MAX_HEIGHT);
+  }
+
+  public static Command setArmAndStrafeStateNaive(
+      Strafe strafe, Arm arm, double armAngle, double strafeDistance) {
+    return Commands.parallel(strafe.setStateNaive(strafeDistance), arm.setStateNaive(armAngle))
+        .withName("Set Arm and Strafe State Naive");
+  }
+
+  public static Command setArmAndStrafeStateNaive(Strafe strafe, Arm arm, ArmStrafeState state) {
+    return setArmAndStrafeStateNaive(
+        strafe, arm, state.armAngleRad(), state.strafeDistanceMeters());
+  }
+
+  public static Command setArmAndStrafeStateAvoidingCollision(
+      Strafe strafe, Arm arm, double armAngle, double strafeDistance) {
+    return setArmAndStrafeStateNaive(
+            strafe,
+            arm,
+            RobotState.getInstance().getArmAngleRads(),
+            0) // Hold Arm in place to Laterator zero
+        .until(() -> strafe.atPosition(0)) // Laterator at zero
+        .andThen(
+            setArmAndStrafeStateNaive(strafe, arm, armAngle, 0)) // Arm to Goal with laterator zero
+        .until(() -> arm.atPosition(armAngle)) // Arm at Goal
+        .andThen(
+            setArmAndStrafeStateNaive(
+                strafe, arm, armAngle, strafeDistance)) // Move laterator to Goal. Never ends
+        .withName("Collision Check Arm and Strafe Set State");
+  }
+
+  public static Command setArmAndStrafeStateAvoidingCollision(
+      Strafe strafe, Arm arm, ArmStrafeState state) {
+    return setArmAndStrafeStateAvoidingCollision(
+        strafe, arm, state.armAngleRad(), state.strafeDistanceMeters());
+  }
+
+  public static Command setPrepArmState(Strafe strafe, Arm arm, Supplier<ScoringPosition> state) {
+    return Commands.defer(
+        () -> {
+          if (state.get() == ScoringPosition.L2)
+            return setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.PREPL2);
+          if (state.get() == ScoringPosition.L3)
+            return setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.PREPL3);
+          if (state.get() == ScoringPosition.L4)
+            return setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.PREPL4);
+          return new InstantCommand();
+        },
+        Set.of(strafe, arm));
+  }
+
+  /**
+   * BE ABSOLUTELY CERTAIN THIS WILL NOT COLLIDE WITH ANYTHING
+   *
+   * @param strafe
+   * @param arm
+   * @param state
+   * @return
+   */
+  public static Command setScoreArmState(Strafe strafe, Arm arm, Supplier<ScoringPosition> state) {
+    return Commands.defer(
+        () -> {
+          if (state.get() == ScoringPosition.L2)
+            return setArmAndStrafeStateNaive(strafe, arm, CoralPositions.SCOREL2);
+          if (state.get() == ScoringPosition.L3)
+            return setArmAndStrafeStateNaive(strafe, arm, CoralPositions.SCOREL3);
+          if (state.get() == ScoringPosition.L4)
+            return setArmAndStrafeStateNaive(strafe, arm, CoralPositions.SCOREL4);
+          return new InstantCommand();
+        },
+        Set.of(strafe, arm));
+  }
+
+  /**
+   * @param state
+   * @return
+   */
+  public static boolean atPrepPosition(Strafe strafe, Arm arm, ScoringPosition state) {
+    if (state == ScoringPosition.L2)
+      return arm.atPosition(CoralPositions.PREPL2) && strafe.atPosition(CoralPositions.PREPL2);
+    if (state == ScoringPosition.L3)
+      return arm.atPosition(CoralPositions.PREPL3) && strafe.atPosition(CoralPositions.PREPL3);
+    if (state == ScoringPosition.L4)
+      return arm.atPosition(CoralPositions.PREPL4) && strafe.atPosition(CoralPositions.PREPL4);
+    return false;
+  }
+
+  public static boolean atScorePosition(Strafe strafe, Arm arm, ScoringPosition state) {
+    if (state == ScoringPosition.L2)
+      return arm.atPosition(CoralPositions.SCOREL2) && strafe.atPosition(CoralPositions.SCOREL2);
+    if (state == ScoringPosition.L3)
+      return arm.atPosition(CoralPositions.SCOREL3) && strafe.atPosition(CoralPositions.SCOREL3);
+    if (state == ScoringPosition.L4)
+      return arm.atPosition(CoralPositions.SCOREL4) && strafe.atPosition(CoralPositions.SCOREL4);
+    return false;
+  }
+
+  public static boolean atPosition(Strafe strafe, Arm arm, ArmStrafeState state) {
+    return arm.atPosition(state.armAngleRad()) && strafe.atPosition(state.strafeDistanceMeters());
+  }
+
+  //   Commands.parallel(
+  //           strafe.setStateNaive(0),
+  // arm.setStateNaive(RobotState.getInstance().getArmAngleRads())) // Laterator zero
+  //       .until(() -> strafe.atPosition(0)) // Laterator at zero
+  //       .andThen(Commands.parallel(arm.setStateNaive(armAngle), strafe.setStateNaive(0))) // Move
+  // arm while laterator zero.
+  //       .until(() -> arm.atPosition(armAngle)) // Arm at Goal
+  //       .andThen(
+  //           Commands.parallel(arm.setStateNaive(armAngle), strafe.setStateNaive(strafeDistance)))
+  // // Move Latertor to goal. Never ends
+  //       .withName("Collision Check Arm and Strafe Set State");
+  // }
+}

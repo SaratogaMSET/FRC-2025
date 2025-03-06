@@ -1,24 +1,25 @@
 package frc.robot.subsystems.Coral.Strafe;
 
-import org.littletonrobotics.junction.Logger;
-
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.ArmFeedforward;
 import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.util.Color;
+import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Constants.CoralConstants.CoralArmConstants;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
+import frc.robot.RobotState.ArmStrafeState;
+import frc.robot.subsystems.Coral.StrafeVisualizer;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
+import org.littletonrobotics.junction.Logger;
 
 public class Strafe extends SubsystemBase {
-private static final String TAG = "Strafe";
+  private static final String TAG = "Strafe";
   private final StrafeIO io;
   private final StrafeIOInputsAutoLogged inputs = new StrafeIOInputsAutoLogged();
 
@@ -32,6 +33,9 @@ private static final String TAG = "Strafe";
   private ProfiledPIDController strafePID;
   private ElevatorFeedforward strafeFF;
 
+  private StrafeVisualizer strafeVisualizer;
+  private StrafeVisualizer strafeSetpointVisualizer;
+
   public Strafe(StrafeIO io) {
     this.io = io;
     strafePID =
@@ -41,6 +45,10 @@ private static final String TAG = "Strafe";
             STRAFE_KD_SIM.get(),
             new TrapezoidProfile.Constraints(1.5739618, 22.19198));
     strafeFF = new ElevatorFeedforward(0, 0, STRAFE_KV_SIM.get());
+
+    strafeVisualizer = new StrafeVisualizer("Strafe", null);
+    strafeSetpointVisualizer =
+        new StrafeVisualizer("StrafeSetpoints", new Color8Bit(Color.kBlueViolet));
   }
 
   @Override
@@ -49,6 +57,7 @@ private static final String TAG = "Strafe";
     Logger.processInputs("Coral Strafe", inputs);
 
     RobotState.getInstance().setStrafePosMeters(getPosMeters());
+    strafeVisualizer.update(getPosMeters());
 
     updateControllers();
 
@@ -75,13 +84,14 @@ private static final String TAG = "Strafe";
     if (Robot.isReal()) {
       io.setMotionMagicVoltage(strafeDistance, 0);
     } else {
-      PID(strafeDistance);
+      strafePIDF(strafeDistance);
     }
 
     Logger.recordOutput("Arm/Strafe Setpoint Meters", strafeDistance);
   }
 
-  private void PID(double strafeDistance) {
+  private void strafePIDF(double strafeDistance) {
+    strafeSetpointVisualizer.update(strafePID.getSetpoint().position);
 
     io.setVoltage(
         strafePID.calculate(inputs.meters, strafeDistance)
@@ -92,7 +102,7 @@ private static final String TAG = "Strafe";
   public double getPosMeters() {
     return inputs.meters;
   }
-  
+
   public void setVoltage(double voltage) {
     io.setVoltage(voltage);
   }
@@ -106,6 +116,10 @@ private static final String TAG = "Strafe";
 
     Logger.recordOutput("Coral/lateratorAtGoal?", strafeAtGoal);
     return strafeAtGoal;
+  }
+
+  public boolean atPosition(ArmStrafeState state) {
+    return atPosition(state.strafeDistanceMeters());
   }
 
   /**
@@ -134,19 +148,15 @@ private static final String TAG = "Strafe";
   }
 
   public Command alignWithReef() {
-    return this.run(() -> io.setVoltage(1.0))
-        .until(
-            () ->
-                didStrafeHitReef()
-                    || inputs.meters
-                        >= (CoralStrafeConstants.MAX_HEIGHT))
-        .andThen(this.run(() -> io.setVoltage(0.0))) // runs indefinetly
+    return this.run(() -> setVoltage(1))
+        .until(() -> didStrafeHitReef() || inputs.meters >= (CoralStrafeConstants.MAX_HEIGHT))
+        .andThen(this.run(() -> setVoltage(0))) // or stop it.
         .withName("Align Strafe with Reef");
   }
 
   public Command setStateNaive(double strafeDistance) {
     return this.run(() -> clampedPID(strafeDistance))
-        .until(() -> atPosition(strafeDistance))
+        // .until(() -> atPosition(strafeDistance))
         .withName("Set Strafe State Naive");
   }
 }

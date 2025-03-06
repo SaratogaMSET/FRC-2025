@@ -24,8 +24,6 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
-import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
-import frc.robot.RobotState;
 import frc.robot.util.PhoenixUtil;
 import org.littletonrobotics.junction.Logger;
 
@@ -153,12 +151,7 @@ public class ArmIOReal implements ArmIO {
     // strafeTemp = strafeTalon.getDeviceTemp();
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        50.0,
-        armRotations,
-        armRotationsPerSec,
-        armVoltage,
-        armTorqueCurrent,
-        armTemp
+        50.0, armRotations, armRotationsPerSec, armVoltage, armTorqueCurrent, armTemp
         // ,strafeRotations,
         // strafeRotationsPerSec,
         // strafeVoltage,
@@ -172,11 +165,7 @@ public class ArmIOReal implements ArmIO {
   @Override
   public void updateInputs(ArmIOInputs inputs) {
     BaseStatusSignal.refreshAll(
-        armRotations,
-        armRotationsPerSec,
-        armVoltage,
-        armTorqueCurrent,
-        armTemp
+        armRotations, armRotationsPerSec, armVoltage, armTorqueCurrent, armTemp
         // ,strafeRotations,
         // strafeRotationsPerSec,
         // strafeVoltage,
@@ -211,6 +200,7 @@ public class ArmIOReal implements ArmIO {
     armTalon.setControl(
         armMotionMagicVoltage.withPosition(armTarget).withFeedForward(additionalVoltageArm));
   }
+
   @Override
   public void setMotionMagicVoltage(double armTarget) {
     setMotionMagicVoltage(armTarget, 0);
@@ -229,7 +219,8 @@ public class ArmIOReal implements ArmIO {
   // /** Strafe target in meters. */
   // public void setMotionMagicVoltageStrafe(double strafeTarget, double additionalVoltageStrafe) {
   //   strafeTarget =
-  //       RobotState.metersToRotationsElevator(strafeTarget, CoralStrafeConstants.DRUM_RADIUS_METERS);
+  //       RobotState.metersToRotationsElevator(strafeTarget,
+  // CoralStrafeConstants.DRUM_RADIUS_METERS);
   //   Logger.recordOutput("Arm/Strafe Target Rotations", strafeTarget);
   //   strafeTalon.setControl(
   //       strafeMotionMagicVoltage
@@ -299,7 +290,8 @@ public class ArmIOReal implements ArmIO {
   // public void setBrakeModeArm(boolean enabled) {
   //   new Thread(
   //           () ->
-  //               armTalon.setNeutralMode(enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast))
+  //               armTalon.setNeutralMode(enabled ? NeutralModeValue.Brake :
+  // NeutralModeValue.Coast))
   //       .start();
   // }
 

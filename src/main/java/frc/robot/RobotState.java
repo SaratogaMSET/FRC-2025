@@ -21,6 +21,8 @@ import org.littletonrobotics.junction.Logger;
 
 public class RobotState {
 
+  public record ArmStrafeState(double armAngleRad, double strafeDistanceMeters) {}
+
   /* No vision odometry */
   private Pose2d odometryPose = new Pose2d();
 
