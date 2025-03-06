@@ -269,6 +269,8 @@ public class DriveCommands {
                   System.out.println("********** Drive FF Characterization Results **********");
                   System.out.println("\tkS: " + formatter.format(kS));
                   System.out.println("\tkV: " + formatter.format(kV));
+                  Logger.recordOutput("DriveTrain kS", formatter.format(kS));
+                  Logger.recordOutput("DriveTrain kV", formatter.format(kV));
                 }));
   }
 
