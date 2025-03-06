@@ -40,10 +40,12 @@ public class AlgaeVisualizer {
   private static Pose3d currentPose;
 
   public static void periodic() {
-    if (isShooting) {
+    if (hasAlgae) {
       inRangeAlert.set(
           AlgaeVisualizer.robotPoseSupplier.get().getX() < 2
               || AlgaeVisualizer.robotPoseSupplier.get().getX() > 7);
+    } else {
+      inRangeAlert.close();
     }
   }
 
