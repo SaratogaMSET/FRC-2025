@@ -53,8 +53,8 @@ public class Arm extends SubsystemBase {
   private ArmVisualizer visualizer;
   private ArmVisualizer armSetpointVisualizer;
 
-  public static final double IDLE = CoralArmConstants.MIN_ANGLE;
-  public static final double TRANSFER = CoralArmConstants.MIN_ANGLE;
+  public static final double IDLE = Units.degreesToRadians(90);
+  public static final double TRANSFER = Units.degreesToRadians(-10);
   public static final double PREPL4 = Units.degreesToRadians(120); // TODO
   public static final double PREPL3 = Units.degreesToRadians(120);
   public static final double PREPL2 = Units.degreesToRadians(120);
