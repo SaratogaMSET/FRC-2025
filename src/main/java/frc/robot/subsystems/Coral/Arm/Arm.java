@@ -53,24 +53,14 @@ public class Arm extends SubsystemBase {
   private ArmVisualizer visualizer;
   private ArmVisualizer armSetpointVisualizer;
 
-  // public static final ArmStrafeState IDLE = new ArmStrafeState(CoralArmConstants.MIN_ANGLE, 0);
-  // public static final ArmStrafeState TRANSFER = new ArmStrafeState(CoralArmConstants.MIN_ANGLE,
-  // 0);
-  // public static final ArmStrafeState PREPL4 =
-  //     new ArmStrafeState(Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT); // TODO
-  // change
-  // public static final ArmStrafeState PREPL3 =
-  //     new ArmStrafeState(Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT);
-  // public static final ArmStrafeState PREPL2 =
-  //     new ArmStrafeState(Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT);
-
-  // public static final ArmStrafeState SCOREL4 =
-  //     new ArmStrafeState(CoralArmConstants.MAX_ANGLE, CoralStrafeConstants.MAX_HEIGHT); // TODO
-  // change
-  // public static final ArmStrafeState SCOREL3 =
-  //     new ArmStrafeState(CoralArmConstants.MAX_ANGLE, CoralStrafeConstants.MAX_HEIGHT);
-  // public static final ArmStrafeState SCOREL2 =
-  //     new ArmStrafeState(CoralArmConstants.MAX_ANGLE, CoralStrafeConstants.MAX_HEIGHT);
+  public static final double IDLE = CoralArmConstants.MIN_ANGLE;
+  public static final double TRANSFER = CoralArmConstants.MIN_ANGLE;
+  public static final double PREPL4 = Units.degreesToRadians(120); // TODO
+  public static final double PREPL3 = Units.degreesToRadians(120);
+  public static final double PREPL2 = Units.degreesToRadians(120);
+  public static final double SCOREL4 = Units.degreesToRadians(CoralArmConstants.MAX_ANGLE);
+  public static final double SCOREL3 = Units.degreesToRadians(CoralArmConstants.MAX_ANGLE);
+  public static final double SCOREL2 = Units.degreesToRadians(CoralArmConstants.MAX_ANGLE);
 
   private static final LoggedTunableNumber ARM_KP_SIM =
       new LoggedTunableNumber(TAG + "/armKP", CoralArmConstants.Sim.kP);
@@ -80,18 +70,9 @@ public class Arm extends SubsystemBase {
       new LoggedTunableNumber(TAG + "/armKG", CoralArmConstants.Sim.kG);
   private static final LoggedTunableNumber ARM_KV_SIM =
       new LoggedTunableNumber(TAG + "/armKV", CoralArmConstants.Sim.kV);
-  // private static final LoggedTunableNumber STRAFE_KP_SIM =
-  //     new LoggedTunableNumber(TAG + "Strafe/strafeKP", CoralStrafeConstants.Sim.kP);
-  // private static final LoggedTunableNumber STRAFE_KD_SIM =
-  //     new LoggedTunableNumber(TAG + "Strafe/strafeKD", CoralStrafeConstants.Sim.kD);
-  // private static final LoggedTunableNumber STRAFE_KV_SIM =
-  //     new LoggedTunableNumber(TAG + "Strafe/strafeKV", CoralStrafeConstants.Sim.kV);
 
   private ProfiledPIDController armPID;
   private ArmFeedforward armFF;
-
-  // private ProfiledPIDController strafePID;
-  // private ElevatorFeedforward strafeFF;
 
   public Arm(ArmIO armIO) {
     this.armIO = armIO;
@@ -109,14 +90,6 @@ public class Arm extends SubsystemBase {
 
     visualizer = new ArmVisualizer("Arm", null);
     armSetpointVisualizer = new ArmVisualizer("ArmSetpoints", new Color8Bit(Color.kBlueViolet));
-
-    // strafePID =
-    //     new ProfiledPIDController(
-    //         STRAFE_KP_SIM.get(),
-    //         0,
-    //         STRAFE_KD_SIM.get(),
-    //         new TrapezoidProfile.Constraints(1.5739618, 22.19198));
-    // strafeFF = new ElevatorFeedforward(0, 0, STRAFE_KV_SIM.get());
   }
 
   @Override
@@ -124,7 +97,6 @@ public class Arm extends SubsystemBase {
     armIO.updateInputs(armInputs);
     Logger.processInputs("Coral Arm", armInputs);
 
-    // RobotState.getInstance().setStrafePosMeters(getStrafePosMeters());
     RobotState.getInstance().setArmAngleRads(getPosRads());
     // RobotState.getInstance().setCoralState(!getClawState().getValue());
 
@@ -148,15 +120,6 @@ public class Arm extends SubsystemBase {
         () -> armFF = new ArmFeedforward(0, ARM_KG_SIM.get(), ARM_KV_SIM.get()),
         ARM_KG_SIM,
         ARM_KV_SIM);
-    // LoggedTunableNumber.ifChanged(
-    //     hashCode(),
-    //     () -> strafePID.setPID(STRAFE_KP_SIM.get(), 0, STRAFE_KD_SIM.get()),
-    //     STRAFE_KP_SIM,
-    //     STRAFE_KD_SIM);
-    // LoggedTunableNumber.ifChanged(
-    //     hashCode(),
-    //     () -> strafeFF = new ElevatorFeedforward(0, 0, STRAFE_KD_SIM.get()),
-    //     STRAFE_KD_SIM);
   }
 
   public void clampedPID(double armAngle) {
@@ -171,43 +134,6 @@ public class Arm extends SubsystemBase {
     Logger.recordOutput("Arm/Arm Setpoint Radians", armAngle);
   }
 
-  // public void strafeClampedPID(double strafeDistance) {
-  //   MathUtil.clamp(
-  //       strafeDistance, CoralStrafeConstants.MIN_HEIGHT, CoralStrafeConstants.MAX_HEIGHT);
-
-  //   if (Robot.isReal()) {
-  //     armIO.setMotionMagicVoltageStrafe(strafeDistance);
-  //   } else {
-  //     strafePID(strafeDistance);
-  //   }
-
-  //   Logger.recordOutput("Arm/Strafe Setpoint Meters", strafeDistance);
-  // }
-
-  /**
-   * This should always be run instead of setArmPID
-   *
-   * @param armAngle Radians
-   * @param strafeDistance Meters
-   */
-  // public void armAndStrafeClampedPID(double armAngle, double strafeDistance) {
-  //   armClampedPID(armAngle);
-  //   strafeClampedPID(strafeDistance);
-  // }
-
-  /**
-   * This runs unclamped. NOT SAFE.
-   *
-   * <p>Simulation Only
-   *
-   * @param armAngle Radians
-   * @param strafeDistance Meters
-   */
-  // private void armAndStrafePID(double armAngle, double strafeDistance) {
-  //   PID(armAngle);
-  //   strafePID(strafeDistance);
-  // }
-
   /**
    * Unclamped
    *
@@ -221,25 +147,9 @@ public class Arm extends SubsystemBase {
             + armFF.calculate(armPID.getSetpoint().position, armPID.getSetpoint().velocity));
   }
 
-  // /**
-  //  * Unclamped
-  //  *
-  //  * @param strafeDistance meters
-  //  */
-  // private void strafePID(double strafeDistance) {
-  //   armIO.setStrafeVoltage(
-  //       strafePID.calculate(armInputs.strafeMeters, strafeDistance)
-  //           + strafeFF.calculate(
-  //               strafePID.getSetpoint().position, strafePID.getSetpoint().velocity));
-  // }
-
   public double getPosRads() {
     return armInputs.armRad;
   }
-
-  // public double getStrafePosMeters() {
-  //   return armInputs.strafeMeters;
-  // }
 
   /**
    * True = open, False = close
@@ -254,14 +164,6 @@ public class Arm extends SubsystemBase {
   //   return ClawState.fromBoolean(armInputs.claw);
   // }
 
-  // public void setArmVoltage(double voltage) {
-  //   armIO.setArmVoltage(voltage);
-  // }
-
-  // public void setStrafeVoltage(double voltage) {
-  //   armIO.setStrafeVoltage(voltage);
-  // }
-
   public void setVoltage(double voltage) {
     armIO.setVoltage(voltage);
   }
@@ -272,47 +174,6 @@ public class Arm extends SubsystemBase {
 
   // public Command closeClaw() {
   //   return this.run(() -> setClawState(ClawState.CLOSED)).withName("Claw Close Command");
-  // }
-
-  // public Command setPrepArmState(Supplier<ScoringPosition> state) {
-  //   return Commands.defer(
-  //       () -> {
-  //         if (state.get() == ScoringPosition.L2) return setArmStateAvoidingCollision(PREPL2);
-  //         if (state.get() == ScoringPosition.L3) return setArmStateAvoidingCollision(PREPL3);
-  //         if (state.get() == ScoringPosition.L4) return setArmStateAvoidingCollision(PREPL4);
-  //         return new InstantCommand();
-  //       },
-  //       Set.of(this));
-  // }
-
-  /** THESE STATES MUST NEVER CAUSE A COLLISION. */
-  // public Command setScoreArmState(Supplier<ScoringPosition> state) {
-  //   return Commands.defer(
-  //       () -> {
-  //         if (state.get() == ScoringPosition.L2) return setStateNaive(SCOREL2);
-  //         if (state.get() == ScoringPosition.L3) return setStateNaive(SCOREL3);
-  //         if (state.get() == ScoringPosition.L4) return setStateNaive(SCOREL4);
-  //         return new InstantCommand();
-  //       },
-  //       Set.of(this));
-  // }
-
-  // /**
-  //  * @param state
-  //  * @return
-  //  */
-  // public boolean atPrepPosition(ScoringPosition state) {
-  //   if (state == ScoringPosition.L2) return atPosition(PREPL2);
-  //   if (state == ScoringPosition.L3) return atPosition(PREPL3);
-  //   if (state == ScoringPosition.L4) return atPosition(PREPL4);
-  //   return false;
-  // }
-
-  // public boolean atScorePosition(ScoringPosition state) {
-  //   if (state == ScoringPosition.L2) return atPosition(SCOREL2);
-  //   if (state == ScoringPosition.L3) return atPosition(SCOREL3);
-  //   if (state == ScoringPosition.L4) return atPosition(SCOREL4);
-  //   return false;
   // }
 
   /**
@@ -332,10 +193,6 @@ public class Arm extends SubsystemBase {
   public boolean atPosition(ArmStrafeState state) {
     return atPosition(state.armAngleRad());
   }
-
-  // public Command setArmStateAvoidingCollision(ArmState state) {
-  //   return setArmStateAvoidingCollision(state.armAngleRad, state.strafeDistanceMeters);
-  // }
 
   public Command setStateNaive(ArmStrafeState state) {
     return setStateNaive(state.armAngleRad());
