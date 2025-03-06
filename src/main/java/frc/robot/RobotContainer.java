@@ -151,6 +151,8 @@ public class RobotContainer {
     SmartDashboard.putData("AutoChooser", autoChooser);
     superstructureVisualizer = new SuperstructureVisualizer("SuperStructure", null);
 
+    SmartDashboard.putData(elevator.runServo().withName("Servo"));
+
     SmartDashboard.putData(
         DriveCommands.autoAlignToPose(
                 drive,
@@ -291,7 +293,7 @@ public class RobotContainer {
             .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
             .withName("Ground Intake Default"));
 
-    elevator.setDefaultCommand(elevator.setElevatorState(0.1));
+    elevator.setDefaultCommand(elevator.setElevatorState(0.0));
 
     roller.setDefaultCommand(roller.setVoltage(0));
 

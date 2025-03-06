@@ -5,6 +5,7 @@ import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.trajectory.ExponentialProfile;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.Servo;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -68,6 +69,8 @@ public class Elevator extends SubsystemBase {
   private ExponentialProfile profile;
   private PIDController pid;
   private ExponentialProfile.State currentState = new ExponentialProfile.State(0, 0);
+
+  private Servo servo = new Servo(9);
 
   public Elevator(ElevatorIO io) {
     this.io = io;
@@ -254,5 +257,9 @@ public class Elevator extends SubsystemBase {
         ELEVATOR_KG_SIM,
         ELEVATOR_KV_SIM,
         ELEVATOR_KA_SIM);
+  }
+
+  public Command runServo() {
+    return Commands.runOnce(() -> servo.setAngle(0));
   }
 }
