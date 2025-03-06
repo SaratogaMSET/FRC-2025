@@ -23,6 +23,18 @@ public class Strafe extends SubsystemBase {
   private final StrafeIO io;
   private final StrafeIOInputsAutoLogged inputs = new StrafeIOInputsAutoLogged();
 
+  public static final double IDLE = 0;
+  public static final double TRANSFER = 0;
+  public static final double PREPL4 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
+  public static final double PREPL3 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
+  public static final double PREPL2 = CoralStrafeConstants.MAX_HEIGHT; // TODO change\
+
+  /* These should not be run this competition, only for post vision robot */
+  public static final double SCOREL4 =
+      CoralStrafeConstants.MAX_HEIGHT; // TODO these shouldn't ever be run this comp.
+  public static final double SCOREL3 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
+  public static final double SCOREL2 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
+
   private static final LoggedTunableNumber STRAFE_KP_SIM =
       new LoggedTunableNumber(TAG + "Strafe/strafeKP", CoralStrafeConstants.Sim.kP);
   private static final LoggedTunableNumber STRAFE_KD_SIM =

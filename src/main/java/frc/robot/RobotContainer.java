@@ -168,8 +168,6 @@ public class RobotContainer {
     SmartDashboard.putData(
         CoralCommands.setArmAndStrafeStateAvoidingCollision(
                 strafe, arm, Units.degreesToRadians(60), CoralStrafeConstants.MAX_HEIGHT)
-            // setArmStateAvoidingCollision(Units.degreesToRadians(60),
-            // CoralStrafeConstants.MAX_HEIGHT)
             .withName("Score Right"));
 
     SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("Ground Intake Down"));
@@ -193,12 +191,6 @@ public class RobotContainer {
             .alongWith(elevator.setElevatorState(0.3))
             .withName("Score L4"));
 
-    // SmartDashboard.putData(
-    //     arm.setArmStateAvoidingCollision(
-    //             Units.degreesToRadians(-45), CoralStrafeConstants.MIN_HEIGHT)
-    //         .alongWith(elevator.setElevatorState(0))
-    //         .withName("Test"));
-
     SmartDashboard.putData(
         new FollowCommand(
             arm,
@@ -211,11 +203,7 @@ public class RobotContainer {
                 RobotState.coralForwardKinematics(
                         CoralStrafeConstants.MAX_HEIGHT, 0.3, Units.degreesToRadians(90))
                     .getTranslation()
-                    .plus(new Translation3d(0, 0.2, -0.2))
-                // RobotState.coralForwardKinematics(
-                //         CoralStrafeConstants.MAX_HEIGHT, 0.635, Units.degreesToRadians(135))
-                //     .getTranslation()
-                )));
+                    .plus(new Translation3d(0, 0.2, -0.2)))));
 
     SmartDashboard.putData(
         new FollowCommand(
@@ -229,11 +217,7 @@ public class RobotContainer {
                     RobotState.coralForwardKinematics(
                             CoralStrafeConstants.MIN_HEIGHT, 0.3, Units.degreesToRadians(30))
                         .getTranslation()
-                        .plus(new Translation3d(0, 0.2, -0.2))
-                    // RobotState.coralForwardKinematics(
-                    //         CoralStrafeConstants.MAX_HEIGHT, 0.635, Units.degreesToRadians(135))
-                    //     .getTranslation()
-                    ))
+                        .plus(new Translation3d(0, 0.2, -0.2))))
             .withName("Test2"));
 
     SmartDashboard.putData(strafe.alignWithReef());
@@ -369,16 +353,4 @@ public class RobotContainer {
   public Command getAutonomousCommand() {
     return autoChooser.selectedCommand();
   }
-
-  //   public Command setArmStateAvoidingCollision(double armAngle, double strafeDistance) {
-  //     return strafe
-  //         .setStateNaive(0) // Laterator zero
-  //         .until(() -> strafe.atPosition(0)) // Bring in(laterator zero)
-  //         .andThen(arm.setStateNaive(armAngle)) // Arm to Goal
-  //         .until(() -> arm.atPosition(armAngle)) // Arm at Goal
-  //         .andThen(arm.setStateNaive(armAngle))
-  //         .alongWith(strafe.setStateNaive(strafeDistance)) // Move Latertor to goal. Runs
-  // indefinetly
-  //         .withName("Collision Check Arm Set State");
-  //   }
 }

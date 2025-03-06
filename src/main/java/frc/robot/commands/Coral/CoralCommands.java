@@ -1,11 +1,8 @@
 package frc.robot.commands.Coral;
 
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
-import frc.robot.Constants.CoralConstants.CoralArmConstants;
-import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.RobotState;
 import frc.robot.RobotState.ArmStrafeState;
 import frc.robot.SuperStructure.ScoringPosition;
@@ -17,37 +14,61 @@ import java.util.function.Supplier;
 public class CoralCommands {
 
   public static class CoralPositions {
-    public static final ArmStrafeState IDLE = new ArmStrafeState(CoralArmConstants.MIN_ANGLE, 0);
-    public static final ArmStrafeState TRANSFER =
-        new ArmStrafeState(CoralArmConstants.MIN_ANGLE, 0);
-    public static final ArmStrafeState PREPL4 =
-        new ArmStrafeState(
-            Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT); // TODO change
-    public static final ArmStrafeState PREPL3 =
-        new ArmStrafeState(Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT);
-    public static final ArmStrafeState PREPL2 =
-        new ArmStrafeState(Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT);
-
-    public static final ArmStrafeState SCOREL4 =
-        new ArmStrafeState(
-            CoralArmConstants.MAX_ANGLE, CoralStrafeConstants.MAX_HEIGHT); // TODO change
-    public static final ArmStrafeState SCOREL3 =
-        new ArmStrafeState(CoralArmConstants.MAX_ANGLE, CoralStrafeConstants.MAX_HEIGHT);
-    public static final ArmStrafeState SCOREL2 =
-        new ArmStrafeState(CoralArmConstants.MAX_ANGLE, CoralStrafeConstants.MAX_HEIGHT);
+    public static final ArmStrafeState IDLE = new ArmStrafeState(Arm.IDLE, Strafe.IDLE);
+    public static final ArmStrafeState TRANSFER = new ArmStrafeState(Arm.TRANSFER, Strafe.TRANSFER);
+    public static final ArmStrafeState PREPL4 = new ArmStrafeState(Arm.PREPL4, Strafe.PREPL4);
+    public static final ArmStrafeState PREPL3 = new ArmStrafeState(Arm.PREPL3, Strafe.PREPL3);
+    public static final ArmStrafeState PREPL2 = new ArmStrafeState(Arm.PREPL2, Strafe.PREPL2);
+    public static final ArmStrafeState SCOREL4 = new ArmStrafeState(Arm.SCOREL4, Strafe.SCOREL4);
+    public static final ArmStrafeState SCOREL3 = new ArmStrafeState(Arm.SCOREL3, Strafe.SCOREL3);
+    public static final ArmStrafeState SCOREL2 = new ArmStrafeState(Arm.SCOREL2, Strafe.SCOREL2);
   }
 
+  /**
+   * Assumes no collision will occur. DO NOT RUN THIS UNLESS YOU'RE SURE THERES NO COLLISION
+   *
+   * <p>Implement this to deprecate forever:
+   * https://www.chiefdelphi.com/t/controlling-a-wrist-on-an-elevator-while-avoiding-collisions/483756/36
+   *
+   * @param armAngle Radians
+   * @param strafeDistance Meters
+   * @param claw True = open, False = close
+   * @return Command Factory
+   */
   public static Command setArmAndStrafeStateNaive(
       Strafe strafe, Arm arm, double armAngle, double strafeDistance) {
     return Commands.parallel(strafe.setStateNaive(strafeDistance), arm.setStateNaive(armAngle))
         .withName("Set Arm and Strafe State Naive");
   }
 
+  /**
+   * Assumes no collision will occur. DO NOT RUN THIS UNLESS YOU'RE SURE THERES NO COLLISION
+   *
+   * <p>Implement this to deprecate forever:
+   * https://www.chiefdelphi.com/t/controlling-a-wrist-on-an-elevator-while-avoiding-collisions/483756/36
+   *
+   * @param armAngle Radians
+   * @param strafeDistance Meters
+   * @param claw True = open, False = close
+   * @return Command Factory
+   */
   public static Command setArmAndStrafeStateNaive(Strafe strafe, Arm arm, ArmStrafeState state) {
     return setArmAndStrafeStateNaive(
         strafe, arm, state.armAngleRad(), state.strafeDistanceMeters());
   }
 
+  /**
+   * SHOULD BE CALLED 99% OF TIME FOR EVERY ARM MOVEMENT WHERE WE ARE NOT sCONFIDENT THAT THE ARM
+   * CAN MOVE WITHOUT COLLIDING INTO THE ALGAE SHOOTER.
+   *
+   * <p>Moves Laterator to 0 before moving the Arm
+   *
+   * <p>Holds Arm in place after scoring position
+   *
+   * @param armAngle Radians
+   * @param strafeDistance Meters
+   * @return Command Factory
+   */
   public static Command setArmAndStrafeStateAvoidingCollision(
       Strafe strafe, Arm arm, double armAngle, double strafeDistance) {
     return setArmAndStrafeStateNaive(
@@ -65,6 +86,20 @@ public class CoralCommands {
         .withName("Collision Check Arm and Strafe Set State");
   }
 
+  /**
+   * SHOULD BE CALLED 99% OF TIME FOR EVERY ARM MOVEMENT WHERE WE ARE NOT sCONFIDENT THAT THE ARM
+   * CAN MOVE WITHOUT COLLIDING INTO THE ALGAE SHOOTER.
+   *
+   * <p>Moves Laterator to 0 before moving the Arm
+   *
+   * <p>Holds Arm in place after scoring position
+   *
+   * <p>ArmStrafeState holds: armAngleRad, strafeDistanceMeters
+   *
+   * @param armAngle Radians
+   * @param strafeDistance Meters
+   * @return Command Factory
+   */
   public static Command setArmAndStrafeStateAvoidingCollision(
       Strafe strafe, Arm arm, ArmStrafeState state) {
     return setArmAndStrafeStateAvoidingCollision(
@@ -134,17 +169,4 @@ public class CoralCommands {
   public static boolean atPosition(Strafe strafe, Arm arm, ArmStrafeState state) {
     return arm.atPosition(state.armAngleRad()) && strafe.atPosition(state.strafeDistanceMeters());
   }
-
-  //   Commands.parallel(
-  //           strafe.setStateNaive(0),
-  // arm.setStateNaive(RobotState.getInstance().getArmAngleRads())) // Laterator zero
-  //       .until(() -> strafe.atPosition(0)) // Laterator at zero
-  //       .andThen(Commands.parallel(arm.setStateNaive(armAngle), strafe.setStateNaive(0))) // Move
-  // arm while laterator zero.
-  //       .until(() -> arm.atPosition(armAngle)) // Arm at Goal
-  //       .andThen(
-  //           Commands.parallel(arm.setStateNaive(armAngle), strafe.setStateNaive(strafeDistance)))
-  // // Move Latertor to goal. Never ends
-  //       .withName("Collision Check Arm and Strafe Set State");
-  // }
 }
