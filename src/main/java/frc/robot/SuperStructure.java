@@ -5,6 +5,7 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.ScheduleCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Coral.CoralCommands;
@@ -26,6 +27,7 @@ public class SuperStructure {
   public SuperStructureState currentState = SuperStructureState.IDLE;
   public SuperStructureState previousState = SuperStructureState.IDLE;
   public ScoringPosition currentScoringPosition = ScoringPosition.L2;
+  public ScoringPosition previousScoringPosition = ScoringPosition.L2;
 
   private RobotContainer robot;
 
@@ -154,9 +156,9 @@ public class SuperStructure {
 
     overrideIdleRequest = robot.controller.povDown();
 
-    setL2ScoringPosition = robot.controller.back();
-    setL3ScoringPosition = robot.controller.start();
-    setL4ScoringPosition = robot.controller.povDown();
+    setL2ScoringPosition = robot.controller.a();
+    setL3ScoringPosition = robot.controller.x();
+    setL4ScoringPosition = robot.controller.y();
   }
 
   public void configureSetScoringBindings() {
@@ -288,7 +290,7 @@ public class SuperStructure {
     // PREP_SCORE
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
-        .whileTrue(
+        .onTrue(
             CoralCommands.setPrepArmState(
                 strafe,
                 arm,
@@ -304,6 +306,19 @@ public class SuperStructure {
                     && elevator.atPrepPosition(currentScoringPosition)
                     && scoreCoralRequest.getAsBoolean()) // at goal + score request
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
+    stateTriggers
+        .get(SuperStructureState.PREP_SCORE_CORAL)
+        .and(() -> currentScoringPosition != previousScoringPosition)
+        .toggleOnTrue(
+            CoralCommands.setPrepArmState(
+                strafe,
+                arm,
+                () -> currentScoringPosition)) // move elevator and arm to scoring position
+        // .whileTrue(
+        //     arm.setPrepArmState(
+        //         () -> currentScoringPosition)) // move elevator and arm to scoring position TODO
+        // fix this with new functionsetArmStateAvoidingCollision
+        .toggleOnTrue(elevator.setPrepElevatorState(() -> currentScoringPosition));
 
     // SCORE_CORAL
     stateTriggers
@@ -404,6 +419,11 @@ public class SuperStructure {
           break;
       }
     }
+    if (currentScoringPosition != previousScoringPosition) {
+      System.out.println("hi");
+    }
+
+    previousScoringPosition = currentScoringPosition;
     Logger.recordOutput("SuperStructure/CurrentState", currentState);
     Logger.recordOutput("SuperStructure/PreviousState", previousState);
     Logger.recordOutput("SuperStructure/CurrentScoringPosition", currentScoringPosition);

@@ -158,7 +158,7 @@ public class RobotContainer {
     SmartDashboard.putData(elevator.runServo().withName("Servo"));
 
     SmartDashboard.putData(
-        DriveCommands.joystickDrive(drive, () -> 2, () -> 0, () -> 0)
+        DriveCommands.joystickDrive(drive, () -> 0.5, () -> 0, () -> 0)
             .withName("Drivetrain Forward"));
 
     SmartDashboard.putData(
