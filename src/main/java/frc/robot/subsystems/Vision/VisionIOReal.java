@@ -57,6 +57,7 @@ public class VisionIOReal implements VisionIO {
             / result.getTargets().size();
     inputs.targetCount = result.getTargets().size();
     inputs.estPose = photonPoseEstimator.update(result);
+    inputs.cameraTransform = robotToCamera;
   }
 
   public int index() {

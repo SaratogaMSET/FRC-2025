@@ -11,15 +11,14 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 // import frc.robot.FieldConstants;
+import frc.robot.FieldConstants;
 
 /** Utility functions for flipping from the blue to red alliance. */
 public class AllianceFlipUtil {
-  private static double fieldLength =
-      Units.feetToMeters(57 + (6.0 + 7.0 / 8.0) / 12.0); // TODO change when we get field constants
+  private static double fieldLength = FieldConstants.fieldLength;
 
   public static double apply(double xCoordinate) {
     if (shouldFlip()) {

@@ -29,6 +29,7 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.drive.Drive;
+import frc.robot.util.RepulsorFieldPlanner;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.LinkedList;
@@ -45,8 +46,8 @@ public class DriveCommands {
   private static final double ANGLE_MAX_ACCELERATION = 20.0;
   private static final double FF_START_DELAY = 2.0; // Secs
   private static final double FF_RAMP_RATE = 0.1; // Volts/Sec
-  private static final double WHEEL_RADIUS_MAX_VELOCITY = 0.25; // Rad/Sec
-  private static final double WHEEL_RADIUS_RAMP_RATE = 0.05; // Rad/Sec^2
+  private static final double WHEEL_RADIUS_MAX_VELOCITY = 1.0 * 6; // Rad/Sec
+  private static final double WHEEL_RADIUS_RAMP_RATE = 0.2 * 6; // Rad/Sec^2
 
   private DriveCommands() {}
 
@@ -60,7 +61,7 @@ public class DriveCommands {
 
     // Return new linear velocity
     return new Pose2d(new Translation2d(), linearDirection)
-        .transformBy(new Transform2d(linearMagnitude, 0.0, new Rotation2d()))
+        .transformBy(new Transform2d(Math.min(linearMagnitude, 1), 0.0, new Rotation2d()))
         .getTranslation();
   }
 
@@ -111,6 +112,36 @@ public class DriveCommands {
                   isFlipped
                       ? drive.getRotation().plus(new Rotation2d(Math.PI))
                       : drive.getRotation()));
+        },
+        drive);
+  }
+
+  public static Command alignToFieldPoseWithObstacles(Drive drive, Pose2d targetPose) {
+    RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
+    AutoAlignController autoAlignController =
+        new AutoAlignController(() -> targetPose, () -> new Translation2d(), false);
+    return Commands.run(
+        () -> {
+          double a =
+              -((targetPose.getY() - drive.getPose().getY())
+                  / (targetPose.getX() - drive.getPose().getX()));
+          double b = 1;
+          double c =
+              +((targetPose.getX() * drive.getPose().getY()
+                      - drive.getPose().getX() * targetPose.getY())
+                  / (targetPose.getX() - drive.getPose().getX()));
+          obstacles.setGoal(targetPose.getTranslation());
+          drive.choreoController(
+              obstacles.getCmd(
+                  drive.getPose(), drive.getChassisSpeeds(), 4, true, targetPose.getRotation()));
+          // if (RepulsorFieldPlanner.checkCollision(a, b, c)) {
+          //   obstacles.setGoal(targetPose.getTranslation());
+          //   drive.choreoController(
+          //       obstacles.getCmd(
+          //           drive.getPose(), drive.getChassisSpeeds(), 4, true, new Rotation2d()));
+          // } else {
+          //   drive.runVelocity(autoAlignController.update());
+          // }
         },
         drive);
   }
@@ -266,6 +297,8 @@ public class DriveCommands {
                   double kV = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
 
                   NumberFormat formatter = new DecimalFormat("#0.00000");
+                  Logger.recordOutput("FF ks:", formatter.format(kS));
+                  Logger.recordOutput("FF kv:", formatter.format(kV));
                   System.out.println("********** Drive FF Characterization Results **********");
                   System.out.println("\tkS: " + formatter.format(kS));
                   System.out.println("\tkV: " + formatter.format(kV));

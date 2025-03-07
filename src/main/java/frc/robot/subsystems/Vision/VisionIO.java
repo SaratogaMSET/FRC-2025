@@ -5,6 +5,7 @@
 package frc.robot.subsystems.Vision;
 
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Transform3d;
 import java.util.Optional;
 import org.littletonrobotics.junction.LogTable;
 import org.littletonrobotics.junction.inputs.LoggableInputs;
@@ -19,6 +20,7 @@ public interface VisionIO {
     public double averageAmbiguity = 0.0;
     public double targetCount = 0.0; // Number of targets seen
     public Pose3d pose = new Pose3d();
+    public Transform3d cameraTransform = new Transform3d();
     public Optional<EstimatedRobotPose> estPose = Optional.empty();
 
     @Override
@@ -27,6 +29,7 @@ public interface VisionIO {
       table.put("Average Ambiguity", averageAmbiguity);
       table.put("Number of Targets Tracked", targetCount);
       table.put("Pose", pose);
+      table.put("Camera Transform", cameraTransform);
     }
 
     @Override
@@ -35,6 +38,7 @@ public interface VisionIO {
       averageAmbiguity = table.get("Average Ambiguity", averageAmbiguity);
       targetCount = table.get("Number of Targets Tracked", targetCount);
       pose = table.get("Pose", pose);
+      cameraTransform = table.get("Camera Transform", cameraTransform);
     }
   }
 
