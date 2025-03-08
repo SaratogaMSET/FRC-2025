@@ -8,6 +8,7 @@ import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.CANcoder;
@@ -55,6 +56,13 @@ public class ArmIOReal implements ArmIO {
 
   MotionMagicVoltage armMotionMagicVoltage =
       new MotionMagicVoltage(0).withSlot(0).withUpdateFreqHz(0).withEnableFOC(true);
+
+  DynamicMotionMagicVoltage armDynamicMotionMagicVoltage =
+      new DynamicMotionMagicVoltage(0, 1.5, 3, 6)
+          .withSlot(0)
+          .withUpdateFreqHz(0)
+          .withEnableFOC(true);
+
   // MotionMagicVoltage strafeMotionMagicVoltage =
   //     new MotionMagicVoltage(0).withSlot(0).withUpdateFreqHz(0).withEnableFOC(true);
 
@@ -187,16 +195,29 @@ public class ArmIOReal implements ArmIO {
   }
 
   @Override
-  public void setMotionMagicVoltage(double armTarget, double additionalVoltageArm) {
+  public void setMotionMagicVoltage(double armTarget, double additionalVoltage) {
     armTarget = Units.radiansToRotations(armTarget);
     Logger.recordOutput("Arm/Arm Target Rotations", armTarget);
     armTalon.setControl(
-        armMotionMagicVoltage.withPosition(armTarget).withFeedForward(additionalVoltageArm));
+        armMotionMagicVoltage.withPosition(armTarget).withFeedForward(additionalVoltage));
   }
 
   @Override
   public void setMotionMagicVoltage(double armTarget) {
     setMotionMagicVoltage(armTarget, 0);
+  }
+
+  @Override
+  public void setMotionMagicVoltageSlow(double armTarget, double additionalVoltage) {
+    armTarget = Units.radiansToRotations(armTarget);
+    Logger.recordOutput("Arm/Arm Target Rotations", armTarget);
+    armTalon.setControl(
+        armDynamicMotionMagicVoltage.withPosition(armTarget).withFeedForward(additionalVoltage));
+  }
+
+  @Override
+  public void setMotionMagicVoltageSlow(double armTarget) {
+    setMotionMagicVoltageSlow(armTarget, 0);
   }
   // public void setMotionMagicVoltageArm(double armTarget, double additionalVoltageArm) {
   //   armTarget = Units.radiansToRotations(armTarget);

@@ -222,9 +222,12 @@ public class SuperStructure {
         // State Transition
         .and(
             () ->
-                (roller.isCurrentSpike() || stepOverride)
+                (RobotState.getInstance().isMickeyLimitSwitch() || stepOverride)
                     || stepOverride) // TODO: These need to be exposed through robotState
-        .onTrue(setStateCommand(SuperStructureState.INTAKE_CORAL_STOP));
+        // .onTrue(roller.setFeederCurrent(10))
+        .onTrue(
+            setStateCommand(SuperStructureState.INTAKE_CORAL_STOP)
+                .beforeStarting(Commands.waitSeconds(0.5)));
 
     // GROUND INTAKE NEGATE CONDITION
     stateTriggers
@@ -232,28 +235,10 @@ public class SuperStructure {
         .and(intakeRequest.negate())
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
-    // INTAKE_GROUND_CORAL_STOP
-    // TOOD: probably remove this?
-    // stateTriggers
-    //     .get(SuperStructureState.INTAKE_GROUND_CORAL_STOP)
-    //     .onTrue(roller.setVoltage(0, Roller.INTAKE_VOLTAGE))
-    //     // .whileTrue(lower_rollers.stop())
-    //     .and(() -> roller.isCurrentSpike() || stepOverride) // TODO Remind Vibhu to implement
-    //     .onTrue(setStateCommand(SuperStructureState.INTAKE_CORAL_STOP));
-
-    // // MICKEY_MOUSE_CORAL
-    // stateTriggers
-    //     .get(SuperStructureState.MICKEY_MOUSE_CORAL)
-    //     .onTrue(roller.setVoltage(0, Roller.MICKEY_MOUSE_VOLTAGE))
-
-    //     // .and(() -> rollers.mickey_mouse_reached()) TO BE IMPLEMENTED
-    //     .and(() -> false || stepOverride)
-    //     .onTrue(setStateCommand(SuperStructureState.INTAKE_CORAL_STOP));
-
     // INTAKE_CORAL_STOP
     stateTriggers
         .get(SuperStructureState.INTAKE_CORAL_STOP)
-        .onTrue(roller.setIntakeMode(true))
+        // .onTrue(roller.setIntakeMode(true))
         .onTrue(roller.setFeederCurrent(10))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
         // .and(() -> micky mouse at end position)
@@ -283,7 +268,7 @@ public class SuperStructure {
 
     // Dead state for now cuz arm needs to move to special position for handoff.
 
-    Command slowArm = arm.setVoltageState(1).until(() -> arm.atPosition(Arm.IDLE));
+    // Command slowArm = arm.setVoltageState(1).until(() -> arm.atPosition(Arm.IDLE));
     // INTAKE_CLAW_GRAB
     stateTriggers
         .get(SuperStructureState.INTAKE_CLAW_GRAB)
@@ -293,7 +278,7 @@ public class SuperStructure {
             elevator
                 .setElevatorState(Elevator.INTAKE_CLAW_GRAB)
                 .until(() -> elevator.atPosition(Elevator.INTAKE_CLAW_GRAB))
-                .andThen(slowArm))
+                .andThen(arm.setStateNaiveSlow(Arm.IDLE)))
         .and(() -> stepOverride)
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
@@ -332,15 +317,15 @@ public class SuperStructure {
     // SCORE_CORAL
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
+        .onTrue(strafe.alignWithReef())
         .onTrue(
-            CoralCommands.setScoreArmState(
-                strafe,
+            CoralCommands.setScoreFollowCommand(
                 arm,
+                elevator,
                 () -> currentScoringPosition)) // move elevator and arm to scoring position
-        .onTrue(elevator.setScoreElevatorState(() -> currentScoringPosition))
         .and(
             () ->
-                CoralCommands.atScorePosition(strafe, arm, currentScoringPosition)
+                CoralCommands.atScorePosition(arm, currentScoringPosition)
                     && elevator.atScorePosition(currentScoringPosition)) // at goal + score request
         .onTrue(Commands.run(() -> CoralVisualizer.dropCoral()))
         .onTrue(setStateCommand(SuperStructureState.IDLE));

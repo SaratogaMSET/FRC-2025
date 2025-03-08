@@ -6,8 +6,10 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import frc.robot.RobotState;
 import frc.robot.RobotState.ArmStrafeState;
 import frc.robot.SuperStructure.ScoringPosition;
+import frc.robot.commands.SuperStructure.FollowCommand;
 import frc.robot.subsystems.Coral.Arm.Arm;
 import frc.robot.subsystems.Coral.Strafe.Strafe;
+import frc.robot.subsystems.Elevator.Elevator;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -133,18 +135,18 @@ public class CoralCommands {
    * @param state
    * @return
    */
-  public static Command setScoreArmState(Strafe strafe, Arm arm, Supplier<ScoringPosition> state) {
+  public static Command setScoreArmState(Arm arm, Supplier<ScoringPosition> state) {
     return Commands.defer(
         () -> {
           if (state.get() == ScoringPosition.L2)
-            return setArmAndStrafeStateNaive(strafe, arm, CoralPositions.SCOREL2);
+            return arm.setStateNaive(CoralPositions.SCOREL2.armAngleRad());
           if (state.get() == ScoringPosition.L3)
-            return setArmAndStrafeStateNaive(strafe, arm, CoralPositions.SCOREL3);
+            return arm.setStateNaive(CoralPositions.SCOREL3.armAngleRad());
           if (state.get() == ScoringPosition.L4)
-            return setArmAndStrafeStateNaive(strafe, arm, CoralPositions.SCOREL4);
+            return arm.setStateNaive(CoralPositions.SCOREL4.armAngleRad());
           return new InstantCommand();
         },
-        Set.of(strafe, arm));
+        Set.of(arm));
   }
 
   /**
@@ -161,17 +163,41 @@ public class CoralCommands {
     return false;
   }
 
-  public static boolean atScorePosition(Strafe strafe, Arm arm, ScoringPosition state) {
-    if (state == ScoringPosition.L2)
-      return arm.atPosition(CoralPositions.SCOREL2) && strafe.atPosition(CoralPositions.SCOREL2);
-    if (state == ScoringPosition.L3)
-      return arm.atPosition(CoralPositions.SCOREL3) && strafe.atPosition(CoralPositions.SCOREL3);
-    if (state == ScoringPosition.L4)
-      return arm.atPosition(CoralPositions.SCOREL4) && strafe.atPosition(CoralPositions.SCOREL4);
+  public static boolean atScorePosition(Arm arm, ScoringPosition state) {
+    if (state == ScoringPosition.L2) return arm.atPosition(CoralPositions.SCOREL2);
+    if (state == ScoringPosition.L3) return arm.atPosition(CoralPositions.SCOREL3);
+    if (state == ScoringPosition.L4) return arm.atPosition(CoralPositions.SCOREL4);
     return false;
   }
 
   public static boolean atPosition(Strafe strafe, Arm arm, ArmStrafeState state) {
     return arm.atPosition(state.armAngleRad()) && strafe.atPosition(state.strafeDistanceMeters());
+  }
+
+  public static Command setScoreFollowCommand(
+      Arm arm, Elevator elevator, Supplier<ScoringPosition> state) {
+    return Commands.defer(
+        () -> {
+          if (state.get() == ScoringPosition.L2)
+            return new FollowCommand(
+                arm,
+                elevator,
+                RobotState.coralScorePoses(
+                    Arm.PREPL2, Elevator.PREPL2, Arm.SCOREL2, Elevator.SCOREL2));
+          if (state.get() == ScoringPosition.L3)
+            return new FollowCommand(
+                arm,
+                elevator,
+                RobotState.coralScorePoses(
+                    Arm.PREPL3, Elevator.PREPL3, Arm.SCOREL3, Elevator.SCOREL3));
+          if (state.get() == ScoringPosition.L4)
+            return new FollowCommand(
+                arm,
+                elevator,
+                RobotState.coralScorePoses(
+                    Arm.PREPL4, Elevator.PREPL4, Arm.SCOREL4, Elevator.SCOREL4));
+          return new InstantCommand();
+        },
+        Set.of(arm, elevator));
   }
 }

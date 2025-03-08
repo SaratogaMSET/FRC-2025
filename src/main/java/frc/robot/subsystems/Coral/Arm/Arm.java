@@ -135,6 +135,18 @@ public class Arm extends SubsystemBase {
     Logger.recordOutput("Arm/Arm Setpoint Radians", armAngle);
   }
 
+  public void clampedPIDSlow(double armAngle) {
+    MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
+
+    if (Robot.isReal()) {
+      armIO.setMotionMagicVoltageSlow(armAngle);
+    } else {
+      armPIDF(armAngle);
+    }
+
+    Logger.recordOutput("Arm/Arm Setpoint Radians", armAngle);
+  }
+
   /**
    * Unclamped
    *
@@ -217,6 +229,12 @@ public class Arm extends SubsystemBase {
     return this.run(() -> clampedPID(armAngle))
         .until(() -> Math.abs(armInputs.armTorqueCurrent) > 50)
         .withName("Naive Arm Set State");
+  }
+
+  public Command setStateNaiveSlow(double armAngle) {
+    return this.run(() -> clampedPIDSlow(armAngle))
+        .until(() -> Math.abs(armInputs.armTorqueCurrent) > 50)
+        .withName("Slow Naive Arm Set State");
   }
 
   /**

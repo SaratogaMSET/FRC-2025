@@ -17,9 +17,7 @@ public interface RollerIO {
     public double feederTorqueCurrent = 0.0;
     public double feederSupplyCurrent = 0.0;
 
-    public boolean groundIntakeIR = false;
     public boolean mickyMouseLimitSwitch = false;
-    public double mickeyMouseRads = 0.0; // TODO: what the
 
     public double angVelocityIntakeRadsPerSec = 0.0;
     public double angVelocityFeederRadsPerSec = 0.0;

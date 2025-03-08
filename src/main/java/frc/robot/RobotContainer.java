@@ -200,8 +200,8 @@ public class RobotContainer {
 
     SmartDashboard.putData(
         CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                strafe, arm, Units.degreesToRadians(60), 0)
-            .alongWith(elevator.setElevatorState(0.4))
+                strafe, arm, Units.degreesToRadians(80), 0)
+            .alongWith(elevator.setElevatorState(0.2))
             .withName("Prep Horizontal Score"));
 
     SmartDashboard.putData(
@@ -209,8 +209,16 @@ public class RobotContainer {
                 arm,
                 elevator,
                 RobotState.coralScorePoses(
-                    Units.degreesToRadians(60), 0.4, Units.degreesToRadians(120), 0.4))
+                    Units.degreesToRadians(80), 0.2, Units.degreesToRadians(100), 0.2))
             .withName("Follow Command Horizontal"));
+
+    SmartDashboard.putData(
+        new FollowCommand(
+                arm,
+                elevator,
+                RobotState.coralScorePoses(
+                    Units.degreesToRadians(80), 0.2, Units.degreesToRadians(80), 0.5))
+            .withName("Follow Command Vertical"));
 
     SmartDashboard.putData(strafe.alignWithReef());
 

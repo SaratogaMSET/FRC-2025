@@ -30,13 +30,10 @@ public class Roller extends SubsystemBase {
 
     /* For visualizer. Delete for robot */
     RobotState.getInstance().setCoralFeederRollerRadsPerSecond(inputs.angVelocityFeederRadsPerSec);
+    RobotState.getInstance().setMickeyLimitSwitch(getMickeyLimitSwitch());
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/RollerCommand", this.getCurrentCommand().getName());
-  }
-
-  public boolean getGroundIntakeIR() {
-    return inputs.groundIntakeIR;
   }
 
   public void setIntakeVoltage(double voltage) { // TODO rename to ground and feeder
@@ -49,6 +46,10 @@ public class Roller extends SubsystemBase {
 
   public Command setFeederCurrent(double amps) {
     return this.run(() -> io.setFeederAmps(amps));
+  }
+
+  public boolean getMickeyLimitSwitch() {
+    return inputs.mickyMouseLimitSwitch;
   }
 
   @AutoLogOutput(key = "Roller/MickyMouseIsCurrentSpiked?")
@@ -70,11 +71,11 @@ public class Roller extends SubsystemBase {
   }
 
   // TODO: rename these variables bruh
-  public Command setVoltage(double voltageLower, double voltageUpper) {
+  public Command setVoltage(double voltageIntake, double voltageFeeder) {
     return this.run(
             () -> {
-              setIntakeVoltage(voltageLower);
-              setFeederVoltage(voltageUpper);
+              setIntakeVoltage(voltageIntake);
+              setFeederVoltage(voltageFeeder);
             })
         .withName("Set Voltage Command");
   }

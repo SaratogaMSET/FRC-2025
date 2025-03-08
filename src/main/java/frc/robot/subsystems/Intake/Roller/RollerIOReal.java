@@ -33,10 +33,8 @@ public class RollerIOReal implements RollerIO {
   TalonFX intake = new TalonFX(RollerConstants.K_INTAKE_MOTOR_PORT, "rio");
   TalonFX feeder = new TalonFX(RollerConstants.K_FEEDER_MOTOR_PORT, "rio");
 
-  DigitalInput groundIntakeIR = new DigitalInput(1);
-
   /* true when the limit switch is tripped. */
-  DigitalInput mickyMouseLimitSwitch = new DigitalInput(0); // Placeholders
+  DigitalInput mickyMouseLimitSwitch = new DigitalInput(1);
 
   TalonFXConfiguration intakeConfig = new TalonFXConfiguration();
   TalonFXConfiguration feederConfig = new TalonFXConfiguration();
@@ -83,17 +81,16 @@ public class RollerIOReal implements RollerIO {
     feederTorqueCurrentAmps = feeder.getTorqueCurrent();
     feederTemperature = feeder.getDeviceTemp();
 
-    // BaseStatusSignal.setUpdateFrequencyForAll(
-    //     50.0,
-    //     intakeAppliedVolts,
-    //     intakeSupplyCurrentAmps,
-    //     intakeTorqueCurrentAmps,
-    //     intakeTemperature,
-    //     feederAppliedVolts,
-    //     feederSupplyCurrentAmps,
-    //     feederTorqueCurrentAmps,
-    //     feederTemperature
-    // );
+    BaseStatusSignal.setUpdateFrequencyForAll(
+        50.0,
+        intakeAppliedVolts,
+        intakeSupplyCurrentAmps,
+        intakeTorqueCurrentAmps,
+        intakeTemperature,
+        feederAppliedVolts,
+        feederSupplyCurrentAmps,
+        feederTorqueCurrentAmps,
+        feederTemperature);
     // ParentDevice.optimizeBusUtilizationForAll(intake, feeder);
   }
 
@@ -124,7 +121,6 @@ public class RollerIOReal implements RollerIO {
     inputs.intakeTemp = intakeTemperature.getValueAsDouble();
     inputs.feederTemp = feederTemperature.getValueAsDouble();
 
-    inputs.groundIntakeIR = !groundIntakeIR.get();
     inputs.mickyMouseLimitSwitch = mickyMouseLimitSwitch.get();
 
     double exitTime = Timer.getFPGATimestamp();

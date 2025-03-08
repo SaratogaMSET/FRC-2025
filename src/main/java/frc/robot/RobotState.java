@@ -16,6 +16,8 @@ import frc.robot.Constants.ElevatorConstants;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import lombok.Getter;
+import lombok.Setter;
 import org.littletonrobotics.junction.Logger;
 
 public class RobotState {
@@ -34,7 +36,6 @@ public class RobotState {
   private double elevatorHeightMeters = 0;
   private double strafePosMeters = 0;
   private double armAngleRads = 0;
-  private boolean clawState = true;
 
   /** Dependent on Arm Subsystem Piston (Closed --> Coral, Open --> No Coral) */
   private boolean hasCoral = false;
@@ -45,6 +46,7 @@ public class RobotState {
   private double groundIntakeRads = 0;
   private double groundIntakeRollerRadsPerSecond = 0;
   private double coralFeederRollerRadsPerSecond = 0;
+  @Getter @Setter private boolean mickeyLimitSwitch = false;
 
   private static RobotState instance;
 

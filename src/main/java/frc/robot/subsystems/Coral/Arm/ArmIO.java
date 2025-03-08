@@ -49,6 +49,10 @@ public interface ArmIO {
 
   public default void setMotionMagicVoltage(double armTarget) {}
 
+  public default void setMotionMagicVoltageSlow(double armTarget, double additionalVoltageArm) {}
+
+  public default void setMotionMagicVoltageSlow(double armTarget) {}
+
   // public default void setPositionVoltage(
   //     double armTarget,
   //     double additionalVoltageArm,
