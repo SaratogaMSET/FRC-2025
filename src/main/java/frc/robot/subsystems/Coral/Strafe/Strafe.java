@@ -176,4 +176,8 @@ public class Strafe extends SubsystemBase {
   public Command stopCommand() {
     return this.runOnce(() -> io.stop());
   }
+
+  public boolean isRunning() {
+    return !EqualsUtil.epsilonEquals(inputs.voltage, 0.0, 0.05);
+  }
 }

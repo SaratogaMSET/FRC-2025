@@ -337,9 +337,12 @@ public class SuperStructure {
             new InstantCommand(() -> armPrep.cancel())
                 .andThen(new InstantCommand(() -> armPrep.schedule())));
 
+    Command alignToReef = strafe.alignWithReef();
+    Command intermediateArm =
+        CoralCommands.intermediateScore(arm, elevator, () -> currentScoringPosition);
     stateTriggers
         .get(SuperStructureState.INTERMEDIATE_SCORE_CORAL)
-        .onTrue(CoralCommands.intermediateScore(arm, elevator, () -> currentScoringPosition))
+        .onTrue(alignToReef.until(() -> !strafe.isRunning()).andThen(intermediateArm))
         .and(() -> CoralCommands.atIntermediatePosition(arm, currentScoringPosition))
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
 
