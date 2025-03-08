@@ -141,5 +141,4 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
             () -> talon.setNeutralMode(enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast))
         .start();
   }
-  
 }
