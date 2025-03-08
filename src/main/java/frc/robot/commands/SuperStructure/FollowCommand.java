@@ -56,11 +56,11 @@ public class FollowCommand extends Command {
               RobotState.coralEndEffectorPose().getY(), RobotState.coralEndEffectorPose().getZ()));
       endEffectorSetpoints.add(
           new Translation2d(
-              RobotState.coralForwardKinematics(currentSetpoint[1], currentSetpoint[2]).getY(),
-              RobotState.coralForwardKinematics(currentSetpoint[1], currentSetpoint[2]).getZ()));
+              RobotState.coralForwardKinematics(currentSetpoint[0], currentSetpoint[1]).getY(),
+              RobotState.coralForwardKinematics(currentSetpoint[0], currentSetpoint[1]).getZ()));
     }
-    arm.clampedPID(currentSetpoint[2]);
-    elevator.clampedPID(currentSetpoint[1]);
+    arm.clampedPID(currentSetpoint[1]);
+    elevator.clampedPID(currentSetpoint[0]);
     Logger.recordOutput("Follow Command/EndEffector", endEffector.toArray(Translation2d[]::new));
     Logger.recordOutput(
         "Follow Command/EndEffectorSetpoints", endEffectorSetpoints.toArray(Translation2d[]::new));
@@ -75,7 +75,7 @@ public class FollowCommand extends Command {
       return true;
     }
     Map.Entry<Double, Optional<double[]>> lastEntry = path.lastEntry();
-    return arm.atPosition(lastEntry.getValue().get()[2])
-        & elevator.atPosition(lastEntry.getValue().get()[1]);
+    return arm.atPosition(lastEntry.getValue().get()[1])
+        & elevator.atPosition(lastEntry.getValue().get()[0]);
   }
 }

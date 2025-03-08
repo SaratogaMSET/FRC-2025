@@ -17,7 +17,6 @@ import choreo.auto.AutoChooser;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
@@ -200,26 +199,18 @@ public class RobotContainer {
             .withName("Score L4"));
 
     SmartDashboard.putData(
-        new FollowCommand(
-            arm,
-            elevator,
-            RobotState.coralScorePoses(
-                RobotState.coralForwardKinematics(0.3, Units.degreesToRadians(90)).getTranslation(),
-                RobotState.coralForwardKinematics(0.3, Units.degreesToRadians(90))
-                    .getTranslation()
-                    .plus(new Translation3d(0, 0.2, -0.2)))));
+        CoralCommands.setArmAndStrafeStateAvoidingCollision(
+                strafe, arm, Units.degreesToRadians(60), 0)
+            .alongWith(elevator.setElevatorState(0.4))
+            .withName("Prep Horizontal Score"));
 
     SmartDashboard.putData(
         new FollowCommand(
                 arm,
                 elevator,
                 RobotState.coralScorePoses(
-                    RobotState.coralForwardKinematics(0, Units.degreesToRadians(-45))
-                        .getTranslation(),
-                    RobotState.coralForwardKinematics(0.3, Units.degreesToRadians(30))
-                        .getTranslation()
-                        .plus(new Translation3d(0, 0.2, -0.2))))
-            .withName("Test2"));
+                    Units.degreesToRadians(60), 0.4, Units.degreesToRadians(120), 0.4))
+            .withName("Follow Command Horizontal"));
 
     SmartDashboard.putData(strafe.alignWithReef());
 
@@ -278,13 +269,13 @@ public class RobotContainer {
             .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
             .withName("Ground Intake Default"));
 
-    elevator.setDefaultCommand(elevator.setElevatorState(0.0));
+    elevator.setDefaultCommand(elevator.setElevatorState(Elevator.IDLE));
 
     roller.setDefaultCommand(roller.setVoltage(0));
 
-    arm.setDefaultCommand(arm.setStateNaive(Units.degreesToRadians(90)).withName("Arm Default"));
+    arm.setDefaultCommand(arm.setStateNaive(Arm.IDLE).withName("Arm Default"));
 
-    strafe.setDefaultCommand(strafe.setStateNaive(0));
+    strafe.setDefaultCommand(strafe.setStateNaive(Strafe.IDLE));
 
     // Lock to 0° when A button is held
     // controller

@@ -75,10 +75,15 @@ public class CoralCommands {
             strafe,
             arm,
             RobotState.getInstance().getArmAngleRads(),
-            0) // Hold Arm in place to Laterator zero
-        .until(() -> strafe.atPosition(0)) // Laterator at zero
+            Strafe.AVOIDING_COLLISIONS) // Hold Arm in place to Laterator avoiding position
+        .until(
+            () -> strafe.atPosition(Strafe.AVOIDING_COLLISIONS)) // Laterator at avoiding collision
         .andThen(
-            setArmAndStrafeStateNaive(strafe, arm, armAngle, 0)) // Arm to Goal with laterator zero
+            setArmAndStrafeStateNaive(
+                strafe,
+                arm,
+                armAngle,
+                Strafe.AVOIDING_COLLISIONS)) // Arm to Goal with laterator avoiding collision
         .until(() -> arm.atPosition(armAngle)) // Arm at Goal
         .andThen(
             setArmAndStrafeStateNaive(
