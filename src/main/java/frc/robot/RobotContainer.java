@@ -286,8 +286,8 @@ public class RobotContainer {
             DriveCommands.robotRelativeDrive(
                 drive,
                 () -> -gunner.getLeftY() / 3,
-                () -> -gunner.getLeftX() / 3,
-                () -> -gunner.getRightX() / 3));
+                () -> 0,
+                () -> 0));
 
     // groundIntake.setDefaultCommand(
     //     groundIntake
