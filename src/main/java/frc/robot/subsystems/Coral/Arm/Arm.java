@@ -57,11 +57,14 @@ public class Arm extends SubsystemBase {
   public static final double TRANSFER = -1.254;
   public static final double HAND_OFF_CLAW = -1.371378;
   public static final double PREPL4 = Units.degreesToRadians(120); // TODO
-  public static final double PREPL3 = Units.degreesToRadians(120);
-  public static final double PREPL2 = Units.degreesToRadians(120);
-  public static final double SCOREL4 = Units.degreesToRadians(CoralArmConstants.MAX_ANGLE);
-  public static final double SCOREL3 = Units.degreesToRadians(CoralArmConstants.MAX_ANGLE);
-  public static final double SCOREL2 = Units.degreesToRadians(CoralArmConstants.MAX_ANGLE);
+  public static final double PREPL3 = Units.degreesToRadians(75);
+  public static final double PREPL2 = Units.degreesToRadians(0);
+  public static final double SCOREL4 = 1.82505099;
+  public static final double SCOREL3 = Units.degreesToRadians(105);
+  public static final double SCOREL2 = Units.degreesToRadians(100);
+
+  public static final double INTERMEDIATE_SCOREL4 = 1.77021383;
+  
 
   private static final LoggedTunableNumber ARM_KP_SIM =
       new LoggedTunableNumber(TAG + "/armKP", CoralArmConstants.Sim.kP);

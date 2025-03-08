@@ -134,8 +134,8 @@ public final class Constants {
     public static final double carriageMassKg = Units.lbsToKilograms(2);
     public static final double drumRadiusMeters = Units.inchesToMeters(0.75);
     public static final double kMotorGearing = 12.0;
-    public static final double SOFT_LIMIT_HEIGHT = 0.6668828;
-    public static final double HARD_LIMIT_HEIGHT = 0.6668828;
+    public static final double SOFT_LIMIT_HEIGHT = 0.686257;
+    public static final double HARD_LIMIT_HEIGHT = 0.686257;
 
     public static class Sim {
       public static final double kP = 115;

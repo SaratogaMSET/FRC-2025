@@ -36,14 +36,13 @@ public class Elevator extends SubsystemBase {
   public static final double HAND_OFF_CLAW = 0.23483; // TBD
   public static final double INTAKE_CLAW_GRAB = 0.414137;
   public static final double PREPL4 = Constants.ElevatorConstants.HARD_LIMIT_HEIGHT; // TBD
-  public static final double PREPL3 = Constants.ElevatorConstants.HARD_LIMIT_HEIGHT / 2; // TBD
-  public static final double PREPL2 = 0; // TBD
+  public static final double PREPL3 = 0.3; // TBD
+  public static final double PREPL2 = 0.4; // TBD
 
-  public static final double SCOREL4 =
-      Constants.ElevatorConstants.HARD_LIMIT_HEIGHT - Units.inchesToMeters(2); // TBD
-  public static final double SCOREL3 =
-      (Constants.ElevatorConstants.HARD_LIMIT_HEIGHT / 2) - Units.inchesToMeters(2); // TBD
-  public static final double SCOREL2 = 0; // TBD
+  public static final double SCOREL4 = IDLE; // TBD
+  public static final double SCOREL3 = 0.3;
+  // (Constants.ElevatorConstants.HARD_LIMIT_HEIGHT / 2) - Units.inchesToMeters(2); // TBD
+  public static final double SCOREL2 = 0.4; // TBD
 
   private static final LoggedTunableNumber ELEVATOR_KP_SIM =
       new LoggedTunableNumber("Elevator/ElevatorKP", ElevatorConstants.Sim.kP);

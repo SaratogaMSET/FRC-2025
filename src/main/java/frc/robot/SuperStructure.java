@@ -155,7 +155,7 @@ public class SuperStructure {
 
     overrideIdleRequest = robot.controller.povDown();
 
-    setL2ScoringPosition = robot.controller.back();
+    setL2ScoringPosition = robot.controller.b();
     setL3ScoringPosition = robot.controller.start();
     setL4ScoringPosition = robot.controller.povDownRight();
   }
@@ -317,7 +317,7 @@ public class SuperStructure {
     // SCORE_CORAL
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
-        .onTrue(strafe.alignWithReef())
+        // .onTrue(strafe.alignWithReef())
         .onTrue(
             CoralCommands.setScoreFollowCommand(
                 arm,
