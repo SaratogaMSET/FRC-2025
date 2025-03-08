@@ -184,39 +184,42 @@ public class CoralCommands {
   public static Command setScoreFollowCommand(
       Arm arm, Elevator elevator, Supplier<ScoringPosition> state) {
     return Commands.defer(
-        () -> {
-          if (state.get() == ScoringPosition.L2)
-            return new FollowCommand(
-                arm,
-                elevator,
-                RobotState.coralScorePoses(
-                    Arm.PREPL2, Elevator.PREPL2, Arm.SCOREL2, Elevator.SCOREL2));
-          if (state.get() == ScoringPosition.L3)
-            return new FollowCommand(
-                arm,
-                elevator,
-                RobotState.coralScorePoses(
-                    Arm.PREPL3, Elevator.PREPL3, Arm.SCOREL3, Elevator.SCOREL3));
-          if (state.get() == ScoringPosition.L4)
-            return new FollowCommand(
-                arm,
-                elevator,
-                RobotState.coralScorePoses(
-                    Arm.INTERMEDIATE_SCOREL4, Elevator.PREPL4, Arm.SCOREL4, Elevator.SCOREL4));
-          return new InstantCommand();
-        },
-        Set.of(arm, elevator));
+            () -> {
+              if (state.get() == ScoringPosition.L2)
+                return new FollowCommand(
+                    arm,
+                    elevator,
+                    RobotState.coralScorePoses(
+                        Arm.PREPL2, Elevator.PREPL2, Arm.SCOREL2, Elevator.SCOREL2));
+              if (state.get() == ScoringPosition.L3)
+                return new FollowCommand(
+                    arm,
+                    elevator,
+                    RobotState.coralScorePoses(
+                        Arm.PREPL3, Elevator.PREPL3, Arm.SCOREL3, Elevator.SCOREL3));
+              if (state.get() == ScoringPosition.L4)
+                return new FollowCommand(
+                    arm,
+                    elevator,
+                    RobotState.coralScorePoses(
+                        Arm.INTERMEDIATE_SCOREL4, Elevator.PREPL4, Arm.SCOREL4, Elevator.SCOREL4));
+              return new InstantCommand();
+            },
+            Set.of(arm, elevator))
+        .withName("Score Follow Command");
   }
 
   public static Command intermediateScore(
       Arm arm, Elevator elevator, Supplier<ScoringPosition> state) {
     return Commands.defer(
-        () -> {
-          if (state.get() == ScoringPosition.L2) return new InstantCommand();
-          if (state.get() == ScoringPosition.L3) return new InstantCommand();
-          if (state.get() == ScoringPosition.L4) return arm.setStateNaive(Arm.INTERMEDIATE_SCOREL4);
-          return new InstantCommand();
-        },
-        Set.of(arm, elevator));
+            () -> {
+              if (state.get() == ScoringPosition.L2) return new InstantCommand();
+              if (state.get() == ScoringPosition.L3) return new InstantCommand();
+              if (state.get() == ScoringPosition.L4)
+                return arm.setStateNaive(Arm.INTERMEDIATE_SCOREL4);
+              return new InstantCommand();
+            },
+            Set.of(arm, elevator))
+        .withName("Intermediate Score");
   }
 }

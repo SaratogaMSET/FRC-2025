@@ -95,6 +95,7 @@ public class SuperStructure {
     INTAKE_CLAW_GRAB,
 
     PREP_SCORE_CORAL,
+    INTERMEDIATE_SCORE_CORAL,
     SCORE_CORAL,
 
     ALGAE_ICECREAM_INTAKE,
@@ -324,7 +325,7 @@ public class SuperStructure {
                 CoralCommands.atPrepPosition(strafe, arm, currentScoringPosition)
                     && elevator.atPrepPosition(currentScoringPosition)
                     && scoreCoralRequest.getAsBoolean()) // at goal + score request
-        .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
+        .onTrue(setStateCommand(SuperStructureState.INTERMEDIATE_SCORE_CORAL));
 
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
@@ -336,12 +337,16 @@ public class SuperStructure {
             new InstantCommand(() -> armPrep.cancel())
                 .andThen(new InstantCommand(() -> armPrep.schedule())));
 
+    stateTriggers
+        .get(SuperStructureState.INTERMEDIATE_SCORE_CORAL)
+        .onTrue(CoralCommands.intermediateScore(arm, elevator, () -> currentScoringPosition))
+        .and(() -> CoralCommands.atIntermediatePosition(arm, currentScoringPosition))
+        .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
+
     // SCORE_CORAL
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
         // .onTrue(strafe.alignWithReef())
-        .onTrue(CoralCommands.intermediateScore(arm, elevator, () -> currentScoringPosition))
-        .and(() -> CoralCommands.atIntermediatePosition(arm, currentScoringPosition))
         .onTrue(
             CoralCommands.setScoreFollowCommand(
                 arm,
