@@ -122,9 +122,7 @@ public class Robot extends LoggedRobot {
     // alerts for battery
     if (RobotController.getBatteryVoltage() < 12) {
       battery.set(true);
-    }
-
-    else if (RobotController.getBatteryVoltage() >= 12) {
+    } else if (RobotController.getBatteryVoltage() >= 12) {
       battery.set(false);
     }
 

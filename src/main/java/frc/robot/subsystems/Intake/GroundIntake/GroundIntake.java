@@ -65,7 +65,7 @@ public class GroundIntake extends SubsystemBase {
     visualizer.update(
         getAngleRads(),
         RobotState.getInstance().getGroundIntakeRollerRadsPerSec(),
-        RobotState.getInstance().getCoralFeederRollerRadsPerSecond());
+        RobotState.getInstance().getCoralFeederRollerRadsPerSec());
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput(

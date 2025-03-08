@@ -2,7 +2,6 @@ package frc.robot;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
@@ -25,27 +24,28 @@ public class RobotState {
   public record ArmStrafeState(double armAngleRad, double strafeDistanceMeters) {}
 
   /* No vision odometry */
-  private Pose2d odometryPose = new Pose2d();
+  @Getter @Setter private Pose2d blindOdometryPose = new Pose2d();
 
   /* Yes vision odometry */
-  private Pose2d estimatedPose = new Pose2d();
-  private Rotation2d lastGyroAngle = new Rotation2d();
-  private Twist2d robotVelocity = new Twist2d();
+  @Getter @Setter private Pose2d estimatedPose = new Pose2d();
+  // private Rotation2d lastGyroAngle = new Rotation2d();
+  @Getter @Setter private Twist2d robotVelocity = new Twist2d();
 
   // Superstructure
-  private double elevatorHeightMeters = 0;
-  private double strafePosMeters = 0;
-  private double armAngleRads = 0;
+  @Getter @Setter private double elevatorHeightMeters = 0;
+  @Getter @Setter private double strafePosMeters = 0;
+  @Getter @Setter private double armAngleRads = 0;
+  @Getter @Setter private double centerGravityHeightMeters;
 
   /** Dependent on Arm Subsystem Piston (Closed --> Coral, Open --> No Coral) */
-  private boolean hasCoral = false;
+  @Getter @Setter private boolean coralAvailable = false;
 
-  private boolean hasAlgae = false;
+  @Getter @Setter private boolean algaeAvailable = false;
 
   // Ground Intake
-  private double groundIntakeRads = 0;
-  private double groundIntakeRollerRadsPerSecond = 0;
-  private double coralFeederRollerRadsPerSecond = 0;
+  @Getter @Setter private double groundIntakeRads = 0;
+  @Getter @Setter private double groundIntakeRollerRadsPerSec = 0;
+  @Getter @Setter private double coralFeederRollerRadsPerSec = 0;
   @Getter @Setter private boolean mickeyLimitSwitch = false;
 
   private static RobotState instance;
@@ -63,107 +63,6 @@ public class RobotState {
         new Translation2d(robotVelocity.dx, robotVelocity.dy).rotateBy(estimatedPose.getRotation());
     return new Twist2d(
         linearFieldVelocity.getX(), linearFieldVelocity.getY(), robotVelocity.dtheta);
-  }
-
-  /* Pure odometry information without vision. Only used for SIM */
-  public Pose2d getBlindOdometryPose() {
-    return odometryPose;
-  }
-
-  /* Pure odometry information without vision. */
-  public void setBlindOdometryPose(Pose2d odometryPose) {
-    this.odometryPose = odometryPose;
-  }
-
-  public Pose2d getEstimatedPose() {
-    return estimatedPose;
-  }
-
-  public Twist2d getRobotVelocity() {
-    return robotVelocity;
-  }
-
-  public void setEstimatedPose(Pose2d newPose) {
-    this.estimatedPose = newPose;
-  }
-
-  public void setRobotVelocity(Twist2d robotVelocity) {
-    this.robotVelocity = robotVelocity;
-  }
-
-  // Getters and Setters for the specified fields
-  public double getElevatorHeightMeters() {
-    return elevatorHeightMeters;
-  }
-
-  public void setElevatorHeightMeters(double elevatorHeightMeters) {
-    this.elevatorHeightMeters = elevatorHeightMeters;
-  }
-
-  public double getStrafePosMeters() {
-    return strafePosMeters;
-  }
-
-  public void setStrafePosMeters(double strafePosMeters) {
-    this.strafePosMeters = strafePosMeters;
-  }
-
-  public double getArmAngleRads() {
-    return armAngleRads;
-  }
-
-  public void setArmAngleRads(double armAngleRads) {
-    this.armAngleRads = armAngleRads;
-  }
-
-  public double getGroundIntakeRads() {
-    return groundIntakeRads;
-  }
-
-  public void setGroundIntakeRads(double groundIntakeRads) {
-    this.groundIntakeRads = groundIntakeRads;
-  }
-
-  /**
-   * Dependent on Arm Subsystem Piston (Closed --> Coral, Open --> No Coral)
-   *
-   * <p>Open = True, Closed = False
-   */
-  public boolean hasCoral() {
-    return hasCoral;
-  }
-
-  public void setCoralState(boolean hasCoral) {
-    this.hasCoral = hasCoral;
-  }
-
-  public boolean hasAlgae() {
-    return hasAlgae;
-  }
-
-  public void setAlgaeState(boolean hasAlgae) {
-    this.hasAlgae = hasAlgae;
-  }
-
-  /* TODO: Update this */
-  public double centerGravityHeightMeters() {
-    return Units.inchesToMeters(13);
-  }
-
-  public double getGroundIntakeRollerRadsPerSec() {
-    return groundIntakeRollerRadsPerSecond;
-  }
-
-  public void setGroundIntakeRollerRadsPerSec(double groundIntakeRollerRadsPerSecond) {
-    this.groundIntakeRollerRadsPerSecond = groundIntakeRollerRadsPerSecond;
-  }
-
-  public double getCoralFeederRollerRadsPerSecond() {
-    return coralFeederRollerRadsPerSecond;
-  }
-
-  public void setCoralFeederRollerRadsPerSecond(double coralFeederRollerRadsPerSecond) {
-    this.coralFeederRollerRadsPerSecond = coralFeederRollerRadsPerSecond;
   }
 
   public void setClawState(boolean clawState) {}

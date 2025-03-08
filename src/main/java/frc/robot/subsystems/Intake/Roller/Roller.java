@@ -29,7 +29,7 @@ public class Roller extends SubsystemBase {
     Logger.processInputs("Roller", inputs);
 
     /* For visualizer. Delete for robot */
-    RobotState.getInstance().setCoralFeederRollerRadsPerSecond(inputs.angVelocityFeederRadsPerSec);
+    RobotState.getInstance().setCoralFeederRollerRadsPerSec(inputs.angVelocityFeederRadsPerSec);
     RobotState.getInstance().setMickeyLimitSwitch(getMickeyLimitSwitch());
 
     if (this.getCurrentCommand() != null)

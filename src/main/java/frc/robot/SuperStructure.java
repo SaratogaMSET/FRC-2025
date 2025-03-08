@@ -342,7 +342,7 @@ public class SuperStructure {
           // .onTrue(arm.setState(algaeIntakeState))
           // .onTrue(elevator.setState())
           // .onTrue(spin in?)
-          .and(() -> RobotState.getInstance().hasAlgae())
+          .and(() -> RobotState.getInstance().isAlgaeAvailable())
           .onTrue(setStateCommand(SuperStructureState.ALGAE_STORE));
     }
 
@@ -393,7 +393,7 @@ public class SuperStructure {
         .get(SuperStructureState.ALGAE_SCORE)
         // .whileTrue(algae.retractClampPiston())
         // .whileTrue(algae.pushLaunchPiston())
-        .and(() -> !RobotState.getInstance().hasAlgae())
+        .and(() -> !RobotState.getInstance().isAlgaeAvailable())
         .onTrue(setStateCommand(SuperStructureState.IDLE));
   }
 

@@ -102,6 +102,9 @@ public class Elevator extends SubsystemBase {
     Logger.processInputs(getName(), inputs);
 
     RobotState.getInstance().setElevatorHeightMeters(getAverageExtension());
+    RobotState.getInstance()
+        .setCenterGravityHeightMeters(
+            Units.inchesToMeters(13)); // TODO: Change this to the correct formula
 
     updateControllers();
     visualizer.update(getAverageExtension());
