@@ -64,7 +64,6 @@ public class Arm extends SubsystemBase {
   public static final double SCOREL2 = Units.degreesToRadians(100);
 
   public static final double INTERMEDIATE_SCOREL4 = 1.77021383;
-  
 
   private static final LoggedTunableNumber ARM_KP_SIM =
       new LoggedTunableNumber(TAG + "/armKP", CoralArmConstants.Sim.kP);
