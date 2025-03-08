@@ -168,7 +168,9 @@ public class Elevator extends SubsystemBase {
   public Command setVoltageState(double voltage1) {
     return this.run(() -> setVoltage(voltage1));
   }
-
+  public Command StopVoltageState(double voltage1) {
+    return this.run(() -> setVoltage(voltage1));
+  }
   public double getElevatorHeight() {
     return getAverageExtension();
   }
@@ -359,5 +361,13 @@ public class Elevator extends SubsystemBase {
 
   public Command downToZero() {
     return setElevatorState(0);
+  }
+
+  public Command moveUpVoltage() {
+    return setVoltageState(2);
+  }
+
+  public Command moveDownVoltage() {
+    return setVoltageState(2);
   }
 }

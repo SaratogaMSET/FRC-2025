@@ -163,9 +163,11 @@ public class RobotContainer {
 
     SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("Ground Intake Down"));
 
-    SmartDashboard.putData(elevator.setVoltageState(1).withName("Elevator Up"));
+    SmartDashboard.putData(elevator.setVoltageState(2).withName("Elevator Up"));
+    
+    SmartDashboard.putData(elevator.setVoltageState(-2).withName("Elevator Down"));
 
-    SmartDashboard.putData(elevator.setVoltageState(0).withName("Elevator Down"));
+    SmartDashboard.putData(elevator.setVoltageState(0).withName("Elevator Stop"));
 
     SmartDashboard.putData(
         arm.setArmStateAvoidingCollision(
