@@ -31,8 +31,10 @@ public class Elevator extends SubsystemBase {
   ElevatorIO io;
   public static final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
 
-  public static final double IDLE = 0; // TBD
-  public static final double TRANSFER = 0; // TBD
+  public static final double IDLE = 0.1008; // TBD
+  public static final double TRANSFER = 0.1008; // TBD
+  public static final double HAND_OFF_CLAW = 0.23483; // TBD
+  public static final double INTAKE_CLAW_GRAB = 0.414137;
   public static final double PREPL4 = Constants.ElevatorConstants.HARD_LIMIT_HEIGHT; // TBD
   public static final double PREPL3 = Constants.ElevatorConstants.HARD_LIMIT_HEIGHT / 2; // TBD
   public static final double PREPL2 = 0; // TBD

@@ -274,13 +274,13 @@ public class RobotContainer {
             .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
             .withName("Ground Intake Default"));
 
-    elevator.setDefaultCommand(elevator.setElevatorState(0.0));
+    elevator.setDefaultCommand(elevator.setElevatorState(Elevator.IDLE));
 
     roller.setDefaultCommand(roller.setVoltage(0));
 
-    arm.setDefaultCommand(arm.setStateNaive(Units.degreesToRadians(90)).withName("Arm Default"));
+    arm.setDefaultCommand(arm.setStateNaive(Arm.IDLE).withName("Arm Default"));
 
-    strafe.setDefaultCommand(strafe.setStateNaive(0));
+    strafe.setDefaultCommand(strafe.setStateNaive(Strafe.IDLE));
 
     // Lock to 0° when A button is held
     controller

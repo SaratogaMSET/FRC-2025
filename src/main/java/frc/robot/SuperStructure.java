@@ -175,7 +175,7 @@ public class SuperStructure {
         // Needs to be WhileTrue
         .onTrue(roller.setIntakeMode(false))
         .onTrue(roller.setVoltage(0))
-        .whileTrue(elevator.setElevatorState(0))
+        .whileTrue(elevator.setElevatorState(Elevator.IDLE))
         .whileTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(
                 strafe, arm, CoralPositions.IDLE)) // TODO fix this with new function
@@ -209,7 +209,7 @@ public class SuperStructure {
     // INTAKE_GROUND_CORAL
     stateTriggers
         .get(SuperStructureState.INTAKE_GROUND_CORAL)
-        .onTrue(elevator.setElevatorState(0))
+        .onTrue(elevator.setElevatorState(Elevator.IDLE))
         .onTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(
                 strafe, arm, CoralPositions.IDLE)) // TODO fix this with new function
@@ -255,6 +255,7 @@ public class SuperStructure {
         .onTrue(roller.setIntakeMode(true))
         .onTrue(roller.setFeederCurrent(10))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
+        // .and(() -> micky mouse at end position)
         .onTrue(elevator.setElevatorState(Elevator.TRANSFER))
         .onTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(
@@ -272,17 +273,27 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.INTAKE_SPIN_BACKWARDS)
         .onTrue(roller.setVoltage(0, Roller.HAND_OFF_CLAW)) // Moves Mickey Mouse Backwards + Extake
+        .onTrue(elevator.setElevatorState(Elevator.HAND_OFF_CLAW))
+        .onTrue(arm.setStateNaive(Arm.HAND_OFF_CLAW))
         // .and(() -> !roller.beamBreak && mickeyMouse.atPosition(PICKUP))
         .and(() -> stepOverride)
         // .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
         .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
 
+    // Dead state for now cuz arm needs to move to special position for handoff.
+
+    Command slowArm = arm.setVoltageState(1).until(() -> arm.atPosition(Arm.IDLE));
     // INTAKE_CLAW_GRAB
     stateTriggers
         .get(SuperStructureState.INTAKE_CLAW_GRAB)
-        .onTrue(roller.setIntakeMode(false))
+        .onTrue(roller.setVoltage(0, Roller.HAND_OFF_CLAW))
         .whileTrue(Commands.run(() -> CoralVisualizer.moveToArm()))
-        // .and(() -> )
+        .onTrue(
+            elevator
+                .setElevatorState(Elevator.INTAKE_CLAW_GRAB)
+                .until(() -> elevator.atPosition(Elevator.INTAKE_CLAW_GRAB))
+                .andThen(slowArm))
+        .and(() -> stepOverride)
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // PREP_SCORE
