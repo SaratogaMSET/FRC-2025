@@ -276,18 +276,11 @@ public class RobotContainer {
             () -> -controller.getLeftX(),
             () -> -controller.getRightX()));
     gunner
-        .axisGreaterThan(0, 0.1)
-        .or(gunner.axisLessThan(0, -0.1))
-        .or(gunner.axisGreaterThan(1, 0.1))
+        .axisGreaterThan(1, 0.1)
         .or(gunner.axisLessThan(1, -0.1))
-        .or(gunner.axisGreaterThan(2, 0.1))
-        .or(gunner.axisLessThan(2, -0.1))
         .whileTrue(
             DriveCommands.robotRelativeDrive(
-                drive,
-                () -> -gunner.getLeftY() / 3,
-                () -> 0,
-                () -> 0));
+                drive, () -> -gunner.getLeftY() / 3, () -> 0, () -> 0));
 
     // groundIntake.setDefaultCommand(
     //     groundIntake
