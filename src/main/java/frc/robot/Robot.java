@@ -16,7 +16,6 @@ package frc.robot;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants.DriveMotorArrangement;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants.SteerMotorArrangement;
-
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.RobotController;
@@ -108,8 +107,11 @@ public class Robot extends LoggedRobot {
     robotContainer = new RobotContainer();
   }
 
-  //Battery alerts
-  Alert battery = new Alert(String.format("Battery is at %s percentage.", RobotController.getBatteryVoltage()), AlertType.kWarning);
+  // Battery alerts
+  Alert battery =
+      new Alert(
+          String.format("Battery is at %s volts, too low!", RobotController.getBatteryVoltage()),
+          AlertType.kWarning);
 
   /** This function is called periodically during all modes. */
   @Override
@@ -118,11 +120,11 @@ public class Robot extends LoggedRobot {
     Threads.setCurrentThreadPriority(true, 99);
 
     // alerts for battery
-    if (RobotController.getBatteryVoltage() > 12) {
+    if (RobotController.getBatteryVoltage() < 12) {
       battery.set(true);
     }
-    
-    if (RobotController.getBatteryVoltage() <= 12) {
+
+    else if (RobotController.getBatteryVoltage() >= 12) {
       battery.set(false);
     }
 

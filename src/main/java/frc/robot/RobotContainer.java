@@ -284,10 +284,10 @@ public class RobotContainer {
         .or(gunner.axisLessThan(2, -0.1))
         .whileTrue(
             DriveCommands.robotRelativeDrive(
-                    drive,
-                    () -> -gunner.getLeftY() / 3,
-                    () -> -gunner.getLeftX() / 3,
-                    () -> -gunner.getRightX() / 3));
+                drive,
+                () -> -gunner.getLeftY() / 3,
+                () -> -gunner.getLeftX() / 3,
+                () -> -gunner.getRightX() / 3));
 
     // groundIntake.setDefaultCommand(
     //     groundIntake
