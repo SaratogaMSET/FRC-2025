@@ -172,4 +172,8 @@ public class Strafe extends SubsystemBase {
         // .until(() -> atPosition(strafeDistance))
         .withName("Set Strafe State Naive");
   }
+
+  public Command stopCommand() {
+    return this.runOnce(() -> io.stop());
+  }
 }

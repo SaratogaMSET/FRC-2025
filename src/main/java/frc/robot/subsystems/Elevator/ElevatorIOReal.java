@@ -218,8 +218,6 @@ public class ElevatorIOReal implements ElevatorIO {
     new Thread(
             () -> {
               masterMotor.setNeutralMode(enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast);
-              followerMotor.setNeutralMode(
-                  enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast);
             })
         .start();
   }

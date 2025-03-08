@@ -45,7 +45,7 @@ public class ElevatorIOSim implements ElevatorIO {
   }
 
   public void setTorqueAmps(double current) {
-    //System.out.println("setTorqueAmps not implemented " + current);
+    // System.out.println("setTorqueAmps not implemented " + current);
   }
 
   @Override

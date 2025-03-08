@@ -141,4 +141,9 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
             () -> talon.setNeutralMode(enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast))
         .start();
   }
+
+  @Override
+  public void stop() {
+    talon.stopMotor();
+  }
 }

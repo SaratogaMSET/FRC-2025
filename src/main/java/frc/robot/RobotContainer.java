@@ -158,7 +158,7 @@ public class RobotContainer {
 
     SmartDashboard.putData(elevator.runTestCurrent().withName("Test TorqueFOC Elevator"));
 
-    SmartDashboard.putData(elevator.setElevatorState(0.54545).withName("Climb Setup"));
+    SmartDashboard.putData(elevator.runTestPosition().withName("Arbitary Sepoint"));
 
     SmartDashboard.putData(
         DriveCommands.joystickDrive(drive, () -> 0.5, () -> 0, () -> 0)
@@ -268,10 +268,10 @@ public class RobotContainer {
             () -> -controller.getLeftX(),
             () -> -controller.getRightX()));
 
-    groundIntake.setDefaultCommand(
-        groundIntake
-            .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
-            .withName("Ground Intake Default"));
+    // groundIntake.setDefaultCommand(
+    //     groundIntake
+    //         .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
+    //         .withName("Ground Intake Default"));
 
     elevator.setDefaultCommand(elevator.setElevatorState(Elevator.IDLE));
 
@@ -279,7 +279,8 @@ public class RobotContainer {
 
     arm.setDefaultCommand(arm.setStateNaive(Arm.IDLE).withName("Arm Default"));
 
-    strafe.setDefaultCommand(strafe.setStateNaive(Strafe.IDLE));
+    // strafe.setDefaultCommand(strafe.setStateNaive(Strafe.IDLE));
+    strafe.setDefaultCommand(strafe.stopCommand());
 
     // Lock to 0° when A button is held
     // controller

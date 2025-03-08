@@ -6,6 +6,7 @@ import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.GroundIntakeConstants;
 import frc.robot.Robot;
@@ -117,5 +118,10 @@ public class GroundIntake extends SubsystemBase {
 
   public Command setGroundIntakeState(double angleRads) {
     return this.run(() -> runToSetpoint(angleRads));
+  }
+
+  public Command stopCommand() {
+    return this.runOnce(() -> groundIntakeIO.stop())
+        .andThen(new InstantCommand(() -> groundIntakeIO.setBrakeMode(false)));
   }
 }
