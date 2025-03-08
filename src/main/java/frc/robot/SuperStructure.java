@@ -106,6 +106,8 @@ public class SuperStructure {
     ALGAE_PROCESSER_PREP,
     ALGAE_SCORE,
 
+    HOME_EVERYTHING,
+
     TEST_STATE
   }
 
@@ -145,7 +147,7 @@ public class SuperStructure {
     scoreCoralRequest = robot.controller.rightBumper().or(autoScoreCoralRequest);
     prepScoreCoralRequest = robot.controller.leftBumper().or(autoPrepCoralRequest);
     algaeReefRequest = robot.controller.povRight();
-    algaeGroundRequest = robot.controller.povLeft();
+    algaeGroundRequest = robot.controller.povUp();
     algaeIceCreamRequest = robot.controller.povUp();
 
     bargeRequest = robot.controller.povDown();
@@ -170,6 +172,15 @@ public class SuperStructure {
     for (Trigger trigger : stateTriggers.values()) {
       trigger.and(overrideIdleRequest).onTrue(setStateCommand(SuperStructureState.IDLE));
     }
+
+    Command homeElevator = elevator.elevatorHomeCommand().withName("homeElevator");
+    Command homeStrafe = strafe.home().withName("homeStrafe");
+    stateTriggers
+        .get(SuperStructureState.HOME_EVERYTHING)
+        .onTrue(homeElevator)
+        .onTrue(homeStrafe)
+        .and(() -> homeElevator.isFinished() && homeStrafe.isFinished())
+        .whileTrue(setStateCommand(SuperStructureState.IDLE));
     // IDLE
     stateTriggers
         .get(SuperStructureState.IDLE)
@@ -206,6 +217,17 @@ public class SuperStructure {
         .get(SuperStructureState.IDLE)
         .and(() -> prepScoreCoralRequest.getAsBoolean()) //  && RobotState.getInstance().hasCoral())
         .onTrue(setStateCommand(SuperStructureState.PREP_SCORE_CORAL));
+
+    // // TESTING ONLY
+    // stateTriggers
+    //     .get(SuperStructureState.IDLE)
+    //     .and(
+    //         () ->
+    //             robot
+    //                 .controller
+    //                 .povLeft()
+    //                 .getAsBoolean()) //  && RobotState.getInstance().hasCoral())
+    //     .onTrue(setStateCommand(SuperStructureState.HOME_EVERYTHING));
 
     // INTAKE_GROUND_CORAL
     stateTriggers
