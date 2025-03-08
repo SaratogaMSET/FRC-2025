@@ -204,6 +204,11 @@ public class ElevatorIOReal implements ElevatorIO {
   }
 
   @Override
+  public void setTorqueAmps(double current) {
+    masterMotor.setControl(torqueCurrentRequest.withOutput(current));
+  }
+
+  @Override
   public void stop() {
     masterMotor.stopMotor();
   }

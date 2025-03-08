@@ -31,6 +31,8 @@ public interface ElevatorIO {
 
   public default void setVoltage(double voltage) {}
 
+  public default void setTorqueAmps(double current) {}
+
   public default void resetEncoder() {}
 
   public default void stop() {}

@@ -44,6 +44,10 @@ public class ElevatorIOSim implements ElevatorIO {
     sim.setInputVoltage(voltage1);
   }
 
+  public void setTorqueAmps(double current) {
+    //System.out.println("setTorqueAmps not implemented " + current);
+  }
+
   @Override
   public void resetEncoder() {
     sim.setState(0.0, 0.0);

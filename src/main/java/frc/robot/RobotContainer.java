@@ -156,6 +156,10 @@ public class RobotContainer {
 
     SmartDashboard.putData(elevator.runServo().withName("Servo"));
 
+    SmartDashboard.putData(elevator.runTestCurrent().withName("Test TorqueFOC Elevator"));
+
+    SmartDashboard.putData(elevator.setElevatorState(0.54545).withName("Climb Setup"));
+
     SmartDashboard.putData(
         DriveCommands.joystickDrive(drive, () -> 0.5, () -> 0, () -> 0)
             .withName("Drivetrain Forward"));

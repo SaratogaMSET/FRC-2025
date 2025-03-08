@@ -60,6 +60,9 @@ public class Elevator extends SubsystemBase {
   private static final LoggedTunableNumber ELEVATOR_MAXV_SIM =
       new LoggedTunableNumber("Elevator/ElevatorMAXV", ElevatorConstants.maxV);
 
+  private static final LoggedTunableNumber ELEVATOR_CURRENT_TEST =
+      new LoggedTunableNumber("Elevator/Current Amps to Test", 0);
+
   private ElevatorVisualizer visualizer = new ElevatorVisualizer("ElevatorReal", null);
   private ElevatorVisualizer setpointVisualizer =
       new ElevatorVisualizer("ElevatorSetpoint", new Color8Bit(Color.kTeal));
@@ -263,5 +266,9 @@ public class Elevator extends SubsystemBase {
 
   public Command runServo() {
     return Commands.runOnce(() -> servo.setAngle(0));
+  }
+
+  public Command runTestCurrent() {
+    return Commands.run(() -> io.setTorqueAmps(ELEVATOR_CURRENT_TEST.get()));
   }
 }
