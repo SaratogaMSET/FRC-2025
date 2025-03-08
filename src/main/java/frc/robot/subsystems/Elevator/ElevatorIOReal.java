@@ -204,6 +204,11 @@ public class ElevatorIOReal implements ElevatorIO {
   }
 
   @Override
+  public void setTorqueAmps(double current) {
+    masterMotor.setControl(torqueCurrentRequest.withOutput(current));
+  }
+
+  @Override
   public void stop() {
     masterMotor.stopMotor();
   }
@@ -213,8 +218,6 @@ public class ElevatorIOReal implements ElevatorIO {
     new Thread(
             () -> {
               masterMotor.setNeutralMode(enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast);
-              followerMotor.setNeutralMode(
-                  enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast);
             })
         .start();
   }

@@ -6,6 +6,7 @@ import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.GroundIntakeConstants;
 import frc.robot.Robot;
@@ -36,7 +37,7 @@ public class GroundIntake extends SubsystemBase {
   ProfiledPIDController groundIntakePID;
   ArmFeedforward groundIntakeFF;
 
-  double groundIntakeSetpointRads = 0;
+  double setpointRads = 0;
 
   private GroundIntakeVisualizer visualizer;
 
@@ -97,17 +98,17 @@ public class GroundIntake extends SubsystemBase {
     return groundIntakeInputs.groundIntakeRad;
   }
 
-  public void clampedPID(double angleRads) {
+  public void runToSetpoint(double angleRads) {
     MathUtil.clamp(angleRads, GroundIntakeConstants.MIN_ANGLE, GroundIntakeConstants.MAX_ANGLE);
-    this.groundIntakeSetpointRads = angleRads;
+    this.setpointRads = angleRads;
     if (Robot.isReal()) {
       groundIntakeIO.setProfiledMotionMagicTorque(angleRads, 0);
     } else {
-      groundIntakeSetPID(groundIntakeSetpointRads);
+      runPID(angleRads);
     }
   }
 
-  private void groundIntakeSetPID(double angleRads) {
+  private void runPID(double angleRads) {
     groundIntakeIO.setVoltage(
         groundIntakePID.calculate(groundIntakeInputs.groundIntakeRad, angleRads)
             + groundIntakeFF.calculate(
@@ -116,6 +117,11 @@ public class GroundIntake extends SubsystemBase {
   }
 
   public Command setGroundIntakeState(double angleRads) {
-    return this.run(() -> clampedPID(angleRads));
+    return this.run(() -> runToSetpoint(angleRads));
+  }
+
+  public Command stopCommand() {
+    return this.runOnce(() -> groundIntakeIO.stop())
+        .andThen(new InstantCommand(() -> groundIntakeIO.setBrakeMode(false)));
   }
 }

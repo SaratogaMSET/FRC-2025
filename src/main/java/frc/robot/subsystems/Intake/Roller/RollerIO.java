@@ -29,6 +29,10 @@ public interface RollerIO {
 
   public default void setFeederVoltage(double voltage) {}
 
+  public default void setBrakeModeFeeder(boolean enabled) {}
+
+  public default void setBrakeModeIntake(boolean enabled) {}
+
   public default void setIntakeAmps(double amps) {}
 
   public default void setFeederAmps(double amps) {}

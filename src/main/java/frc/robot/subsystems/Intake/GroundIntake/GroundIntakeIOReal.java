@@ -134,4 +134,16 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
   public void setProfiledMotionMagicTorque(double target) {
     setProfiledMotionMagicTorque(target, 0);
   }
+
+  @Override
+  public void setBrakeMode(boolean enabled) {
+    new Thread(
+            () -> talon.setNeutralMode(enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast))
+        .start();
+  }
+
+  @Override
+  public void stop() {
+    talon.stopMotor();
+  }
 }

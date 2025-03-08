@@ -143,6 +143,20 @@ public class RollerIOReal implements RollerIO {
   }
 
   @Override
+  public void setBrakeModeFeeder(boolean enabled) {
+    new Thread(
+            () -> feeder.setNeutralMode(enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast))
+        .start();
+  }
+
+  @Override
+  public void setBrakeModeIntake(boolean enabled) {
+    new Thread(
+            () -> intake.setNeutralMode(enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast))
+        .start();
+  }
+
+  @Override
   public void setFeederAmps(double amps) {
     feeder.setControl(feederTorqueCurrentFOC.withOutput(amps));
   }
