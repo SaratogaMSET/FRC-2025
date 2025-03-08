@@ -265,4 +265,14 @@ public class RobotState {
             .toArray(Translation2d[]::new));
     return pose;
   }
+
+  public static TreeMap<Double, Optional<double[]>> coralScorePoses(
+      double armAngleStart,
+      double elevatorHeightStart,
+      double armAngleEnd,
+      double elevatorHeightEnd) {
+    return coralScorePoses(
+        coralForwardKinematics(elevatorHeightStart, armAngleStart).getTranslation(),
+        coralForwardKinematics(elevatorHeightEnd, armAngleEnd).getTranslation());
+  }
 }

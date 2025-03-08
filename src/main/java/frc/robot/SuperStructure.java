@@ -293,7 +293,9 @@ public class SuperStructure {
 
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
-        .onTrue(new InstantCommand(() -> elevatorPrep.schedule())) // move elevator and arm to scoring position
+        .onTrue(
+            new InstantCommand(
+                () -> elevatorPrep.schedule())) // move elevator and arm to scoring position
         .onTrue(new InstantCommand(() -> armPrep.schedule()))
         // .whileTrue(
         //     arm.setPrepArmState(
@@ -305,7 +307,6 @@ public class SuperStructure {
                     && elevator.atPrepPosition(currentScoringPosition)
                     && scoreCoralRequest.getAsBoolean()) // at goal + score request
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
-
 
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
