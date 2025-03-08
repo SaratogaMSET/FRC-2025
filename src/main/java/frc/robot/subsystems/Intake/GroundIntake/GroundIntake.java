@@ -36,7 +36,7 @@ public class GroundIntake extends SubsystemBase {
   ProfiledPIDController groundIntakePID;
   ArmFeedforward groundIntakeFF;
 
-  double groundIntakeSetpointRads = 0;
+  double setpointRads = 0;
 
   private GroundIntakeVisualizer visualizer;
 
@@ -97,17 +97,17 @@ public class GroundIntake extends SubsystemBase {
     return groundIntakeInputs.groundIntakeRad;
   }
 
-  public void clampedPID(double angleRads) {
+  public void runToSetpoint(double angleRads) {
     MathUtil.clamp(angleRads, GroundIntakeConstants.MIN_ANGLE, GroundIntakeConstants.MAX_ANGLE);
-    this.groundIntakeSetpointRads = angleRads;
+    this.setpointRads = angleRads;
     if (Robot.isReal()) {
       groundIntakeIO.setProfiledMotionMagicTorque(angleRads, 0);
     } else {
-      groundIntakeSetPID(groundIntakeSetpointRads);
+      runPID(angleRads);
     }
   }
 
-  private void groundIntakeSetPID(double angleRads) {
+  private void runPID(double angleRads) {
     groundIntakeIO.setVoltage(
         groundIntakePID.calculate(groundIntakeInputs.groundIntakeRad, angleRads)
             + groundIntakeFF.calculate(
@@ -116,6 +116,6 @@ public class GroundIntake extends SubsystemBase {
   }
 
   public Command setGroundIntakeState(double angleRads) {
-    return this.run(() -> clampedPID(angleRads));
+    return this.run(() -> runToSetpoint(angleRads));
   }
 }

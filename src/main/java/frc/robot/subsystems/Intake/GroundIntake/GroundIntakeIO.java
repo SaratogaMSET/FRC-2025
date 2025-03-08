@@ -25,4 +25,6 @@ public interface GroundIntakeIO {
   public default void setProfiledMotionMagicTorque(double target, double additionalCurrent) {}
 
   public default void setProfiledMotionMagicTorque(double target) {}
+
+  public default void setBrakeMode(boolean enabled) {}
 }
