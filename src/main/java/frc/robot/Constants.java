@@ -49,6 +49,15 @@ public final class Constants {
     REPLAY
   }
 
+  public static class Gravity {
+    public static final double EAST_BAY = 9.79972;
+    public static final double SARATOGA = 9.79881;
+    public static final double SF = 9.79980;
+    public static final double HOUSTON = 9.79302;
+  }
+
+  public static final double GRAVITY = Gravity.SARATOGA;
+
   public static class DriveConstants {
     // CHOREO THEORETICALS GIVEN 90 AMP CURRENT LIMIT OF FALCON 500 WITH 150 LBS
     // WEIGHT AND 6KGM^2
@@ -74,14 +83,15 @@ public final class Constants {
             -Units.inchesToMeters(0.75),
             0,
             Units.inchesToMeters(11.12),
-            new Rotation3d(Math.PI, -Units.degreesToRadians(17), 0));
+            new Rotation3d(0 /* MATH.PI*/, -Units.degreesToRadians(17), 0));
 
     public static final Transform3d CHUM_CAMERA_2 =
         new Transform3d(
             Units.inchesToMeters(12.7),
             -Units.inchesToMeters(11.75),
             Units.inchesToMeters(8.5),
-            new Rotation3d(Math.PI, -Units.degreesToRadians(17.5), Units.degreesToRadians(30)));
+            new Rotation3d(
+                /*Math.PI*/ 0, -Units.degreesToRadians(17.5), Units.degreesToRadians(30)));
 
     public static final Transform3d GAMEPIECE_CAMERA = new Transform3d(0, 0, 0, new Rotation3d());
 

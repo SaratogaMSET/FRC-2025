@@ -26,6 +26,7 @@ public class SuperStructure {
   public SuperStructureState currentState = SuperStructureState.IDLE;
   public SuperStructureState previousState = SuperStructureState.IDLE;
   public ScoringPosition currentScoringPosition = ScoringPosition.L2;
+  public ScoringPosition prevLoopScoringPosition = ScoringPosition.L2;
 
   private RobotContainer robot;
 
@@ -156,7 +157,7 @@ public class SuperStructure {
 
     setL2ScoringPosition = robot.controller.back();
     setL3ScoringPosition = robot.controller.start();
-    setL4ScoringPosition = robot.controller.povDown();
+    setL4ScoringPosition = robot.controller.povDownRight();
   }
 
   public void configureSetScoringBindings() {
@@ -297,24 +298,35 @@ public class SuperStructure {
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // PREP_SCORE
+    // These two commands are needed in order for the state to loop into itself
+    Command elevatorPrep = elevator.setPrepElevatorState(() -> currentScoringPosition);
+    Command armPrep = CoralCommands.setPrepArmState(strafe, arm, () -> currentScoringPosition);
+
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
-        .whileTrue(
-            CoralCommands.setPrepArmState(
-                strafe,
-                arm,
-                () -> currentScoringPosition)) // move elevator and arm to scoring position
+        .onTrue(new InstantCommand(() -> elevatorPrep.schedule())) // move elevator and arm to scoring position
+        .onTrue(new InstantCommand(() -> armPrep.schedule()))
         // .whileTrue(
         //     arm.setPrepArmState(
         //         () -> currentScoringPosition)) // move elevator and arm to scoring position TODO
         // fix this with new functionsetArmStateAvoidingCollision
-        .whileTrue(elevator.setPrepElevatorState(() -> currentScoringPosition))
         .and(
             () ->
                 CoralCommands.atPrepPosition(strafe, arm, currentScoringPosition)
                     && elevator.atPrepPosition(currentScoringPosition)
                     && scoreCoralRequest.getAsBoolean()) // at goal + score request
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
+
+
+    stateTriggers
+        .get(SuperStructureState.PREP_SCORE_CORAL)
+        .and(() -> currentScoringPosition != prevLoopScoringPosition)
+        .onTrue(
+            new InstantCommand(() -> elevatorPrep.cancel())
+                .andThen(new InstantCommand(() -> elevatorPrep.schedule())))
+        .onTrue(
+            new InstantCommand(() -> armPrep.cancel())
+                .andThen(new InstantCommand(() -> armPrep.schedule())));
 
     // SCORE_CORAL
     stateTriggers
@@ -415,6 +427,11 @@ public class SuperStructure {
           break;
       }
     }
+    if (currentScoringPosition != prevLoopScoringPosition) {
+      System.out.println("hi");
+    }
+
+    prevLoopScoringPosition = currentScoringPosition;
     Logger.recordOutput("SuperStructure/CurrentState", currentState);
     Logger.recordOutput("SuperStructure/PreviousState", previousState);
     Logger.recordOutput("SuperStructure/CurrentScoringPosition", currentScoringPosition);

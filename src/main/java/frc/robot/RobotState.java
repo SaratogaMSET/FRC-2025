@@ -145,7 +145,7 @@ public class RobotState {
 
   /* TODO: Update this */
   public double centerGravityHeightMeters() {
-    return Units.inchesToMeters(10);
+    return Units.inchesToMeters(13);
   }
 
   public double getGroundIntakeRollerRadsPerSec() {
