@@ -53,7 +53,7 @@ public class Roller extends SubsystemBase {
 
   @AutoLogOutput(key = "Roller/MickyMouseIsCurrentSpiked?")
   public boolean isCurrentSpike() {
-    return inputs.feederSupplyCurrent > 25 && inputs.feederTorqueCurrent > 120 && Robot.isReal();
+    return inputs.feederSupplyCurrent > 20 && inputs.feederTorqueCurrent > 95 && Robot.isReal();
   }
 
   public Command setIntakeMode(boolean brake) {

@@ -54,7 +54,8 @@ public class Arm extends SubsystemBase {
   private ArmVisualizer armSetpointVisualizer;
 
   public static final double IDLE = Units.degreesToRadians(90);
-  public static final double TRANSFER = Units.degreesToRadians(-10);
+  public static final double TRANSFER = -1.254;
+  public static final double HAND_OFF_CLAW = -1.371378;
   public static final double PREPL4 = Units.degreesToRadians(120); // TODO
   public static final double PREPL3 = Units.degreesToRadians(120);
   public static final double PREPL2 = Units.degreesToRadians(120);
@@ -168,6 +169,10 @@ public class Arm extends SubsystemBase {
     armIO.setVoltage(voltage);
   }
 
+  public Command setVoltageState(double voltage) {
+    return this.run(() -> setVoltage(voltage));
+  }
+
   // public Command openClaw() {
   //   return this.run(() -> setClawState(ClawState.OPEN)).withName("Claw Open Command");
   // }
@@ -209,7 +214,9 @@ public class Arm extends SubsystemBase {
    * @return Command Factory
    */
   public Command setStateNaive(double armAngle) {
-    return this.run(() -> clampedPID(armAngle)).withName("Naive Arm Set State");
+    return this.run(() -> clampedPID(armAngle))
+        .until(() -> Math.abs(armInputs.armTorqueCurrent) > 50)
+        .withName("Naive Arm Set State");
   }
 
   /**
