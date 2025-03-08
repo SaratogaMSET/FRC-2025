@@ -170,6 +170,13 @@ public class CoralCommands {
     return false;
   }
 
+  public static boolean atIntermediatePosition(Arm arm, ScoringPosition state) {
+    // if (state == ScoringPosition.L2) return arm.atPosition(Arm.INTERMEDIATE_SCOREL2);
+    // if (state == ScoringPosition.L3) return arm.atPosition(Arm.INTERMEDIATE_SCOREL3);
+    if (state == ScoringPosition.L4) return arm.atPosition(Arm.INTERMEDIATE_SCOREL4);
+    return false;
+  }
+
   public static boolean atPosition(Strafe strafe, Arm arm, ArmStrafeState state) {
     return arm.atPosition(state.armAngleRad()) && strafe.atPosition(state.strafeDistanceMeters());
   }
@@ -195,7 +202,19 @@ public class CoralCommands {
                 arm,
                 elevator,
                 RobotState.coralScorePoses(
-                    Arm.PREPL4, Elevator.PREPL4, Arm.SCOREL4, Elevator.SCOREL4));
+                    Arm.INTERMEDIATE_SCOREL4, Elevator.PREPL4, Arm.SCOREL4, Elevator.SCOREL4));
+          return new InstantCommand();
+        },
+        Set.of(arm, elevator));
+  }
+
+  public static Command intermediateScore(
+      Arm arm, Elevator elevator, Supplier<ScoringPosition> state) {
+    return Commands.defer(
+        () -> {
+          if (state.get() == ScoringPosition.L2) return new InstantCommand();
+          if (state.get() == ScoringPosition.L3) return new InstantCommand();
+          if (state.get() == ScoringPosition.L4) return arm.setStateNaive(Arm.INTERMEDIATE_SCOREL4);
           return new InstantCommand();
         },
         Set.of(arm, elevator));

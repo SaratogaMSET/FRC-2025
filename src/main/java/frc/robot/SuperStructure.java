@@ -159,7 +159,7 @@ public class SuperStructure {
 
     setL2ScoringPosition = robot.controller.b();
     setL3ScoringPosition = robot.controller.start();
-    setL4ScoringPosition = robot.controller.povDownRight();
+    setL4ScoringPosition = robot.controller.y();
   }
 
   public void configureSetScoringBindings() {
@@ -340,6 +340,8 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
         // .onTrue(strafe.alignWithReef())
+        .onTrue(CoralCommands.intermediateScore(arm, elevator, () -> currentScoringPosition))
+        .and(() -> CoralCommands.atIntermediatePosition(arm, currentScoringPosition))
         .onTrue(
             CoralCommands.setScoreFollowCommand(
                 arm,
