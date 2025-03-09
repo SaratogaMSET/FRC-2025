@@ -41,18 +41,7 @@ public class ArmIOReal implements ArmIO {
   private final StatusSignal<Current> armSupplyCurrent;
   private final StatusSignal<Temperature> armTemp;
 
-  // private final TalonFX strafeTalon;
-  // // private final CANcoder strafeEncoder;
-
-  // private final StatusSignal<Angle> strafeRotations;
-  // private final StatusSignal<AngularVelocity> strafeRotationsPerSec;
-  // private final StatusSignal<Voltage> strafeVoltage;
-  // private final StatusSignal<Current> strafeTorqueCurrent;
-  // private final StatusSignal<Current> strafeSupplyCurrent;
-  // private final StatusSignal<Temperature> strafeTemp;
-
   PositionVoltage armPositionVoltage = new PositionVoltage(0).withSlot(0).withUpdateFreqHz(0);
-  // PositionVoltage strafePositionVoltage = new PositionVoltage(0).withSlot(0).withUpdateFreqHz(0);
 
   MotionMagicVoltage armMotionMagicVoltage =
       new MotionMagicVoltage(0).withSlot(0).withUpdateFreqHz(0).withEnableFOC(true);
@@ -62,14 +51,6 @@ public class ArmIOReal implements ArmIO {
           .withSlot(0)
           .withUpdateFreqHz(0)
           .withEnableFOC(true);
-
-  // MotionMagicVoltage strafeMotionMagicVoltage =
-  //     new MotionMagicVoltage(0).withSlot(0).withUpdateFreqHz(0).withEnableFOC(true);
-
-  // MotionMagicTorqueCurrentFOC armMotionMagicTorqueCurrentFOC =
-  //     new MotionMagicTorqueCurrentFOC(0).withSlot(0);
-  // MotionMagicTorqueCurrentFOC strafeMotionMagicTorqueCurrentFOC =
-  //     new MotionMagicTorqueCurrentFOC(0).withSlot(0);
 
   public ArmIOReal() {
     TalonFXConfiguration armConfig = new TalonFXConfiguration();
@@ -118,48 +99,6 @@ public class ArmIOReal implements ArmIO {
     armSupplyCurrent = armTalon.getSupplyCurrent();
     armTemp = armTalon.getDeviceTemp();
 
-    // strafeTalon = new TalonFX(CoralStrafeConstants.K_MOTOR_PORT, "649-Robot-CANivore");
-
-    // TalonFXConfiguration strafeConfig = new TalonFXConfiguration();
-
-    // strafeConfig.Slot0 =
-    //     new Slot0Configs()
-    //         .withKP(0.4)
-    //         .withKD(0)
-    //         .withKA(0.01)
-    //         .withKV(0.45)
-    //         .withKS(0.3)
-    //         .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
-
-    // MotionMagicConfigs strafeMotionMagicConfigs = strafeConfig.MotionMagic; // tune these
-    // strafeMotionMagicConfigs.MotionMagicCruiseVelocity =
-    //     RobotState.metersToRotationsElevator(
-    //         2.97, CoralStrafeConstants.DRUM_RADIUS_METERS); // Target cruise velocity
-    // strafeMotionMagicConfigs.MotionMagicAcceleration =
-    //     RobotState.metersToRotationsElevator(
-    //         19.07, CoralStrafeConstants.DRUM_RADIUS_METERS); // Target acceleration
-    // strafeMotionMagicConfigs.MotionMagicJerk =
-    //     4 * strafeMotionMagicConfigs.MotionMagicAcceleration; // Target jerk
-
-    // strafeConfig.Feedback.SensorToMechanismRatio = CoralStrafeConstants.K_SENSOR_TO_MECHANISM;
-    // strafeConfig.Feedback.RotorToSensorRatio = CoralStrafeConstants.K_ROTOR_TO_SENSOR;
-    // strafeConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-    // strafeConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
-    // strafeConfig.TorqueCurrent.PeakForwardTorqueCurrent = 160.0;
-    // strafeConfig.TorqueCurrent.PeakReverseTorqueCurrent = -160.0;
-    // strafeConfig.CurrentLimits.StatorCurrentLimit = 40;
-    // strafeConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-    // strafeConfig.CurrentLimits.SupplyCurrentLimit = 30;
-    // strafeConfig.CurrentLimits.SupplyCurrentLimitEnable = false;
-    // PhoenixUtil.tryUntilOk(5, () -> strafeTalon.getConfigurator().apply(strafeConfig));
-
-    // strafeRotations = strafeTalon.getPosition();
-    // strafeRotationsPerSec = strafeTalon.getVelocity();
-    // strafeVoltage = strafeTalon.getMotorVoltage();
-    // strafeTorqueCurrent = strafeTalon.getTorqueCurrent();
-    // strafeSupplyCurrent = strafeTalon.getSupplyCurrent();
-    // strafeTemp = strafeTalon.getDeviceTemp();
-
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0, armRotations, armRotationsPerSec, armVoltage, armTorqueCurrent, armTemp);
 
@@ -181,17 +120,6 @@ public class ArmIOReal implements ArmIO {
 
     double exitTime = Timer.getFPGATimestamp();
     Logger.recordOutput("Input Time/Arm", exitTime - entryTime);
-    // inputs.strafeMeters =
-    //     RobotState.rotationsToMetersElevator(
-    //         strafeRotations.getValueAsDouble(), CoralStrafeConstants.DRUM_RADIUS_METERS);
-    // inputs.strafeMetersPerSec =
-    //     RobotState.rotationsToMetersElevator(
-    //         strafeRotationsPerSec.getValueAsDouble(), CoralStrafeConstants.DRUM_RADIUS_METERS);
-
-    // inputs.strafeVoltage = strafeVoltage.getValueAsDouble();
-    // inputs.strafeTorqueCurrent = strafeTorqueCurrent.getValueAsDouble();
-    // inputs.strafeSupplyCurrent = strafeSupplyCurrent.getValueAsDouble();
-    // inputs.strafeTemp = strafeTemp.getValueAsDouble();
   }
 
   @Override
@@ -219,104 +147,16 @@ public class ArmIOReal implements ArmIO {
   public void setMotionMagicVoltageSlow(double armTarget) {
     setMotionMagicVoltageSlow(armTarget, 0);
   }
-  // public void setMotionMagicVoltageArm(double armTarget, double additionalVoltageArm) {
-  //   armTarget = Units.radiansToRotations(armTarget);
-  //   Logger.recordOutput("Arm/Arm Target Rotations", armTarget);
-  //   armTalon.setControl(
-  //       armMotionMagicVoltage.withPosition(armTarget).withFeedForward(additionalVoltageArm));
-  // }
-
-  // public void setMotionMagicVoltageArm(double armTarget) {
-  //   setMotionMagicVoltageArm(armTarget, 0);
-  // }
-
-  // /** Strafe target in meters. */
-  // public void setMotionMagicVoltageStrafe(double strafeTarget, double additionalVoltageStrafe) {
-  //   strafeTarget =
-  //       RobotState.metersToRotationsElevator(strafeTarget,
-  // CoralStrafeConstants.DRUM_RADIUS_METERS);
-  //   Logger.recordOutput("Arm/Strafe Target Rotations", strafeTarget);
-  //   strafeTalon.setControl(
-  //       strafeMotionMagicVoltage
-  //           .withPosition(strafeTarget)
-  //           .withFeedForward(additionalVoltageStrafe));
-  // }
-
-  // public void setMotionMagicVoltageStrafe(double strafeTarget) {
-  //   setMotionMagicVoltageStrafe(strafeTarget, 0);
-  // }
-
-  // public void setMotionMagicVoltage(
-  //     double armTarget,
-  //     double additionalVoltageArm,
-  //     double strafeTarget,
-  //     double additionalVoltageStrafe) {
-  //   setMotionMagicVoltageArm(armTarget, additionalVoltageArm);
-  //   setMotionMagicVoltageStrafe(strafeTarget, additionalVoltageStrafe);
-  // }
-
-  // public void setMotionMagicVoltage(double armTarget, double strafeTarget) {
-  //   setMotionMagicVoltage(armTarget, 0, strafeTarget, 0);
-  // }
-
-  // @Override
-  // public void setVoltage(double armVoltage, double strafeVoltage) {
-  //   armTalon.setVoltage(armVoltage);
-  //   strafeTalon.setVoltage(strafeVoltage);
-  // }
-
-  // @Override
-  // public void setArmVoltage(double armVoltage) {
-  //   armTalon.setVoltage(armVoltage);
-  // }
-
-  // @Override
-  // public void resetStrafeEncoder() {
-  //   strafeTalon.setPosition(0);
-  // }
-
-  // @Override
-  // public void setStrafeVoltage(double strafeVoltage) {
-  //   strafeTalon.setVoltage(strafeVoltage);
-  // }
 
   @Override
   public void setVoltage(double voltage) {
     armTalon.setVoltage(voltage);
   }
 
-  // @Override
-  // public void stopArm() {
-  //   armTalon.stopMotor();
-  // }
-
-  // @Override
-  // public void stopStrafe() {
-  //   strafeTalon.stopMotor();
-  // }
-
   @Override
   public void stop() {
     armTalon.stopMotor();
   }
-
-  // @Override
-  // public void setBrakeModeArm(boolean enabled) {
-  //   new Thread(
-  //           () ->
-  //               armTalon.setNeutralMode(enabled ? NeutralModeValue.Brake :
-  // NeutralModeValue.Coast))
-  //       .start();
-  // }
-
-  // @Override
-  // public void setBrakeModeStrafe(boolean enabled) {
-  //   new Thread(
-  //           () ->
-  //               strafeTalon.setNeutralMode(
-  //                   enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast))
-  //       .start();
-  // }
 
   @Override
   public void setBrakeMode(boolean enabled) {
@@ -325,54 +165,4 @@ public class ArmIOReal implements ArmIO {
                 armTalon.setNeutralMode(enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast))
         .start();
   }
-
-  // @Override
-  // public void setProfiledMotionMagicTorque(double armTarget, double strafeTarget) {
-  //   setProfiledMotionMagicTorque(armTarget, 0, strafeTarget, 0);
-  // }
-
-  // public void setProfiledMotionMagicTorque(
-  //     double armTarget,
-  //     double additionalCurrentArm,
-  //     double strafeTarget,
-  //     double additionalCurrentStrafe) {
-  //   armTarget = Units.radiansToRotations(armTarget);
-  //   // TODO: figure out how to convert strafeTarget to rotations from meters
-  //   strafeTarget =
-  //       RobotState.metersToRotationsElevator(strafeTarget,
-  // CoralStrafeConstants.DRUM_RADIUS_METERS);
-  //   Logger.recordOutput("Coral/Arm Target", armTarget);
-  //   Logger.recordOutput("Coral/Strafe Target", strafeTarget);
-  //   armTalon.setControl(
-  //       armMotionMagicTorqueCurrentFOC
-  //           .withPosition(armTarget)
-  //           .withFeedForward(additionalCurrentArm));
-  //   strafeTalon.setControl(
-  //       strafeMotionMagicVoltage
-  //           .withPosition(strafeTarget)
-  //           .withFeedForward(additionalCurrentStrafe));
-  // }
-
-  // @Override
-  // public void setPositionVoltage(
-  //     double armTarget,
-  //     double additionalVoltageArm,
-  //     double strafeTarget,
-  //     double additionalVoltageStrafe) {
-  //   armTarget = Units.radiansToRotations(armTarget);
-  //   strafeTarget =
-  //       RobotState.metersToRotationsElevator(strafeTarget,
-  // CoralStrafeConstants.DRUM_RADIUS_METERS);
-  //   Logger.recordOutput("Coral/Arm Target Rotations", armTarget);
-  //   Logger.recordOutput("Coral/Strafe Target Rotations", strafeTarget);
-  //   armTalon.setControl(
-  //       armPositionVoltage.withPosition(armTarget).withFeedForward(additionalVoltageArm));
-  //   strafeTalon.setControl(
-  //
-  // strafePositionVoltage.withPosition(strafeTarget).withFeedForward(additionalVoltageStrafe));
-  // }
-
-  // public void setPositionVoltage(double armTarget, double strafeTarget) {
-  //   setPositionVoltage(armTarget, 0, strafeTarget, 0);
-  // }
 }

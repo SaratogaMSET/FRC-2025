@@ -181,15 +181,14 @@ public class Strafe extends SubsystemBase {
             () ->
                 didStrafeHitReef()
                     || inputs.meters >= (CoralStrafeConstants.MAX_HEIGHT)
-                    || inputs.meters >= maxDistance)
+                    || inputs.meters >= maxDistance
+                    || Robot.isSimulation())
         .andThen(this.runOnce(() -> setVoltage(0))) // or stop it.
         .withName("Align Strafe with Reef");
   }
 
   public Command setStateNaive(double strafeDistance) {
-    return this.run(() -> clampedPID(strafeDistance))
-        // .until(() -> atPosition(strafeDistance))
-        .withName("Set Strafe State Naive");
+    return this.run(() -> clampedPID(strafeDistance)).withName("Set Strafe State Naive");
   }
 
   public Command stopCommand() {

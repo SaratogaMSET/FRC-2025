@@ -135,6 +135,8 @@ public class Robot extends LoggedRobot {
       battery.set(false);
     }
     robotContainer.superstructure.periodic();
+
+    Logger.recordOutput("Debug/Arm Angle", RobotState.getInstance().getArmAngleRads());
   }
 
   /** This function is called once when the robot is disabled. */

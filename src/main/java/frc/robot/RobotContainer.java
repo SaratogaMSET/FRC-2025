@@ -190,7 +190,7 @@ public class RobotContainer {
     SmartDashboard.putData(elevator.setElevatorState(0).withName("Elevator Down"));
 
     SmartDashboard.putData(
-        arm.setStateNaive(Units.degreesToRadians(120))
+        arm.setStateNaive(() -> Units.degreesToRadians(120))
             .alongWith(strafe.setStateNaive(CoralStrafeConstants.MAX_HEIGHT / 2))
             .alongWith(elevator.setElevatorState(0.62))
             .withName("Score L4 Naive"));
@@ -252,7 +252,7 @@ public class RobotContainer {
     SmartDashboard.putData(
         strafe
             .home()
-            .alongWith(arm.setStateNaive(RobotState.getInstance().getArmAngleRads()))
+            .alongWith(arm.setStateNaive(() -> RobotState.getInstance().getArmAngleRads()))
             .withName("Home Arm"));
 
     SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
@@ -297,9 +297,10 @@ public class RobotContainer {
     roller.setDefaultCommand(roller.setVoltage(0));
 
     arm.setDefaultCommand(
-        CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE));
+        CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE)
+            .withName("Arm Default"));
 
-    // arm.setStateNaive(Arm.IDLE).withName("Arm Default"));
+    // arm.setDefaultCommand(arm.setStateNaive(() -> Arm.IDLE).withName("Arm Default"));
 
     // strafe.setDefaultCommand(strafe.setStateNaive(Strafe.IDLE));
     // strafe.setDefaultCommand(strafe.stopCommand());

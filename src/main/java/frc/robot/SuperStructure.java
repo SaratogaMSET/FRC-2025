@@ -182,6 +182,7 @@ public class SuperStructure {
         .onTrue(homeStrafe)
         .and(() -> homeElevator.isFinished() && homeStrafe.isFinished())
         .whileTrue(setStateCommand(SuperStructureState.IDLE));
+
     // IDLE
     stateTriggers
         .get(SuperStructureState.IDLE)
@@ -283,15 +284,12 @@ public class SuperStructure {
         .get(SuperStructureState.INTAKE_SPIN_BACKWARDS)
         .onTrue(roller.setVoltage(0, Roller.HAND_OFF_CLAW)) // Moves Mickey Mouse Backwards + Extake
         .onTrue(elevator.setElevatorState(Elevator.HAND_OFF_CLAW))
-        .onTrue(arm.setStateNaive(Arm.HAND_OFF_CLAW))
+        .onTrue(arm.setStateNaive(() -> Arm.HAND_OFF_CLAW))
         // .and(() -> !roller.beamBreak && mickeyMouse.atPosition(PICKUP))
         .and(() -> stepOverride)
         // .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
         .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
 
-    // Dead state for now cuz arm needs to move to special position for handoff.
-
-    // Command slowArm = arm.setVoltageState(1).until(() -> arm.atPosition(Arm.IDLE));
     // INTAKE_CLAW_GRAB
     stateTriggers
         .get(SuperStructureState.INTAKE_CLAW_GRAB)
@@ -301,14 +299,15 @@ public class SuperStructure {
             elevator
                 .setElevatorState(Elevator.INTAKE_CLAW_GRAB)
                 .until(() -> elevator.atPosition(Elevator.INTAKE_CLAW_GRAB))
-                .andThen(arm.setStateNaive(Arm.IDLE, true)))
+                .andThen(arm.setStateNaive(() -> Arm.IDLE, true)))
         .and(() -> stepOverride)
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // PREP_SCORE
     // These two commands are needed in order for the state to loop into itself
     Command elevatorPrep = elevator.setPrepElevatorState(() -> currentScoringPosition);
-    Command armPrep = CoralCommands.setPrepArmState(arm, () -> currentScoringPosition, true);
+    Command armPrep =
+        CoralCommands.setPrepArmState(arm, strafe, () -> currentScoringPosition, true);
 
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
@@ -340,9 +339,11 @@ public class SuperStructure {
     Command alignToReef = strafe.alignWithReef();
     Command intermediateArm =
         CoralCommands.intermediateScore(arm, elevator, () -> currentScoringPosition, true);
+
     stateTriggers
         .get(SuperStructureState.INTERMEDIATE_SCORE_CORAL)
-        .onTrue(alignToReef.andThen(intermediateArm.asProxy().alongWith(strafe.holdCommand())))
+        .onTrue(alignToReef.andThen(intermediateArm.alongWith(strafe.holdCommand())))
+        // State Transition
         .and(() -> CoralCommands.atIntermediatePosition(arm, currentScoringPosition))
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
 

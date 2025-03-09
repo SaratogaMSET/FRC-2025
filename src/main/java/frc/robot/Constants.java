@@ -172,7 +172,7 @@ public final class Constants {
       public static final double JKG_METERS_SQUARED =
           ARM_LENGTH * ARM_LENGTH * Units.lbsToKilograms(5) * 1 / 3; // TODO: get from hw
 
-      public static final double MIN_ANGLE = -1.754874;
+      public static final double MIN_ANGLE = -1.8999;
       // Units.degreesToRadians(-130); // TODO: Get actual min angle
       public static final double MAX_ANGLE = 2.22;
 
