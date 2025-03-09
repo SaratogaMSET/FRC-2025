@@ -30,6 +30,7 @@ import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Coral.CoralCommands;
+import frc.robot.commands.Coral.CoralCommands.CoralPositions;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.SuperStructure.FollowCommand;
 import frc.robot.generated.TunerConstants;
@@ -248,7 +249,11 @@ public class RobotContainer {
             .withName("Elevator Coast")
             .ignoringDisable(true));
 
-    SmartDashboard.putData(strafe.home().withName("Home Arm"));
+    SmartDashboard.putData(
+        strafe
+            .home()
+            .alongWith(arm.setStateNaive(RobotState.getInstance().getArmAngleRads()))
+            .withName("Home Arm"));
 
     SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
 
@@ -291,10 +296,13 @@ public class RobotContainer {
 
     roller.setDefaultCommand(roller.setVoltage(0));
 
-    arm.setDefaultCommand(arm.setStateNaive(Arm.IDLE).withName("Arm Default"));
+    arm.setDefaultCommand(
+        CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE));
+
+    // arm.setStateNaive(Arm.IDLE).withName("Arm Default"));
 
     // strafe.setDefaultCommand(strafe.setStateNaive(Strafe.IDLE));
-    strafe.setDefaultCommand(strafe.stopCommand());
+    // strafe.setDefaultCommand(strafe.stopCommand());
 
     // Lock to 0° when A button is held
     // controller

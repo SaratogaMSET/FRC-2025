@@ -10,6 +10,7 @@ import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
@@ -29,6 +30,9 @@ public class RollerIOReal implements RollerIO {
   private final StatusSignal<Current> feederSupplyCurrentAmps;
   private final StatusSignal<Current> feederTorqueCurrentAmps;
   private final StatusSignal<Temperature> feederTemperature;
+
+  private final StatusSignal<AngularVelocity> angVelocityIntake;
+  private final StatusSignal<AngularVelocity> angVelocityFeeder;
 
   TalonFX intake = new TalonFX(RollerConstants.K_INTAKE_MOTOR_PORT, "rio");
   TalonFX feeder = new TalonFX(RollerConstants.K_FEEDER_MOTOR_PORT, "rio");
@@ -75,11 +79,13 @@ public class RollerIOReal implements RollerIO {
     intakeSupplyCurrentAmps = intake.getSupplyCurrent();
     intakeTorqueCurrentAmps = intake.getTorqueCurrent();
     intakeTemperature = intake.getDeviceTemp();
+    angVelocityIntake = intake.getVelocity();
 
     feederAppliedVolts = feeder.getMotorVoltage();
     feederSupplyCurrentAmps = feeder.getSupplyCurrent();
     feederTorqueCurrentAmps = feeder.getTorqueCurrent();
     feederTemperature = feeder.getDeviceTemp();
+    angVelocityFeeder = feeder.getVelocity();
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0,
@@ -90,7 +96,9 @@ public class RollerIOReal implements RollerIO {
         feederAppliedVolts,
         feederSupplyCurrentAmps,
         feederTorqueCurrentAmps,
-        feederTemperature);
+        feederTemperature,
+        angVelocityFeeder,
+        angVelocityIntake);
     // ParentDevice.optimizeBusUtilizationForAll(intake, feeder);
   }
 
@@ -107,7 +115,9 @@ public class RollerIOReal implements RollerIO {
         feederAppliedVolts,
         feederSupplyCurrentAmps,
         feederTorqueCurrentAmps,
-        feederTemperature);
+        feederTemperature,
+        angVelocityFeeder,
+        angVelocityIntake);
 
     inputs.intakeVoltage = intakeAppliedVolts.getValueAsDouble();
     inputs.feederVoltage = feederAppliedVolts.getValueAsDouble();
@@ -120,6 +130,9 @@ public class RollerIOReal implements RollerIO {
 
     inputs.intakeTemp = intakeTemperature.getValueAsDouble();
     inputs.feederTemp = feederTemperature.getValueAsDouble();
+
+    inputs.angVelocityIntakeRadsPerSec = angVelocityIntake.getValueAsDouble();
+    inputs.angVelocityFeederRadsPerSec = angVelocityFeeder.getValueAsDouble();
 
     inputs.mickyMouseLimitSwitch = mickyMouseLimitSwitch.get();
 

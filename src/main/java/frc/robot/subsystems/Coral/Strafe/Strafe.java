@@ -17,9 +17,7 @@ import frc.robot.SuperStructure.ScoringPosition;
 import frc.robot.subsystems.Coral.StrafeVisualizer;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
-
 import java.util.function.Supplier;
-
 import org.littletonrobotics.junction.Logger;
 
 public class Strafe extends SubsystemBase {
@@ -179,7 +177,11 @@ public class Strafe extends SubsystemBase {
 
   public Command alignWithReef(double maxDistance) {
     return this.run(() -> setVoltage(1))
-        .until(() -> didStrafeHitReef() || inputs.meters >= (CoralStrafeConstants.MAX_HEIGHT) || inputs.meters >= maxDistance)
+        .until(
+            () ->
+                didStrafeHitReef()
+                    || inputs.meters >= (CoralStrafeConstants.MAX_HEIGHT)
+                    || inputs.meters >= maxDistance)
         .andThen(this.runOnce(() -> setVoltage(0))) // or stop it.
         .withName("Align Strafe with Reef");
   }
@@ -192,6 +194,10 @@ public class Strafe extends SubsystemBase {
 
   public Command stopCommand() {
     return this.runOnce(() -> io.stop());
+  }
+
+  public Command holdCommand() {
+    return this.run(() -> io.stop());
   }
 
   public boolean isRunning() {
