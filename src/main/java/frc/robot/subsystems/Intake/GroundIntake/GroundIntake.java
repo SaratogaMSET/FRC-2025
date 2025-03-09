@@ -102,7 +102,7 @@ public class GroundIntake extends SubsystemBase {
     MathUtil.clamp(angleRads, GroundIntakeConstants.MIN_ANGLE, GroundIntakeConstants.MAX_ANGLE);
     this.setpointRads = angleRads;
     if (Robot.isReal()) {
-      groundIntakeIO.setProfiledMotionMagicTorque(angleRads, 0);
+      groundIntakeIO.setProfiledMotionMagic(angleRads, 0);
     } else {
       runPID(angleRads);
     }

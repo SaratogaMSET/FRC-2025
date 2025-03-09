@@ -22,9 +22,9 @@ public interface GroundIntakeIO {
 
   public default void setPositionVoltage(double target) {}
 
-  public default void setProfiledMotionMagicTorque(double target, double additionalCurrent) {}
+  public default void setProfiledMotionMagic(double target, double additionalVoltage) {}
 
-  public default void setProfiledMotionMagicTorque(double target) {}
+  public default void setProfiledMotionMagic(double target) {}
 
   public default void setBrakeMode(boolean enabled) {}
 

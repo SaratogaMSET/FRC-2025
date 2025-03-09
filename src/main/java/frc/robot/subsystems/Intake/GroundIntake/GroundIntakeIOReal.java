@@ -6,7 +6,7 @@ import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.MotionMagicTorqueCurrentFOC;
+import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -36,8 +36,8 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
   private final StatusSignal<Temperature> temp;
 
   PositionVoltage positionVoltage = new PositionVoltage(0).withSlot(0);
-  MotionMagicTorqueCurrentFOC motionMagicTorqueCurrentFOC =
-      new MotionMagicTorqueCurrentFOC(0).withSlot(0);
+  MotionMagicVoltage motionMagicTorqueCurrentFOC =
+      new MotionMagicVoltage(0).withSlot(0);
 
   public GroundIntakeIOReal() {
     TalonFXConfiguration talonConfig = new TalonFXConfiguration();
@@ -123,16 +123,16 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
   }
 
   @Override
-  public void setProfiledMotionMagicTorque(double target, double additionalCurrent) {
+  public void setProfiledMotionMagic(double target, double additionalVoltage) {
     target = Units.radiansToRotations(target);
     Logger.recordOutput("Ground Intake/Target", target);
     talon.setControl(
-        motionMagicTorqueCurrentFOC.withPosition(target).withFeedForward(additionalCurrent));
+        motionMagicTorqueCurrentFOC.withPosition(target).withFeedForward(additionalVoltage));
   }
 
   @Override
-  public void setProfiledMotionMagicTorque(double target) {
-    setProfiledMotionMagicTorque(target, 0);
+  public void setProfiledMotionMagic(double target) {
+    setProfiledMotionMagic(target, 0);
   }
 
   @Override
