@@ -190,7 +190,7 @@ public class SuperStructure {
         .and(() -> RobotState.getInstance().getArmAngleRads() >= 0)
         .onTrue(roller.setIntakeMode(false))
         .onTrue(roller.setVoltage(0))
-        .whileTrue(elevator.setElevatorState(() -> Elevator.IDLE))
+        .whileTrue(elevator.setElevatorState(() -> Elevator.IDLE).withName("Elevator Idle"))
         .whileTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(
                 strafe, arm, CoralPositions.IDLE)) // TODO fix this with new function
@@ -204,9 +204,13 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.IDLE)
         .and(() -> RobotState.getInstance().getArmAngleRads() < 0)
-        .onTrue(new InstantCommand(() -> elevator.stopElevator()).repeatedly())
-        .whileTrue(
-            CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE));
+        .onTrue(
+            elevator
+                .setElevatorState(() -> Elevator.INTAKE_CLAW_GRAB)
+                .until(() -> elevator.atPosition(Elevator.INTAKE_CLAW_GRAB))
+                .andThen(
+                    CoralCommands.setArmAndStrafeStateAvoidingCollision(
+                        strafe, arm, CoralPositions.IDLE)));
 
     stateTriggers
         .get(SuperStructureState.IDLE)

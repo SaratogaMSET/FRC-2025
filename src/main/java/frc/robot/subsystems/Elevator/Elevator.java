@@ -226,7 +226,8 @@ public class Elevator extends SubsystemBase {
    */
   public boolean atPosition(double goal) {
     goal = MathUtil.clamp(goal, 0, ElevatorConstants.HARD_LIMIT_HEIGHT);
-    boolean atGoal = EqualsUtil.epsilonEquals(getAverageExtension(), goal, Units.inchesToMeters(2));
+    boolean atGoal =
+        EqualsUtil.epsilonEquals(getAverageExtension(), goal, Units.inchesToMeters(1.5));
     Logger.recordOutput("Elevator/atGoal?", atGoal);
     return atGoal;
   }
