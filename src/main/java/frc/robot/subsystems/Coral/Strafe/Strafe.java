@@ -13,9 +13,13 @@ import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
 import frc.robot.RobotState.ArmStrafeState;
+import frc.robot.SuperStructure.ScoringPosition;
 import frc.robot.subsystems.Coral.StrafeVisualizer;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
+
+import java.util.function.Supplier;
+
 import org.littletonrobotics.junction.Logger;
 
 public class Strafe extends SubsystemBase {
@@ -35,6 +39,8 @@ public class Strafe extends SubsystemBase {
       CoralStrafeConstants.MAX_HEIGHT; // TODO these shouldn't ever be run this comp.
   public static final double SCOREL3 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
   public static final double SCOREL2 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
+
+  private static final double MAX_HEIGHT_L2 = 0.1;
 
   private static final LoggedTunableNumber STRAFE_KP_SIM =
       new LoggedTunableNumber(TAG + "Strafe/strafeKP", CoralStrafeConstants.Sim.kP);
@@ -160,9 +166,20 @@ public class Strafe extends SubsystemBase {
     return inputs.torqueCurrent > 12.0;
   }
 
+  public Command alignWithReef(Supplier<ScoringPosition> state) {
+    if (state.get() == ScoringPosition.L2) {
+      return alignWithReef(MAX_HEIGHT_L2);
+    }
+    return alignWithReef();
+  }
+
   public Command alignWithReef() {
+    return alignWithReef(CoralStrafeConstants.MAX_HEIGHT);
+  }
+
+  public Command alignWithReef(double maxDistance) {
     return this.run(() -> setVoltage(1))
-        .until(() -> didStrafeHitReef() || inputs.meters >= (CoralStrafeConstants.MAX_HEIGHT))
+        .until(() -> didStrafeHitReef() || inputs.meters >= (CoralStrafeConstants.MAX_HEIGHT) || inputs.meters >= maxDistance)
         .andThen(this.runOnce(() -> setVoltage(0))) // or stop it.
         .withName("Align Strafe with Reef");
   }

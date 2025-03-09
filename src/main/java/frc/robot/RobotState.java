@@ -126,15 +126,15 @@ public class RobotState {
         RobotState.getInstance().getElevatorHeightMeters(),
         RobotState.getInstance().getArmAngleRads());
   }
-
+  
   public static TreeMap<Double, Translation3d> coralScoreTranslations(
-      Translation3d start, Translation3d end) {
+      Translation3d start, Translation3d end, double total_time) {
     double dy = end.getY() - start.getY();
     double dz = end.getZ() - start.getZ();
     // map timestamp to translation3d's.
     // total time: 0.3s -> 20ms per step
     double time_per_step = 0.02;
-    double steps = 0.3 / time_per_step; // number of steps
+    double steps = total_time / time_per_step; // number of steps
     TreeMap<Double, Translation3d> path = new TreeMap<>();
     for (int i = 0; i < steps; i++) {
       double current_time = i * time_per_step;
@@ -145,8 +145,8 @@ public class RobotState {
   }
 
   public static TreeMap<Double, Optional<double[]>> coralScorePoses(
-      Translation3d start, Translation3d end) {
-    TreeMap<Double, Translation3d> path = coralScoreTranslations(start, end);
+      Translation3d start, Translation3d end, double total_time) {
+    TreeMap<Double, Translation3d> path = coralScoreTranslations(start, end, total_time);
     TreeMap<Double, Optional<double[]>> pose = new TreeMap<>();
     double[][] startAngles = new double[path.size()][3];
     int i = 0;
@@ -171,9 +171,24 @@ public class RobotState {
       double armAngleStart,
       double elevatorHeightStart,
       double armAngleEnd,
-      double elevatorHeightEnd) {
+      double elevatorHeightEnd, double total_time) {
     return coralScorePoses(
         coralForwardKinematics(elevatorHeightStart, armAngleStart).getTranslation(),
-        coralForwardKinematics(elevatorHeightEnd, armAngleEnd).getTranslation());
+        coralForwardKinematics(elevatorHeightEnd, armAngleEnd).getTranslation(), total_time);
+  }
+
+  public static TreeMap<Double, Optional<double[]>> coralScorePoses(
+      double armAngleStart,
+      double elevatorHeightStart,
+      double armAngleEnd,
+      double elevatorHeightEnd) {
+    return coralScorePoses(
+        armAngleStart, elevatorHeightStart, armAngleEnd, elevatorHeightEnd, 0.3);
+  }
+
+  public static TreeMap<Double, Optional<double[]>> coralScorePoses(
+      Translation3d start, Translation3d end) {
+      return coralScorePoses(
+        start, end, 0.3);
   }
 }
