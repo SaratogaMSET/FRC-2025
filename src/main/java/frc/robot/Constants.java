@@ -180,10 +180,10 @@ public final class Constants {
 
       // simulation
       public class Sim {
-        public static final double kP = 18;
-        public static final double kD = 0.5;
-        public static final double kV = 0.5;
-        public static final double kG = 0.5;
+        public static final double kP = 10;
+        public static final double kD = 0.2;
+        public static final double kV = 0.6;
+        public static final double kG = 0.34;
         public static final double kA = 0.01;
       }
 
