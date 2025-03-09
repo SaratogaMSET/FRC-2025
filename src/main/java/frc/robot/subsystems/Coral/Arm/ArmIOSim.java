@@ -16,18 +16,7 @@ public class ArmIOSim implements ArmIO {
           CoralArmConstants.MIN_ANGLE,
           CoralArmConstants.MAX_ANGLE,
           true,
-          Units.degreesToRadians(0));
-
-  // ElevatorSim strafeSim =
-  //     new ElevatorSim(
-  //         DCMotor.getFalcon500(1),
-  //         CoralStrafeConstants.K_MOTOR_GEARING,
-  //         CoralStrafeConstants.CARRIAGE_MASS_KG,
-  //         CoralStrafeConstants.DRUM_RADIUS_METERS,
-  //         CoralStrafeConstants.MIN_HEIGHT,
-  //         CoralStrafeConstants.MAX_HEIGHT,
-  //         false,
-  //         0);
+          Units.degreesToRadians(90));
 
   // boolean claw;
 

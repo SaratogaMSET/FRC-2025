@@ -187,9 +187,7 @@ public class Strafe extends SubsystemBase {
   }
 
   public Command setStateNaive(double strafeDistance) {
-    return this.run(() -> clampedPID(strafeDistance))
-        // .until(() -> atPosition(strafeDistance))
-        .withName("Set Strafe State Naive");
+    return this.run(() -> clampedPID(strafeDistance)).withName("Set Strafe State Naive");
   }
 
   public Command stopCommand() {

@@ -130,15 +130,7 @@ public class Arm extends SubsystemBase {
   }
 
   public void clampedPID(double armAngle) {
-    MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
-
-    if (Robot.isReal()) {
-      armIO.setMotionMagicVoltage(armAngle);
-    } else {
-      armPIDF(armAngle);
-    }
-
-    Logger.recordOutput("Arm/Arm Setpoint Radians", armAngle);
+    clampedPID(armAngle, false);
   }
 
   public void clampedPID(double armAngle, boolean slow) {
@@ -226,70 +218,30 @@ public class Arm extends SubsystemBase {
   }
 
   /**
-   * Assumes no collision will occur. DO NOT RUN THIS UNLESS YOU'RE SURE THERES NO COLLISION
-   *
-   * <p>Implement this to deprecate forever:
-   * https://www.chiefdelphi.com/t/controlling-a-wrist-on-an-elevator-while-avoiding-collisions/483756/36
+   * Runs PID
    *
    * @param armAngle Radians
-   * @param strafeDistance Meters
-   * @return Command Factory
+   * @param slow true = slow
+   * @return
    */
   public Command setStateNaive(double armAngle) {
-    return this.run(() -> clampedPID(armAngle))
-        .until(() -> Math.abs(armInputs.armTorqueCurrent) > 50)
-        .withName("Naive Arm Set State");
+    return setStateNaive(armAngle, false).withName("Naive Arm Set State");
   }
 
+  /**
+   * Runs PID
+   *
+   * @param armAngle Radians
+   * @param slow true = slow
+   * @return
+   */
   public Command setStateNaive(double armAngle, boolean slow) {
     return this.run(() -> clampedPID(armAngle, slow))
         .until(() -> Math.abs(armInputs.armTorqueCurrent) > 50)
         .withName("Slow Naive Arm Set State");
   }
 
-  /**
-   * Assumes no collision will occur. DO NOT RUN THIS UNLESS YOU'RE SURE THERES NO COLLISION
-   *
-   * <p>Implement this to deprecate forever:
-   * https://www.chiefdelphi.com/t/controlling-a-wrist-on-an-elevator-while-avoiding-collisions/483756/36
-   *
-   * @param armAngle Radians
-   * @param strafeDistance Meters
-   * @param claw True = open, False = close
-   * @return Command Factory
-   */
-  // public Command setArmStateNaive(double armAngle, double strafeDistance, ClawState claw) {
-  //   return setArmStateNaive(armAngle, strafeDistance)
-  //       .until(() -> atPosition(armAngle, strafeDistance))
-  //       .andThen(this.runOnce(() -> setClawState(claw)))
-  //       .andThen(setArmStateNaive(armAngle, strafeDistance));
-  //   // Holds in place after depositing claw
-  // }
-
-  // public Command setStateNaive(ArmState armState) {
-  //   return setArmStateNaive(armState.armAngleRad);
-
-  /**
-   * SHOULD BE CALLED 99% OF TIME FOR EVERY ARM MOVEMENT WHERE WE ARE NOT sCONFIDENT THAT THE ARM
-   * CAN MOVE WITHOUT COLLIDING INTO THE ALGAE SHOOTER.
-   *
-   * <p>Moves Laterator to 0 before moving the Arm
-   *
-   * <p>Holds Arm in place after scoring position
-   *
-   * @param armAngle Radians
-   * @param strafeDistance Meters
-   * @param claw True = open, False = close
-   * @return Command Factory
-   */
-  // public Command setArmStateAvoidingCollision(
-  //     double armAngle, double strafeDistance, ClawState claw) {
-  //   return setArmStateAvoidingCollision(armAngle, strafeDistance)
-  //       .until(() -> atPosition(armAngle, strafeDistance))
-  //       .andThen(this.runOnce(() -> setClawState(claw)))
-  //       .andThen(setArmStateNaive(armAngle, strafeDistance));
-  // }
-
+  /** SETS TO NEUTRAL MODE */
   public void stopArm() {
     armIO.stop();
   }

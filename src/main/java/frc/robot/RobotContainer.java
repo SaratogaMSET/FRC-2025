@@ -30,7 +30,6 @@ import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Coral.CoralCommands;
-import frc.robot.commands.Coral.CoralCommands.CoralPositions;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.SuperStructure.FollowCommand;
 import frc.robot.generated.TunerConstants;
@@ -296,10 +295,11 @@ public class RobotContainer {
 
     roller.setDefaultCommand(roller.setVoltage(0));
 
-    arm.setDefaultCommand(
-        CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE));
+    // arm.setDefaultCommand(
+    //     CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm,
+    // CoralPositions.IDLE).withName("Arm Default"));
 
-    // arm.setStateNaive(Arm.IDLE).withName("Arm Default"));
+    arm.setDefaultCommand(arm.setStateNaive(Arm.IDLE).withName("Arm Default"));
 
     // strafe.setDefaultCommand(strafe.setStateNaive(Strafe.IDLE));
     // strafe.setDefaultCommand(strafe.stopCommand());

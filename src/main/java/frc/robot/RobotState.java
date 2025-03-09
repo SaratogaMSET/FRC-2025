@@ -34,7 +34,9 @@ public class RobotState {
   // Superstructure
   @Getter @Setter private double elevatorHeightMeters = 0;
   @Getter @Setter private double strafePosMeters = 0;
+
   @Getter @Setter private double armAngleRads = 0;
+
   @Getter @Setter private double centerGravityHeightMeters;
 
   /** Dependent on Arm Subsystem Piston (Closed --> Coral, Open --> No Coral) */
