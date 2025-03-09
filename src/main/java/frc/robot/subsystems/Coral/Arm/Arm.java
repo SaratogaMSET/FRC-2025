@@ -16,6 +16,7 @@ import frc.robot.RobotState.ArmStrafeState;
 import frc.robot.subsystems.Coral.ArmVisualizer;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
+import java.util.function.DoubleSupplier;
 import org.littletonrobotics.junction.Logger;
 
 public class Arm extends SubsystemBase {
@@ -134,7 +135,7 @@ public class Arm extends SubsystemBase {
   }
 
   public void clampedPID(double armAngle, boolean slow) {
-    MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
+    MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE); // TODO
 
     if (Robot.isReal()) {
       if (slow) {
@@ -214,7 +215,7 @@ public class Arm extends SubsystemBase {
   }
 
   public Command setStateNaive(ArmStrafeState state) {
-    return setStateNaive(state.armAngleRad());
+    return setStateNaive(() -> state.armAngleRad());
   }
 
   /**
@@ -224,7 +225,7 @@ public class Arm extends SubsystemBase {
    * @param slow true = slow
    * @return
    */
-  public Command setStateNaive(double armAngle) {
+  public Command setStateNaive(DoubleSupplier armAngle) {
     return setStateNaive(armAngle, false).withName("Naive Arm Set State");
   }
 
@@ -235,9 +236,9 @@ public class Arm extends SubsystemBase {
    * @param slow true = slow
    * @return
    */
-  public Command setStateNaive(double armAngle, boolean slow) {
-    return this.run(() -> clampedPID(armAngle, slow))
-        .until(() -> Math.abs(armInputs.armTorqueCurrent) > 50)
+  public Command setStateNaive(DoubleSupplier armAngle, boolean slow) {
+    return this.run(() -> clampedPID(armAngle.getAsDouble(), slow))
+        .until(() -> Math.abs(armInputs.armTorqueCurrent) > 50 && Robot.isReal())
         .withName("Slow Naive Arm Set State");
   }
 

@@ -284,7 +284,7 @@ public class SuperStructure {
         .get(SuperStructureState.INTAKE_SPIN_BACKWARDS)
         .onTrue(roller.setVoltage(0, Roller.HAND_OFF_CLAW)) // Moves Mickey Mouse Backwards + Extake
         .onTrue(elevator.setElevatorState(Elevator.HAND_OFF_CLAW))
-        .onTrue(arm.setStateNaive(Arm.HAND_OFF_CLAW))
+        .onTrue(arm.setStateNaive(() -> Arm.HAND_OFF_CLAW))
         // .and(() -> !roller.beamBreak && mickeyMouse.atPosition(PICKUP))
         .and(() -> stepOverride)
         // .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
@@ -299,7 +299,7 @@ public class SuperStructure {
             elevator
                 .setElevatorState(Elevator.INTAKE_CLAW_GRAB)
                 .until(() -> elevator.atPosition(Elevator.INTAKE_CLAW_GRAB))
-                .andThen(arm.setStateNaive(Arm.IDLE, true)))
+                .andThen(arm.setStateNaive(() -> Arm.IDLE, true)))
         .and(() -> stepOverride)
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
