@@ -15,6 +15,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
+import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -34,6 +35,7 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
   private final StatusSignal<Voltage> voltage;
   private final StatusSignal<Current> current;
   private final StatusSignal<Temperature> temp;
+  private final Debouncer connectedDebouncer = new Debouncer(0.5);
 
   PositionVoltage positionVoltage = new PositionVoltage(0).withSlot(0);
   MotionMagicVoltage motionMagicVoltage = new MotionMagicVoltage(0).withSlot(0);
@@ -92,13 +94,14 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
   @Override
   public void updateInputs(GroundIntakeIOInputs inputs) {
     double entryTime = Timer.getFPGATimestamp();
-    BaseStatusSignal.refreshAll(rotations, rotationsPerSec, voltage, current, temp);
+    var status = BaseStatusSignal.refreshAll(rotations, rotationsPerSec, voltage, current, temp);
 
     inputs.groundIntakeRad = Units.rotationsToRadians(rotations.getValueAsDouble());
     inputs.groundIntakeRadPerSec = Units.rotationsToRadians(rotationsPerSec.getValueAsDouble());
     inputs.groundIntakeVoltage = voltage.getValueAsDouble();
     inputs.groundIntakeCurrent = current.getValueAsDouble();
     inputs.groundIntakeTemp = temp.getValueAsDouble();
+    inputs.connected = connectedDebouncer.calculate(status.isOK());
 
     double exitTime = Timer.getFPGATimestamp();
 
@@ -125,8 +128,7 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
   public void setProfiledMotionMagic(double target, double additionalVoltage) {
     target = Units.radiansToRotations(target);
     Logger.recordOutput("Ground Intake/Target", target);
-    talon.setControl(
-        motionMagicVoltage.withPosition(target).withFeedForward(additionalVoltage));
+    talon.setControl(motionMagicVoltage.withPosition(target).withFeedForward(additionalVoltage));
   }
 
   @Override

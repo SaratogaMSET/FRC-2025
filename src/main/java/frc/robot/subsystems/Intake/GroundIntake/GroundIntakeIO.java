@@ -12,6 +12,7 @@ public interface GroundIntakeIO {
     public double groundIntakeCurrent = 0.0;
 
     public double groundIntakeTemp;
+    public boolean connected;
   }
 
   public default void updateInputs(GroundIntakeIOInputs inputs) {}

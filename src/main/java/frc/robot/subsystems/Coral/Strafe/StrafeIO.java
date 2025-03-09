@@ -13,6 +13,8 @@ public interface StrafeIO {
     public double supplyCurrent = 0.0;
 
     public double temp;
+    public boolean limitSwitch;
+    public boolean connected;
   }
 
   public default void updateInputs(StrafeIOInputs inputs) {}

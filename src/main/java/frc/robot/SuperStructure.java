@@ -187,9 +187,10 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.IDLE)
         // Needs to be WhileTrue
+        .and(() -> RobotState.getInstance().getArmAngleRads() >= 0)
         .onTrue(roller.setIntakeMode(false))
         .onTrue(roller.setVoltage(0))
-        .whileTrue(elevator.setElevatorState(Elevator.IDLE))
+        .whileTrue(elevator.setElevatorState(() -> Elevator.IDLE))
         .whileTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(
                 strafe, arm, CoralPositions.IDLE)) // TODO fix this with new function
@@ -199,6 +200,13 @@ public class SuperStructure {
         // State Transition.
         .and(intakeRequest)
         .onTrue(setStateCommand(SuperStructureState.INTAKE_GROUND_CORAL));
+
+    stateTriggers
+        .get(SuperStructureState.IDLE)
+        .and(() -> RobotState.getInstance().getArmAngleRads() < 0)
+        .onTrue(new InstantCommand(() -> elevator.stopElevator()).repeatedly())
+        .whileTrue(
+            CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE));
 
     stateTriggers
         .get(SuperStructureState.IDLE)
@@ -234,7 +242,7 @@ public class SuperStructure {
     // INTAKE_GROUND_CORAL
     stateTriggers
         .get(SuperStructureState.INTAKE_GROUND_CORAL)
-        .onTrue(elevator.setElevatorState(Elevator.IDLE))
+        .onTrue(elevator.setElevatorState(() -> Elevator.IDLE))
         .onTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(
                 strafe, arm, CoralPositions.IDLE)) // TODO fix this with new function
@@ -266,7 +274,7 @@ public class SuperStructure {
         .onTrue(roller.setFeederCurrent(10))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
         // .and(() -> micky mouse at end position)
-        .onTrue(elevator.setElevatorState(Elevator.TRANSFER))
+        .onTrue(elevator.setElevatorState(() -> Elevator.TRANSFER))
         .onTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(
                 strafe, arm, CoralPositions.TRANSFER))
@@ -283,7 +291,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.INTAKE_SPIN_BACKWARDS)
         .onTrue(roller.setVoltage(0, Roller.HAND_OFF_CLAW)) // Moves Mickey Mouse Backwards + Extake
-        .onTrue(elevator.setElevatorState(Elevator.HAND_OFF_CLAW))
+        .onTrue(elevator.setElevatorState(() -> Elevator.HAND_OFF_CLAW))
         .onTrue(arm.setStateNaive(() -> Arm.HAND_OFF_CLAW))
         // .and(() -> !roller.beamBreak && mickeyMouse.atPosition(PICKUP))
         .and(() -> stepOverride)
@@ -297,7 +305,7 @@ public class SuperStructure {
         .whileTrue(Commands.run(() -> CoralVisualizer.moveToArm()))
         .onTrue(
             elevator
-                .setElevatorState(Elevator.INTAKE_CLAW_GRAB)
+                .setElevatorState(() -> Elevator.INTAKE_CLAW_GRAB)
                 .until(() -> elevator.atPosition(Elevator.INTAKE_CLAW_GRAB))
                 .andThen(arm.setStateNaive(() -> Arm.IDLE, true)))
         .and(() -> stepOverride)
@@ -336,7 +344,7 @@ public class SuperStructure {
             new InstantCommand(() -> armPrep.cancel())
                 .andThen(new InstantCommand(() -> armPrep.schedule())));
 
-    Command alignToReef = strafe.alignWithReef();
+    Command alignToReef = strafe.alignWithReef(() -> currentScoringPosition);
     Command intermediateArm =
         CoralCommands.intermediateScore(arm, elevator, () -> currentScoringPosition, true);
 
@@ -351,7 +359,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
         .onTrue(strafe.holdCommand())
-        .onTrue(
+        .whileTrue(
             CoralCommands.setScoreFollowCommand(
                 arm,
                 elevator,

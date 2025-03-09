@@ -19,6 +19,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
+import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -40,6 +41,8 @@ public class ArmIOReal implements ArmIO {
   private final StatusSignal<Current> armTorqueCurrent;
   private final StatusSignal<Current> armSupplyCurrent;
   private final StatusSignal<Temperature> armTemp;
+  private final Debouncer motorConnectedDebouncer = new Debouncer(0.5);
+  private final Debouncer encoderConnectedDebouncer = new Debouncer(0.5);
 
   PositionVoltage armPositionVoltage = new PositionVoltage(0).withSlot(0).withUpdateFreqHz(0);
 
@@ -108,8 +111,9 @@ public class ArmIOReal implements ArmIO {
   @Override
   public void updateInputs(ArmIOInputs inputs) {
     double entryTime = Timer.getFPGATimestamp();
-    BaseStatusSignal.refreshAll(
-        armRotations, armRotationsPerSec, armVoltage, armTorqueCurrent, armTemp);
+    var motorStatus = BaseStatusSignal.refreshAll(armVoltage, armTorqueCurrent, armTemp);
+
+    var encoderStatus = BaseStatusSignal.refreshAll(armRotations, armRotationsPerSec);
 
     inputs.armRad = Units.rotationsToRadians(armRotations.getValueAsDouble());
     inputs.armRadPerSec = Units.rotationsToRadians(armRotationsPerSec.getValueAsDouble());
@@ -117,6 +121,8 @@ public class ArmIOReal implements ArmIO {
     inputs.armTorqueCurrent = armTorqueCurrent.getValueAsDouble();
     inputs.armSupplyCurrent = armSupplyCurrent.getValueAsDouble();
     inputs.armTemp = armTemp.getValueAsDouble();
+    inputs.motorConnected = motorConnectedDebouncer.calculate(motorStatus.isOK());
+    inputs.encoderConnected = encoderConnectedDebouncer.calculate(encoderStatus.isOK());
 
     double exitTime = Timer.getFPGATimestamp();
     Logger.recordOutput("Input Time/Arm", exitTime - entryTime);

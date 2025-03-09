@@ -15,6 +15,9 @@ public interface ElevatorIO {
     double followerTorqueCurrentAmps;
     double followerSupplyCurrentAmps;
     double followerTempCelsius;
+    boolean masterConnected;
+    boolean followerConnected;
+    boolean encoderConnected;
   }
 
   public default void updateInputs(ElevatorIOInputs inputs) {}

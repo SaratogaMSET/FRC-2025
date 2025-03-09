@@ -21,6 +21,8 @@ public interface RollerIO {
 
     public double angVelocityIntakeRadsPerSec = 0.0;
     public double angVelocityFeederRadsPerSec = 0.0;
+    public boolean intakeConnected;
+    public boolean feederConnected;
   }
 
   public default void updateInputs(RollerIOInputs inputs) {}

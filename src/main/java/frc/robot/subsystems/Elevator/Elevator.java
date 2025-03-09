@@ -180,16 +180,16 @@ public class Elevator extends SubsystemBase {
     pid.reset();
   }
 
-  public Command setElevatorState(double meters) {
-    return this.run(() -> this.clampedPID(meters)); // .until(() -> atSetpoint(meters));
+  public Command setElevatorState(Supplier<Double> meters) {
+    return this.run(() -> this.clampedPID(meters.get())); // .until(() -> atSetpoint(meters));
   }
 
   public Command setPrepElevatorState(Supplier<ScoringPosition> state) {
     return Commands.defer(
         () -> {
-          if (state.get() == ScoringPosition.L2) return setElevatorState(PREPL2);
-          if (state.get() == ScoringPosition.L3) return setElevatorState(PREPL3);
-          if (state.get() == ScoringPosition.L4) return setElevatorState(PREPL4);
+          if (state.get() == ScoringPosition.L2) return setElevatorState(() -> PREPL2);
+          if (state.get() == ScoringPosition.L3) return setElevatorState(() -> PREPL3);
+          if (state.get() == ScoringPosition.L4) return setElevatorState(() -> PREPL4);
           return new InstantCommand();
         },
         Set.of(this));
@@ -198,9 +198,9 @@ public class Elevator extends SubsystemBase {
   public Command setScoreElevatorState(Supplier<ScoringPosition> state) {
     return Commands.defer(
         () -> {
-          if (state.get() == ScoringPosition.L2) return setElevatorState(SCOREL2);
-          if (state.get() == ScoringPosition.L3) return setElevatorState(SCOREL3);
-          if (state.get() == ScoringPosition.L4) return setElevatorState(SCOREL4);
+          if (state.get() == ScoringPosition.L2) return setElevatorState(() -> SCOREL2);
+          if (state.get() == ScoringPosition.L3) return setElevatorState(() -> SCOREL3);
+          if (state.get() == ScoringPosition.L4) return setElevatorState(() -> SCOREL4);
           return new InstantCommand();
         },
         Set.of(this));
@@ -278,6 +278,7 @@ public class Elevator extends SubsystemBase {
   }
 
   public Command runTestPosition() {
-    return Commands.defer(() -> setElevatorState(ELEVATOR_SETPOINT_METERS.get()), Set.of(this));
+    return Commands.defer(
+        () -> setElevatorState(() -> ELEVATOR_SETPOINT_METERS.get()), Set.of(this));
   }
 }
