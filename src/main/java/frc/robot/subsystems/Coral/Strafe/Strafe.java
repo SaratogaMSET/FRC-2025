@@ -181,7 +181,8 @@ public class Strafe extends SubsystemBase {
             () ->
                 didStrafeHitReef()
                     || inputs.meters >= (CoralStrafeConstants.MAX_HEIGHT)
-                    || inputs.meters >= maxDistance)
+                    || inputs.meters >= maxDistance
+                    || Robot.isSimulation())
         .andThen(this.runOnce(() -> setVoltage(0))) // or stop it.
         .withName("Align Strafe with Reef");
   }

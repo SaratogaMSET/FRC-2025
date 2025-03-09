@@ -342,7 +342,8 @@ public class SuperStructure {
 
     stateTriggers
         .get(SuperStructureState.INTERMEDIATE_SCORE_CORAL)
-        .onTrue(alignToReef.andThen(intermediateArm.asProxy().alongWith(strafe.holdCommand())))
+        .onTrue(alignToReef.andThen(intermediateArm.alongWith(strafe.holdCommand())))
+        // State Transition
         .and(() -> CoralCommands.atIntermediatePosition(arm, currentScoringPosition))
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
 
