@@ -239,7 +239,7 @@ public class SuperStructure {
                 strafe, arm, CoralPositions.IDLE)) // TODO fix this with new function
         // function
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING)) // Scoring position
-        .whileTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE))
+        .whileTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE, 0))
         .whileTrue(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
 
         // State Transition
@@ -342,14 +342,14 @@ public class SuperStructure {
         CoralCommands.intermediateScore(arm, elevator, () -> currentScoringPosition, true);
     stateTriggers
         .get(SuperStructureState.INTERMEDIATE_SCORE_CORAL)
-        .onTrue(alignToReef.andThen(intermediateArm.asProxy()))
+        .onTrue(alignToReef.andThen(intermediateArm.asProxy().alongWith(strafe.holdCommand())))
         .and(() -> CoralCommands.atIntermediatePosition(arm, currentScoringPosition))
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
 
     // SCORE_CORAL
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
-        // .onTrue(strafe.alignWithReef())
+        .onTrue(strafe.holdCommand())
         .onTrue(
             CoralCommands.setScoreFollowCommand(
                 arm,

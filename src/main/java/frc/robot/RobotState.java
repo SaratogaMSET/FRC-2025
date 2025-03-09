@@ -126,7 +126,7 @@ public class RobotState {
         RobotState.getInstance().getElevatorHeightMeters(),
         RobotState.getInstance().getArmAngleRads());
   }
-  
+
   public static TreeMap<Double, Translation3d> coralScoreTranslations(
       Translation3d start, Translation3d end, double total_time) {
     double dy = end.getY() - start.getY();
@@ -171,10 +171,12 @@ public class RobotState {
       double armAngleStart,
       double elevatorHeightStart,
       double armAngleEnd,
-      double elevatorHeightEnd, double total_time) {
+      double elevatorHeightEnd,
+      double total_time) {
     return coralScorePoses(
         coralForwardKinematics(elevatorHeightStart, armAngleStart).getTranslation(),
-        coralForwardKinematics(elevatorHeightEnd, armAngleEnd).getTranslation(), total_time);
+        coralForwardKinematics(elevatorHeightEnd, armAngleEnd).getTranslation(),
+        total_time);
   }
 
   public static TreeMap<Double, Optional<double[]>> coralScorePoses(
@@ -182,13 +184,11 @@ public class RobotState {
       double elevatorHeightStart,
       double armAngleEnd,
       double elevatorHeightEnd) {
-    return coralScorePoses(
-        armAngleStart, elevatorHeightStart, armAngleEnd, elevatorHeightEnd, 0.3);
+    return coralScorePoses(armAngleStart, elevatorHeightStart, armAngleEnd, elevatorHeightEnd, 0.3);
   }
 
   public static TreeMap<Double, Optional<double[]>> coralScorePoses(
       Translation3d start, Translation3d end) {
-      return coralScorePoses(
-        start, end, 0.3);
+    return coralScorePoses(start, end, 0.3);
   }
 }

@@ -2,9 +2,11 @@ package frc.robot.subsystems.Intake.Roller;
 
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Robot;
 import frc.robot.RobotState;
+import frc.robot.util.EqualsUtil;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
@@ -12,9 +14,10 @@ public class Roller extends SubsystemBase {
   private final RollerIO io;
   private final RollerIOInputsAutoLogged inputs = new RollerIOInputsAutoLogged();
 
-  public static final double INTAKE_VOLTAGE = 4;
+  public static final double INTAKE_VOLTAGE = 3.5;
   public static final double MICKEY_MOUSE_VOLTAGE = 2;
   public static final double MICKY_MOUSE_HOLD_CURRENT = 10;
+  public static final double INTAKE_BLIPS = -1;
   public static final double HAND_OFF_CLAW = -3;
   public static final double FEEDER_ROLLER_DIAMETER_METERS = Units.inchesToMeters(4);
   public static final double INTAKE_ROLLER_DIAMETER_METERS = Units.inchesToMeters(4);
@@ -57,6 +60,12 @@ public class Roller extends SubsystemBase {
     return inputs.feederSupplyCurrent > 20 && inputs.feederTorqueCurrent > 95 && Robot.isReal();
   }
 
+  public boolean groundCurrentSpike() {
+    return inputs.intakeSupplyCurrent > 25
+        && EqualsUtil.epsilonEquals(inputs.angVelocityIntakeRadsPerSec, 0, 0.001)
+        && Robot.isReal();
+  }
+
   public Command setIntakeMode(boolean brake) {
     return this.run(() -> io.setIntakeMode(brake));
   }
@@ -78,5 +87,12 @@ public class Roller extends SubsystemBase {
               setFeederVoltage(voltageFeeder);
             })
         .withName("Set Voltage Command");
+  }
+
+  public Command groundIntakeLoop() {
+    return new SequentialCommandGroup(
+            this.run(() -> io.setIntakeVoltage(INTAKE_VOLTAGE)).until(() -> groundCurrentSpike()),
+            this.run(() -> io.setIntakeVoltage(INTAKE_BLIPS)).withTimeout(0.1))
+        .repeatedly();
   }
 }

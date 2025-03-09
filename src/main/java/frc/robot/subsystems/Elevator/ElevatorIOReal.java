@@ -67,8 +67,6 @@ public class ElevatorIOReal implements ElevatorIO {
     masterSupplyCurrent = masterMotor.getStatorCurrent();
     masterTemp = masterMotor.getDeviceTemp();
 
-    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false).withUpdateFreqHz(0));
-
     TalonFXConfiguration config = new TalonFXConfiguration();
 
     config.MotorOutput.NeutralMode = NeutralModeValue.Brake; // change to brake for comp.
@@ -103,8 +101,9 @@ public class ElevatorIOReal implements ElevatorIO {
     elevatorMotionMagicConfigs.MotionMagicJerk = 1600; // Target jerk of 1600 rps/s/s (0.1 seconds)
     masterMotor.getConfigurator().apply(config);
 
-    masterMotor.setNeutralMode(NeutralModeValue.Brake);
-    followerMotor.setNeutralMode(NeutralModeValue.Brake);
+    followerMotor.setNeutralMode(NeutralModeValue.Coast);
+
+    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false).withUpdateFreqHz(0));
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0,
