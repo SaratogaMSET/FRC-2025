@@ -36,7 +36,7 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
   private final StatusSignal<Temperature> temp;
 
   PositionVoltage positionVoltage = new PositionVoltage(0).withSlot(0);
-  MotionMagicVoltage motionMagicTorqueCurrentFOC = new MotionMagicVoltage(0).withSlot(0);
+  MotionMagicVoltage motionMagicVoltage = new MotionMagicVoltage(0).withSlot(0);
 
   public GroundIntakeIOReal() {
     TalonFXConfiguration talonConfig = new TalonFXConfiguration();
@@ -126,7 +126,7 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
     target = Units.radiansToRotations(target);
     Logger.recordOutput("Ground Intake/Target", target);
     talon.setControl(
-        motionMagicTorqueCurrentFOC.withPosition(target).withFeedForward(additionalVoltage));
+        motionMagicVoltage.withPosition(target).withFeedForward(additionalVoltage));
   }
 
   @Override
