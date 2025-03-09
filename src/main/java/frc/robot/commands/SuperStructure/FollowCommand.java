@@ -20,15 +20,22 @@ public class FollowCommand extends Command {
   private double[] currentSetpoint = new double[3];
   private ArrayList<Translation2d> endEffector;
   private ArrayList<Translation2d> endEffectorSetpoints;
+  private boolean slow;
 
-  public FollowCommand(Arm arm, Elevator elevator, TreeMap<Double, Optional<double[]>> path) {
+  public FollowCommand(
+      Arm arm, Elevator elevator, TreeMap<Double, Optional<double[]>> path, boolean slow) {
     this.elevator = elevator;
     this.arm = arm;
     this.path = path;
+    this.slow = slow;
     endEffector = new ArrayList<Translation2d>();
     endEffectorSetpoints = new ArrayList<Translation2d>();
 
     addRequirements(elevator, arm);
+  }
+
+  public FollowCommand(Arm arm, Elevator elevator, TreeMap<Double, Optional<double[]>> path) {
+    this(arm, elevator, path, false);
   }
 
   @Override
@@ -59,7 +66,7 @@ public class FollowCommand extends Command {
               RobotState.coralForwardKinematics(currentSetpoint[0], currentSetpoint[1]).getY(),
               RobotState.coralForwardKinematics(currentSetpoint[0], currentSetpoint[1]).getZ()));
     }
-    arm.clampedPID(currentSetpoint[1]);
+    arm.clampedPID(currentSetpoint[1], slow);
     elevator.clampedPID(currentSetpoint[0]);
     Logger.recordOutput("Follow Command/EndEffector", endEffector.toArray(Translation2d[]::new));
     Logger.recordOutput(

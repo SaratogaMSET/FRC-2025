@@ -56,16 +56,18 @@ public class Arm extends SubsystemBase {
   public static final double IDLE = Units.degreesToRadians(90);
   public static final double TRANSFER = -1.254;
   public static final double HAND_OFF_CLAW = -1.371378;
-  public static final double PREPL4 = Units.degreesToRadians(120); // TODO
-  public static final double PREPL3 = Units.degreesToRadians(75);
-  public static final double PREPL2 = Units.degreesToRadians(0);
-  public static final double SCOREL4 = 1.82505099;
-  public static final double SCOREL3 = Units.degreesToRadians(105);
-  public static final double SCOREL2 = Units.degreesToRadians(100);
 
-  public static final double INTERMEDIATE_SCOREL4 = 1.77021383;
-  public static final double INTERMEDIATE_SCOREL3 = 0; // TODO change
-  public static final double INTERMEDIATE_SCOREL2 = 0; // TODO change
+  public static final double PREPL4 = 1.1658254; // TODO
+  public static final double PREPL3 = 1.4879614;
+  public static final double PREPL2 = -1.3928546;
+
+  public static final double INTERMEDIATE_SCOREL4 = 1.6812429 + Units.degreesToRadians(10);
+  public static final double INTERMEDIATE_SCOREL3 = 1.8377090;
+  public static final double INTERMEDIATE_SCOREL2 = -1.889864;
+
+  public static final double SCOREL4 = IDLE; //
+  public static final double SCOREL3 = INTERMEDIATE_SCOREL3;
+  public static final double SCOREL2 = -1.6168158;
 
   private static final LoggedTunableNumber ARM_KP_SIM =
       new LoggedTunableNumber(TAG + "/armKP", CoralArmConstants.Sim.kP);
@@ -139,11 +141,15 @@ public class Arm extends SubsystemBase {
     Logger.recordOutput("Arm/Arm Setpoint Radians", armAngle);
   }
 
-  public void clampedPIDSlow(double armAngle) {
+  public void clampedPID(double armAngle, boolean slow) {
     MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
 
     if (Robot.isReal()) {
-      armIO.setMotionMagicVoltageSlow(armAngle);
+      if (slow) {
+        armIO.setMotionMagicVoltageSlow(armAngle);
+      } else {
+        armIO.setMotionMagicVoltage(armAngle);
+      }
     } else {
       armPIDF(armAngle);
     }
@@ -235,8 +241,8 @@ public class Arm extends SubsystemBase {
         .withName("Naive Arm Set State");
   }
 
-  public Command setStateNaiveSlow(double armAngle) {
-    return this.run(() -> clampedPIDSlow(armAngle))
+  public Command setStateNaive(double armAngle, boolean slow) {
+    return this.run(() -> clampedPID(armAngle, slow))
         .until(() -> Math.abs(armInputs.armTorqueCurrent) > 50)
         .withName("Slow Naive Arm Set State");
   }

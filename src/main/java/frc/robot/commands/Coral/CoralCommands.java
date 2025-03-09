@@ -18,12 +18,12 @@ public class CoralCommands {
   public static class CoralPositions {
     public static final ArmStrafeState IDLE = new ArmStrafeState(Arm.IDLE, Strafe.IDLE);
     public static final ArmStrafeState TRANSFER = new ArmStrafeState(Arm.TRANSFER, Strafe.TRANSFER);
-    public static final ArmStrafeState PREPL4 = new ArmStrafeState(Arm.PREPL4, Strafe.PREPL4);
-    public static final ArmStrafeState PREPL3 = new ArmStrafeState(Arm.PREPL3, Strafe.PREPL3);
-    public static final ArmStrafeState PREPL2 = new ArmStrafeState(Arm.PREPL2, Strafe.PREPL2);
-    public static final ArmStrafeState SCOREL4 = new ArmStrafeState(Arm.SCOREL4, Strafe.SCOREL4);
-    public static final ArmStrafeState SCOREL3 = new ArmStrafeState(Arm.SCOREL3, Strafe.SCOREL3);
-    public static final ArmStrafeState SCOREL2 = new ArmStrafeState(Arm.SCOREL2, Strafe.SCOREL2);
+    public static final ArmStrafeState PREPL4 = new ArmStrafeState(Arm.PREPL4, 0);
+    public static final ArmStrafeState PREPL3 = new ArmStrafeState(Arm.PREPL3, 0);
+    public static final ArmStrafeState PREPL2 = new ArmStrafeState(Arm.PREPL2, 0);
+    public static final ArmStrafeState SCOREL4 = new ArmStrafeState(Arm.SCOREL4, 0);
+    public static final ArmStrafeState SCOREL3 = new ArmStrafeState(Arm.SCOREL3, 0);
+    public static final ArmStrafeState SCOREL2 = new ArmStrafeState(Arm.SCOREL2, 0);
   }
 
   /**
@@ -43,6 +43,13 @@ public class CoralCommands {
         .withName("Set Arm and Strafe State Naive");
   }
 
+  public static Command setArmAndStrafeStateNaive(
+      Strafe strafe, Arm arm, double armAngle, double strafeDistance, boolean slow) {
+    return Commands.parallel(
+            strafe.setStateNaive(strafeDistance), arm.setStateNaive(armAngle, slow))
+        .withName("Set Arm and Strafe State Naive");
+  }
+
   /**
    * Assumes no collision will occur. DO NOT RUN THIS UNLESS YOU'RE SURE THERES NO COLLISION
    *
@@ -57,6 +64,12 @@ public class CoralCommands {
   public static Command setArmAndStrafeStateNaive(Strafe strafe, Arm arm, ArmStrafeState state) {
     return setArmAndStrafeStateNaive(
         strafe, arm, state.armAngleRad(), state.strafeDistanceMeters());
+  }
+
+  public static Command setArmAndStrafeStateNaive(
+      Strafe strafe, Arm arm, ArmStrafeState state, boolean slow) {
+    return setArmAndStrafeStateNaive(
+        strafe, arm, state.armAngleRad(), state.strafeDistanceMeters(), slow);
   }
 
   /**
@@ -113,18 +126,62 @@ public class CoralCommands {
         strafe, arm, state.armAngleRad(), state.strafeDistanceMeters());
   }
 
-  public static Command setPrepArmState(Strafe strafe, Arm arm, Supplier<ScoringPosition> state) {
+  public static Command setArmAndStrafeStateAvoidingCollision(
+      Strafe strafe, Arm arm, double armAngle, double strafeDistance, boolean slow) {
+    return setArmAndStrafeStateNaive(
+            strafe,
+            arm,
+            RobotState.getInstance().getArmAngleRads(),
+            Strafe.AVOIDING_COLLISIONS,
+            slow) // Hold Arm in place to Laterator avoiding position
+        .until(
+            () -> strafe.atPosition(Strafe.AVOIDING_COLLISIONS)) // Laterator at avoiding collision
+        .andThen(
+            setArmAndStrafeStateNaive(
+                strafe,
+                arm,
+                armAngle,
+                Strafe.AVOIDING_COLLISIONS,
+                slow)) // Arm to Goal with laterator avoiding collision
+        .until(() -> arm.atPosition(armAngle)) // Arm at Goal
+        .andThen(
+            setArmAndStrafeStateNaive(
+                strafe, arm, armAngle, strafeDistance)) // Move laterator to Goal. Never ends
+        .withName("Collision Check Arm and Strafe Set State");
+  }
+
+  /**
+   * SHOULD BE CALLED 99% OF TIME FOR EVERY ARM MOVEMENT WHERE WE ARE NOT sCONFIDENT THAT THE ARM
+   * CAN MOVE WITHOUT COLLIDING INTO THE ALGAE SHOOTER.
+   *
+   * <p>Moves Laterator to 0 before moving the Arm
+   *
+   * <p>Holds Arm in place after scoring position
+   *
+   * <p>ArmStrafeState holds: armAngleRad, strafeDistanceMeters
+   *
+   * @param armAngle Radians
+   * @param strafeDistance Meters
+   * @return Command Factory
+   */
+  public static Command setArmAndStrafeStateAvoidingCollision(
+      Strafe strafe, Arm arm, ArmStrafeState state, boolean slow) {
+    return setArmAndStrafeStateAvoidingCollision(
+        strafe, arm, state.armAngleRad(), state.strafeDistanceMeters(), slow);
+  }
+
+  public static Command setPrepArmState(Arm arm, Supplier<ScoringPosition> state, boolean slow) {
     return Commands.defer(
         () -> {
           if (state.get() == ScoringPosition.L2)
-            return setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.PREPL2);
+            return arm.setStateNaive(CoralPositions.PREPL2.armAngleRad(), slow);
           if (state.get() == ScoringPosition.L3)
-            return setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.PREPL3);
+            return arm.setStateNaive(CoralPositions.PREPL3.armAngleRad(), slow);
           if (state.get() == ScoringPosition.L4)
-            return setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.PREPL4);
+            return arm.setStateNaive(CoralPositions.PREPL4.armAngleRad(), slow);
           return new InstantCommand();
         },
-        Set.of(strafe, arm));
+        Set.of(arm));
   }
 
   /**
@@ -135,15 +192,15 @@ public class CoralCommands {
    * @param state
    * @return
    */
-  public static Command setScoreArmState(Arm arm, Supplier<ScoringPosition> state) {
+  public static Command setScoreArmState(Arm arm, Supplier<ScoringPosition> state, boolean slow) {
     return Commands.defer(
         () -> {
           if (state.get() == ScoringPosition.L2)
-            return arm.setStateNaive(CoralPositions.SCOREL2.armAngleRad());
+            return arm.setStateNaive(CoralPositions.SCOREL2.armAngleRad(), slow);
           if (state.get() == ScoringPosition.L3)
-            return arm.setStateNaive(CoralPositions.SCOREL3.armAngleRad());
+            return arm.setStateNaive(CoralPositions.SCOREL3.armAngleRad(), slow);
           if (state.get() == ScoringPosition.L4)
-            return arm.setStateNaive(CoralPositions.SCOREL4.armAngleRad());
+            return arm.setStateNaive(CoralPositions.SCOREL4.armAngleRad(), slow);
           return new InstantCommand();
         },
         Set.of(arm));
@@ -182,7 +239,7 @@ public class CoralCommands {
   }
 
   public static Command setScoreFollowCommand(
-      Arm arm, Elevator elevator, Supplier<ScoringPosition> state) {
+      Arm arm, Elevator elevator, Supplier<ScoringPosition> state, boolean slow) {
     return Commands.defer(
             () -> {
               if (state.get() == ScoringPosition.L2)
@@ -190,19 +247,22 @@ public class CoralCommands {
                     arm,
                     elevator,
                     RobotState.coralScorePoses(
-                        Arm.PREPL2, Elevator.PREPL2, Arm.SCOREL2, Elevator.SCOREL2));
+                        Arm.PREPL2, Elevator.PREPL2, Arm.SCOREL2, Elevator.SCOREL2),
+                    slow);
               if (state.get() == ScoringPosition.L3)
                 return new FollowCommand(
                     arm,
                     elevator,
                     RobotState.coralScorePoses(
-                        Arm.PREPL3, Elevator.PREPL3, Arm.SCOREL3, Elevator.SCOREL3));
+                        Arm.PREPL3, Elevator.PREPL3, Arm.SCOREL3, Elevator.SCOREL3),
+                    slow);
               if (state.get() == ScoringPosition.L4)
                 return new FollowCommand(
                     arm,
                     elevator,
                     RobotState.coralScorePoses(
-                        Arm.INTERMEDIATE_SCOREL4, Elevator.PREPL4, Arm.SCOREL4, Elevator.SCOREL4));
+                        Arm.INTERMEDIATE_SCOREL4, Elevator.PREPL4, Arm.SCOREL4, Elevator.SCOREL4),
+                    slow);
               return new InstantCommand();
             },
             Set.of(arm, elevator))
@@ -210,13 +270,15 @@ public class CoralCommands {
   }
 
   public static Command intermediateScore(
-      Arm arm, Elevator elevator, Supplier<ScoringPosition> state) {
+      Arm arm, Elevator elevator, Supplier<ScoringPosition> state, boolean slow) {
     return Commands.defer(
             () -> {
-              if (state.get() == ScoringPosition.L2) return new InstantCommand();
-              if (state.get() == ScoringPosition.L3) return new InstantCommand();
+              if (state.get() == ScoringPosition.L2)
+                return arm.setStateNaive(Arm.INTERMEDIATE_SCOREL2, slow);
+              if (state.get() == ScoringPosition.L3)
+                return arm.setStateNaive(Arm.INTERMEDIATE_SCOREL3, slow);
               if (state.get() == ScoringPosition.L4)
-                return arm.setStateNaive(Arm.INTERMEDIATE_SCOREL4);
+                return arm.setStateNaive(Arm.INTERMEDIATE_SCOREL4, slow);
               return new InstantCommand();
             },
             Set.of(arm, elevator))

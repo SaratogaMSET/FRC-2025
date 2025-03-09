@@ -157,13 +157,13 @@ public class Strafe extends SubsystemBase {
   }
 
   public boolean didStrafeHitReef() {
-    return inputs.torqueCurrent > 20.0;
+    return inputs.torqueCurrent > 12.0;
   }
 
   public Command alignWithReef() {
     return this.run(() -> setVoltage(1))
         .until(() -> didStrafeHitReef() || inputs.meters >= (CoralStrafeConstants.MAX_HEIGHT))
-        .andThen(this.run(() -> setVoltage(0))) // or stop it.
+        .andThen(this.runOnce(() -> setVoltage(0))) // or stop it.
         .withName("Align Strafe with Reef");
   }
 

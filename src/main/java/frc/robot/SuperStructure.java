@@ -158,9 +158,9 @@ public class SuperStructure {
 
     overrideIdleRequest = robot.controller.povDown();
 
-    setL2ScoringPosition = robot.controller.b();
-    setL3ScoringPosition = robot.controller.start();
-    setL4ScoringPosition = robot.controller.y();
+    setL2ScoringPosition = robot.gunner.b();
+    setL3ScoringPosition = robot.gunner.a();
+    setL4ScoringPosition = robot.gunner.y();
   }
 
   public void configureSetScoringBindings() {
@@ -301,14 +301,14 @@ public class SuperStructure {
             elevator
                 .setElevatorState(Elevator.INTAKE_CLAW_GRAB)
                 .until(() -> elevator.atPosition(Elevator.INTAKE_CLAW_GRAB))
-                .andThen(arm.setStateNaiveSlow(Arm.IDLE)))
+                .andThen(arm.setStateNaive(Arm.IDLE, true)))
         .and(() -> stepOverride)
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // PREP_SCORE
     // These two commands are needed in order for the state to loop into itself
     Command elevatorPrep = elevator.setPrepElevatorState(() -> currentScoringPosition);
-    Command armPrep = CoralCommands.setPrepArmState(strafe, arm, () -> currentScoringPosition);
+    Command armPrep = CoralCommands.setPrepArmState(arm, () -> currentScoringPosition, true);
 
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
@@ -339,10 +339,10 @@ public class SuperStructure {
 
     Command alignToReef = strafe.alignWithReef();
     Command intermediateArm =
-        CoralCommands.intermediateScore(arm, elevator, () -> currentScoringPosition);
+        CoralCommands.intermediateScore(arm, elevator, () -> currentScoringPosition, true);
     stateTriggers
         .get(SuperStructureState.INTERMEDIATE_SCORE_CORAL)
-        .onTrue(alignToReef.until(() -> !strafe.isRunning()).andThen(intermediateArm))
+        .onTrue(alignToReef.andThen(intermediateArm.asProxy()))
         .and(() -> CoralCommands.atIntermediatePosition(arm, currentScoringPosition))
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
 
@@ -354,7 +354,8 @@ public class SuperStructure {
             CoralCommands.setScoreFollowCommand(
                 arm,
                 elevator,
-                () -> currentScoringPosition)) // move elevator and arm to scoring position
+                () -> currentScoringPosition,
+                true)) // move elevator and arm to scoring position
         .and(
             () ->
                 CoralCommands.atScorePosition(arm, currentScoringPosition)

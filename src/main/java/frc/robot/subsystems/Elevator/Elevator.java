@@ -12,7 +12,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Constants;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
@@ -35,14 +34,13 @@ public class Elevator extends SubsystemBase {
   public static final double TRANSFER = 0.1008; // TBD
   public static final double HAND_OFF_CLAW = 0.23483; // TBD
   public static final double INTAKE_CLAW_GRAB = 0.414137;
-  public static final double PREPL4 = Constants.ElevatorConstants.HARD_LIMIT_HEIGHT; // TBD
-  public static final double PREPL3 = 0.3; // TBD
-  public static final double PREPL2 = 0.4; // TBD
+  public static final double PREPL4 = 0.6211207;
+  public static final double PREPL3 = 0.0;
+  public static final double PREPL2 = ElevatorConstants.HARD_LIMIT_HEIGHT;
 
-  public static final double SCOREL4 = IDLE; // TBD
-  public static final double SCOREL3 = 0.3;
-  // (Constants.ElevatorConstants.HARD_LIMIT_HEIGHT / 2) - Units.inchesToMeters(2); // TBD
-  public static final double SCOREL2 = 0.4; // TBD
+  public static final double SCOREL4 = IDLE;
+  public static final double SCOREL3 = 0.2163575;
+  public static final double SCOREL2 = 0.3781662;
 
   private static final LoggedTunableNumber ELEVATOR_KP_SIM =
       new LoggedTunableNumber("Elevator/ElevatorKP", ElevatorConstants.Sim.kP);
