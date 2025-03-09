@@ -256,7 +256,7 @@ public class SuperStructure {
             () ->
                 (RobotState.getInstance().isMickeyLimitSwitch() || stepOverride)
                     || stepOverride) // TODO: These need to be exposed through robotState
-        // .onTrue(roller.setFeederCurrent(10))
+        // .onTrue(roller.setFeederCurrent(20))
         .onTrue(
             setStateCommand(SuperStructureState.INTAKE_CORAL_STOP)
                 .beforeStarting(Commands.waitSeconds(0.5)));
@@ -301,7 +301,7 @@ public class SuperStructure {
     // INTAKE_CLAW_GRAB
     stateTriggers
         .get(SuperStructureState.INTAKE_CLAW_GRAB)
-        .onTrue(roller.setVoltage(0, Roller.HAND_OFF_CLAW))
+        .onTrue(roller.setVoltage(0, Roller.INTAKE_CLAW_GRAB))
         .whileTrue(Commands.run(() -> CoralVisualizer.moveToArm()))
         .onTrue(
             elevator
