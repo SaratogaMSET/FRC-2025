@@ -2,6 +2,8 @@ package frc.robot;
 
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.util.Color;
+import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
@@ -15,6 +17,7 @@ import frc.robot.subsystems.Coral.Strafe.Strafe;
 import frc.robot.subsystems.Elevator.Elevator;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.Roller.Roller;
+import frc.robot.subsystems.SuperstructureVisualizer;
 import java.util.HashMap;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
@@ -76,6 +79,9 @@ public class SuperStructure {
   Trigger setL2ScoringPosition;
   Trigger setL3ScoringPosition;
   Trigger setL4ScoringPosition;
+
+  private SuperstructureVisualizer setpointVisualizer =
+      new SuperstructureVisualizer("SuperStructureSetpoint", new Color8Bit(Color.kHotPink));
 
   Trigger autoIntakeRequest =
       new Trigger(() -> AutoPathHelper.getIntakeRequest() && DriverStation.isAutonomousEnabled());
@@ -262,7 +268,7 @@ public class SuperStructure {
             CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE))
         // TODO fix this with new function
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING)) // Scoring position
-        .whileTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE, 0))
+        .whileTrue(roller.groundIntakeLoop())
         .whileTrue(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
 
         // State Transition
@@ -463,6 +469,11 @@ public class SuperStructure {
   }
 
   public void periodic() {
+    setpointVisualizer.update(
+        RobotState.getInstance().getElevatorSetpointMeters(),
+        RobotState.getInstance().getStrafeSetpointMeters(),
+        RobotState.getInstance().getArmAngleRads());
+
     if (DriverStation.isAutonomousEnabled()) {
       switch (AutoPathHelper.getScoringLevel()) {
         case 2:

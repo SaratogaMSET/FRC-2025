@@ -55,7 +55,9 @@ public class Arm extends SubsystemBase {
   private ArmVisualizer visualizer;
   private ArmVisualizer armSetpointVisualizer;
 
-  public static final double IDLE = 0.901980;
+  public static double armSetpointGoal;
+
+  public static final double IDLE = 0.901980; 
   public static final double TRANSFER = -1.254;
   public static final double HAND_OFF_CLAW = -1.371378;
 
@@ -112,6 +114,7 @@ public class Arm extends SubsystemBase {
     Logger.processInputs("Coral Arm", armInputs);
 
     RobotState.getInstance().setArmAngleRads(getPosRads());
+    RobotState.getInstance().setArmSetpointRadians(armSetpointGoal);
     // RobotState.getInstance().setCoralState(!getClawState().getValue());
 
     visualizer.update(getPosRads());
@@ -120,6 +123,7 @@ public class Arm extends SubsystemBase {
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/ArmCommand", this.getCurrentCommand().getName());
+
     motorDisconnectedAlert.set(!armInputs.motorConnected);
     encoderDisconnectedAlert.set(!armInputs.encoderConnected);
   }
@@ -156,6 +160,8 @@ public class Arm extends SubsystemBase {
     }
 
     Logger.recordOutput("Arm/Arm Setpoint Radians", armAngle);
+
+    armSetpointGoal = armAngle;
   }
 
   /**

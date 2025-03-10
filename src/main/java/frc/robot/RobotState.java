@@ -52,6 +52,11 @@ public class RobotState {
 
   @Getter @Setter private boolean elevatorHasHomed = false;
   @Getter @Setter private boolean strafeHasHomed = false;
+  // Superstructure Setpoints
+  @Getter @Setter private double elevatorSetpointMeters = 0;
+  @Getter @Setter private double strafeSetpointMeters = 0;
+  @Getter @Setter private double armSetpointRadians = 0;
+  @Getter @Setter private double groundIntakeSetpointRadians = 0;
 
   private static RobotState instance;
 

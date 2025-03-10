@@ -36,6 +36,8 @@ public class GroundIntake extends SubsystemBase {
   public static final double IDLE = Units.degreesToRadians(90); // TBD
   public static final double INTAKING = Units.degreesToRadians(0); // TBD
 
+  public static double groundIntakeSetpointGoal;
+
   ProfiledPIDController groundIntakePID;
   ArmFeedforward groundIntakeFF;
 
@@ -73,6 +75,7 @@ public class GroundIntake extends SubsystemBase {
         getAngleRads(),
         RobotState.getInstance().getGroundIntakeRollerRadsPerSec(),
         RobotState.getInstance().getCoralFeederRollerRadsPerSec());
+    RobotState.getInstance().setGroundIntakeSetpointRadians(groundIntakeSetpointGoal);
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput(
@@ -116,6 +119,8 @@ public class GroundIntake extends SubsystemBase {
     } else {
       runPID(angleRads);
     }
+
+    groundIntakeSetpointGoal = setpointRads;
   }
 
   private void runPID(double angleRads) {
