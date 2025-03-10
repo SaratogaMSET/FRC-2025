@@ -202,7 +202,7 @@ public class Elevator extends SubsystemBase {
   }
 
   public Command setElevatorState(Supplier<Double> meters) {
-    return this.run(() -> this.clampedPID(meters.get())); // .until(() -> atSetpoint(meters));
+    return this.run(() -> this.clampedPID(meters.get()));
   }
 
   public Command setPrepElevatorState(Supplier<ScoringPosition> state) {

@@ -87,7 +87,7 @@ public class SuperstructureVisualizer extends SubsystemBase {
     // Use cached values to update visualizer
     elevator.setLength(elevatorHeightMeters);
     strafe.setLength(strafePosMeters);
-    arm.setAngle(Units.radiansToDegrees(armAngleRadians));
+    arm.setAngle(180 - Units.radiansToDegrees(armAngleRadians));
 
     Logger.recordOutput("Mechanism2d/" + logKey, panel);
 
