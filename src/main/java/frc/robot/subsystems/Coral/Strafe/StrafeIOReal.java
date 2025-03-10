@@ -11,11 +11,13 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
+import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.Timer;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.RobotState;
@@ -32,10 +34,13 @@ public class StrafeIOReal implements StrafeIO {
   private final StatusSignal<Current> torqueCurrent;
   private final StatusSignal<Current> supplyCurrent;
   private final StatusSignal<Temperature> temp;
+  private final Debouncer connectedDebouncer = new Debouncer(0.5);
 
   PositionVoltage positionVoltage = new PositionVoltage(0).withSlot(0).withUpdateFreqHz(0);
   MotionMagicVoltage motionMagicVoltage =
       new MotionMagicVoltage(0).withSlot(0).withUpdateFreqHz(0).withEnableFOC(true);
+
+  DigitalInput limitSwitch = new DigitalInput(9);
 
   public StrafeIOReal() {
 
@@ -89,8 +94,9 @@ public class StrafeIOReal implements StrafeIO {
 
   public void updateInputs(StrafeIOInputs inputs) {
     double entryTime = Timer.getFPGATimestamp();
-    BaseStatusSignal.refreshAll(
-        rotations, rotationsPerSec, voltage, torqueCurrent, supplyCurrent, temp);
+    var status =
+        BaseStatusSignal.refreshAll(
+            rotations, rotationsPerSec, voltage, torqueCurrent, supplyCurrent, temp);
 
     inputs.meters =
         RobotState.rotationsToMetersElevator(
@@ -103,6 +109,8 @@ public class StrafeIOReal implements StrafeIO {
     inputs.torqueCurrent = torqueCurrent.getValueAsDouble();
     inputs.supplyCurrent = supplyCurrent.getValueAsDouble();
     inputs.temp = temp.getValueAsDouble();
+    inputs.limitSwitch = !limitSwitch.get();
+    inputs.connected = connectedDebouncer.calculate(status.isOK());
 
     double exitTime = Timer.getFPGATimestamp();
     Logger.recordOutput("Input Time/Strafe", exitTime - entryTime);

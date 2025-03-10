@@ -14,6 +14,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
+import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -49,6 +50,9 @@ public class ElevatorIOReal implements ElevatorIO {
   private final StatusSignal<Current> masterTorqueCurrent;
   private final StatusSignal<Current> masterSupplyCurrent;
   private final StatusSignal<Temperature> masterTemp;
+  private final Debouncer masterConnectedDebouncer = new Debouncer(0.5);
+  private final Debouncer followerConnectedDebouncer = new Debouncer(0.5);
+  private final Debouncer encoderConnectedDebouncer = new Debouncer(0.5);
 
   public ElevatorIOReal() {
     masterMotor = new TalonFX(ElevatorConstants.CLIMB_RIGHT_MOTOR, "649-Robot-CANivore");
@@ -122,20 +126,18 @@ public class ElevatorIOReal implements ElevatorIO {
 
   @Override
   public void updateInputs(ElevatorIOInputs inputs) {
-    BaseStatusSignal.refreshAll(
-        positionRotations,
-        velocityRotations,
-        followerVoltage,
-        followerTorqueCurrent,
-        followerSupplyCurrent,
-        followerTemp,
-        masterVoltage,
-        masterTorqueCurrent,
-        masterSupplyCurrent,
-        masterTemp);
+    var followerStatus =
+        BaseStatusSignal.refreshAll(
+            followerVoltage, followerTorqueCurrent, followerSupplyCurrent, followerTemp);
+    var masterStatus =
+        BaseStatusSignal.refreshAll(
+            masterVoltage, masterTorqueCurrent, masterSupplyCurrent, masterTemp);
+
+    var encoderStatus = BaseStatusSignal.refreshAll(positionRotations, velocityRotations);
 
     double entryTime = Timer.getFPGATimestamp();
 
+    inputs.encoderConnected = encoderConnectedDebouncer.calculate(encoderStatus.isOK());
     inputs.positionMeters =
         RobotState.rotationsToMetersElevator(
             positionRotations.getValueAsDouble(), ElevatorConstants.drumRadiusMeters);
@@ -143,11 +145,13 @@ public class ElevatorIOReal implements ElevatorIO {
         RobotState.rotationsToMetersElevator(
             velocityRotations.getValueAsDouble(), ElevatorConstants.drumRadiusMeters);
 
+    inputs.masterConnected = masterConnectedDebouncer.calculate(masterStatus.isOK());
     inputs.appliedVolts = masterVoltage.getValueAsDouble();
     inputs.torqueCurrentAmps = masterTorqueCurrent.getValueAsDouble();
     inputs.supplyCurrentAmps = masterSupplyCurrent.getValueAsDouble();
     inputs.tempCelsius = masterTemp.getValueAsDouble();
 
+    inputs.followerConnected = followerConnectedDebouncer.calculate(followerStatus.isOK());
     inputs.followerAppliedVolts = followerVoltage.getValueAsDouble();
     inputs.followerTorqueCurrentAmps = followerTorqueCurrent.getValueAsDouble();
     inputs.followerSupplyCurrentAmps = followerSupplyCurrent.getValueAsDouble();

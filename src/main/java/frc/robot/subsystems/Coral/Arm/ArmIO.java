@@ -15,6 +15,8 @@ public interface ArmIO {
     public double armSupplyCurrent = 0.0;
 
     public double armTemp;
+    public boolean motorConnected;
+    public boolean encoderConnected;
   }
 
   public default void updateInputs(ArmIOInputs inputs) {}

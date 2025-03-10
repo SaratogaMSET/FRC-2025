@@ -19,6 +19,7 @@ public class Roller extends SubsystemBase {
   public static final double MICKY_MOUSE_HOLD_CURRENT = 10;
   public static final double INTAKE_BLIPS = -1;
   public static final double HAND_OFF_CLAW = -3;
+  public static final double INTAKE_CLAW_GRAB = -2;
   public static final double FEEDER_ROLLER_DIAMETER_METERS = Units.inchesToMeters(4);
   public static final double INTAKE_ROLLER_DIAMETER_METERS = Units.inchesToMeters(4);
 

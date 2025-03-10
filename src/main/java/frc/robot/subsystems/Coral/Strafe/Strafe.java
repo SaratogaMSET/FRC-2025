@@ -5,6 +5,8 @@ import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.Alert;
+import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -54,6 +56,8 @@ public class Strafe extends SubsystemBase {
   private StrafeVisualizer strafeVisualizer;
   private StrafeVisualizer strafeSetpointVisualizer;
 
+  private final Alert disconnectedAlert;
+
   public Strafe(StrafeIO io) {
     this.io = io;
     strafePID =
@@ -63,6 +67,8 @@ public class Strafe extends SubsystemBase {
             STRAFE_KD_SIM.get(),
             new TrapezoidProfile.Constraints(1.5739618, 22.19198));
     strafeFF = new ElevatorFeedforward(0, 0, STRAFE_KV_SIM.get());
+
+    disconnectedAlert = new Alert("Disconnected motor on strafe.", AlertType.kError);
 
     strafeVisualizer = new StrafeVisualizer("Strafe", null);
     strafeSetpointVisualizer =
@@ -78,6 +84,8 @@ public class Strafe extends SubsystemBase {
     strafeVisualizer.update(getPosMeters());
 
     updateControllers();
+
+    disconnectedAlert.set(!inputs.connected);
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/StrafeCommand", this.getCurrentCommand().getName());
@@ -166,7 +174,7 @@ public class Strafe extends SubsystemBase {
   }
 
   public boolean didStrafeHitReef() {
-    return inputs.torqueCurrent > 12.0;
+    return inputs.limitSwitch;
   }
 
   public Command alignWithReef(Supplier<ScoringPosition> state) {
@@ -181,7 +189,7 @@ public class Strafe extends SubsystemBase {
   }
 
   public Command alignWithReef(double maxDistance) {
-    return this.run(() -> setVoltage(1))
+    return this.run(() -> setVoltage(2))
         .until(
             () ->
                 didStrafeHitReef()

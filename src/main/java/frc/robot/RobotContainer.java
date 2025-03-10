@@ -185,14 +185,16 @@ public class RobotContainer {
     SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("Ground Intake Down"));
 
     SmartDashboard.putData(
-        elevator.setElevatorState(ElevatorConstants.SOFT_LIMIT_HEIGHT).withName("Elevator Up"));
+        elevator
+            .setElevatorState(() -> ElevatorConstants.SOFT_LIMIT_HEIGHT)
+            .withName("Elevator Up"));
 
-    SmartDashboard.putData(elevator.setElevatorState(0).withName("Elevator Down"));
+    SmartDashboard.putData(elevator.setElevatorState(() -> 0.0).withName("Elevator Down"));
 
     SmartDashboard.putData(
         arm.setStateNaive(() -> Units.degreesToRadians(120))
             .alongWith(strafe.setStateNaive(CoralStrafeConstants.MAX_HEIGHT / 2))
-            .alongWith(elevator.setElevatorState(0.62))
+            .alongWith(elevator.setElevatorState(() -> 0.62))
             .withName("Score L4 Naive"));
 
     SmartDashboard.putData(
@@ -200,13 +202,13 @@ public class RobotContainer {
                 strafe, arm, Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT)
             // setArmStateAvoidingCollision(Units.degreesToRadians(120),
             // CoralStrafeConstants.MAX_HEIGHT)
-            .alongWith(elevator.setElevatorState(0.3))
+            .alongWith(elevator.setElevatorState(() -> 0.3))
             .withName("Score L4"));
 
     SmartDashboard.putData(
         CoralCommands.setArmAndStrafeStateAvoidingCollision(
                 strafe, arm, Units.degreesToRadians(80), 0)
-            .alongWith(elevator.setElevatorState(0.2))
+            .alongWith(elevator.setElevatorState(() -> 0.2))
             .withName("Prep Horizontal Score"));
 
     SmartDashboard.putData(
@@ -250,9 +252,8 @@ public class RobotContainer {
             .ignoringDisable(true));
 
     SmartDashboard.putData(
-        strafe
-            .home()
-            .alongWith(arm.setStateNaive(() -> RobotState.getInstance().getArmAngleRads()))
+        arm.setStateNaive(() -> RobotState.getInstance().getArmAngleRads())
+            .withDeadline(strafe.home())
             .withName("Home Arm"));
 
     SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
@@ -292,7 +293,7 @@ public class RobotContainer {
     //         .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
     //         .withName("Ground Intake Default"));
 
-    elevator.setDefaultCommand(elevator.setElevatorState(Elevator.IDLE));
+    elevator.setDefaultCommand(elevator.setElevatorState(() -> Elevator.IDLE));
 
     roller.setDefaultCommand(roller.setVoltage(0));
 

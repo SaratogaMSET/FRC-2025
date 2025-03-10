@@ -10,6 +10,7 @@ import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
@@ -50,6 +51,9 @@ public class RollerIOReal implements RollerIO {
   private final TorqueCurrentFOC feederTorqueCurrentFOC =
       new TorqueCurrentFOC(0.0).withUpdateFreqHz(0.0);
   private final VoltageOut feederVoltage = new VoltageOut(0.0).withUpdateFreqHz(0.0);
+
+  private final Debouncer intakeConnectedDebouncer = new Debouncer(0.5);
+  private final Debouncer feederConnectedDebouncer = new Debouncer(0.5);
 
   public RollerIOReal() {
     intakeConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
@@ -107,17 +111,21 @@ public class RollerIOReal implements RollerIO {
 
     double entryTime = Timer.getFPGATimestamp();
 
-    BaseStatusSignal.refreshAll(
-        intakeAppliedVolts,
-        intakeSupplyCurrentAmps,
-        intakeTorqueCurrentAmps,
-        intakeTemperature,
-        feederAppliedVolts,
-        feederSupplyCurrentAmps,
-        feederTorqueCurrentAmps,
-        feederTemperature,
-        angVelocityFeeder,
-        angVelocityIntake);
+    var intakeStatus =
+        BaseStatusSignal.refreshAll(
+            intakeAppliedVolts,
+            intakeSupplyCurrentAmps,
+            intakeTorqueCurrentAmps,
+            intakeTemperature,
+            angVelocityIntake);
+
+    var feederStatus =
+        BaseStatusSignal.refreshAll(
+            feederAppliedVolts,
+            feederSupplyCurrentAmps,
+            feederTorqueCurrentAmps,
+            feederTemperature,
+            angVelocityFeeder);
 
     inputs.intakeVoltage = intakeAppliedVolts.getValueAsDouble();
     inputs.feederVoltage = feederAppliedVolts.getValueAsDouble();
