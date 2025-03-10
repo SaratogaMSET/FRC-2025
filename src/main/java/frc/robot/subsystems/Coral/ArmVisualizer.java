@@ -7,7 +7,6 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
-import frc.robot.RobotState;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.mechanism.LoggedMechanism2d;
 import org.littletonrobotics.junction.mechanism.LoggedMechanismLigament2d;
@@ -39,7 +38,7 @@ public class ArmVisualizer {
   }
 
   public void update(double coralArmRadians) {
-    coralArmRadians = Units.degreesToRadians(180) - RobotState.getInstance().getArmAngleRads();
+    coralArmRadians = Units.degreesToRadians(180) - coralArmRadians;
 
     arm.setAngle(Units.radiansToDegrees(coralArmRadians)); // In degrees!
     Logger.recordOutput("Mechanism2d/" + logKey, panel);

@@ -4,7 +4,6 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.util.Color;
@@ -146,8 +145,7 @@ public class Strafe extends SubsystemBase {
     strafeDistance =
         MathUtil.clamp(
             strafeDistance, CoralStrafeConstants.MIN_HEIGHT, CoralStrafeConstants.MAX_HEIGHT);
-    boolean strafeAtGoal =
-        EqualsUtil.epsilonEquals(getPosMeters(), strafeDistance, Units.inchesToMeters(3));
+    boolean strafeAtGoal = EqualsUtil.epsilonEquals(getPosMeters(), strafeDistance, 0.01);
 
     Logger.recordOutput("Coral/lateratorAtGoal?", strafeAtGoal);
     return strafeAtGoal;
