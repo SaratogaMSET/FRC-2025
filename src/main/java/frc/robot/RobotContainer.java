@@ -277,6 +277,8 @@ public class RobotContainer {
     gunner
         .axisGreaterThan(1, 0.1)
         .or(gunner.axisLessThan(1, -0.1))
+        .and(controller.axisLessThan(1, 0.1))
+        .and(controller.axisGreaterThan(1, -0.1))
         .whileTrue(
             DriveCommands.robotRelativeDrive(
                 drive, () -> -gunner.getLeftY() / 3, () -> 0, () -> 0));
