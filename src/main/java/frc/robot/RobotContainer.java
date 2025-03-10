@@ -50,7 +50,6 @@ import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
 import frc.robot.subsystems.Intake.Roller.Roller;
 import frc.robot.subsystems.Intake.Roller.RollerIOReal;
 import frc.robot.subsystems.Intake.Roller.RollerIOSim;
-import frc.robot.subsystems.SuperstructureVisualizer;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
@@ -77,8 +76,6 @@ public class RobotContainer {
   public final GroundIntake groundIntake;
   public final Roller roller;
   public final Elevator elevator;
-
-  private final SuperstructureVisualizer superstructureVisualizer;
 
   // Dashboard inputs
   private final AutoChooser autoChooser;
@@ -153,7 +150,6 @@ public class RobotContainer {
     AutoPathHelper.createFactory(drive, superstructure);
     autoChooser = buildAutoChooser();
     SmartDashboard.putData("AutoChooser", autoChooser);
-    superstructureVisualizer = new SuperstructureVisualizer("SuperStructure", null);
 
     SmartDashboard.putData(elevator.runServo().withName("Servo"));
 

@@ -85,6 +85,8 @@ public class SuperStructure {
 
   private SuperstructureVisualizer setpointVisualizer =
       new SuperstructureVisualizer("SuperStructureSetpoint", new Color8Bit(Color.kHotPink));
+  private SuperstructureVisualizer realVisualizer =
+      new SuperstructureVisualizer("SuperStructureReal", null);
 
   Trigger autoIntakeRequest =
       new Trigger(() -> AutoPathHelper.getIntakeRequest() && DriverStation.isAutonomousEnabled());
@@ -492,6 +494,11 @@ public class SuperStructure {
     setpointVisualizer.update(
         RobotState.getInstance().getElevatorSetpointMeters(),
         RobotState.getInstance().getStrafeSetpointMeters(),
+        RobotState.getInstance().getArmSetpointRadians());
+
+    realVisualizer.update(
+        RobotState.getInstance().getElevatorHeightMeters(),
+        RobotState.getInstance().getStrafePosMeters(),
         RobotState.getInstance().getArmAngleRads());
 
     if (DriverStation.isAutonomousEnabled()) {
