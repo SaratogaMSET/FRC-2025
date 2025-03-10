@@ -25,22 +25,22 @@ public class GroundIntake extends SubsystemBase {
       new GroundIntakeIOInputsAutoLogged();
 
   private static final LoggedTunableNumber GROUND_INTAKE_KP_SIM =
-      new LoggedTunableNumber("GroundIntake/groundIntakeKPsim", GroundIntakeConstants.Sim.kP);
+      new LoggedTunableNumber("GroundIntake/groundIntakeKPSIM", GroundIntakeConstants.Sim.kP);
   private static final LoggedTunableNumber GROUND_INTAKE_KD_SIM =
-      new LoggedTunableNumber("GroundIntake/groundIntakeKDsim", GroundIntakeConstants.Sim.kD);
+      new LoggedTunableNumber("GroundIntake/groundIntakeKDSIM", GroundIntakeConstants.Sim.kD);
   private static final LoggedTunableNumber GROUND_INTAKE_KG_SIM =
-      new LoggedTunableNumber("GroundIntake/groundIntakeKGsim", GroundIntakeConstants.Sim.kG);
+      new LoggedTunableNumber("GroundIntake/groundIntakeKGSIM", GroundIntakeConstants.Sim.kG);
   private static final LoggedTunableNumber GROUND_INTAKE_KV_SIM =
-      new LoggedTunableNumber("GroundIntake/groundIntakeKVsim", GroundIntakeConstants.Sim.kV);
+      new LoggedTunableNumber("GroundIntake/groundIntakeKVSIM", GroundIntakeConstants.Sim.kV);
 
   private static final LoggedTunableNumber GROUND_INTAKE_KP_REAL =
-      new LoggedTunableNumber("GroundIntake/groundIntakeKPreal", GroundIntakeConstants.Real.kP);
+      new LoggedTunableNumber("GroundIntake/groundIntakeKPREAL", GroundIntakeConstants.Real.kP);
   private static final LoggedTunableNumber GROUND_INTAKE_KD_REAL =
-      new LoggedTunableNumber("GroundIntake/groundIntakeKDreal", GroundIntakeConstants.Real.kD);
+      new LoggedTunableNumber("GroundIntake/groundIntakeKDREAL", GroundIntakeConstants.Real.kD);
   private static final LoggedTunableNumber GROUND_INTAKE_KG_REAL =
-      new LoggedTunableNumber("GroundIntake/groundIntakeKGreal", GroundIntakeConstants.Real.kG);
+      new LoggedTunableNumber("GroundIntake/groundIntakeKGREAL", GroundIntakeConstants.Real.kG);
   private static final LoggedTunableNumber GROUND_INTAKE_KV_REAL =
-      new LoggedTunableNumber("GroundIntake/groundIntakeKVreal", GroundIntakeConstants.Real.kV);
+      new LoggedTunableNumber("GroundIntake/groundIntakeKVREAL", GroundIntakeConstants.Real.kV);
 
   public static final double IDLE = Units.degreesToRadians(90); // TBD
   public static final double INTAKING = Units.degreesToRadians(0); // TBD
