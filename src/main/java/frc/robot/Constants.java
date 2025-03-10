@@ -62,7 +62,6 @@ public final class Constants {
     // CHOREO THEORETICALS GIVEN 90 AMP CURRENT LIMIT OF FALCON 500 WITH 150 LBS
     // WEIGHT AND 6KGM^2
 
-
     /* METERS / SECOND */
     public static final double MAX_LINEAR_VELOCITY = 4.023;
     public static final double MAX_LINEAR_ACCELERATION = 12.355;
