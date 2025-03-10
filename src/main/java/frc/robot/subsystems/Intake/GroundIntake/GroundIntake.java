@@ -61,7 +61,7 @@ public class GroundIntake extends SubsystemBase {
     this.groundIntakeIO = groundIntakeIO;
     if (Robot.isSimulation()) {
       groundIntakePID =
-        new ProfiledPIDController(
+          new ProfiledPIDController(
               GROUND_INTAKE_KP_SIM.get(),
               0,
               GROUND_INTAKE_KD_SIM.get(),
@@ -69,11 +69,11 @@ public class GroundIntake extends SubsystemBase {
                   (Math.PI * 2) / GroundIntakeConstants.TIME_TO_GOAL,
                   (Math.PI * 4)
                       / (GroundIntakeConstants.TIME_TO_GOAL * GroundIntakeConstants.TIME_TO_GOAL)));
-      groundIntakeFF = new ArmFeedforward(0, GROUND_INTAKE_KG_SIM.get(), GROUND_INTAKE_KV_SIM.get());
-    }
-    else if (Robot.isReal()) {
+      groundIntakeFF =
+          new ArmFeedforward(0, GROUND_INTAKE_KG_SIM.get(), GROUND_INTAKE_KV_SIM.get());
+    } else if (Robot.isReal()) {
       groundIntakePID =
-        new ProfiledPIDController(
+          new ProfiledPIDController(
               GROUND_INTAKE_KP_REAL.get(),
               0,
               GROUND_INTAKE_KD_REAL.get(),
@@ -81,10 +81,10 @@ public class GroundIntake extends SubsystemBase {
                   (Math.PI * 2) / GroundIntakeConstants.TIME_TO_GOAL,
                   (Math.PI * 4)
                       / (GroundIntakeConstants.TIME_TO_GOAL * GroundIntakeConstants.TIME_TO_GOAL)));
-      groundIntakeFF = new ArmFeedforward(0, GROUND_INTAKE_KG_REAL.get(), GROUND_INTAKE_KV_REAL.get());
+      groundIntakeFF =
+          new ArmFeedforward(0, GROUND_INTAKE_KG_REAL.get(), GROUND_INTAKE_KV_REAL.get());
     }
 
-    
     visualizer = new GroundIntakeVisualizer("GroundIntake", null);
     motorDisconnectedAlert = new Alert("Ground Intake Motor Disconnected", AlertType.kError);
     encoderDisconnectedAlert = new Alert("Ground Intake Encoder Disconnected", AlertType.kError);
@@ -131,8 +131,7 @@ public class GroundIntake extends SubsystemBase {
                   new ArmFeedforward(0, GROUND_INTAKE_KG_SIM.get(), GROUND_INTAKE_KV_SIM.get()),
           GROUND_INTAKE_KG_SIM,
           GROUND_INTAKE_KV_SIM);
-    }
-    else if (Robot.isReal()) {
+    } else if (Robot.isReal()) {
       LoggedTunableNumber.ifChanged(
           hashCode(),
           () -> groundIntakePID.setPID(GROUND_INTAKE_KP_REAL.get(), 0, GROUND_INTAKE_KD_REAL.get()),

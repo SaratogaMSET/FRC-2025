@@ -517,7 +517,7 @@ public class SuperStructure {
       }
     }
     if (currentScoringPosition != prevLoopScoringPosition) {
-      System.out.println("hi");
+      System.out.println("hi"); // TODO: Remove before comp.
     }
 
     prevLoopScoringPosition = currentScoringPosition;
