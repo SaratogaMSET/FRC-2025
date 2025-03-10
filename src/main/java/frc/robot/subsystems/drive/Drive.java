@@ -95,12 +95,7 @@ public class Drive extends SubsystemBase {
 
   private static final double ROBOT_MASS_KG = Units.lbsToKilograms(135); // TODO: UPDATE
   private static final double ROBOT_MOI = 17.42; // TODO: 21 inch square of 135 pounds
-  /*
-    4 * 6.3 * DRIVE_BASE_RADIUS * DRIVE_BASE_RADIUS
-            + (57 - 4 * 6.3)
-                * DRIVE_WIDTH
-                * DRIVE_HEIGHT; // https://choreo.autos/usage/estimating-moi/
-  */
+
   private static final double WHEEL_COF = 1.542; // Black nitrile
   private static final RobotConfig PP_CONFIG =
       new RobotConfig(
@@ -336,9 +331,6 @@ public class Drive extends SubsystemBase {
       if (!visionData.isPresent()) continue;
 
       Logger.recordOutput(
-          "Vision/6328 Demons", getTyTxSingleTargetPose(camera, 1).orElse(new Pose2d()));
-
-      Logger.recordOutput(
           "Vision/Transform to Target",
           camera.inputs.pipelineResult.targets.get(0).getBestCameraToTarget());
 
@@ -382,13 +374,6 @@ public class Drive extends SubsystemBase {
         Logger.recordOutput("Vision/Seed Pose", inst_pose);
         isVisionTargetSeen = true;
       } else {
-        // var optimizedSingleTargetPose = getTyTxSingleTargetPose(camera, 1)
-        if (getTyTxSingleTargetPose(camera, 1).isPresent())
-          poseEstimator.addVisionMeasurement(
-              getTyTxSingleTargetPose(camera, 1).get(),
-              timestamp,
-              findVisionMeasurementStdDevs(visionData.get()));
-        else
           poseEstimator.addVisionMeasurement(
               inst_pose, timestamp, findVisionMeasurementStdDevs(visionData.get()));
         Logger.recordOutput("Vision/Vision Poses", inst_pose);
@@ -601,6 +586,15 @@ public class Drive extends SubsystemBase {
     return output;
   }
 
+  @AutoLogOutput(key = "SysID Characterization Position (rotations)")
+  public double getFFCharacterizationPosition() {
+    double output = 0.0;
+    for (int i = 0; i < 4; i++) {
+      output += modules[i].getFFCharacterizationPosition() / 4.0;
+    }
+    return output;
+  }
+
   @AutoLogOutput(key = "Odometry/VisionlessRobot")
   public Pose2d getBlindPose() {
     return odometryBlind.getPoseMeters();
@@ -651,132 +645,6 @@ public class Drive extends SubsystemBase {
       new Translation2d(TunerConstants.BackLeft.LocationX, TunerConstants.BackLeft.LocationY),
       new Translation2d(TunerConstants.BackRight.LocationX, TunerConstants.BackRight.LocationY)
     };
-  }
-
-  /**
-   * Optimzied Single Tag Pose Estimate given a tag to align to
-   *
-   * @param vision
-   * @param tagID
-   * @return
-   */
-  public Optional<Pose2d> getTyTxSingleTargetPose(Vision vision, int tagID) {
-    PhotonTrackedTarget targetSpecimen = null;
-
-    for (PhotonTrackedTarget target : vision.inputs.pipelineResult.getTargets()) {
-      if (target.getFiducialId() == tagID) {
-        targetSpecimen = target;
-      }
-    }
-
-    if (targetSpecimen == null) return Optional.empty();
-
-    Logger.recordOutput(
-        "Vision/Initial Rotations",
-        new Pose3d(
-            Translation3d.kZero,
-            new Rotation3d(
-                0,
-                -Math.toRadians(targetSpecimen.getPitch()),
-                -Math.toRadians(targetSpecimen.getYaw()))));
-
-    // Use 3D distance and tag angles to find robot pose
-    Translation2d camToTagTranslation =
-        new Pose3d(
-                Translation3d.kZero,
-                new Rotation3d(
-                    0,
-                    -Math.toRadians(targetSpecimen.getPitch()),
-                    -Math.toRadians(targetSpecimen.getYaw())))
-            .transformBy(
-                new Transform3d(
-                    new Translation3d(
-                        targetSpecimen
-                            .getBestCameraToTarget()
-                            .getTranslation()
-                            .getDistance(Translation3d.kZero),
-                        0,
-                        0),
-                    Rotation3d.kZero))
-            .getTranslation()
-            .rotateBy(
-                new Rotation3d(
-                    0,
-                    vision.inputs.cameraTransform.getRotation().getY(),
-                    0)) // potentially flip negative
-            .toTranslation2d();
-
-    // double distance2d =
-    //     targetSpecimen.getBestCameraToTarget().getTranslation().getDistance(Translation3d.kZero)
-    //         * Math.cos(
-    //             -vision.inputs.cameraTransform.getRotation().getY()
-    //                 + Units.degreesToRadians(targetSpecimen.getPitch()));
-
-    Logger.recordOutput("Vision/CAM TO TAG TRANSLATION", camToTagTranslation);
-
-    Logger.recordOutput(
-        "Vision/Distance to Target 6328", camToTagTranslation.getDistance(Translation2d.kZero));
-    Logger.recordOutput("Vision/Pitch to Target", targetSpecimen.getPitch());
-    Logger.recordOutput("Vision/Yaw to Target", targetSpecimen.getYaw());
-
-    if (getHeadingSample(vision.inputs.timestamp).isEmpty()) {
-      // new Alert("No Poses In Pose Buffer", AlertType.kWarning);
-      return Optional.empty();
-    }
-
-    Rotation2d headingSample = getHeadingSample(vision.inputs.timestamp).get();
-
-    /* potentially wrong */
-    Rotation2d camToTagRotation =
-        headingSample.plus(
-            vision
-                .inputs
-                .cameraTransform
-                .getRotation()
-                .toRotation2d()
-                .plus(camToTagTranslation.getAngle()));
-
-    /* TODO: Careful with units and sign */
-    // Rotation2d camToTagRotation =
-    //     headingSample.plus(
-    //         vision
-    //             .inputs
-    //             .cameraTransform
-    //             .getRotation()
-    //             .toRotation2d()
-    //             .plus(Rotation2d.fromDegrees(-targetSpecimen.getYaw())));
-
-    Logger.recordOutput("Vision/CameraToTagRotation", camToTagRotation);
-
-    if (FieldConstants.aprilTags.getTagPose(tagID).isEmpty()) return Optional.empty();
-    var tagPose2d = FieldConstants.aprilTags.getTagPose(tagID).get().toPose2d();
-
-    Translation2d fieldToCameraTranslation =
-        new Pose2d(tagPose2d.getTranslation(), camToTagRotation.plus(Rotation2d.kPi))
-            .transformBy(GeomUtil.toTransform2d(camToTagTranslation.getNorm(), 0.0))
-            .getTranslation();
-
-    // Translation2d fieldToCameraTranslation =
-    //     new Pose2d(
-    //             tagPose2d.getTranslation(), camToTagRotation.plus(Rotation2d.kPi)) //
-    // Rotation2d.kPi
-    //         .transformBy(GeomUtil.toTransform2d(distance2d, 0.0))
-    //         .getTranslation();
-
-    Pose2d robotPose =
-        new Pose2d(
-                fieldToCameraTranslation,
-                headingSample.plus(vision.inputs.cameraTransform.getRotation().toRotation2d()))
-            .transformBy(
-                new Transform2d(
-                    new Pose3d(
-                            vision.inputs.cameraTransform.getTranslation(),
-                            vision.inputs.cameraTransform.getRotation())
-                        .toPose2d(),
-                    Pose2d.kZero));
-
-    robotPose = new Pose2d(robotPose.getTranslation(), headingSample);
-    return Optional.of(robotPose);
   }
 
   /**
