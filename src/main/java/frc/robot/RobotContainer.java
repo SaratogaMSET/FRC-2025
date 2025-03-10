@@ -247,10 +247,7 @@ public class RobotContainer {
             .withName("Elevator Coast")
             .ignoringDisable(true));
 
-    SmartDashboard.putData(
-        arm.setStateNaive(() -> RobotState.getInstance().getArmAngleRads())
-            .withDeadline(strafe.home())
-            .withName("Home Arm"));
+    SmartDashboard.putData(CoralCommands.homeStrafe(arm, strafe).withName("Home Arm"));
 
     SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
 

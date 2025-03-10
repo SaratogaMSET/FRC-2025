@@ -5,6 +5,7 @@ import edu.wpi.first.math.controller.ArmFeedforward;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -84,6 +85,9 @@ public class Arm extends SubsystemBase {
   private ProfiledPIDController armPID;
   private ArmFeedforward armFF;
 
+  private final Alert motorDisconnectedAlert;
+  private final Alert encoderDisconnectedAlert;
+
   public Arm(ArmIO armIO) {
     this.armIO = armIO;
 
@@ -100,6 +104,8 @@ public class Arm extends SubsystemBase {
 
     visualizer = new ArmVisualizer("Arm", null);
     armSetpointVisualizer = new ArmVisualizer("ArmSetpoints", new Color8Bit(Color.kBlueViolet));
+    motorDisconnectedAlert = new Alert("Disconnected motor on arm.", Alert.AlertType.kError);
+    encoderDisconnectedAlert = new Alert("Disconnected encoder on arm.", Alert.AlertType.kError);
   }
 
   @Override
@@ -108,6 +114,7 @@ public class Arm extends SubsystemBase {
     Logger.processInputs("Coral Arm", armInputs);
 
     RobotState.getInstance().setArmAngleRads(getPosRads());
+    RobotState.getInstance().setArmSetpointRadians(armSetpointGoal);
     // RobotState.getInstance().setCoralState(!getClawState().getValue());
 
     visualizer.update(getPosRads());
@@ -117,7 +124,8 @@ public class Arm extends SubsystemBase {
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/ArmCommand", this.getCurrentCommand().getName());
 
-    RobotState.getInstance().setArmSetpointRadians(armSetpointGoal);
+    motorDisconnectedAlert.set(!armInputs.motorConnected);
+    encoderDisconnectedAlert.set(!armInputs.encoderConnected);
   }
 
   /* Not usable in Real */

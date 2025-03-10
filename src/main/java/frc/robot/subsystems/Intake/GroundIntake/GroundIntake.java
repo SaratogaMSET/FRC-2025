@@ -5,6 +5,8 @@ import edu.wpi.first.math.controller.ArmFeedforward;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.Alert;
+import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -23,13 +25,22 @@ public class GroundIntake extends SubsystemBase {
       new GroundIntakeIOInputsAutoLogged();
 
   private static final LoggedTunableNumber GROUND_INTAKE_KP_SIM =
-      new LoggedTunableNumber("GroundIntake/groundIntakeKP", GroundIntakeConstants.Sim.kP);
+      new LoggedTunableNumber("GroundIntake/groundIntakeKPSIM", GroundIntakeConstants.Sim.kP);
   private static final LoggedTunableNumber GROUND_INTAKE_KD_SIM =
-      new LoggedTunableNumber("GroundIntake/groundIntakeKD", GroundIntakeConstants.Sim.kD);
+      new LoggedTunableNumber("GroundIntake/groundIntakeKDSIM", GroundIntakeConstants.Sim.kD);
   private static final LoggedTunableNumber GROUND_INTAKE_KG_SIM =
-      new LoggedTunableNumber("GroundIntake/groundIntakeKG", GroundIntakeConstants.Sim.kG);
+      new LoggedTunableNumber("GroundIntake/groundIntakeKGSIM", GroundIntakeConstants.Sim.kG);
   private static final LoggedTunableNumber GROUND_INTAKE_KV_SIM =
-      new LoggedTunableNumber("GroundIntake/groundIntakeKV", GroundIntakeConstants.Sim.kV);
+      new LoggedTunableNumber("GroundIntake/groundIntakeKVSIM", GroundIntakeConstants.Sim.kV);
+
+  private static final LoggedTunableNumber GROUND_INTAKE_KP_REAL =
+      new LoggedTunableNumber("GroundIntake/groundIntakeKPREAL", GroundIntakeConstants.Real.kP);
+  private static final LoggedTunableNumber GROUND_INTAKE_KD_REAL =
+      new LoggedTunableNumber("GroundIntake/groundIntakeKDREAL", GroundIntakeConstants.Real.kD);
+  private static final LoggedTunableNumber GROUND_INTAKE_KG_REAL =
+      new LoggedTunableNumber("GroundIntake/groundIntakeKGREAL", GroundIntakeConstants.Real.kG);
+  private static final LoggedTunableNumber GROUND_INTAKE_KV_REAL =
+      new LoggedTunableNumber("GroundIntake/groundIntakeKVREAL", GroundIntakeConstants.Real.kV);
 
   public static final double IDLE = Units.degreesToRadians(90); // TBD
   public static final double INTAKING = Units.degreesToRadians(0); // TBD
@@ -43,19 +54,40 @@ public class GroundIntake extends SubsystemBase {
 
   private GroundIntakeVisualizer visualizer;
 
+  private final Alert motorDisconnectedAlert;
+  private final Alert encoderDisconnectedAlert;
+
   public GroundIntake(GroundIntakeIO groundIntakeIO) {
     this.groundIntakeIO = groundIntakeIO;
-    groundIntakePID =
+    if (Robot.isSimulation()) {
+      groundIntakePID =
         new ProfiledPIDController(
-            GROUND_INTAKE_KP_SIM.get(),
-            0,
-            GROUND_INTAKE_KD_SIM.get(),
-            new TrapezoidProfile.Constraints(
-                (Math.PI * 2) / GroundIntakeConstants.TIME_TO_GOAL,
-                (Math.PI * 4)
-                    / (GroundIntakeConstants.TIME_TO_GOAL * GroundIntakeConstants.TIME_TO_GOAL)));
-    groundIntakeFF = new ArmFeedforward(0, GROUND_INTAKE_KG_SIM.get(), GROUND_INTAKE_KV_SIM.get());
+              GROUND_INTAKE_KP_SIM.get(),
+              0,
+              GROUND_INTAKE_KD_SIM.get(),
+              new TrapezoidProfile.Constraints(
+                  (Math.PI * 2) / GroundIntakeConstants.TIME_TO_GOAL,
+                  (Math.PI * 4)
+                      / (GroundIntakeConstants.TIME_TO_GOAL * GroundIntakeConstants.TIME_TO_GOAL)));
+      groundIntakeFF = new ArmFeedforward(0, GROUND_INTAKE_KG_SIM.get(), GROUND_INTAKE_KV_SIM.get());
+    }
+    else if (Robot.isReal()) {
+      groundIntakePID =
+        new ProfiledPIDController(
+              GROUND_INTAKE_KP_REAL.get(),
+              0,
+              GROUND_INTAKE_KD_REAL.get(),
+              new TrapezoidProfile.Constraints(
+                  (Math.PI * 2) / GroundIntakeConstants.TIME_TO_GOAL,
+                  (Math.PI * 4)
+                      / (GroundIntakeConstants.TIME_TO_GOAL * GroundIntakeConstants.TIME_TO_GOAL)));
+      groundIntakeFF = new ArmFeedforward(0, GROUND_INTAKE_KG_REAL.get(), GROUND_INTAKE_KV_REAL.get());
+    }
+
+    
     visualizer = new GroundIntakeVisualizer("GroundIntake", null);
+    motorDisconnectedAlert = new Alert("Ground Intake Motor Disconnected", AlertType.kError);
+    encoderDisconnectedAlert = new Alert("Ground Intake Encoder Disconnected", AlertType.kError);
   }
 
   @Override
@@ -68,6 +100,7 @@ public class GroundIntake extends SubsystemBase {
         getAngleRads(),
         RobotState.getInstance().getGroundIntakeRollerRadsPerSec(),
         RobotState.getInstance().getCoralFeederRollerRadsPerSec());
+    RobotState.getInstance().setGroundIntakeSetpointRadians(groundIntakeSetpointGoal);
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput(
@@ -79,23 +112,40 @@ public class GroundIntake extends SubsystemBase {
     Logger.recordOutput(TAG + "/PID/kV", groundIntakeFF.getKv());
     Logger.recordOutput(TAG + "/PID/kP", groundIntakePID.getP());
 
-    RobotState.getInstance().setGroundIntakeSetpointRadians(groundIntakeSetpointGoal);
+    motorDisconnectedAlert.set(!groundIntakeInputs.motorConnected);
+    encoderDisconnectedAlert.set(!groundIntakeInputs.encoderConnected);
   }
 
   /* run periodically or every loop iteration */
   private void updateControllers() {
-    LoggedTunableNumber.ifChanged(
-        hashCode(),
-        () -> groundIntakePID.setPID(GROUND_INTAKE_KP_SIM.get(), 0, GROUND_INTAKE_KD_SIM.get()),
-        GROUND_INTAKE_KP_SIM,
-        GROUND_INTAKE_KD_SIM);
-    LoggedTunableNumber.ifChanged(
-        hashCode(),
-        () ->
-            groundIntakeFF =
-                new ArmFeedforward(0, GROUND_INTAKE_KG_SIM.get(), GROUND_INTAKE_KV_SIM.get()),
-        GROUND_INTAKE_KG_SIM,
-        GROUND_INTAKE_KV_SIM);
+    if (Robot.isSimulation()) {
+      LoggedTunableNumber.ifChanged(
+          hashCode(),
+          () -> groundIntakePID.setPID(GROUND_INTAKE_KP_SIM.get(), 0, GROUND_INTAKE_KD_SIM.get()),
+          GROUND_INTAKE_KP_SIM,
+          GROUND_INTAKE_KD_SIM);
+      LoggedTunableNumber.ifChanged(
+          hashCode(),
+          () ->
+              groundIntakeFF =
+                  new ArmFeedforward(0, GROUND_INTAKE_KG_SIM.get(), GROUND_INTAKE_KV_SIM.get()),
+          GROUND_INTAKE_KG_SIM,
+          GROUND_INTAKE_KV_SIM);
+    }
+    else if (Robot.isReal()) {
+      LoggedTunableNumber.ifChanged(
+          hashCode(),
+          () -> groundIntakePID.setPID(GROUND_INTAKE_KP_REAL.get(), 0, GROUND_INTAKE_KD_REAL.get()),
+          GROUND_INTAKE_KP_REAL,
+          GROUND_INTAKE_KD_REAL);
+      LoggedTunableNumber.ifChanged(
+          hashCode(),
+          () ->
+              groundIntakeFF =
+                  new ArmFeedforward(0, GROUND_INTAKE_KG_REAL.get(), GROUND_INTAKE_KV_REAL.get()),
+          GROUND_INTAKE_KG_REAL,
+          GROUND_INTAKE_KV_REAL);
+    }
   }
 
   public double getAngleRads() {

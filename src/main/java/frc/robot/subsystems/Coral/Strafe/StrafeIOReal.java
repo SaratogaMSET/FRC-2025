@@ -7,6 +7,7 @@ import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionVoltage;
+import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -40,7 +41,7 @@ public class StrafeIOReal implements StrafeIO {
   MotionMagicVoltage motionMagicVoltage =
       new MotionMagicVoltage(0).withSlot(0).withUpdateFreqHz(0).withEnableFOC(true);
 
-  DigitalInput limitSwitch = new DigitalInput(9);
+  DigitalInput limitSwitch = new DigitalInput(CoralStrafeConstants.LIMIT_SWITCH_DIO);
 
   public StrafeIOReal() {
 
@@ -89,7 +90,7 @@ public class StrafeIOReal implements StrafeIO {
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0, rotations, rotationsPerSec, voltage, torqueCurrent, supplyCurrent, temp);
 
-    // ParentDevice.optimizeBusUtilizationForAll(talon);
+    ParentDevice.optimizeBusUtilizationForAll(talon);
   }
 
   public void updateInputs(StrafeIOInputs inputs) {

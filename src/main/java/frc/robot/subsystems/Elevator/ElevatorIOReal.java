@@ -36,7 +36,10 @@ public class ElevatorIOReal implements ElevatorIO {
 
   private final MotionMagicVoltage motionMagicVoltage =
       new MotionMagicVoltage(0.0).withUpdateFreqHz(0.0).withEnableFOC(true);
-  private final VoltageOut voltageRequest = new VoltageOut(0.0).withUpdateFreqHz(0.0);
+  private final VoltageOut voltageRequest =
+      new VoltageOut(0.0).withUpdateFreqHz(0.0).withEnableFOC(true);
+
+  private final Follower followerRequest;
 
   private final StatusSignal<Angle> positionRotations;
   private final StatusSignal<AngularVelocity> velocityRotations;
@@ -52,7 +55,6 @@ public class ElevatorIOReal implements ElevatorIO {
   private final StatusSignal<Temperature> masterTemp;
   private final Debouncer masterConnectedDebouncer = new Debouncer(0.5);
   private final Debouncer followerConnectedDebouncer = new Debouncer(0.5);
-  private final Debouncer encoderConnectedDebouncer = new Debouncer(0.5);
 
   public ElevatorIOReal() {
     masterMotor = new TalonFX(ElevatorConstants.CLIMB_RIGHT_MOTOR, "649-Robot-CANivore");
@@ -107,7 +109,8 @@ public class ElevatorIOReal implements ElevatorIO {
 
     followerMotor.setNeutralMode(NeutralModeValue.Coast);
 
-    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false).withUpdateFreqHz(0));
+    followerRequest = new Follower(masterMotor.getDeviceID(), false).withUpdateFreqHz(0);
+    followerMotor.setControl(followerRequest);
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0,
@@ -131,13 +134,15 @@ public class ElevatorIOReal implements ElevatorIO {
             followerVoltage, followerTorqueCurrent, followerSupplyCurrent, followerTemp);
     var masterStatus =
         BaseStatusSignal.refreshAll(
-            masterVoltage, masterTorqueCurrent, masterSupplyCurrent, masterTemp);
-
-    var encoderStatus = BaseStatusSignal.refreshAll(positionRotations, velocityRotations);
+            masterVoltage,
+            masterTorqueCurrent,
+            masterSupplyCurrent,
+            masterTemp,
+            positionRotations,
+            velocityRotations);
 
     double entryTime = Timer.getFPGATimestamp();
 
-    inputs.encoderConnected = encoderConnectedDebouncer.calculate(encoderStatus.isOK());
     inputs.positionMeters =
         RobotState.rotationsToMetersElevator(
             positionRotations.getValueAsDouble(), ElevatorConstants.drumRadiusMeters);
@@ -190,7 +195,7 @@ public class ElevatorIOReal implements ElevatorIO {
         motionMagicVoltage
             .withPosition(elevatorTargetRotations)
             .withFeedForward(additionalVoltage));
-    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false));
+    followerMotor.setControl(followerRequest);
   }
 
   public void setProfiledMotionMagicVoltage(double elevatorTargetMeters) {
@@ -205,19 +210,19 @@ public class ElevatorIOReal implements ElevatorIO {
   @Override
   public void setVoltage(double voltage) {
     masterMotor.setControl(voltageRequest.withOutput(voltage));
-    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false));
+    followerMotor.setControl(followerRequest);
   }
 
   @Override
   public void setTorqueAmps(double current) {
     masterMotor.setControl(torqueCurrentRequest.withOutput(current));
-    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false));
+    followerMotor.setControl(followerRequest);
   }
 
   @Override
   public void stop() {
     masterMotor.stopMotor();
-    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false));
+    followerMotor.setControl(followerRequest);
   }
 
   @Override
@@ -225,6 +230,8 @@ public class ElevatorIOReal implements ElevatorIO {
     new Thread(
             () -> {
               masterMotor.setNeutralMode(enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast);
+              followerMotor.setNeutralMode(
+                  enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast);
             })
         .start();
   }

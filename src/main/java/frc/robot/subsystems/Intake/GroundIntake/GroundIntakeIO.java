@@ -12,7 +12,8 @@ public interface GroundIntakeIO {
     public double groundIntakeCurrent = 0.0;
 
     public double groundIntakeTemp;
-    public boolean connected;
+    public boolean motorConnected;
+    public boolean encoderConnected;
   }
 
   public default void updateInputs(GroundIntakeIOInputs inputs) {}

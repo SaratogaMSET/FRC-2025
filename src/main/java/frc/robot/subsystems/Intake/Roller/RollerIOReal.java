@@ -143,6 +143,8 @@ public class RollerIOReal implements RollerIO {
     inputs.angVelocityFeederRadsPerSec = angVelocityFeeder.getValueAsDouble();
 
     inputs.mickyMouseLimitSwitch = mickyMouseLimitSwitch.get();
+    inputs.intakeConnected = intakeConnectedDebouncer.calculate(intakeStatus.isOK());
+    inputs.feederConnected = feederConnectedDebouncer.calculate(feederStatus.isOK());
 
     double exitTime = Timer.getFPGATimestamp();
     Logger.recordOutput("Input Time/Roller", exitTime - entryTime);
