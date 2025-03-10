@@ -50,6 +50,12 @@ public class RobotState {
   @Getter @Setter private double coralFeederRollerRadsPerSec = 0;
   @Getter @Setter private boolean mickeyLimitSwitch = false;
 
+  // Superstructure Setpoints
+  @Getter @Setter private double elevatorSetpointMeters = 0;
+  @Getter @Setter private double strafeSetpointMeters = 0;
+  @Getter @Setter private double armSetpointRadians = 0;
+  @Getter @Setter private double groundIntakeSetpointRadians = 0;
+
   private static RobotState instance;
 
   private RobotState() {}

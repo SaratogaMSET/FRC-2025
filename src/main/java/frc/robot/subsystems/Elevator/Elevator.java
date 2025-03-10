@@ -27,6 +27,8 @@ public class Elevator extends SubsystemBase {
 
   private static final String TAG = "Elevator";
 
+  public static double elevatorSetpointGoal;
+
   ElevatorIO io;
   public static final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
 
@@ -107,6 +109,8 @@ public class Elevator extends SubsystemBase {
     updateControllers();
     visualizer.update(getAverageExtension());
 
+    RobotState.getInstance().setElevatorSetpointMeters(elevatorSetpointGoal);
+
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/Elevator", this.getCurrentCommand().getName());
   }
@@ -174,6 +178,8 @@ public class Elevator extends SubsystemBase {
 
       setVoltage(pidOutput1 + ff);
     }
+
+    elevatorSetpointGoal = goal;
   }
 
   public void resetController() {

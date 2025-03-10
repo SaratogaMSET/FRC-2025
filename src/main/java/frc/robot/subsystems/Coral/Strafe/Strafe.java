@@ -32,6 +32,7 @@ public class Strafe extends SubsystemBase {
   public static final double PREPL3 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
   public static final double PREPL2 = CoralStrafeConstants.MAX_HEIGHT; // TODO change\
 
+  public static double strafeSetpoint;
   /* These should not be run this competition, only for post vision robot */
   public static final double SCOREL4 =
       CoralStrafeConstants.MAX_HEIGHT; // TODO these shouldn't ever be run this comp.
@@ -80,6 +81,8 @@ public class Strafe extends SubsystemBase {
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/StrafeCommand", this.getCurrentCommand().getName());
+
+    RobotState.getInstance().setStrafeSetpointMeters(strafeSetpoint);
   }
 
   private void updateControllers() {
@@ -105,6 +108,8 @@ public class Strafe extends SubsystemBase {
     }
 
     Logger.recordOutput("Arm/Strafe Setpoint Meters", strafeDistance);
+
+    strafeSetpoint = strafeDistance;
   }
 
   private void strafePIDF(double strafeDistance) {

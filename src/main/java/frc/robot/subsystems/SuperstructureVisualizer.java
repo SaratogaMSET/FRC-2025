@@ -30,6 +30,12 @@ public class SuperstructureVisualizer extends SubsystemBase {
   private double armAngleRadians;
   private double groundIntakeRadians;
 
+  // Added setpoint values
+  private double elevatorSetpointMeters;
+  private double strafeSetpointMeters;
+  private double armSetpointRadians;
+  private double groundIntakeSetpointRadians;
+
   public SuperstructureVisualizer(String logKey, Color8Bit colorOverride) { // Not updated Color8Bit
     this.logKey = logKey;
     this.panel = new LoggedMechanism2d(4, 4);
@@ -69,12 +75,23 @@ public class SuperstructureVisualizer extends SubsystemBase {
     armAngleRadians = Units.degreesToRadians(180) - RobotState.getInstance().getArmAngleRads();
     groundIntakeRadians = RobotState.getInstance().getGroundIntakeRads();
 
+    // Update setpoint values
+    elevatorSetpointMeters = RobotState.getInstance().getElevatorSetpointMeters();
+    strafeSetpointMeters = RobotState.getInstance().getStrafeSetpointMeters();
+    armSetpointRadians =
+        Units.degreesToRadians(180) - RobotState.getInstance().getArmSetpointRadians();
+    groundIntakeSetpointRadians = RobotState.getInstance().getGroundIntakeSetpointRadians();
+  }
+
+  public void update(double elevatorHeightMeters, double strafePosMeters, double armAngleRadians) {
     // Use cached values to update visualizer
     elevator.setLength(elevatorHeightMeters);
     strafe.setLength(strafePosMeters);
     arm.setAngle(Units.radiansToDegrees(armAngleRadians));
 
     Logger.recordOutput("Mechanism2d/" + logKey, panel);
+
+    /* change to elevator height + constant */
 
     Pose3d elevatorPose =
         new Pose3d(

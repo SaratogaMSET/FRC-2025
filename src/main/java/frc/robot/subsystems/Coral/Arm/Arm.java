@@ -54,6 +54,8 @@ public class Arm extends SubsystemBase {
   private ArmVisualizer visualizer;
   private ArmVisualizer armSetpointVisualizer;
 
+  public static double armSetpointGoal;
+
   public static final double IDLE = Units.degreesToRadians(90);
   public static final double TRANSFER = -1.254;
   public static final double HAND_OFF_CLAW = -1.371378;
@@ -114,6 +116,8 @@ public class Arm extends SubsystemBase {
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/ArmCommand", this.getCurrentCommand().getName());
+
+    RobotState.getInstance().setArmSetpointRadians(armSetpointGoal);
   }
 
   /* Not usable in Real */
@@ -148,6 +152,8 @@ public class Arm extends SubsystemBase {
     }
 
     Logger.recordOutput("Arm/Arm Setpoint Radians", armAngle);
+
+    armSetpointGoal = armAngle;
   }
 
   /**
