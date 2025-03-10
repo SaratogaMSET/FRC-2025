@@ -258,7 +258,7 @@ public class SuperStructure {
                 strafe, arm, CoralPositions.IDLE)) // TODO fix this with new function
         // function
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING)) // Scoring position
-        .whileTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE, 0))
+        .whileTrue(roller.groundIntakeLoop())
         .whileTrue(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
 
         // State Transition

@@ -190,6 +190,7 @@ public class ElevatorIOReal implements ElevatorIO {
         motionMagicVoltage
             .withPosition(elevatorTargetRotations)
             .withFeedForward(additionalVoltage));
+    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false));
   }
 
   public void setProfiledMotionMagicVoltage(double elevatorTargetMeters) {
@@ -204,16 +205,19 @@ public class ElevatorIOReal implements ElevatorIO {
   @Override
   public void setVoltage(double voltage) {
     masterMotor.setControl(voltageRequest.withOutput(voltage));
+    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false));
   }
 
   @Override
   public void setTorqueAmps(double current) {
     masterMotor.setControl(torqueCurrentRequest.withOutput(current));
+    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false));
   }
 
   @Override
   public void stop() {
     masterMotor.stopMotor();
+    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false));
   }
 
   @Override

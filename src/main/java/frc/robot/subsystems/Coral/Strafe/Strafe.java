@@ -41,7 +41,7 @@ public class Strafe extends SubsystemBase {
   public static final double SCOREL3 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
   public static final double SCOREL2 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
 
-  private static final double MAX_HEIGHT_L2 = 0.244933;
+  private static final double MAX_HEIGHT_L2 = 0.23995;
 
   private static final LoggedTunableNumber STRAFE_KP_SIM =
       new LoggedTunableNumber(TAG + "Strafe/strafeKP", CoralStrafeConstants.Sim.kP);

@@ -147,9 +147,9 @@ public class Drive extends SubsystemBase {
   boolean isVisionTargetSeen = false;
   private boolean seeded = false;
 
-  private PIDController autoXController = new PIDController(1, 0, 0);
-  private PIDController autoYController = new PIDController(1, 0, 0);
-  private PIDController autoThetaController = new PIDController(1.0, 0, 0);
+  private PIDController autoXController = new PIDController(1.2, 0, 0);
+  private PIDController autoYController = new PIDController(1.2, 0, 0);
+  private PIDController autoThetaController = new PIDController(1.2, 0, 0);
 
   /* For vision solves. Do we want this in robotState instead? */
   private final TimeInterpolatableBuffer<Rotation2d> headingBuffer =
@@ -470,9 +470,29 @@ public class Drive extends SubsystemBase {
     Logger.recordOutput("SwerveStates/SetpointsOptimized", setpointStates);
   }
 
+  public void runVelocityNoGenerator(ChassisSpeeds speeds) {
+    // Calculate module setpoints
+    ChassisSpeeds discreteSpeeds = ChassisSpeeds.discretize(speeds, 0.02);
+
+    SwerveModuleState[] setpointStates = kinematics.toSwerveModuleStates(discreteSpeeds);
+    SwerveDriveKinematics.desaturateWheelSpeeds(setpointStates, TunerConstants.kSpeedAt12Volts);
+
+    // Log unoptimized setpoints and setpoint speeds
+    Logger.recordOutput("SwerveStates/Setpoints", setpointStates);
+    Logger.recordOutput("SwerveStates/SetpointsMeasured", getModuleStates());
+
+    // Send setpoints to modules
+    for (int i = 0; i < 4; i++) {
+      modules[i].runSetpoint(setpointStates[i]);
+    }
+
+    // Log optimized setpoints (runSetpoint mutates each state)
+    Logger.recordOutput("SwerveStates/SetpointsOptimized", setpointStates);
+  }
+
   /** AUTO ONLY */
   public void runFieldRelativeVelocityAuto(ChassisSpeeds speeds) {
-    runVelocity(ChassisSpeeds.fromFieldRelativeSpeeds(speeds, getPose().getRotation()));
+    runVelocityNoGenerator(ChassisSpeeds.fromFieldRelativeSpeeds(speeds, getPose().getRotation()));
   }
 
   /** Runs the drive in a straight line with the specified drive output. */

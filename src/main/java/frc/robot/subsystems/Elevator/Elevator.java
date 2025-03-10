@@ -32,8 +32,8 @@ public class Elevator extends SubsystemBase {
   ElevatorIO io;
   public static final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
 
-  public static final double IDLE = 0.1008; // TBD
-  public static final double TRANSFER = 0.1008; // TBD
+  public static final double IDLE = 0.0822024; // TBD
+  public static final double TRANSFER = IDLE; // TBD
   public static final double HAND_OFF_CLAW = 0.23483; // TBD
   public static final double INTAKE_CLAW_GRAB = 0.414137;
   public static final double PREPL4 = 0.6211207;
@@ -232,8 +232,7 @@ public class Elevator extends SubsystemBase {
    */
   public boolean atPosition(double goal) {
     goal = MathUtil.clamp(goal, 0, ElevatorConstants.HARD_LIMIT_HEIGHT);
-    boolean atGoal =
-        EqualsUtil.epsilonEquals(getAverageExtension(), goal, Units.inchesToMeters(1.5));
+    boolean atGoal = EqualsUtil.epsilonEquals(getAverageExtension(), goal, 0.01);
     Logger.recordOutput("Elevator/atGoal?", atGoal);
     return atGoal;
   }
