@@ -1,6 +1,7 @@
 package frc.robot.subsystems.Intake.Roller;
 
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -23,8 +24,13 @@ public class Roller extends SubsystemBase {
   public static final double FEEDER_ROLLER_DIAMETER_METERS = Units.inchesToMeters(4);
   public static final double INTAKE_ROLLER_DIAMETER_METERS = Units.inchesToMeters(4);
 
+  private final Alert intakeDisconnectedAlert;
+  private final Alert feederDisconnectedAlert;
+
   public Roller(RollerIO io) {
     this.io = io;
+    intakeDisconnectedAlert = new Alert("Intake motor disconnected.", Alert.AlertType.kError);
+    feederDisconnectedAlert = new Alert("Feeder motor disconnected.", Alert.AlertType.kError);
   }
 
   @Override
@@ -38,6 +44,9 @@ public class Roller extends SubsystemBase {
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/RollerCommand", this.getCurrentCommand().getName());
+
+    intakeDisconnectedAlert.set(!inputs.intakeConnected);
+    feederDisconnectedAlert.set(!inputs.feederConnected);
   }
 
   public void setIntakeVoltage(double voltage) { // TODO rename to ground and feeder

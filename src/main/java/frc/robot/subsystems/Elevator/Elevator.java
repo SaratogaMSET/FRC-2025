@@ -5,6 +5,7 @@ import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.trajectory.ExponentialProfile;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Servo;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
@@ -20,6 +21,8 @@ import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
 import java.util.Set;
 import java.util.function.Supplier;
+import lombok.Getter;
+import lombok.Setter;
 import org.littletonrobotics.junction.Logger;
 
 public class Elevator extends SubsystemBase {
@@ -34,6 +37,7 @@ public class Elevator extends SubsystemBase {
   public static final double TRANSFER = 0.1008; // TBD
   public static final double HAND_OFF_CLAW = 0.23483; // TBD
   public static final double INTAKE_CLAW_GRAB = 0.414137;
+  public static final double STICK_OUT = 0.1; // TODO fix
   public static final double PREPL4 = 0.6211207;
   public static final double PREPL3 = 0.0;
   public static final double PREPL2 = ElevatorConstants.HARD_LIMIT_HEIGHT;
@@ -76,6 +80,10 @@ public class Elevator extends SubsystemBase {
   private ExponentialProfile.State currentState = new ExponentialProfile.State(0, 0);
 
   private Servo servo = new Servo(9);
+  private final Alert masterDisconnectedAlert;
+  private final Alert followerDisconnectedAlert;
+
+  @Getter @Setter public boolean homed = false;
 
   public Elevator(ElevatorIO io) {
     this.io = io;
@@ -92,6 +100,10 @@ public class Elevator extends SubsystemBase {
                 ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
     pid = new PIDController(ELEVATOR_KP_SIM.get(), 0.0, ELEVATOR_KD_SIM.get());
     resetEncoders();
+    masterDisconnectedAlert =
+        new Alert("Disconnected master motor on elevator.", Alert.AlertType.kError);
+    followerDisconnectedAlert =
+        new Alert("Disconnected follower motor on elevator.", Alert.AlertType.kError);
   }
 
   @Override
@@ -103,12 +115,15 @@ public class Elevator extends SubsystemBase {
     RobotState.getInstance()
         .setCenterGravityHeightMeters(
             Units.inchesToMeters(13)); // TODO: Change this to the correct formula
+    RobotState.getInstance().setElevatorHasHomed(isHomed());
 
     updateControllers();
     visualizer.update(getAverageExtension());
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/Elevator", this.getCurrentCommand().getName());
+    masterDisconnectedAlert.set(!inputs.masterConnected);
+    followerDisconnectedAlert.set(!inputs.followerConnected);
   }
 
   public double getAverageExtension() {
@@ -213,7 +228,11 @@ public class Elevator extends SubsystemBase {
         .finallyDo(
             (interrupted) -> {
               io.setVoltage(0.0);
-              if (!interrupted) resetEncoders();
+              if (!interrupted) {
+                resetEncoders();
+                homed = true;
+              }
+              ;
             });
   }
 

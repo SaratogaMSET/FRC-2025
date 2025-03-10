@@ -13,7 +13,6 @@ import frc.robot.subsystems.Elevator.Elevator;
 import java.util.Set;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
-import org.littletonrobotics.junction.Logger;
 
 public class CoralCommands {
 
@@ -44,9 +43,7 @@ public class CoralCommands {
   public static Command setArmAndStrafeStateNaive(
       Strafe strafe, Arm arm, DoubleSupplier armAngle, double strafeDistance, boolean slow) {
     return Commands.parallel(
-            strafe.setStateNaive(strafeDistance),
-            arm.setStateNaive(armAngle, slow),
-            Commands.run(() -> Logger.recordOutput("Debug/Arm Angle", armAngle)))
+            strafe.setStateNaive(strafeDistance), arm.setStateNaive(armAngle, slow))
         .withName("Set Arm and Strafe State Naive");
   }
 
@@ -103,25 +100,6 @@ public class CoralCommands {
   public static Command setArmAndStrafeStateAvoidingCollision(
       Strafe strafe, Arm arm, double armAngle, double strafeDistance) {
     return setArmAndStrafeStateAvoidingCollision(strafe, arm, armAngle, strafeDistance, false);
-    // return setArmAndStrafeStateNaive(
-    //         strafe,
-    //         arm,
-    //         RobotState.getInstance().getArmAngleRads(),
-    //         Strafe.AVOIDING_COLLISIONS) // Hold Arm in place to Laterator avoiding position
-    //     .until(
-    //         () -> strafe.atPosition(Strafe.AVOIDING_COLLISIONS)) // Laterator at avoiding
-    // collision
-    //     .andThen(
-    //         setArmAndStrafeStateNaive(
-    //             strafe,
-    //             arm,
-    //             armAngle,
-    //             Strafe.AVOIDING_COLLISIONS)) // Arm to Goal with laterator avoiding collision
-    //     .until(() -> arm.atPosition(armAngle)) // Arm at Goal
-    //     .andThen(
-    //         setArmAndStrafeStateNaive(
-    //             strafe, arm, armAngle, strafeDistance)) // Move laterator to Goal. Never ends
-    //     .withName("Collision Check Arm and Strafe Set State");
   }
 
   public static Command setArmAndStrafeStateAvoidingCollision(
@@ -322,5 +300,11 @@ public class CoralCommands {
             },
             Set.of(arm, elevator))
         .withName("Intermediate Score");
+  }
+
+  public static Command homeStrafe(Arm arm, Strafe strafe) {
+    return arm.setStateNaive(() -> RobotState.getInstance().getArmAngleRads())
+        .withDeadline(strafe.home())
+        .withName("Home Strafe");
   }
 }

@@ -52,7 +52,6 @@ public class ElevatorIOReal implements ElevatorIO {
   private final StatusSignal<Temperature> masterTemp;
   private final Debouncer masterConnectedDebouncer = new Debouncer(0.5);
   private final Debouncer followerConnectedDebouncer = new Debouncer(0.5);
-  private final Debouncer encoderConnectedDebouncer = new Debouncer(0.5);
 
   public ElevatorIOReal() {
     masterMotor = new TalonFX(ElevatorConstants.CLIMB_RIGHT_MOTOR, "649-Robot-CANivore");
@@ -131,13 +130,15 @@ public class ElevatorIOReal implements ElevatorIO {
             followerVoltage, followerTorqueCurrent, followerSupplyCurrent, followerTemp);
     var masterStatus =
         BaseStatusSignal.refreshAll(
-            masterVoltage, masterTorqueCurrent, masterSupplyCurrent, masterTemp);
-
-    var encoderStatus = BaseStatusSignal.refreshAll(positionRotations, velocityRotations);
+            masterVoltage,
+            masterTorqueCurrent,
+            masterSupplyCurrent,
+            masterTemp,
+            positionRotations,
+            velocityRotations);
 
     double entryTime = Timer.getFPGATimestamp();
 
-    inputs.encoderConnected = encoderConnectedDebouncer.calculate(encoderStatus.isOK());
     inputs.positionMeters =
         RobotState.rotationsToMetersElevator(
             positionRotations.getValueAsDouble(), ElevatorConstants.drumRadiusMeters);

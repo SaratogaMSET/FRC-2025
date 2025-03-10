@@ -50,6 +50,9 @@ public class RobotState {
   @Getter @Setter private double coralFeederRollerRadsPerSec = 0;
   @Getter @Setter private boolean mickeyLimitSwitch = false;
 
+  @Getter @Setter private boolean elevatorHasHomed = false;
+  @Getter @Setter private boolean strafeHasHomed = false;
+
   private static RobotState instance;
 
   private RobotState() {}

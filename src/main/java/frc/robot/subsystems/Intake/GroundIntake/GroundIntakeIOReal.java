@@ -35,7 +35,8 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
   private final StatusSignal<Voltage> voltage;
   private final StatusSignal<Current> current;
   private final StatusSignal<Temperature> temp;
-  private final Debouncer connectedDebouncer = new Debouncer(0.5);
+  private final Debouncer motorConnectedDebouncer = new Debouncer(0.5);
+  private final Debouncer encoderConnectedDebouncer = new Debouncer(0.5);
 
   PositionVoltage positionVoltage = new PositionVoltage(0).withSlot(0);
   MotionMagicVoltage motionMagicVoltage = new MotionMagicVoltage(0).withSlot(0);
@@ -94,14 +95,16 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
   @Override
   public void updateInputs(GroundIntakeIOInputs inputs) {
     double entryTime = Timer.getFPGATimestamp();
-    var status = BaseStatusSignal.refreshAll(rotations, rotationsPerSec, voltage, current, temp);
+    var motorStatus = BaseStatusSignal.refreshAll(rotations, rotationsPerSec);
+    var encoderStatus = BaseStatusSignal.refreshAll(voltage, current, temp);
 
     inputs.groundIntakeRad = Units.rotationsToRadians(rotations.getValueAsDouble());
     inputs.groundIntakeRadPerSec = Units.rotationsToRadians(rotationsPerSec.getValueAsDouble());
     inputs.groundIntakeVoltage = voltage.getValueAsDouble();
     inputs.groundIntakeCurrent = current.getValueAsDouble();
     inputs.groundIntakeTemp = temp.getValueAsDouble();
-    inputs.connected = connectedDebouncer.calculate(status.isOK());
+    inputs.motorConnected = motorConnectedDebouncer.calculate(motorStatus.isOK());
+    inputs.encoderConnected = encoderConnectedDebouncer.calculate(encoderStatus.isOK());
 
     double exitTime = Timer.getFPGATimestamp();
 

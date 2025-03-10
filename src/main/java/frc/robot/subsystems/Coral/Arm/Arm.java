@@ -5,6 +5,7 @@ import edu.wpi.first.math.controller.ArmFeedforward;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -54,7 +55,7 @@ public class Arm extends SubsystemBase {
   private ArmVisualizer visualizer;
   private ArmVisualizer armSetpointVisualizer;
 
-  public static final double IDLE = Units.degreesToRadians(90);
+  public static final double IDLE = 0.901980;
   public static final double TRANSFER = -1.254;
   public static final double HAND_OFF_CLAW = -1.371378;
 
@@ -82,6 +83,9 @@ public class Arm extends SubsystemBase {
   private ProfiledPIDController armPID;
   private ArmFeedforward armFF;
 
+  private final Alert motorDisconnectedAlert;
+  private final Alert encoderDisconnectedAlert;
+
   public Arm(ArmIO armIO) {
     this.armIO = armIO;
 
@@ -98,6 +102,8 @@ public class Arm extends SubsystemBase {
 
     visualizer = new ArmVisualizer("Arm", null);
     armSetpointVisualizer = new ArmVisualizer("ArmSetpoints", new Color8Bit(Color.kBlueViolet));
+    motorDisconnectedAlert = new Alert("Disconnected motor on arm.", Alert.AlertType.kError);
+    encoderDisconnectedAlert = new Alert("Disconnected encoder on arm.", Alert.AlertType.kError);
   }
 
   @Override
@@ -114,6 +120,8 @@ public class Arm extends SubsystemBase {
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/ArmCommand", this.getCurrentCommand().getName());
+    motorDisconnectedAlert.set(!armInputs.motorConnected);
+    encoderDisconnectedAlert.set(!armInputs.encoderConnected);
   }
 
   /* Not usable in Real */
