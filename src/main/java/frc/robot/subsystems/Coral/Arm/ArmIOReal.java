@@ -27,6 +27,7 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.Timer;
+import frc.robot.Constants;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
 import frc.robot.util.PhoenixUtil;
 import org.littletonrobotics.junction.Logger;
@@ -57,8 +58,8 @@ public class ArmIOReal implements ArmIO {
 
   public ArmIOReal() {
     TalonFXConfiguration armConfig = new TalonFXConfiguration();
-    armTalon = new TalonFX(CoralArmConstants.K_MOTOR_PORT, "649-Robot-CANivore");
-    armEncoder = new CANcoder(CoralArmConstants.K_ENCODER_PORT, "649-Robot-CANivore");
+    armTalon = new TalonFX(CoralArmConstants.K_MOTOR_PORT, Constants.CAN_BUS);
+    armEncoder = new CANcoder(CoralArmConstants.K_ENCODER_PORT, Constants.CAN_BUS);
 
     armConfig.Slot0 =
         new Slot0Configs()

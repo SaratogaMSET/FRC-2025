@@ -60,6 +60,7 @@ public class Arm extends SubsystemBase {
   public static final double IDLE = Units.degreesToRadians(90);
   public static final double TRANSFER = -1.254;
   public static final double HAND_OFF_CLAW = -1.371378;
+  public static final double INTAKE_CLAW_GRAB = -1.359107;
 
   public static final double PREPL4 = 1.1658254; // TODO
   public static final double PREPL3 = 1.4879614;

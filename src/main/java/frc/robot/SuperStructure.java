@@ -342,7 +342,11 @@ public class SuperStructure {
         .onTrue(
             elevator
                 .setElevatorState(() -> Elevator.INTAKE_CLAW_GRAB)
-                .until(() -> elevator.atPosition(Elevator.INTAKE_CLAW_GRAB))
+                .alongWith(arm.setStateNaive(() -> Arm.INTAKE_CLAW_GRAB, true))
+                .until(
+                    () ->
+                        elevator.atPosition(Elevator.INTAKE_CLAW_GRAB)
+                            && arm.atPosition(Arm.INTAKE_CLAW_GRAB))
                 .andThen(arm.setStateNaive(() -> Arm.IDLE, true)))
         // State Transition
         .and(() -> stepOverride)

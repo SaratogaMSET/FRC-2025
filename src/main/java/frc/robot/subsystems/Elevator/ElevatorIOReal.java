@@ -21,6 +21,7 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.Timer;
+import frc.robot.Constants;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.RobotState;
 import org.littletonrobotics.junction.Logger;
@@ -57,8 +58,8 @@ public class ElevatorIOReal implements ElevatorIO {
   private final Debouncer followerConnectedDebouncer = new Debouncer(0.5);
 
   public ElevatorIOReal() {
-    masterMotor = new TalonFX(ElevatorConstants.CLIMB_RIGHT_MOTOR, "649-Robot-CANivore");
-    followerMotor = new TalonFX(ElevatorConstants.CLIMB_LEFT_MOTOR, "649-Robot-CANivore");
+    masterMotor = new TalonFX(ElevatorConstants.CLIMB_RIGHT_MOTOR, Constants.CAN_BUS);
+    followerMotor = new TalonFX(ElevatorConstants.CLIMB_LEFT_MOTOR, Constants.CAN_BUS);
 
     positionRotations = masterMotor.getPosition();
     velocityRotations = masterMotor.getVelocity();

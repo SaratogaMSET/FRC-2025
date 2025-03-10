@@ -35,6 +35,7 @@ import org.photonvision.simulation.SimCameraProperties;
 public final class Constants {
   public static final Mode simMode = Mode.SIM;
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
+  public static final String CAN_BUS = "649-Robot-CANivore";
 
   public static final boolean tuningMode = true;
 

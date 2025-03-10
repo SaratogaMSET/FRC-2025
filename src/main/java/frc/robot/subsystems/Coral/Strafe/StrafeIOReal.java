@@ -20,6 +20,7 @@ import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.Timer;
+import frc.robot.Constants;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.RobotState;
 import frc.robot.util.PhoenixUtil;
@@ -45,7 +46,7 @@ public class StrafeIOReal implements StrafeIO {
 
   public StrafeIOReal() {
 
-    talon = new TalonFX(CoralStrafeConstants.K_MOTOR_PORT, "649-Robot-CANivore");
+    talon = new TalonFX(CoralStrafeConstants.K_MOTOR_PORT, Constants.CAN_BUS);
 
     TalonFXConfiguration strafeConfig = new TalonFXConfiguration();
 

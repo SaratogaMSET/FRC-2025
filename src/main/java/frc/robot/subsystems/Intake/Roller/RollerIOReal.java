@@ -17,6 +17,7 @@ import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.Timer;
+import frc.robot.Constants;
 import frc.robot.Constants.RollerConstants;
 import org.littletonrobotics.junction.Logger;
 
@@ -36,7 +37,7 @@ public class RollerIOReal implements RollerIO {
   private final StatusSignal<AngularVelocity> angVelocityFeeder;
 
   TalonFX intake = new TalonFX(RollerConstants.K_INTAKE_MOTOR_PORT, "rio");
-  TalonFX feeder = new TalonFX(RollerConstants.K_FEEDER_MOTOR_PORT, "rio");
+  TalonFX feeder = new TalonFX(RollerConstants.K_FEEDER_MOTOR_PORT, Constants.CAN_BUS);
 
   /* true when the limit switch is tripped. */
   DigitalInput mickyMouseLimitSwitch = new DigitalInput(1);

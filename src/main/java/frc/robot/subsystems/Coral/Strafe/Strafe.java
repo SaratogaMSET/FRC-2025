@@ -30,7 +30,7 @@ public class Strafe extends SubsystemBase {
   private final StrafeIOInputsAutoLogged inputs = new StrafeIOInputsAutoLogged();
 
   public static final double IDLE = 0.0368;
-  public static final double TRANSFER = 0.0368;
+  public static final double TRANSFER = 0.0473725;
   public static final double AVOIDING_COLLISIONS = 0.0368;
   public static final double PREPL4 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
   public static final double PREPL3 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
