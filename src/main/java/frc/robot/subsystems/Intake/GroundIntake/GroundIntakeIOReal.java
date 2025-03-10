@@ -101,7 +101,8 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
     var motorStatus = BaseStatusSignal.refreshAll(rotations, rotationsPerSec);
 
     inputs.groundIntakeRad = encoder.get();
-    inputs.groundIntakeRadPerSec = (inputs.groundIntakeRad - previousRad) / (Timer.getFPGATimestamp() - previousRadTimestamp); 
+    inputs.groundIntakeRadPerSec =
+        (inputs.groundIntakeRad - previousRad) / (Timer.getFPGATimestamp() - previousRadTimestamp);
     inputs.groundIntakeVoltage = voltage.getValueAsDouble();
     inputs.groundIntakeCurrent = current.getValueAsDouble();
     inputs.groundIntakeTemp = temp.getValueAsDouble();
