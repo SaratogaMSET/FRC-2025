@@ -160,13 +160,13 @@ public final class Constants {
     public static class CoralArmConstants {
       // Mass = 7 pounds, 20 inches -> Units.inchesToMeters(), 1/3. I(MOI) =
       // (1/3) * Units.poundsTokg(7) * units.inchestometers(20) *
-      public static final int K_MOTOR_PORT = 50; // TODO: GET VALUE FROM HARDWARE
-      public static final int K_ENCODER_PORT = 52; // TODO: GET VALUE FROM HARDWARE
 
-      public static final double K_SENSOR_TO_MECHANISM = 1.0; // TODO: GET VALUE FROM HARDWARE
-      public static final double K_ROTOR_TO_SENSOR = 45.0; // TODO: GET VALUE FROM HARDWARE
-      public static final double K_MOTOR_GEARING =
-          K_SENSOR_TO_MECHANISM * K_ROTOR_TO_SENSOR; // TODO: GET VALUE FROM HARDWARE
+      public static final int K_MOTOR_PORT = 50;
+      public static final int K_ENCODER_PORT = 52;
+
+      public static final double K_SENSOR_TO_MECHANISM = 1.0;
+      public static final double K_ROTOR_TO_SENSOR = 45.0;
+      public static final double K_MOTOR_GEARING = K_SENSOR_TO_MECHANISM * K_ROTOR_TO_SENSOR;
 
       public static final double ARM_LENGTH = Units.inchesToMeters(21); // This is in meters
       public static final double JKG_METERS_SQUARED =
@@ -200,18 +200,17 @@ public final class Constants {
     /* ZERO IS DEFINED AS IDLE POSITION/PICKUP POSITION */
     public static class CoralStrafeConstants {
       public static final int K_MOTOR_PORT = 51;
-      // public static final int K_ENCODER_PORT = 48;
+      public static final int LIMIT_SWITCH_DIO = 9;
       // (Ratio to spool not to the actual mechanism)
       public static final double K_SENSOR_TO_MECHANISM = 5;
       public static final double K_ROTOR_TO_SENSOR = 1;
       public static final double K_MOTOR_GEARING =
           K_SENSOR_TO_MECHANISM * K_ROTOR_TO_SENSOR; // TODO: GET VALUE FROM HARDWARE
 
-      public static final double CARRIAGE_MASS_KG =
-          Units.lbsToKilograms(9); // TODO: GET VALUE FROM CAD/HARDWARE and
-      // dont leave it as 649
-      public static final double MIN_HEIGHT =
-          0; // Not height but rather horizontal strafe distances
+      public static final double CARRIAGE_MASS_KG = Units.lbsToKilograms(9);
+
+      public static final double MIN_HEIGHT = 0;
+      // Not height but rather horizontal strafe distances
       public static final double MAX_HEIGHT = 0.2921; // TODO: Get actual max height
       public static final double DRUM_RADIUS_METERS = Units.inchesToMeters(0.77);
       // simulation
@@ -242,8 +241,8 @@ public final class Constants {
             * 1
             / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
 
-    public static final int K_MOTOR_PORT = 6; // TODO: GET VALUE FROM HARDWARE
-    public static final int K_ENCODER_PORT = 9; // TODO: GET VALUE FROM HARDWARE
+    public static final int K_MOTOR_PORT = 54;
+    public static final int K_ENCODER_DIO = 0;
 
     public static final double MIN_ANGLE =
         -Units.degreesToRadians(35); // TODO: Get actual min angle
@@ -285,13 +284,10 @@ public final class Constants {
     public static final double INTAKE_JKG_METERS_SQUARED =
         ((0.1 * 5 * Units.inchesToMeters(4) * Units.inchesToMeters(4)) / 2);
     public static final double FEEDER_JKG_METERS_SQUARED = 0.01858;
-    // ((0.1 * Units.inchesToMeters(2) * Units.inchesToMeters(2)) / 2);
 
     public static final double K_LOWER_MOTOR_GEARING = 1.0;
     public static final double K_UPPER_MOTOR_GEARING = 60.0;
     public static final int K_INTAKE_MOTOR_PORT = 12;
     public static final int K_FEEDER_MOTOR_PORT = 13;
-    public static final int IR_GATE = 0;
-    public static final double NEUTRAL_VOLTAGE = 0.0;
   }
 }

@@ -17,7 +17,6 @@ public interface ElevatorIO {
     double followerTempCelsius;
     boolean masterConnected;
     boolean followerConnected;
-    boolean encoderConnected;
   }
 
   public default void updateInputs(ElevatorIOInputs inputs) {}

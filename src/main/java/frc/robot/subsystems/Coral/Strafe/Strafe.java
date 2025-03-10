@@ -20,6 +20,8 @@ import frc.robot.subsystems.Coral.StrafeVisualizer;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
 import java.util.function.Supplier;
+import lombok.Getter;
+import lombok.Setter;
 import org.littletonrobotics.junction.Logger;
 
 public class Strafe extends SubsystemBase {
@@ -58,6 +60,8 @@ public class Strafe extends SubsystemBase {
 
   private final Alert disconnectedAlert;
 
+  @Getter @Setter public boolean homed = false;
+
   public Strafe(StrafeIO io) {
     this.io = io;
     strafePID =
@@ -81,6 +85,7 @@ public class Strafe extends SubsystemBase {
     Logger.processInputs("Coral Strafe", inputs);
 
     RobotState.getInstance().setStrafePosMeters(getPosMeters());
+    RobotState.getInstance().setStrafeHasHomed(isHomed());
     strafeVisualizer.update(getPosMeters());
 
     updateControllers();
@@ -169,7 +174,10 @@ public class Strafe extends SubsystemBase {
         .finallyDo(
             (interrupted) -> {
               io.setVoltage(0.0);
-              if (!interrupted) io.resetEncoder();
+              if (!interrupted) {
+                io.resetEncoder();
+                homed = true;
+              }
             });
   }
 

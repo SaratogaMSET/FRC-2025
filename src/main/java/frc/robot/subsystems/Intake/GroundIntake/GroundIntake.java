@@ -5,6 +5,8 @@ import edu.wpi.first.math.controller.ArmFeedforward;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.Alert;
+import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -43,6 +45,9 @@ public class GroundIntake extends SubsystemBase {
 
   private GroundIntakeVisualizer visualizer;
 
+  private final Alert motorDisconnectedAlert;
+  private final Alert encoderDisconnectedAlert;
+
   public GroundIntake(GroundIntakeIO groundIntakeIO) {
     this.groundIntakeIO = groundIntakeIO;
     groundIntakePID =
@@ -56,6 +61,8 @@ public class GroundIntake extends SubsystemBase {
                     / (GroundIntakeConstants.TIME_TO_GOAL * GroundIntakeConstants.TIME_TO_GOAL)));
     groundIntakeFF = new ArmFeedforward(0, GROUND_INTAKE_KG_SIM.get(), GROUND_INTAKE_KV_SIM.get());
     visualizer = new GroundIntakeVisualizer("GroundIntake", null);
+    motorDisconnectedAlert = new Alert("Ground Intake Motor Disconnected", AlertType.kError);
+    encoderDisconnectedAlert = new Alert("Ground Intake Encoder Disconnected", AlertType.kError);
   }
 
   @Override
@@ -68,6 +75,7 @@ public class GroundIntake extends SubsystemBase {
         getAngleRads(),
         RobotState.getInstance().getGroundIntakeRollerRadsPerSec(),
         RobotState.getInstance().getCoralFeederRollerRadsPerSec());
+    RobotState.getInstance().setGroundIntakeSetpointRadians(groundIntakeSetpointGoal);
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput(
@@ -79,7 +87,8 @@ public class GroundIntake extends SubsystemBase {
     Logger.recordOutput(TAG + "/PID/kV", groundIntakeFF.getKv());
     Logger.recordOutput(TAG + "/PID/kP", groundIntakePID.getP());
 
-    RobotState.getInstance().setGroundIntakeSetpointRadians(groundIntakeSetpointGoal);
+    motorDisconnectedAlert.set(!groundIntakeInputs.motorConnected);
+    encoderDisconnectedAlert.set(!groundIntakeInputs.encoderConnected);
   }
 
   /* run periodically or every loop iteration */
