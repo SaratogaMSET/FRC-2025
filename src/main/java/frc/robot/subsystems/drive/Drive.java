@@ -32,11 +32,8 @@ import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.geometry.Twist2d;
 import edu.wpi.first.math.interpolation.TimeInterpolatableBuffer;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
@@ -66,7 +63,6 @@ import frc.robot.subsystems.Vision.VisionIO.VisionIOInputs;
 import frc.robot.subsystems.Vision.VisionIOReal;
 import frc.robot.subsystems.Vision.VisionIOSim;
 import frc.robot.util.EqualsUtil;
-import frc.robot.util.GeomUtil;
 import frc.robot.util.TippingUtil;
 import java.util.Optional;
 import java.util.concurrent.locks.Lock;
@@ -374,8 +370,8 @@ public class Drive extends SubsystemBase {
         Logger.recordOutput("Vision/Seed Pose", inst_pose);
         isVisionTargetSeen = true;
       } else {
-          poseEstimator.addVisionMeasurement(
-              inst_pose, timestamp, findVisionMeasurementStdDevs(visionData.get()));
+        poseEstimator.addVisionMeasurement(
+            inst_pose, timestamp, findVisionMeasurementStdDevs(visionData.get()));
         Logger.recordOutput("Vision/Vision Poses", inst_pose);
         // && getPose().getTranslation().getDistance(inst_pose.getTranslation())
         //     > Units.inchesToMeters(2)) {

@@ -57,7 +57,7 @@ public class Arm extends SubsystemBase {
 
   public static double armSetpointGoal;
 
-  public static final double IDLE = 0.901980; 
+  public static final double IDLE = Units.degreesToRadians(90);
   public static final double TRANSFER = -1.254;
   public static final double HAND_OFF_CLAW = -1.371378;
 

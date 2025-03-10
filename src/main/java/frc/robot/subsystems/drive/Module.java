@@ -145,7 +145,7 @@ public class Module {
     return Units.radiansToRotations(inputs.driveVelocityRadPerSec);
   }
 
-  public double getFFCharacterizationPosition(){
+  public double getFFCharacterizationPosition() {
     return Units.radiansToRotations(inputs.drivePositionRad);
   }
 }

@@ -18,7 +18,7 @@ public class Roller extends SubsystemBase {
   public static final double INTAKE_VOLTAGE = 3.5;
   public static final double MICKEY_MOUSE_VOLTAGE = 2;
   public static final double MICKY_MOUSE_HOLD_CURRENT = 10;
-  public static final double INTAKE_BLIPS = -1;
+  public static final double INTAKE_BLIPS = -3.5;
   public static final double HAND_OFF_CLAW = -3;
   public static final double INTAKE_CLAW_GRAB = -2;
   public static final double FEEDER_ROLLER_DIAMETER_METERS = Units.inchesToMeters(4);
@@ -72,7 +72,7 @@ public class Roller extends SubsystemBase {
 
   public boolean groundCurrentSpike() {
     return inputs.intakeSupplyCurrent > 25
-        && EqualsUtil.epsilonEquals(inputs.angVelocityIntakeRadsPerSec, 0, 0.001)
+        && EqualsUtil.epsilonEquals(inputs.angVelocityIntakeRadsPerSec, 0, 0.1)
         && Robot.isReal();
   }
 
@@ -101,7 +101,7 @@ public class Roller extends SubsystemBase {
 
   public Command groundIntakeLoop() {
     return new SequentialCommandGroup(
-            this.run(() -> io.setIntakeVoltage(INTAKE_VOLTAGE)).until(() -> groundCurrentSpike()),
+            setVoltage(INTAKE_VOLTAGE).until(() -> groundCurrentSpike()),
             this.run(() -> io.setIntakeVoltage(INTAKE_BLIPS)).withTimeout(0.1))
         .repeatedly();
   }

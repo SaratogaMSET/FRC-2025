@@ -36,7 +36,10 @@ public class ElevatorIOReal implements ElevatorIO {
 
   private final MotionMagicVoltage motionMagicVoltage =
       new MotionMagicVoltage(0.0).withUpdateFreqHz(0.0).withEnableFOC(true);
-  private final VoltageOut voltageRequest = new VoltageOut(0.0).withUpdateFreqHz(0.0);
+  private final VoltageOut voltageRequest =
+      new VoltageOut(0.0).withUpdateFreqHz(0.0).withEnableFOC(true);
+
+  private final Follower followerRequest;
 
   private final StatusSignal<Angle> positionRotations;
   private final StatusSignal<AngularVelocity> velocityRotations;
@@ -106,7 +109,8 @@ public class ElevatorIOReal implements ElevatorIO {
 
     followerMotor.setNeutralMode(NeutralModeValue.Coast);
 
-    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false).withUpdateFreqHz(0));
+    followerRequest = new Follower(masterMotor.getDeviceID(), false).withUpdateFreqHz(0);
+    followerMotor.setControl(followerRequest);
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0,
@@ -191,7 +195,7 @@ public class ElevatorIOReal implements ElevatorIO {
         motionMagicVoltage
             .withPosition(elevatorTargetRotations)
             .withFeedForward(additionalVoltage));
-    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false));
+    followerMotor.setControl(followerRequest);
   }
 
   public void setProfiledMotionMagicVoltage(double elevatorTargetMeters) {
@@ -206,19 +210,19 @@ public class ElevatorIOReal implements ElevatorIO {
   @Override
   public void setVoltage(double voltage) {
     masterMotor.setControl(voltageRequest.withOutput(voltage));
-    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false));
+    followerMotor.setControl(followerRequest);
   }
 
   @Override
   public void setTorqueAmps(double current) {
     masterMotor.setControl(torqueCurrentRequest.withOutput(current));
-    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false));
+    followerMotor.setControl(followerRequest);
   }
 
   @Override
   public void stop() {
     masterMotor.stopMotor();
-    followerMotor.setControl(new Follower(masterMotor.getDeviceID(), false));
+    followerMotor.setControl(followerRequest);
   }
 
   @Override
@@ -226,6 +230,8 @@ public class ElevatorIOReal implements ElevatorIO {
     new Thread(
             () -> {
               masterMotor.setNeutralMode(enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast);
+              followerMotor.setNeutralMode(
+                  enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast);
             })
         .start();
   }
