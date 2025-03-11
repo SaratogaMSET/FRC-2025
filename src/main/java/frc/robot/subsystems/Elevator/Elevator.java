@@ -21,8 +21,6 @@ import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
 import java.util.Set;
 import java.util.function.Supplier;
-import lombok.Getter;
-import lombok.Setter;
 import org.littletonrobotics.junction.Logger;
 
 public class Elevator extends SubsystemBase {
@@ -37,10 +35,10 @@ public class Elevator extends SubsystemBase {
 
   public static final double IDLE = 0.0822024; // TBD
   public static final double TRANSFER = IDLE; // TBD
-  public static final double HAND_OFF_CLAW = 0.23483; // TBD
+  public static final double HAND_OFF_CLAW = 0.3053149; // TBD
   public static final double INTAKE_CLAW_GRAB = 0.414137;
   public static final double STICK_OUT = 0.1; // TODO fix
-  public static final double PREPL4 = 0.6211207;
+  public static final double PREPL4 = 0.6211207 + 0.0254;
   public static final double PREPL3 = 0.0;
   public static final double PREPL2 = ElevatorConstants.HARD_LIMIT_HEIGHT;
 
@@ -81,11 +79,9 @@ public class Elevator extends SubsystemBase {
   private PIDController pid;
   private ExponentialProfile.State currentState = new ExponentialProfile.State(0, 0);
 
-  private Servo servo = new Servo(9);
+  private Servo servo = new Servo(ElevatorConstants.SERVO_PORT_PWM);
   private final Alert masterDisconnectedAlert;
   private final Alert followerDisconnectedAlert;
-
-  @Getter @Setter public boolean homed = false;
 
   public Elevator(ElevatorIO io) {
     this.io = io;
@@ -117,7 +113,6 @@ public class Elevator extends SubsystemBase {
     RobotState.getInstance()
         .setCenterGravityHeightMeters(
             Units.inchesToMeters(13)); // TODO: Change this to the correct formula
-    RobotState.getInstance().setElevatorHasHomed(isHomed());
 
     updateControllers();
     visualizer.update(getAverageExtension());
@@ -230,13 +225,13 @@ public class Elevator extends SubsystemBase {
   // TODO: write these
   public Command elevatorHomeCommand() {
     return this.run(() -> io.setVoltage(-1))
-        .until(() -> inputs.torqueCurrentAmps < -20.0)
+        .until(() -> inputs.torqueCurrentAmps < -30.0)
         .finallyDo(
             (interrupted) -> {
               io.setVoltage(0.0);
               if (!interrupted) {
                 resetEncoders();
-                homed = true;
+                RobotState.getInstance().setElevatorHasHomed(true);
               }
               ;
             });
@@ -251,8 +246,11 @@ public class Elevator extends SubsystemBase {
    */
   public boolean atPosition(double goal) {
     goal = MathUtil.clamp(goal, 0, ElevatorConstants.HARD_LIMIT_HEIGHT);
-    boolean atGoal = EqualsUtil.epsilonEquals(getAverageExtension(), goal, 0.01);
-    Logger.recordOutput("Elevator/atGoal?", atGoal);
+    boolean atGoal = EqualsUtil.epsilonEquals(getAverageExtension(), goal, 0.02);
+    Logger.recordOutput("SubsystemGoals/ElevatorAtGoal?", atGoal);
+    Logger.recordOutput(
+        "SubsystemGoals/Elevator Tolerance",
+        RobotState.rotationsToMetersElevator(0.05, ElevatorConstants.drumRadiusMeters));
     return atGoal;
   }
 
@@ -305,5 +303,13 @@ public class Elevator extends SubsystemBase {
   public Command runTestPosition() {
     return Commands.defer(
         () -> setElevatorState(() -> ELEVATOR_SETPOINT_METERS.get()), Set.of(this));
+  }
+
+  public boolean isHomed() {
+    return RobotState.getInstance().isElevatorHasHomed();
+  }
+
+  public void setHomed(boolean b) {
+    RobotState.getInstance().setElevatorHasHomed(b);
   }
 }

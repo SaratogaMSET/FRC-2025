@@ -52,11 +52,11 @@ public class StrafeIOReal implements StrafeIO {
 
     strafeConfig.Slot0 =
         new Slot0Configs()
-            .withKP(0.4)
+            .withKP(5)
             .withKD(0)
             .withKA(0.01)
-            .withKV(0.45)
-            .withKS(0.3)
+            .withKV(0.5)
+            .withKS(0.22)
             .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
 
     MotionMagicConfigs strafeMotionMagicConfigs = strafeConfig.MotionMagic; // tune these

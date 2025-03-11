@@ -199,6 +199,6 @@ public class RobotState {
 
   public static TreeMap<Double, Optional<double[]>> coralScorePoses(
       Translation3d start, Translation3d end) {
-    return coralScorePoses(start, end, 0.3);
+    return coralScorePoses(start, end, 0.7);
   }
 }

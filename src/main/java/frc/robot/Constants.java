@@ -127,6 +127,7 @@ public final class Constants {
   public static class ElevatorConstants {
     public static final int CLIMB_RIGHT_MOTOR = 56;
     public static final int CLIMB_LEFT_MOTOR = 55;
+    public static final int SERVO_PORT_PWM = 9;
 
     public static final double kP = 35; // 8
     public static final double kD = 0.0;

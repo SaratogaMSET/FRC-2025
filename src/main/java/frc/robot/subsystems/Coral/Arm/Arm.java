@@ -221,7 +221,7 @@ public class Arm extends SubsystemBase {
     armAngle = MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
 
     boolean armAtGoal = EqualsUtil.epsilonEquals(getPosRads(), armAngle, Units.degreesToRadians(3));
-    Logger.recordOutput("Arm/armAtGoal?", armAtGoal);
+    Logger.recordOutput("SubsystemGoals/ARmAtGoal?", armAtGoal);
     return armAtGoal;
   }
 

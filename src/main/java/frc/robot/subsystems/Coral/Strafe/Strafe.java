@@ -19,8 +19,6 @@ import frc.robot.subsystems.Coral.StrafeVisualizer;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
 import java.util.function.Supplier;
-import lombok.Getter;
-import lombok.Setter;
 import org.littletonrobotics.junction.Logger;
 
 public class Strafe extends SubsystemBase {
@@ -59,8 +57,6 @@ public class Strafe extends SubsystemBase {
 
   private final Alert disconnectedAlert;
 
-  @Getter @Setter public boolean homed = false;
-
   public Strafe(StrafeIO io) {
     this.io = io;
     strafePID =
@@ -84,7 +80,6 @@ public class Strafe extends SubsystemBase {
     Logger.processInputs("Coral Strafe", inputs);
 
     RobotState.getInstance().setStrafePosMeters(getPosMeters());
-    RobotState.getInstance().setStrafeHasHomed(isHomed());
     strafeVisualizer.update(getPosMeters());
 
     updateControllers();
@@ -145,9 +140,9 @@ public class Strafe extends SubsystemBase {
     strafeDistance =
         MathUtil.clamp(
             strafeDistance, CoralStrafeConstants.MIN_HEIGHT, CoralStrafeConstants.MAX_HEIGHT);
-    boolean strafeAtGoal = EqualsUtil.epsilonEquals(getPosMeters(), strafeDistance, 0.01);
+    boolean strafeAtGoal = EqualsUtil.epsilonEquals(getPosMeters(), strafeDistance, 0.02);
 
-    Logger.recordOutput("Coral/lateratorAtGoal?", strafeAtGoal);
+    Logger.recordOutput("SubsystemGoals/StrafeAtGoal?", strafeAtGoal);
     return strafeAtGoal;
   }
 
@@ -174,7 +169,7 @@ public class Strafe extends SubsystemBase {
               io.setVoltage(0.0);
               if (!interrupted) {
                 io.resetEncoder();
-                homed = true;
+                setHomed(true);
               }
             });
   }
@@ -220,5 +215,13 @@ public class Strafe extends SubsystemBase {
 
   public boolean isRunning() {
     return !EqualsUtil.epsilonEquals(inputs.voltage, 0.0, 0.05);
+  }
+
+  public boolean isHomed() {
+    return RobotState.getInstance().isStrafeHasHomed();
+  }
+
+  public void setHomed(boolean b) {
+    RobotState.getInstance().setStrafeHasHomed(b);
   }
 }

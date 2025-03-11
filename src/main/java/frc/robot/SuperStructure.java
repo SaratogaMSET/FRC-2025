@@ -161,8 +161,8 @@ public class SuperStructure {
   public void configureRequests() {
     // TODO: TEMPORARY BUTTONS
     intakeRequest = robot.controller.rightTrigger().or(autoIntakeRequest);
-    scoreCoralRequest = robot.controller.a().or(autoScoreCoralRequest);
-    prepScoreCoralRequest = robot.controller.b().or(autoPrepCoralRequest);
+    scoreCoralRequest = robot.gunner.rightTrigger().or(autoScoreCoralRequest);
+    prepScoreCoralRequest = robot.gunner.leftTrigger().or(autoPrepCoralRequest);
     extakeRequest = robot.controller.leftTrigger();
 
     algaeReefRequest = robot.gunner.povRight();
@@ -172,14 +172,14 @@ public class SuperStructure {
     bargeRequest = robot.gunner.povDown();
     processorRequest = robot.gunner.povUpLeft();
 
-    robot.controller.povUp().onTrue(new InstantCommand(() -> stepOverride = true));
+    robot.gunner.povUp().onTrue(new InstantCommand(() -> stepOverride = true));
 
-    overrideIdleRequest = robot.controller.povDown();
+    overrideIdleRequest = robot.gunner.povDown().or(robot.controller.povDown());
 
     setL2ScoringPosition = robot.gunner.a();
-    setL3ScoringPosition = robot.controller.x();
-    setL4ScoringPosition = robot.controller.y();
-    homeRequest = robot.gunner.povDown();
+    setL3ScoringPosition = robot.gunner.x();
+    setL4ScoringPosition = robot.gunner.y();
+    homeRequest = robot.gunner.b();
   }
 
   public void configureSetScoringBindings() {
@@ -454,6 +454,8 @@ public class SuperStructure {
                 CoralCommands.atScorePosition(arm, currentScoringPosition)
                     && elevator.atScorePosition(currentScoringPosition)) // at goal + score request
         .onTrue(Commands.run(() -> CoralVisualizer.dropCoral()))
+        .onTrue(new InstantCommand(() -> elevator.setHomed(false)))
+        .onTrue(new InstantCommand(() -> strafe.setHomed(false)))
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // All ALGAE_INTAKE states (grouped to reduce redundancy)
@@ -548,9 +550,6 @@ public class SuperStructure {
         default:
           break;
       }
-    }
-    if (currentScoringPosition != prevLoopScoringPosition) {
-      System.out.println("hi"); // TODO: Remove before comp.
     }
 
     prevLoopScoringPosition = currentScoringPosition;

@@ -45,7 +45,7 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
   public GroundIntakeIOReal() {
     TalonFXConfiguration talonConfig = new TalonFXConfiguration();
     talon = new TalonFX(GroundIntakeConstants.K_MOTOR_PORT);
-    encoder = new DutyCycleEncoder(GroundIntakeConstants.K_ENCODER_DIO, 1, 0);
+    encoder = new DutyCycleEncoder(GroundIntakeConstants.K_ENCODER_DIO, 1, 0.207);
 
     talonConfig.Slot0 =
         new Slot0Configs()
@@ -100,7 +100,7 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
     double entryTime = Timer.getFPGATimestamp();
     var motorStatus = BaseStatusSignal.refreshAll(rotations, rotationsPerSec);
 
-    inputs.groundIntakeRad = encoder.get();
+    inputs.groundIntakeRad = Units.rotationsToRadians(encoder.get());
     inputs.groundIntakeRadPerSec =
         (inputs.groundIntakeRad - previousRad) / (Timer.getFPGATimestamp() - previousRadTimestamp);
     inputs.groundIntakeVoltage = voltage.getValueAsDouble();

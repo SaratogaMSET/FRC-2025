@@ -326,17 +326,17 @@ public class RobotContainer {
     controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
     // Align to a specific field pose when Y button is pressed
-    controller
-        .y()
-        .onTrue(
-            DriveCommands.alignToFieldPose(
-                drive, new Pose2d(2.5, 1.5, Rotation2d.fromDegrees(90)) // Target
-                // pose
-                ));
+    // controller
+    //     .y()
+    //     .onTrue(
+    //         DriveCommands.alignToFieldPose(
+    //             drive, new Pose2d(2.5, 1.5, Rotation2d.fromDegrees(90)) // Target
+    //             // pose
+    //             ));
 
     // Reset gyro to 0° when B button is pressed
     controller
-        .b()
+        .y()
         .onTrue(
             Commands.runOnce(
                     () ->

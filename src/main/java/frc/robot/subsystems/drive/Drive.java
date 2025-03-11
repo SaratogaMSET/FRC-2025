@@ -427,6 +427,9 @@ public class Drive extends SubsystemBase {
             Double.POSITIVE_INFINITY);
     // Calculate module setpoints
     // ChassisSpeeds discreteSpeeds = ChassisSpeeds.discretize(speeds, 0.02);
+
+    // Logger.recordOutput("SwerveSetpoints/VY Setpoint", speeds.vyMetersPerSecond);
+    // Logger.recordOutput("SwerveSetpoints/VOmega Setpoint", speeds.omegaRadiansPerSecond);
     previousSetpoint =
         setpointGenerator.generateSetpoint(
             previousSetpoint, // The previous setpoint
@@ -449,6 +452,8 @@ public class Drive extends SubsystemBase {
 
     // Log optimized setpoints (runSetpoint mutates each state)
     Logger.recordOutput("SwerveStates/SetpointsOptimized", setpointStates);
+    Logger.recordOutput("SwerveSetpoints/Speed Setpoint", setpointStates[0].speedMetersPerSecond);
+    Logger.recordOutput("SwerveMeasured/Speed", getModuleStates()[0].speedMetersPerSecond);
   }
 
   public void runVelocityNoGenerator(ChassisSpeeds speeds) {
