@@ -194,7 +194,7 @@ public class RobotState {
       double elevatorHeightStart,
       double armAngleEnd,
       double elevatorHeightEnd) {
-    return coralScorePoses(armAngleStart, elevatorHeightStart, armAngleEnd, elevatorHeightEnd, 0.3);
+    return coralScorePoses(armAngleStart, elevatorHeightStart, armAngleEnd, elevatorHeightEnd, 0.7);
   }
 
   public static TreeMap<Double, Optional<double[]>> coralScorePoses(

@@ -26,9 +26,11 @@ public class Strafe extends SubsystemBase {
   private final StrafeIO io;
   private final StrafeIOInputsAutoLogged inputs = new StrafeIOInputsAutoLogged();
 
-  public static final double IDLE = 0.0368;
-  public static final double TRANSFER = 0.0473725;
-  public static final double AVOIDING_COLLISIONS = 0.0368;
+  public boolean atGoal;
+
+  public static final double IDLE = 0.0535725;
+  public static final double TRANSFER = 0.0535725;
+  public static final double AVOIDING_COLLISIONS = TRANSFER;
   public static final double PREPL4 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
   public static final double PREPL3 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
   public static final double PREPL2 = CoralStrafeConstants.MAX_HEIGHT; // TODO change\
@@ -40,7 +42,7 @@ public class Strafe extends SubsystemBase {
   public static final double SCOREL3 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
   public static final double SCOREL2 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
 
-  private static final double MAX_HEIGHT_L2 = 0.23995;
+  private static final double MAX_HEIGHT_L2 = 0.200; // Still hits igus sometimes
 
   private static final LoggedTunableNumber STRAFE_KP_SIM =
       new LoggedTunableNumber(TAG + "Strafe/strafeKP", CoralStrafeConstants.Sim.kP);
@@ -114,7 +116,8 @@ public class Strafe extends SubsystemBase {
       strafePIDF(strafeDistance);
     }
 
-    Logger.recordOutput("Arm/Strafe Setpoint Meters", strafeDistance);
+    atGoal = atPosition(strafeDistance);
+    Logger.recordOutput("SubsystemGoals/Strafe Setpoint Meters", strafeDistance);
 
     strafeSetpoint = strafeDistance;
   }

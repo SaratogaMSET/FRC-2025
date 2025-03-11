@@ -233,6 +233,10 @@ public class SuperStructure {
     // Transition to Home
     stateTriggers
         .get(SuperStructureState.IDLE)
+        .and(
+            () ->
+                elevator.atPosition(Elevator.IDLE)
+                    && CoralCommands.atPosition(strafe, arm, CoralPositions.IDLE))
         .and(() -> !elevator.isHomed() || !strafe.isHomed())
         .and(() -> DriverStation.isEnabled())
         .and(() -> Robot.isReal())

@@ -56,6 +56,7 @@ public class Arm extends SubsystemBase {
   private ArmVisualizer armSetpointVisualizer;
 
   public static double armSetpointGoal;
+  public boolean atGoal;
 
   public static final double IDLE = Units.degreesToRadians(90);
   public static final double TRANSFER = -1.254;
@@ -160,7 +161,9 @@ public class Arm extends SubsystemBase {
       armPIDF(armAngle);
     }
 
-    Logger.recordOutput("Arm/Arm Setpoint Radians", armAngle);
+    atGoal = atPosition(armAngle);
+
+    Logger.recordOutput("SubsystemGoals/Arm Setpoint Radians", armAngle);
 
     armSetpointGoal = armAngle;
   }

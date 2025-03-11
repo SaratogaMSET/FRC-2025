@@ -75,6 +75,8 @@ public class Elevator extends SubsystemBase {
   public static double step = 0.0;
   public static double speed = 1.0;
 
+  public boolean atGoal;
+
   private ExponentialProfile profile;
   private PIDController pid;
   private ExponentialProfile.State currentState = new ExponentialProfile.State(0, 0);
@@ -168,7 +170,7 @@ public class Elevator extends SubsystemBase {
   // Extends the Elevator
   public void clampedPID(double goal) {
     goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.HARD_LIMIT_HEIGHT);
-    Logger.recordOutput("Elevator/Goal", goal);
+    Logger.recordOutput("SubsystemGoals/Elevator Goal Meters", goal);
 
     if (Robot.isReal()) {
       io.setProfiledMotionMagicVoltage(goal);
@@ -189,6 +191,7 @@ public class Elevator extends SubsystemBase {
       setVoltage(pidOutput1 + ff);
     }
 
+    atGoal = atPosition(goal);
     elevatorSetpointGoal = goal;
   }
 

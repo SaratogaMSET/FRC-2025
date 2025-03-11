@@ -14,6 +14,7 @@ import frc.robot.Constants.GroundIntakeConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
 import frc.robot.subsystems.Intake.GroundIntakeVisualizer;
+import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
 
@@ -23,6 +24,8 @@ public class GroundIntake extends SubsystemBase {
   private final GroundIntakeIO groundIntakeIO;
   private final GroundIntakeIOInputsAutoLogged groundIntakeInputs =
       new GroundIntakeIOInputsAutoLogged();
+
+  public boolean atGoal;
 
   private static final LoggedTunableNumber GROUND_INTAKE_KP_SIM =
       new LoggedTunableNumber("GroundIntake/groundIntakeKPSIM", GroundIntakeConstants.Sim.kP);
@@ -160,6 +163,9 @@ public class GroundIntake extends SubsystemBase {
       runPID(angleRads);
     }
 
+    Logger.recordOutput("SubsystemGoals/GroundIntake Setpoint", angleRads);
+    atGoal = atPosition(angleRads);
+
     groundIntakeSetpointGoal = setpointRads;
   }
 
@@ -169,6 +175,14 @@ public class GroundIntake extends SubsystemBase {
             + groundIntakeFF.calculate(
                 groundIntakePID.getSetpoint().position, groundIntakePID.getSetpoint().velocity));
     Logger.recordOutput(TAG + "/Ground Intake Setpoint", angleRads);
+  }
+
+  public boolean atPosition(double angleRads) {
+    angleRads =
+        MathUtil.clamp(angleRads, GroundIntakeConstants.MIN_ANGLE, GroundIntakeConstants.MAX_ANGLE);
+    boolean atGoal = EqualsUtil.epsilonEquals(getAngleRads(), angleRads, Units.degreesToRadians(3));
+    Logger.recordOutput("SubsystemGoals/GroundIntake At Goal?", atGoal);
+    return atGoal;
   }
 
   public Command setGroundIntakeState(double angleRads) {
