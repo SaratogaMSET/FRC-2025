@@ -60,7 +60,6 @@ import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Vision.Vision;
 import frc.robot.subsystems.Vision.VisionIO;
 import frc.robot.subsystems.Vision.VisionIO.VisionIOInputs;
-import frc.robot.subsystems.Vision.VisionIOReal;
 import frc.robot.subsystems.Vision.VisionIOSim;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.TippingUtil;
@@ -215,7 +214,10 @@ public class Drive extends SubsystemBase {
   }
 
   public static Vision[] createCamerasReal() {
-    return new Vision[] {new Vision(new VisionIOReal(0)), new Vision(new VisionIOReal(1))};
+    return new Vision[] {
+      // new Vision(new VisionIOReal(0)),
+      // new Vision(new VisionIOReal(1))
+    };
   }
 
   public static Vision[] createCamerasSim() {

@@ -15,6 +15,7 @@ import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
+import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
@@ -64,12 +65,13 @@ public class ArmIOReal implements ArmIO {
     armConfig.Slot0 =
         new Slot0Configs()
             .withKP(40)
-            .withKD(3)
+            .withKD(0)
             .withKS(0.25)
-            .withKV(4.8)
+            .withKV(4.4)
             .withKG(0)
-            .withKA(0)
-            .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
+            .withKA(0.25)
+            .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign)
+            .withGravityType(GravityTypeValue.Arm_Cosine);
 
     MotionMagicConfigs armMotionMagicConfigs = armConfig.MotionMagic;
     armMotionMagicConfigs.MotionMagicCruiseVelocity = 2.14; // Target cruise velocity of 2.14 rps
