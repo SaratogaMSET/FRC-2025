@@ -15,7 +15,7 @@ public class Roller extends SubsystemBase {
   private final RollerIO io;
   private final RollerIOInputsAutoLogged inputs = new RollerIOInputsAutoLogged();
 
-  public static final double INTAKE_VOLTAGE = 3.5;
+  public static final double INTAKE_VOLTAGE = 6;
   public static final double MICKEY_MOUSE_VOLTAGE = 2;
   public static final double MICKY_MOUSE_HOLD_CURRENT = 10;
   public static final double INTAKE_BLIPS = -3.5;
@@ -102,7 +102,8 @@ public class Roller extends SubsystemBase {
   public Command groundIntakeLoop() {
     return new SequentialCommandGroup(
             setVoltage(INTAKE_VOLTAGE).until(() -> groundCurrentSpike()),
-            this.run(() -> io.setIntakeVoltage(INTAKE_BLIPS)).withTimeout(0.1))
+            setVoltage(INTAKE_BLIPS, INTAKE_VOLTAGE))
+        .withTimeout(0.1)
         .repeatedly();
   }
 }

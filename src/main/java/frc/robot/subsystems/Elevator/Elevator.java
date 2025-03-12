@@ -37,8 +37,8 @@ public class Elevator extends SubsystemBase {
   public static final double TRANSFER = IDLE; // TBD
   public static final double HAND_OFF_CLAW = 0.3053149; // TBD
   public static final double INTAKE_CLAW_GRAB = 0.414137;
-  public static final double STICK_OUT = 0.1; // TODO fix
-  public static final double PREPL4 = 0.6211207 + 0.0254;
+  public static final double STICK_OUT = HAND_OFF_CLAW; // TODO fix
+  public static final double PREPL4 = 0.664223;
   public static final double PREPL3 = 0.0;
   public static final double PREPL2 = ElevatorConstants.HARD_LIMIT_HEIGHT;
 

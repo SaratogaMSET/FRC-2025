@@ -31,16 +31,16 @@ public class Strafe extends SubsystemBase {
   public static final double IDLE = 0.0535725;
   public static final double TRANSFER = 0.0535725;
   public static final double AVOIDING_COLLISIONS = TRANSFER;
-  public static final double PREPL4 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
-  public static final double PREPL3 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
-  public static final double PREPL2 = CoralStrafeConstants.MAX_HEIGHT; // TODO change\
+  public static final double PREPL4 = 0.08; // TODO change
+  public static final double PREPL3 = PREPL4; // TODO change
+  public static final double PREPL2 = PREPL4; // TODO change\
 
   public static double strafeSetpoint;
   /* These should not be run this competition, only for post vision robot */
-  public static final double SCOREL4 =
-      CoralStrafeConstants.MAX_HEIGHT; // TODO these shouldn't ever be run this comp.
-  public static final double SCOREL3 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
-  public static final double SCOREL2 = CoralStrafeConstants.MAX_HEIGHT; // TODO change
+  public static final double SCOREL4 = PREPL4;
+  // TODO these shouldn't ever be run this comp.
+  public static final double SCOREL3 = PREPL4; // TODO change
+  public static final double SCOREL2 = PREPL4; // TODO change
 
   private static final double MAX_HEIGHT_L2 = 0.200; // Still hits igus sometimes
 
@@ -178,7 +178,8 @@ public class Strafe extends SubsystemBase {
   }
 
   public boolean didStrafeHitReef() {
-    return inputs.limitSwitch;
+    // return inputs.limitSwitch;
+    return Math.abs(inputs.torqueCurrent) > 20;
   }
 
   public Command alignWithReef(Supplier<ScoringPosition> state) {

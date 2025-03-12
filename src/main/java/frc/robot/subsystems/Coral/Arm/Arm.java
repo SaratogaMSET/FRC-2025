@@ -63,11 +63,11 @@ public class Arm extends SubsystemBase {
   public static final double HAND_OFF_CLAW = -1.371378;
   public static final double INTAKE_CLAW_GRAB = -1.359107;
 
-  public static final double PREPL4 = 1.1658254; // TODO
+  public static final double PREPL4 = 1.3744468; // TODO
   public static final double PREPL3 = 1.4879614;
   public static final double PREPL2 = -1.3928546;
 
-  public static final double INTERMEDIATE_SCOREL4 = 1.6812429 + Units.degreesToRadians(10);
+  public static final double INTERMEDIATE_SCOREL4 = 1.8683886;
   public static final double INTERMEDIATE_SCOREL3 = 1.8377090;
   public static final double INTERMEDIATE_SCOREL2 = -1.889864;
 

@@ -287,15 +287,15 @@ public class SuperStructure {
         .onTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING)) // Scoring position
-        .whileTrue(roller.groundIntakeLoop())
+        .onTrue(roller.groundIntakeLoop())
         .whileTrue(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
 
         // State Transition
-        .and(() -> (RobotState.getInstance().isMickeyLimitSwitch() || stepOverride) || stepOverride)
-        // .onTrue(roller.setFeederCurrent(20))
+        .and(() -> RobotState.getInstance().isMickeyLimitSwitch() || stepOverride)
+        .onTrue(roller.setFeederCurrent(30))
         .onTrue(
             setStateCommand(SuperStructureState.INTAKE_CORAL_STOP)
-                .beforeStarting(Commands.waitSeconds(0.5)));
+                .beforeStarting(Commands.waitSeconds(0.4)));
 
     // GROUND INTAKE NEGATE CONDITION
     stateTriggers
@@ -307,7 +307,7 @@ public class SuperStructure {
     // EXTAKE_GROUND_CORAL
     stateTriggers
         .get(SuperStructureState.EXTAKE_GROUND_CORAL)
-        .onTrue(roller.setVoltage(-Roller.INTAKE_VOLTAGE))
+        .onTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE, -Roller.INTAKE_VOLTAGE))
         // State Transition
         .and(extakeRequest.negate())
         .onTrue(setStateCommand(previousState));
@@ -315,7 +315,7 @@ public class SuperStructure {
     // INTAKE_CORAL_STOP
     stateTriggers
         .get(SuperStructureState.INTAKE_CORAL_STOP)
-        .onTrue(roller.setFeederCurrent(10))
+        .onTrue(roller.setFeederCurrent(30))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
         .onTrue(elevator.setElevatorState(() -> Elevator.TRANSFER))
         .onTrue(
@@ -404,8 +404,7 @@ public class SuperStructure {
                     elevator
                         .setElevatorState(() -> Elevator.STICK_OUT)
                         .until(() -> elevator.atPosition(Elevator.STICK_OUT)),
-                    CoralCommands.setPrepArmState(
-                        arm, strafe, () -> currentScoringPosition, false)),
+                    CoralCommands.setPrepArmState(arm, strafe, () -> currentScoringPosition, true)),
                 Commands.parallel(
                         CoralCommands.setArmAndStrafeStateNaive(
                             strafe, arm, () -> RobotState.getInstance().getArmAngleRads(), 0.1),
@@ -430,7 +429,11 @@ public class SuperStructure {
                 .andThen(alignToReef)
                 .andThen(intermediateArm.alongWith(strafe.holdCommand())))
         // State Transition)
-        .and(() -> CoralCommands.atIntermediatePosition(arm, currentScoringPosition))
+        .and(
+            () ->
+                CoralCommands.atIntermediatePosition(arm, currentScoringPosition)
+                    || stateTimer.hasElapsed(2))
+        // .and(() -> stepOverride)
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
 
     // SCORE_CORAL
@@ -445,9 +448,9 @@ public class SuperStructure {
         // State Transition
         .and(
             () ->
-                CoralCommands.atScorePosition(arm, currentScoringPosition)
-                        && elevator.atScorePosition(currentScoringPosition)
-                    || stateTimer.hasElapsed(3)) // at goal + score request
+                (CoralCommands.atScorePosition(arm, currentScoringPosition)
+                        && elevator.atScorePosition(currentScoringPosition))
+                    || stateTimer.hasElapsed(2)) // at goal + score request
         .onTrue(Commands.run(() -> CoralVisualizer.dropCoral()))
         .onTrue(new InstantCommand(() -> elevator.setHomed(false)))
         .onTrue(new InstantCommand(() -> strafe.setHomed(false)))

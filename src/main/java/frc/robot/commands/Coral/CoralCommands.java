@@ -19,9 +19,11 @@ public class CoralCommands {
   public static class CoralPositions {
     public static final ArmStrafeState IDLE = new ArmStrafeState(Arm.IDLE, Strafe.IDLE);
     public static final ArmStrafeState TRANSFER = new ArmStrafeState(Arm.TRANSFER, Strafe.TRANSFER);
-    public static final ArmStrafeState PREPL4 = new ArmStrafeState(Arm.PREPL4, 0);
-    public static final ArmStrafeState PREPL3 = new ArmStrafeState(Arm.PREPL3, 0);
-    public static final ArmStrafeState PREPL2 = new ArmStrafeState(Arm.PREPL2, 0);
+    public static final ArmStrafeState PREPL4 = new ArmStrafeState(Arm.PREPL4, Strafe.PREPL4);
+    public static final ArmStrafeState PREPL3 = new ArmStrafeState(Arm.PREPL3, Strafe.PREPL3);
+    public static final ArmStrafeState PREPL2 = new ArmStrafeState(Arm.PREPL2, Strafe.PREPL2);
+
+    /* DO NOT RUN TS */
     public static final ArmStrafeState SCOREL4 = new ArmStrafeState(Arm.SCOREL4, 0);
     public static final ArmStrafeState SCOREL3 = new ArmStrafeState(Arm.SCOREL3, 0);
     public static final ArmStrafeState SCOREL2 = new ArmStrafeState(Arm.SCOREL2, 0);
