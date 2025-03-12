@@ -166,7 +166,7 @@ public class Strafe extends SubsystemBase {
 
   public Command home() {
     return this.run(() -> io.setVoltage(-1.0))
-        .until(() -> inputs.torqueCurrent < -20.0)
+        .until(() -> inputs.torqueCurrent < -30.0)
         .finallyDo(
             (interrupted) -> {
               io.setVoltage(0.0);

@@ -228,7 +228,7 @@ public class Elevator extends SubsystemBase {
   // TODO: write these
   public Command elevatorHomeCommand() {
     return this.run(() -> io.setVoltage(-1))
-        .until(() -> inputs.torqueCurrentAmps < -30.0)
+        .until(() -> inputs.torqueCurrentAmps < -35.0)
         .finallyDo(
             (interrupted) -> {
               io.setVoltage(0.0);

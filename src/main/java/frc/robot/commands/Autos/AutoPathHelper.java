@@ -29,7 +29,7 @@ public class AutoPathHelper {
   private static boolean intakeRequest;
   private static boolean prepCoralRequest;
   private static boolean scoreCoralRequest;
-  private static int scoringLevel = 2;
+  private static int scoringLevel = 4;
 
   public static void createFactory(Drive swerve, SuperStructure ss) {
     if (autoFactory == null) {

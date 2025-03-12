@@ -29,8 +29,8 @@ public class SuperStructure {
 
   public SuperStructureState currentState = SuperStructureState.IDLE;
   public SuperStructureState previousState = SuperStructureState.IDLE;
-  public ScoringPosition currentScoringPosition = ScoringPosition.L2;
-  public ScoringPosition prevLoopScoringPosition = ScoringPosition.L2;
+  public ScoringPosition currentScoringPosition = ScoringPosition.L4;
+  public ScoringPosition prevLoopScoringPosition = ScoringPosition.L4;
 
   private RobotContainer robot;
 
@@ -377,9 +377,11 @@ public class SuperStructure {
         // State Transition
         .and(
             () ->
-                CoralCommands.atPrepPosition(strafe, arm, currentScoringPosition)
-                    && elevator.atPrepPosition(currentScoringPosition)
-                    && scoreCoralRequest.getAsBoolean()) // at goal + score request
+                (CoralCommands.atPrepPosition(strafe, arm, currentScoringPosition)
+                        && elevator.atPrepPosition(currentScoringPosition)
+                        && scoreCoralRequest.getAsBoolean())
+                    || (DriverStation.isAutonomousEnabled()
+                        && stateTimer.hasElapsed(3))) // at goal + score request
         .onTrue(setStateCommand(SuperStructureState.INTERMEDIATE_SCORE_CORAL));
 
     // If target scoring position changes while in prep state. Cancel and restart
@@ -407,12 +409,15 @@ public class SuperStructure {
                     CoralCommands.setPrepArmState(arm, strafe, () -> currentScoringPosition, true)),
                 Commands.parallel(
                         CoralCommands.setArmAndStrafeStateNaive(
-                            strafe, arm, () -> RobotState.getInstance().getArmAngleRads(), 0.1),
+                            strafe,
+                            arm,
+                            () -> RobotState.getInstance().getArmAngleRads(),
+                            Strafe.PREPL3),
                         Commands.sequence(
                             elevator
                                 .setElevatorState(
                                     () -> RobotState.getInstance().getElevatorHeightMeters())
-                                .until(() -> strafe.atPosition(0.1)),
+                                .until(() -> strafe.atPosition(Strafe.PREPL3)),
                             elevator
                                 .setPrepElevatorState(() -> currentScoringPosition)
                                 .withName("Prep Elevator")))
