@@ -196,8 +196,6 @@ public class RobotContainer {
     SmartDashboard.putData(
         CoralCommands.setArmAndStrafeStateAvoidingCollision(
                 strafe, arm, Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT)
-            // setArmStateAvoidingCollision(Units.degreesToRadians(120),
-            // CoralStrafeConstants.MAX_HEIGHT)
             .alongWith(elevator.setElevatorState(() -> 0.3))
             .withName("Score L4"));
 
@@ -295,11 +293,6 @@ public class RobotContainer {
         CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE)
             .withName("Arm Default"));
 
-    // arm.setDefaultCommand(arm.setStateNaive(() -> Arm.IDLE).withName("Arm Default"));
-
-    // strafe.setDefaultCommand(strafe.setStateNaive(Strafe.IDLE));
-    // strafe.setDefaultCommand(strafe.stopCommand());
-
     // Lock to 0° when A button is held
     // controller
     //     .a()
@@ -324,15 +317,6 @@ public class RobotContainer {
 
     // Switch to X pattern when X button is pressed
     controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
-
-    // Align to a specific field pose when Y button is pressed
-    // controller
-    //     .y()
-    //     .onTrue(
-    //         DriveCommands.alignToFieldPose(
-    //             drive, new Pose2d(2.5, 1.5, Rotation2d.fromDegrees(90)) // Target
-    //             // pose
-    //             ));
 
     // Reset gyro to 0° when B button is pressed
     controller

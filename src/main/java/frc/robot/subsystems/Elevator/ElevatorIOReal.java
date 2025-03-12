@@ -10,6 +10,7 @@ import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionTorqueCurrentFOC;
 import com.ctre.phoenix6.controls.TorqueCurrentFOC;
 import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -166,26 +167,6 @@ public class ElevatorIOReal implements ElevatorIO {
     double exitTime = Timer.getFPGATimestamp();
     Logger.recordOutput("Input Time/Elevator", exitTime - entryTime);
   }
-
-  // @Override
-  // @Deprecated(forRemoval = true)
-  // public void setProfiledMotionMagicTorque(double elevatorTargetMeters, double additionalCurrent)
-  // {
-  //   var elevatorTargetRotations =
-  //       RobotState.metersToRotationsElevator(
-  //           elevatorTargetMeters, ElevatorConstants.drumRadiusMeters);
-  //   Logger.recordOutput("Elevator/TargetPositionRotations", elevatorTargetRotations);
-  //   masterMotor.setControl(
-  //       positionTorqueCurrentRequest
-  //           .withPosition(elevatorTargetRotations)
-  //           .withFeedForward(additionalCurrent));
-  // }
-
-  // @Override
-  // @Deprecated(forRemoval = true)
-  // public void setProfiledMotionMagicTorque(double elevatorTargetMeters) {
-  //   setProfiledMotionMagicTorque(elevatorTargetMeters, 0);
-  // }
 
   public void setProfiledMotionMagicVoltage(double elevatorTargetMeters, double additionalVoltage) {
     var elevatorTargetRotations =
