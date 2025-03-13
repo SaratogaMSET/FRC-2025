@@ -11,6 +11,7 @@ public interface StrafeIO {
     public double voltage = 0.0;
     public double torqueCurrent = 0.0;
     public double supplyCurrent = 0.0;
+    public double closedLoopReference = 0.0;
 
     public double temp;
     public boolean limitSwitch;

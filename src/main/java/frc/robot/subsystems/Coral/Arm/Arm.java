@@ -59,7 +59,7 @@ public class Arm extends SubsystemBase {
   public boolean atGoal;
 
   public static final double IDLE = Units.degreesToRadians(90);
-  public static final double TRANSFER = -1.254;
+  public static final double TRANSFER = -1.23638851;
   public static final double HAND_OFF_CLAW = -1.371378;
   public static final double INTAKE_CLAW_GRAB = -1.359107;
 
@@ -73,7 +73,7 @@ public class Arm extends SubsystemBase {
 
   public static final double SCOREL4 = IDLE;
   public static final double SCOREL3 = INTERMEDIATE_SCOREL3;
-  public static final double SCOREL2 = -1.6168158;
+  public static final double SCOREL2 = -1.6168158 - 0.2;
 
   private static final LoggedTunableNumber ARM_KP_SIM =
       new LoggedTunableNumber(TAG + "/armKP", CoralArmConstants.Sim.kP);
@@ -224,6 +224,15 @@ public class Arm extends SubsystemBase {
     armAngle = MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
 
     boolean armAtGoal = EqualsUtil.epsilonEquals(getPosRads(), armAngle, Units.degreesToRadians(3));
+    Logger.recordOutput("SubsystemGoals/ARmAtGoal?", armAtGoal);
+    return armAtGoal;
+  }
+
+  public boolean atPosition(double armAngle, double degreeEpsilon) {
+    armAngle = MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
+
+    boolean armAtGoal =
+        EqualsUtil.epsilonEquals(getPosRads(), armAngle, Units.degreesToRadians(degreeEpsilon));
     Logger.recordOutput("SubsystemGoals/ARmAtGoal?", armAtGoal);
     return armAtGoal;
   }

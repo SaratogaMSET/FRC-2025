@@ -36,6 +36,7 @@ public class StrafeIOReal implements StrafeIO {
   private final StatusSignal<Current> torqueCurrent;
   private final StatusSignal<Current> supplyCurrent;
   private final StatusSignal<Temperature> temp;
+  private final StatusSignal<Double> closedLoopReference;
   private final Debouncer connectedDebouncer = new Debouncer(0.5);
 
   PositionVoltage positionVoltage = new PositionVoltage(0).withSlot(0).withUpdateFreqHz(0);
@@ -87,9 +88,17 @@ public class StrafeIOReal implements StrafeIO {
     torqueCurrent = talon.getTorqueCurrent();
     supplyCurrent = talon.getSupplyCurrent();
     temp = talon.getDeviceTemp();
+    closedLoopReference = talon.getClosedLoopReference();
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        50.0, rotations, rotationsPerSec, voltage, torqueCurrent, supplyCurrent, temp);
+        50.0,
+        rotations,
+        rotationsPerSec,
+        voltage,
+        torqueCurrent,
+        supplyCurrent,
+        temp,
+        closedLoopReference);
 
     ParentDevice.optimizeBusUtilizationForAll(talon);
   }
@@ -98,7 +107,13 @@ public class StrafeIOReal implements StrafeIO {
     double entryTime = Timer.getFPGATimestamp();
     var status =
         BaseStatusSignal.refreshAll(
-            rotations, rotationsPerSec, voltage, torqueCurrent, supplyCurrent, temp);
+            rotations,
+            rotationsPerSec,
+            voltage,
+            torqueCurrent,
+            supplyCurrent,
+            temp,
+            closedLoopReference);
 
     inputs.meters =
         RobotState.rotationsToMetersElevator(
@@ -113,6 +128,7 @@ public class StrafeIOReal implements StrafeIO {
     inputs.temp = temp.getValueAsDouble();
     inputs.limitSwitch = !limitSwitch.get();
     inputs.connected = connectedDebouncer.calculate(status.isOK());
+    inputs.closedLoopReference = closedLoopReference.getValueAsDouble();
 
     double exitTime = Timer.getFPGATimestamp();
     Logger.recordOutput("Input Time/Strafe", exitTime - entryTime);

@@ -43,6 +43,7 @@ public class ArmIOReal implements ArmIO {
   private final StatusSignal<Current> armTorqueCurrent;
   private final StatusSignal<Current> armSupplyCurrent;
   private final StatusSignal<Temperature> armTemp;
+  private final StatusSignal<Double> closedLoopReference;
   private final Debouncer motorConnectedDebouncer = new Debouncer(0.5);
   private final Debouncer encoderConnectedDebouncer = new Debouncer(0.5);
 
@@ -92,9 +93,9 @@ public class ArmIOReal implements ArmIO {
     armConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
     armConfig.TorqueCurrent.PeakForwardTorqueCurrent = 160.0;
     armConfig.TorqueCurrent.PeakReverseTorqueCurrent = -160.0;
-    armConfig.CurrentLimits.StatorCurrentLimit = 70.0;
+    armConfig.CurrentLimits.StatorCurrentLimit = 100.0;
     armConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-    armConfig.CurrentLimits.SupplyCurrentLimit = 30;
+    armConfig.CurrentLimits.SupplyCurrentLimit = 40;
     armConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
     PhoenixUtil.tryUntilOk(5, () -> armTalon.getConfigurator().apply(armConfig));
 
@@ -104,6 +105,7 @@ public class ArmIOReal implements ArmIO {
     armTorqueCurrent = armTalon.getTorqueCurrent();
     armSupplyCurrent = armTalon.getSupplyCurrent();
     armTemp = armTalon.getDeviceTemp();
+    closedLoopReference = armTalon.getClosedLoopReference();
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0, armRotations, armRotationsPerSec, armVoltage, armTorqueCurrent, armTemp);
@@ -114,8 +116,13 @@ public class ArmIOReal implements ArmIO {
   @Override
   public void updateInputs(ArmIOInputs inputs) {
     double entryTime = Timer.getFPGATimestamp();
-    var motorStatus = BaseStatusSignal.refreshAll(armVoltage, armTorqueCurrent, armTemp);
+    var motorStatus =
+        BaseStatusSignal.refreshAll(
+            armVoltage, armSupplyCurrent, armTorqueCurrent, armTemp, closedLoopReference);
+
     var encoderStatus = BaseStatusSignal.refreshAll(armRotations, armRotationsPerSec);
+
+    BaseStatusSignal.refreshAll(armRotations, armRotationsPerSec);
 
     inputs.armRad = Units.rotationsToRadians(armRotations.getValueAsDouble());
     inputs.armRadPerSec = Units.rotationsToRadians(armRotationsPerSec.getValueAsDouble());
@@ -123,6 +130,7 @@ public class ArmIOReal implements ArmIO {
     inputs.armTorqueCurrent = armTorqueCurrent.getValueAsDouble();
     inputs.armSupplyCurrent = armSupplyCurrent.getValueAsDouble();
     inputs.armTemp = armTemp.getValueAsDouble();
+    inputs.closedLoopReference = closedLoopReference.getValueAsDouble();
     inputs.motorConnected = motorConnectedDebouncer.calculate(motorStatus.isOK());
     inputs.encoderConnected = encoderConnectedDebouncer.calculate(encoderStatus.isOK());
 
@@ -163,6 +171,7 @@ public class ArmIOReal implements ArmIO {
 
   @Override
   public void stop() {
+    armTalon.setVoltage(0);
     armTalon.stopMotor();
   }
 

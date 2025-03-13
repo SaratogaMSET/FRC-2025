@@ -320,12 +320,15 @@ public class SuperStructure {
     // INTAKE_CORAL_STOP. Moves Arm + Elevator to handoff position.
     stateTriggers
         .get(SuperStructureState.INTAKE_CORAL_STOP)
-        .onTrue(roller.setVoltage(0, Roller.MICKEY_MOUSE_VOLTAGE))
+        .onTrue(roller.setFeederCurrent(40))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
         .onTrue(elevator.setElevatorState(() -> Elevator.TRANSFER))
         .onTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                strafe, arm, CoralPositions.TRANSFER))
+                    strafe, arm, CoralPositions.TRANSFER)
+                .until(() -> arm.atPosition(Arm.TRANSFER, 10))
+                .withName("hilo")
+                .andThen(arm.setVoltageState(-1)))
 
         // State Transition
         .and(
@@ -333,6 +336,8 @@ public class SuperStructure {
                 CoralCommands.atPosition(strafe, arm, CoralPositions.TRANSFER)
                         && elevator.atPosition(Elevator.TRANSFER)
                     || stepOverride)
+        .onTrue(arm.setVoltageState(0))
+        .onTrue(Commands.runOnce(arm::stopArm, arm))
         .onTrue(setStateCommand(SuperStructureState.INTAKE_SPIN_BACKWARDS));
 
     // INTAKE_SPIN_BACKWARDS
@@ -408,32 +413,31 @@ public class SuperStructure {
     Command intermediateArm =
         CoralCommands.intermediateScore(arm, elevator, () -> currentScoringPosition, true);
 
-    /* Funny FLIPOUT Logic */
+    // /* Funny FLIPOUT Logic */
+    Command flipOutFlipOut = Commands.none();
 
-    // Probably move this to prep?
-    Command flipOutFlipOut =
-        Commands.sequence(
-                Commands.deadline(
-                    elevator
-                        .setElevatorState(() -> Elevator.STICK_OUT)
-                        .until(() -> elevator.atPosition(Elevator.STICK_OUT)),
-                    CoralCommands.setPrepArmState(arm, strafe, () -> currentScoringPosition, true)),
-                Commands.parallel(
-                        CoralCommands.setArmAndStrafeStateNaive(
-                            strafe,
-                            arm,
-                            () -> RobotState.getInstance().getArmAngleRads(),
-                            Strafe.PREPL3),
-                        Commands.sequence(
-                            elevator
-                                .setElevatorState(
-                                    () -> RobotState.getInstance().getElevatorHeightMeters())
-                                .until(() -> strafe.atPosition(Strafe.PREPL3)),
-                            elevator
-                                .setPrepElevatorState(() -> currentScoringPosition)
-                                .withName("Prep Elevator")))
-                    .until(() -> elevator.atPrepPosition(currentScoringPosition)))
-            .withName("Flip Out Flip Out");
+    // Commands.sequence(
+    //         Commands.deadline(
+    //             elevator
+    //                 .setElevatorState(() -> Elevator.STICK_OUT)
+    //                 .until(() -> elevator.atPosition(Elevator.STICK_OUT)),
+    //             CoralCommands.setPrepArmState(arm, strafe, () -> currentScoringPosition, true)),
+    //         Commands.parallel(
+    //                 CoralCommands.setArmAndStrafeStateNaive(
+    //                     strafe,
+    //                     arm,
+    //                     () -> RobotState.getInstance().getArmAngleRads(),
+    //                     Strafe.PREPL3),
+    //                 Commands.sequence(
+    //                     elevator
+    //                         .setElevatorState(
+    //                             () -> RobotState.getInstance().getElevatorHeightMeters())
+    //                         .until(() -> strafe.atPosition(Strafe.PREPL3)),
+    //                     elevator
+    //                         .setPrepElevatorState(() -> currentScoringPosition)
+    //                         .withName("Prep Elevator")))
+    //             .until(() -> elevator.atPrepPosition(currentScoringPosition)))
+    //     .withName("Flip Out Flip Out");
 
     stateTriggers
         .get(SuperStructureState.INTERMEDIATE_SCORE_CORAL)
@@ -442,14 +446,19 @@ public class SuperStructure {
                     flipOutFlipOut,
                     Commands.none(),
                     () -> elevator.getAverageExtension() < Elevator.STICK_OUT)
-                .andThen(alignToReef)
+                //               .andThen(alignToReef)
                 .andThen(intermediateArm.alongWith(strafe.holdCommand())))
         // State Transition)
-        .and(
+        // .and(
+        //     () ->
+        //         CoralCommands.atIntermediatePosition(arm, currentScoringPosition)
+        //             || stateTimer.hasElapsed(2))
+        .and(() -> stepOverride)
+        .or(
             () ->
-                CoralCommands.atIntermediatePosition(arm, currentScoringPosition)
-                    || stateTimer.hasElapsed(2))
-        // .and(() -> stepOverride)
+                DriverStation.isAutonomousEnabled()
+                    && (CoralCommands.atIntermediatePosition(arm, currentScoringPosition)))
+        //             || stateTimer.hasElapsed(2)))
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
 
     // SCORE_CORAL
@@ -465,8 +474,8 @@ public class SuperStructure {
                         && elevator.atScorePosition(currentScoringPosition))
                     || stateTimer.hasElapsed(2)) // at goal + score request
         .onTrue(Commands.run(() -> CoralVisualizer.dropCoral()))
-        .onTrue(new InstantCommand(() -> elevator.setHomed(false)))
-        .onTrue(new InstantCommand(() -> strafe.setHomed(false)))
+        // .onTrue(new InstantCommand(() -> elevator.setHomed(false)))
+        // .onTrue(new InstantCommand(() -> strafe.setHomed(false)))
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // All ALGAE_INTAKE states (grouped to reduce redundancy)
