@@ -50,6 +50,10 @@ public class Strafe extends SubsystemBase {
       new LoggedTunableNumber(TAG + "Strafe/strafeKD", CoralStrafeConstants.Sim.kD);
   private static final LoggedTunableNumber STRAFE_KV_SIM =
       new LoggedTunableNumber(TAG + "Strafe/strafeKV", CoralStrafeConstants.Sim.kV);
+  private static final LoggedTunableNumber STRAFE_ALIGN_TOLERANCE_AMPS =
+      new LoggedTunableNumber(TAG + "Strafe/strafeAlignAmps", 15);
+  private static final LoggedTunableNumber STRAFE_CLOSEDLOOPTOLERANCE =
+      new LoggedTunableNumber(TAG + "Strafe/strafeClosedLoopTolerance", 0.05);
 
   private ProfiledPIDController strafePID;
   private ElevatorFeedforward strafeFF;
@@ -179,7 +183,12 @@ public class Strafe extends SubsystemBase {
 
   public boolean didStrafeHitReef() {
     // return inputs.limitSwitch;
-    return Math.abs(inputs.torqueCurrent) > 20;
+    // return Math.abs(
+    //         RobotState.rotationsToMetersElevator(
+    //                 inputs.closedLoopReference, CoralStrafeConstants.DRUM_RADIUS_METERS)
+    //             - inputs.meters)
+    //     > STRAFE_CLOSEDLOOPTOLERANCE.get();
+    return Math.abs(inputs.torqueCurrent) > STRAFE_ALIGN_TOLERANCE_AMPS.get();
   }
 
   public Command alignWithReef(Supplier<ScoringPosition> state) {

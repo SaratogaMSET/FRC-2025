@@ -43,6 +43,7 @@ public class ArmIOReal implements ArmIO {
   private final StatusSignal<Current> armTorqueCurrent;
   private final StatusSignal<Current> armSupplyCurrent;
   private final StatusSignal<Temperature> armTemp;
+  private final StatusSignal<Double> closedLoopReference;
   private final Debouncer motorConnectedDebouncer = new Debouncer(0.5);
   private final Debouncer encoderConnectedDebouncer = new Debouncer(0.5);
 
@@ -104,6 +105,7 @@ public class ArmIOReal implements ArmIO {
     armTorqueCurrent = armTalon.getTorqueCurrent();
     armSupplyCurrent = armTalon.getSupplyCurrent();
     armTemp = armTalon.getDeviceTemp();
+    closedLoopReference = armTalon.getClosedLoopReference();
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0, armRotations, armRotationsPerSec, armVoltage, armTorqueCurrent, armTemp);
@@ -115,7 +117,8 @@ public class ArmIOReal implements ArmIO {
   public void updateInputs(ArmIOInputs inputs) {
     double entryTime = Timer.getFPGATimestamp();
     var motorStatus =
-        BaseStatusSignal.refreshAll(armVoltage, armSupplyCurrent, armTorqueCurrent, armTemp);
+        BaseStatusSignal.refreshAll(
+            armVoltage, armSupplyCurrent, armTorqueCurrent, armTemp, closedLoopReference);
 
     var encoderStatus = BaseStatusSignal.refreshAll(armRotations, armRotationsPerSec);
 
@@ -127,6 +130,7 @@ public class ArmIOReal implements ArmIO {
     inputs.armTorqueCurrent = armTorqueCurrent.getValueAsDouble();
     inputs.armSupplyCurrent = armSupplyCurrent.getValueAsDouble();
     inputs.armTemp = armTemp.getValueAsDouble();
+    inputs.closedLoopReference = closedLoopReference.getValueAsDouble();
     inputs.motorConnected = motorConnectedDebouncer.calculate(motorStatus.isOK());
     inputs.encoderConnected = encoderConnectedDebouncer.calculate(encoderStatus.isOK());
 

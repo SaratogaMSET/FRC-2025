@@ -13,6 +13,7 @@ public interface ArmIO {
     public double armVoltage = 0.0;
     public double armTorqueCurrent = 0.0;
     public double armSupplyCurrent = 0.0;
+    public double closedLoopReference = 0.0;
 
     public double armTemp;
     public boolean motorConnected;
