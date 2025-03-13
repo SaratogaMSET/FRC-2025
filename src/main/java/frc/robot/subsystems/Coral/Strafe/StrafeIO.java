@@ -27,5 +27,10 @@ public interface StrafeIO {
 
   public default void resetEncoder() {}
 
+  /**
+   * @param position rotations
+   */
+  public default void setEncoder(double position) {}
+
   public default void setBrakeMode(boolean enabled) {}
 }

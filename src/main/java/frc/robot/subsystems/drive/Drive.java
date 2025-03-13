@@ -358,9 +358,7 @@ public class Drive extends SubsystemBase {
     Logger.recordOutput("Measured Field Relative Speeds", getFieldRelativeSpeeds());
     Logger.recordOutput("Raw Gyro Rotation", rawGyroRotation);
 
-    Logger.recordOutput(
-        "Debug/Nearest 60 degrees",
-        getNearestReefRotation().getDegrees());
+    Logger.recordOutput("Debug/Nearest 60 degrees", getNearestReefRotation().getDegrees());
     // Update gyro alert
     gyroDisconnectedAlert.set(!gyroInputs.connected && Constants.currentMode != Mode.SIM);
   }
@@ -590,6 +588,10 @@ public class Drive extends SubsystemBase {
     return getPose().getRotation();
   }
 
+  /**
+   * Nearest = whatever rotation is closest to the current rotation Nearest != rotation of closest
+   * reef face by pose.
+   */
   public Rotation2d getNearestReefRotation() {
     double num = getRotation().getDegrees();
     return Rotation2d.fromDegrees(
@@ -598,14 +600,6 @@ public class Drive extends SubsystemBase {
             .min((a, b) -> Double.compare(Math.abs(a - num), Math.abs(b - num)))
             .orElse(30)); // Default case (shouldn't occur)
   }
-
-  // public Rotation2d getNearest60DegreesRotation() {
-  //   return Rotation2d.fromDegrees(Math.round(getRotation().getDegrees() / 60) * 60);
-  // }
-
-  // public Rotation2d getNearest30DegreesRotation() {
-  //   return Rotation2d.fromDegrees(Math.round(getRotation().getDegrees() / 30) * 30);
-  // }
 
   /** Resets the current odometry pose. */
   public void setPose(Pose2d pose) {

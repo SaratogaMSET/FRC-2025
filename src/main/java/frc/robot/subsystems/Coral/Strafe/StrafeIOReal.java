@@ -138,6 +138,12 @@ public class StrafeIOReal implements StrafeIO {
   }
 
   @Override
+  /** Position in rotations */
+  public void setEncoder(double position) {
+    talon.setPosition(position);
+  }
+
+  @Override
   public void stop() {
     talon.stopMotor();
   }

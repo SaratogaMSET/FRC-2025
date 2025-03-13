@@ -71,7 +71,7 @@ public class Arm extends SubsystemBase {
   public static final double INTERMEDIATE_SCOREL3 = 1.8377090;
   public static final double INTERMEDIATE_SCOREL2 = -1.889864;
 
-  public static final double SCOREL4 = IDLE; //
+  public static final double SCOREL4 = IDLE;
   public static final double SCOREL3 = INTERMEDIATE_SCOREL3;
   public static final double SCOREL2 = -1.6168158;
 

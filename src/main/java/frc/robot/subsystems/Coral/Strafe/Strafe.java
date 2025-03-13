@@ -171,6 +171,8 @@ public class Strafe extends SubsystemBase {
             (interrupted) -> {
               io.setVoltage(0.0);
               if (!interrupted) {
+                // io.setEncoder(RobotState.metersToRotationsElevator(TRANSFER,
+                // ElevatorConstants.drumRadiusMeters));
                 io.resetEncoder();
                 setHomed(true);
               }
