@@ -29,7 +29,7 @@ public class Strafe extends SubsystemBase {
   public boolean atGoal;
 
   public static final double IDLE = 0.0535725;
-  public static final double TRANSFER = 0.0535725;
+  public static final double TRANSFER = 0.04101218;
   public static final double AVOIDING_COLLISIONS = TRANSFER;
   public static final double PREPL4 = 0.08; // TODO change
   public static final double PREPL3 = PREPL4; // TODO change

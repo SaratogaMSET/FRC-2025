@@ -33,7 +33,7 @@ public class Elevator extends SubsystemBase {
   ElevatorIO io;
   public static final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
 
-  public static final double IDLE = 0.0822024; // TBD
+  public static final double IDLE = 0.085446104; // TBD
   public static final double TRANSFER = IDLE; // TBD
   public static final double HAND_OFF_CLAW = 0.3053149; // TBD
   public static final double INTAKE_CLAW_GRAB = 0.414137;

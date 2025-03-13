@@ -315,12 +315,15 @@ public class SuperStructure {
     // INTAKE_CORAL_STOP
     stateTriggers
         .get(SuperStructureState.INTAKE_CORAL_STOP)
-        .onTrue(roller.setFeederCurrent(30))
+        .onTrue(roller.setFeederCurrent(40))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
         .onTrue(elevator.setElevatorState(() -> Elevator.TRANSFER))
         .onTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                strafe, arm, CoralPositions.TRANSFER))
+                    strafe, arm, CoralPositions.TRANSFER)
+                .until(() -> arm.atPosition(Arm.TRANSFER, 10))
+                .withName("hilo")
+                .andThen(new InstantCommand(() -> arm.setVoltage(-1), arm).repeatedly()))
 
         // State Transition
         .and(
@@ -328,6 +331,8 @@ public class SuperStructure {
                 CoralCommands.atPosition(strafe, arm, CoralPositions.TRANSFER)
                         && elevator.atPosition(Elevator.TRANSFER)
                     || stepOverride)
+        .onTrue(new InstantCommand(() -> arm.setVoltage(0)))
+        .onTrue(Commands.runOnce(arm::stopArm, arm))
         .onTrue(setStateCommand(SuperStructureState.INTAKE_SPIN_BACKWARDS));
 
     // INTAKE_SPIN_BACKWARDS

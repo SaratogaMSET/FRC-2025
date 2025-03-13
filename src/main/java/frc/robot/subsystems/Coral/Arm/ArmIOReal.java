@@ -92,9 +92,9 @@ public class ArmIOReal implements ArmIO {
     armConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
     armConfig.TorqueCurrent.PeakForwardTorqueCurrent = 160.0;
     armConfig.TorqueCurrent.PeakReverseTorqueCurrent = -160.0;
-    armConfig.CurrentLimits.StatorCurrentLimit = 70.0;
+    armConfig.CurrentLimits.StatorCurrentLimit = 100.0;
     armConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-    armConfig.CurrentLimits.SupplyCurrentLimit = 30;
+    armConfig.CurrentLimits.SupplyCurrentLimit = 40;
     armConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
     PhoenixUtil.tryUntilOk(5, () -> armTalon.getConfigurator().apply(armConfig));
 
@@ -114,9 +114,12 @@ public class ArmIOReal implements ArmIO {
   @Override
   public void updateInputs(ArmIOInputs inputs) {
     double entryTime = Timer.getFPGATimestamp();
-    var motorStatus = BaseStatusSignal.refreshAll(armVoltage, armTorqueCurrent, armTemp);
+    var motorStatus =
+        BaseStatusSignal.refreshAll(armVoltage, armSupplyCurrent, armTorqueCurrent, armTemp);
 
     var encoderStatus = BaseStatusSignal.refreshAll(armRotations, armRotationsPerSec);
+
+    BaseStatusSignal.refreshAll(armRotations, armRotationsPerSec);
 
     inputs.armRad = Units.rotationsToRadians(armRotations.getValueAsDouble());
     inputs.armRadPerSec = Units.rotationsToRadians(armRotationsPerSec.getValueAsDouble());
@@ -164,6 +167,7 @@ public class ArmIOReal implements ArmIO {
 
   @Override
   public void stop() {
+    armTalon.setVoltage(0);
     armTalon.stopMotor();
   }
 
