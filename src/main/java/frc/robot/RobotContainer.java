@@ -294,23 +294,25 @@ public class RobotContainer {
             .withName("Arm Default"));
 
     // Lock to 0° when A button is held
-    // controller
-    //     .a()
-    //     .whileTrue(
-    //         DriveCommands.joystickDriveAtAngle(
-    //             drive,
-    //             () -> -controller.getLeftY(),
-    //             () -> -controller.getLeftX(),
-    //             () -> new Rotation2d()));
     controller
         .a()
         .whileTrue(
-            DriveCommands.autoAlignToPose(
-                    drive,
-                    () -> VisionConstants.TEST_POSE3D.toPose2d(),
-                    () -> new Translation2d(),
-                    false)
-                .withName("AutoAlign"));
+            DriveCommands.joystickDriveAtAngle(
+                drive,
+                () -> -controller.getLeftY(),
+                () -> -controller.getLeftX(),
+                () -> drive.getNearestReefRotation(drive.getRotation().getDegrees())));
+
+    // controller
+    //     .a()
+    //     .whileTrue(
+    //         DriveCommands.autoAlignToPose(
+    //                 drive,
+    //                 () -> VisionConstants.TEST_POSE3D.toPose2d(),
+    //                 () -> new Translation2d(),
+    //                 false)
+    //             .withName("AutoAlign"));
+
     // DriveCommands.alignToFieldPoseWithObstacles(
     //     drive, new Pose2d(2.5, 1.5, Rotation2d.fromDegrees(90)) // Target pose
     //     ));
@@ -318,7 +320,7 @@ public class RobotContainer {
     // Switch to X pattern when X button is pressed
     controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
-    // Reset gyro to 0° when B button is pressed
+    // Reset gyro to 0° when Y button is pressed
     controller
         .y()
         .onTrue(

@@ -212,7 +212,12 @@ public class SuperStructure {
         .onTrue(roller.setVoltage(0))
         .onTrue(elevator.setElevatorState(() -> Elevator.IDLE).withName("Elevator Idle"))
         .onTrue(
-            CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE))
+            Commands.either(
+                CoralCommands.setArmAndStrafeStateAvoidingCollision(
+                    strafe, arm, CoralPositions.IDLE),
+                CoralCommands.setArmAndStrafeStateAvoidingCollision(
+                    strafe, arm, CoralPositions.IDLE, true),
+                () -> DriverStation.isAutonomousEnabled()))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE)) // Idle position
 
         // State Transition.
@@ -292,7 +297,7 @@ public class SuperStructure {
 
         // State Transition
         .and(() -> RobotState.getInstance().isMickeyLimitSwitch() || stepOverride)
-        .onTrue(roller.setFeederCurrent(30))
+        .onTrue(roller.setVoltage(0, Roller.MICKEY_MOUSE_VOLTAGE))
         .onTrue(
             setStateCommand(SuperStructureState.INTAKE_CORAL_STOP)
                 .beforeStarting(Commands.waitSeconds(0.4)));
@@ -312,10 +317,10 @@ public class SuperStructure {
         .and(extakeRequest.negate())
         .onTrue(setStateCommand(previousState));
 
-    // INTAKE_CORAL_STOP
+    // INTAKE_CORAL_STOP. Moves Arm + Elevator to handoff position.
     stateTriggers
         .get(SuperStructureState.INTAKE_CORAL_STOP)
-        .onTrue(roller.setFeederCurrent(30))
+        .onTrue(roller.setVoltage(0, Roller.MICKEY_MOUSE_VOLTAGE))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
         .onTrue(elevator.setElevatorState(() -> Elevator.TRANSFER))
         .onTrue(
@@ -331,6 +336,7 @@ public class SuperStructure {
         .onTrue(setStateCommand(SuperStructureState.INTAKE_SPIN_BACKWARDS));
 
     // INTAKE_SPIN_BACKWARDS
+    // Intially starts spinning backwards.
     stateTriggers
         .get(SuperStructureState.INTAKE_SPIN_BACKWARDS)
         .onTrue(roller.setVoltage(0, Roller.HAND_OFF_CLAW)) // Moves Mickey Mouse Backwards + Extake
@@ -346,6 +352,7 @@ public class SuperStructure {
         .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
 
     // INTAKE_CLAW_GRAB
+    // Elevator up, Arm moves more to slam against feeder plate to fully intake.
     stateTriggers
         .get(SuperStructureState.INTAKE_CLAW_GRAB)
         .onTrue(roller.setVoltage(0, Roller.INTAKE_CLAW_GRAB))
@@ -356,9 +363,11 @@ public class SuperStructure {
                 .alongWith(arm.setStateNaive(() -> Arm.INTAKE_CLAW_GRAB, true))
                 .until(
                     () ->
-                        elevator.atPosition(Elevator.INTAKE_CLAW_GRAB)
-                            && arm.atPosition(Arm.INTAKE_CLAW_GRAB))
+                        (elevator.atPosition(Elevator.INTAKE_CLAW_GRAB)
+                                && arm.atPosition(Arm.INTAKE_CLAW_GRAB))
+                            || stateTimer.hasElapsed(1))
                 .andThen(arm.setStateNaive(() -> Arm.IDLE, true)))
+
         // State Transition
         .and(() -> stepOverride || (arm.atPosition(Arm.IDLE) && stateTimer.hasElapsed(1)))
         .onTrue(setStateCommand(SuperStructureState.IDLE));
@@ -400,6 +409,8 @@ public class SuperStructure {
         CoralCommands.intermediateScore(arm, elevator, () -> currentScoringPosition, true);
 
     /* Funny FLIPOUT Logic */
+
+    // Probably move this to prep?
     Command flipOutFlipOut =
         Commands.sequence(
                 Commands.deadline(
@@ -445,11 +456,8 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
         .whileTrue(
-            CoralCommands.setScoreFollowCommand(
-                arm,
-                elevator,
-                () -> currentScoringPosition,
-                true)) // move elevator and arm to scoring position
+            // move elevator and arm to scoring position.
+            CoralCommands.setScoreFollowCommand(arm, elevator, () -> currentScoringPosition, true))
         // State Transition
         .and(
             () ->

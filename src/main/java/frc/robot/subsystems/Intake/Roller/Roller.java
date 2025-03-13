@@ -16,7 +16,7 @@ public class Roller extends SubsystemBase {
   private final RollerIOInputsAutoLogged inputs = new RollerIOInputsAutoLogged();
 
   public static final double INTAKE_VOLTAGE = 6;
-  public static final double MICKEY_MOUSE_VOLTAGE = 2;
+  public static final double MICKEY_MOUSE_VOLTAGE = 3;
   public static final double MICKY_MOUSE_HOLD_CURRENT = 10;
   public static final double INTAKE_BLIPS = -3.5;
   public static final double HAND_OFF_CLAW = -3;

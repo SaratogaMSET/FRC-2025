@@ -32,7 +32,6 @@ import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Twist2d;
 import edu.wpi.first.math.interpolation.TimeInterpolatableBuffer;
@@ -59,17 +58,16 @@ import frc.robot.RobotState;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Vision.Vision;
 import frc.robot.subsystems.Vision.VisionIO;
-import frc.robot.subsystems.Vision.VisionIO.VisionIOInputs;
 import frc.robot.subsystems.Vision.VisionIOSim;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.TippingUtil;
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 import org.photonvision.EstimatedRobotPose;
-import org.photonvision.targeting.PhotonTrackedTarget;
 
 public class Drive extends SubsystemBase {
   // TunerConstants doesn't include these constants, so they are declared locally
@@ -214,39 +212,15 @@ public class Drive extends SubsystemBase {
   }
 
   public static Vision[] createCamerasReal() {
-    return new Vision[] {
-      // new Vision(new VisionIOReal(0)),
-      // new Vision(new VisionIOReal(1))
-    };
+    return new Vision[] {};
   }
 
   public static Vision[] createCamerasSim() {
-    return new Vision[] { // new Vision(new VisionIOSim(0)),
-      new Vision(new VisionIOSim(1))
-      // new Vision(new VisionIOSim(2)),
-      // new Vision(new VisionIOSim(3)),
-      // new Vision(new VisionIOSim(4)),
-      // new Vision(new VisionIOSim(5))
-    };
+    return new Vision[] {new Vision(new VisionIOSim(1))};
   }
 
   public static Vision[] createVisionIOs() {
     return new Vision[] {new Vision(new VisionIO() {})};
-  }
-
-  // Units: meters
-  // TODO: Potentially Wrong, double check docs
-  public double distanceToAprilTag(int targetIndex, VisionIOInputs inputs) {
-    PhotonTrackedTarget target = inputs.pipelineResult.targets.get(0);
-    Transform3d bestCameraToTarget = target.getBestCameraToTarget();
-    double distance =
-        Math.sqrt(
-            Math.pow(bestCameraToTarget.getX(), 2)
-                + Math.pow(bestCameraToTarget.getY(), 2)
-                + Math.pow(bestCameraToTarget.getZ(), 2));
-    double angle =
-        target.getPitch() + Math.abs(Constants.VisionConstants.CHUM_CAMERA.getRotation().getY());
-    return Math.cos(angle) * distance;
   }
 
   @Override
@@ -356,7 +330,6 @@ public class Drive extends SubsystemBase {
         //     Units.radiansToDegrees(visionData.get().estimatedPose.getRotation().getX()));
         visionData = Optional.empty();
       }
-      Logger.recordOutput("Distance to April Tag", distanceToAprilTag(0, camera.inputs));
 
       if (camera.inputs.targetCount == 1
           && camera.inputs.averageAmbiguity > 0.4) // Consider doing 6328 for high ambiguity.
@@ -384,6 +357,10 @@ public class Drive extends SubsystemBase {
     Logger.recordOutput("Vision/Vision Target Seen?", isVisionTargetSeen);
     Logger.recordOutput("Measured Field Relative Speeds", getFieldRelativeSpeeds());
     Logger.recordOutput("Raw Gyro Rotation", rawGyroRotation);
+
+    Logger.recordOutput(
+        "Debug/Nearest 60 degrees",
+        getNearestReefRotation(getRotation().getDegrees()).getDegrees());
     // Update gyro alert
     gyroDisconnectedAlert.set(!gyroInputs.connected && Constants.currentMode != Mode.SIM);
   }
@@ -430,8 +407,6 @@ public class Drive extends SubsystemBase {
     // Calculate module setpoints
     // ChassisSpeeds discreteSpeeds = ChassisSpeeds.discretize(speeds, 0.02);
 
-    // Logger.recordOutput("SwerveSetpoints/VY Setpoint", speeds.vyMetersPerSecond);
-    // Logger.recordOutput("SwerveSetpoints/VOmega Setpoint", speeds.omegaRadiansPerSecond);
     previousSetpoint =
         setpointGenerator.generateSetpoint(
             previousSetpoint, // The previous setpoint
@@ -454,8 +429,9 @@ public class Drive extends SubsystemBase {
 
     // Log optimized setpoints (runSetpoint mutates each state)
     Logger.recordOutput("SwerveStates/SetpointsOptimized", setpointStates);
-    Logger.recordOutput("SwerveSetpoints/Speed Setpoint", setpointStates[0].speedMetersPerSecond);
-    Logger.recordOutput("SwerveMeasured/Speed", getModuleStates()[0].speedMetersPerSecond);
+
+    Logger.recordOutput("SwerveStates/Speed Setpoint", setpointStates[0].speedMetersPerSecond);
+    Logger.recordOutput("SwerveStates/Speed", getModuleStates()[0].speedMetersPerSecond);
   }
 
   public void runVelocityNoGenerator(ChassisSpeeds speeds) {
@@ -613,6 +589,22 @@ public class Drive extends SubsystemBase {
   public Rotation2d getRotation() {
     return getPose().getRotation();
   }
+
+  public Rotation2d getNearestReefRotation(double num) {
+    return Rotation2d.fromDegrees(
+        Arrays.stream(new int[] {0, 30, 90, 150, -30, -90, -150})
+            .boxed()
+            .min((a, b) -> Double.compare(Math.abs(a - num), Math.abs(b - num)))
+            .orElse(30)); // Default case (shouldn't occur)
+  }
+
+  // public Rotation2d getNearest60DegreesRotation() {
+  //   return Rotation2d.fromDegrees(Math.round(getRotation().getDegrees() / 60) * 60);
+  // }
+
+  // public Rotation2d getNearest30DegreesRotation() {
+  //   return Rotation2d.fromDegrees(Math.round(getRotation().getDegrees() / 30) * 30);
+  // }
 
   /** Resets the current odometry pose. */
   public void setPose(Pose2d pose) {

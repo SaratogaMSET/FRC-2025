@@ -115,7 +115,6 @@ public class ArmIOReal implements ArmIO {
   public void updateInputs(ArmIOInputs inputs) {
     double entryTime = Timer.getFPGATimestamp();
     var motorStatus = BaseStatusSignal.refreshAll(armVoltage, armTorqueCurrent, armTemp);
-
     var encoderStatus = BaseStatusSignal.refreshAll(armRotations, armRotationsPerSec);
 
     inputs.armRad = Units.rotationsToRadians(armRotations.getValueAsDouble());
