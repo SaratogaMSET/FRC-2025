@@ -75,14 +75,4 @@ public class FollowCommand extends Command {
 
   @Override
   public void end(boolean interrupted) {}
-
-  // @Override
-  // public boolean isFinished() {
-  //   if (path.lastEntry().getValue().isEmpty()) {
-  //     return true;
-  //   }
-  //   Map.Entry<Double, Optional<double[]>> lastEntry = path.lastEntry();
-  //   return arm.atPosition(lastEntry.getValue().get()[1])
-  //       & elevator.atPosition(lastEntry.getValue().get()[0]);
-  // }
 }

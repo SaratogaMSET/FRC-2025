@@ -360,7 +360,7 @@ public class Drive extends SubsystemBase {
 
     Logger.recordOutput(
         "Debug/Nearest 60 degrees",
-        getNearestReefRotation(getRotation().getDegrees()).getDegrees());
+        getNearestReefRotation().getDegrees());
     // Update gyro alert
     gyroDisconnectedAlert.set(!gyroInputs.connected && Constants.currentMode != Mode.SIM);
   }
@@ -590,9 +590,10 @@ public class Drive extends SubsystemBase {
     return getPose().getRotation();
   }
 
-  public Rotation2d getNearestReefRotation(double num) {
+  public Rotation2d getNearestReefRotation() {
+    double num = getRotation().getDegrees();
     return Rotation2d.fromDegrees(
-        Arrays.stream(new int[] {0, 30, 90, 150, -30, -90, -150})
+        Arrays.stream(new int[] {30, 90, 150, -30, -90, -150})
             .boxed()
             .min((a, b) -> Double.compare(Math.abs(a - num), Math.abs(b - num)))
             .orElse(30)); // Default case (shouldn't occur)

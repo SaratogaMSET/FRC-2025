@@ -301,7 +301,7 @@ public class RobotContainer {
                 drive,
                 () -> -controller.getLeftY(),
                 () -> -controller.getLeftX(),
-                () -> drive.getNearestReefRotation(drive.getRotation().getDegrees())));
+                () -> drive.getNearestReefRotation()));
 
     // controller
     //     .a()
