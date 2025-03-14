@@ -207,7 +207,7 @@ public final class Constants {
     /* ZERO IS DEFINED AS IDLE POSITION/PICKUP POSITION */
     public static class CoralStrafeConstants {
       public static final int K_MOTOR_PORT = 51;
-      public static final int LIMIT_SWITCH_DIO = 9;
+      public static final int LIMIT_SWITCH_DIO = 1;
       // (Ratio to spool not to the actual mechanism)
       public static final double K_SENSOR_TO_MECHANISM = 5;
       public static final double K_ROTOR_TO_SENSOR = 1;
@@ -290,5 +290,7 @@ public final class Constants {
     public static final double K_UPPER_MOTOR_GEARING = 60.0;
     public static final int K_INTAKE_MOTOR_PORT = 12;
     public static final int K_FEEDER_MOTOR_PORT = 13;
+
+    public static final int MICKEY_MOUSE_DIO = 2;
   }
 }

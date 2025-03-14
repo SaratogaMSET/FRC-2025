@@ -63,19 +63,19 @@ public class Arm extends SubsystemBase {
   public static final double HAND_OFF_CLAW = -1.371378;
   public static final double INTAKE_CLAW_GRAB = -1.359107;
 
-  public static final double PREPL4 = 1.3744468; // TODO
-  public static final double PREPL3 = 1.4879614;
-  public static final double PREPL2 = -1.3928546;
+  public static final double PREPL4 = 1.3529711; // TODO
+  public static final double PREPL3 = 1.3713788;
+  public static final double PREPL2 = -1.5723303;
 
-  public static final double INTERMEDIATE_SCOREL4 = 1.8683886;
-  public static final double INTERMEDIATE_SCOREL3 = 1.8777090;
-  public static final double INTERMEDIATE_SCOREL2 = -1.889864;
+  public static final double INTERMEDIATE_SCOREL4 = 1.8714566;
+  public static final double INTERMEDIATE_SCOREL3 = 1.93588375;
+  public static final double INTERMEDIATE_SCOREL2 = -1.98190318;
 
   public static final double AVOIDING_REEF = PREPL4;
 
   public static final double SCOREL4 = IDLE;
-  public static final double SCOREL3 = INTERMEDIATE_SCOREL3;
-  public static final double SCOREL2 = -1.6168158 - 0.2;
+  public static final double SCOREL3 = 1.972699;
+  public static final double SCOREL2 = -1.9558255;
 
   private static final LoggedTunableNumber ARM_KP_SIM =
       new LoggedTunableNumber(TAG + "/armKP", CoralArmConstants.Sim.kP);

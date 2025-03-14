@@ -234,13 +234,13 @@ public class SuperStructure {
                 CoralCommands.setArmAndStrafeStateAvoidingCollision(
                     strafe, arm, CoralPositions.IDLE, true),
                 () -> DriverStation.isAutonomousEnabled()))
-        .onTrue(
-            Commands.either(
-                    groundIntake.setVoltageState(-2.5).withTimeout(0.20),
-                    Commands.none(),
-                    () -> !groundIntake.isDeployed())
-                .andThen(Commands.runOnce(() -> groundIntake.setDeployed(true)))
-                .withName("BRUH")) // Idle position
+        // .onTrue(
+        //     Commands.either(
+        //             groundIntake.setVoltageState(-2.5).withTimeout(0.20),
+        //             Commands.none(),
+        //             () -> !groundIntake.isDeployed())
+        //         .andThen(Commands.runOnce(() -> groundIntake.setDeployed(true)))
+        //         .withName("BRUH")) // Idle position
 
         // State Transition.
         .and(intakeRequest)
