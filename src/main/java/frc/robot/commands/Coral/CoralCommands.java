@@ -280,7 +280,7 @@ public class CoralCommands {
                     arm,
                     elevator,
                     RobotState.coralScorePoses(
-                        Arm.INTERMEDIATE_SCOREL4, Elevator.PREPL4, Arm.SCOREL4, Elevator.SCOREL4),
+                        Arm.AVOIDING_REEF, Elevator.PREPL4, Arm.SCOREL4, Elevator.SCOREL4),
                     slow);
               return new InstantCommand();
             },

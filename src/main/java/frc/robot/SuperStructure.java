@@ -492,7 +492,14 @@ public class SuperStructure {
         .get(SuperStructureState.SCORE_CORAL)
         .whileTrue(
             // move elevator and arm to scoring position.
-            CoralCommands.setScoreFollowCommand(arm, elevator, () -> currentScoringPosition, true))
+            Commands.either(
+                    arm.setStateNaive(() -> Arm.AVOIDING_REEF)
+                        .until(() -> arm.atPosition(Arm.AVOIDING_REEF)),
+                    Commands.none(),
+                    () -> currentScoringPosition == ScoringPosition.L4)
+                .andThen(
+                    CoralCommands.setScoreFollowCommand(
+                        arm, elevator, () -> currentScoringPosition, true)))
         // State Transition
         .and(
             () ->
