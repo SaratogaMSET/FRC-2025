@@ -11,6 +11,7 @@ import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
+import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
 import frc.robot.RobotState.ArmStrafeState;
@@ -175,9 +176,10 @@ public class Strafe extends SubsystemBase {
             (interrupted) -> {
               io.setVoltage(0.0);
               if (!interrupted) {
-                // io.setEncoder(RobotState.metersToRotationsElevator(TRANSFER,
-                // ElevatorConstants.drumRadiusMeters));
-                io.resetEncoder();
+                io.setEncoder(
+                    RobotState.metersToRotationsElevator(
+                        TRANSFER, ElevatorConstants.drumRadiusMeters));
+                // io.resetEncoder();
                 setHomed(true);
               }
             });

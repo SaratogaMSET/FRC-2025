@@ -89,11 +89,16 @@ public class SuperStructure {
   private SuperstructureVisualizer realVisualizer =
       new SuperstructureVisualizer("SuperStructureReal", null);
 
+  @AutoLogOutput(key = "SuperStructure/AutoRequests/IntakeRequest")
   Trigger autoIntakeRequest =
       new Trigger(() -> AutoPathHelper.getIntakeRequest() && DriverStation.isAutonomousEnabled());
+
+  @AutoLogOutput(key = "SuperStructure/AutoRequests/PrepCoralRequest")
   Trigger autoPrepCoralRequest =
       new Trigger(
           () -> AutoPathHelper.getPrepCoralRequest() && DriverStation.isAutonomousEnabled());
+
+  @AutoLogOutput(key = "SuperStructure/AutoRequests/ScoreCoralRequest")
   Trigger autoScoreCoralRequest =
       new Trigger(
           () -> AutoPathHelper.getScoreCoralRequest() && DriverStation.isAutonomousEnabled());

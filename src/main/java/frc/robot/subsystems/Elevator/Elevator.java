@@ -115,12 +115,20 @@ public class Elevator extends SubsystemBase {
     RobotState.getInstance().setElevatorHeightMeters(getAverageExtension());
     RobotState.getInstance()
         .setCenterGravityHeightMeters(
-            Units.inchesToMeters(13)); // TODO: Change this to the correct formula
+            Units.inchesToMeters(
+                MathUtil.interpolate(
+                    13,
+                    18,
+                    getAverageExtension()
+                        / ElevatorConstants
+                            .HARD_LIMIT_HEIGHT))); // TODO: Change this to the correct formula
 
     updateControllers();
     visualizer.update(getAverageExtension());
 
     RobotState.getInstance().setElevatorSetpointMeters(elevatorSetpointGoal);
+
+    Logger.recordOutput("Debug/COG", RobotState.getInstance().getCenterGravityHeightMeters());
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/Elevator", this.getCurrentCommand().getName());
