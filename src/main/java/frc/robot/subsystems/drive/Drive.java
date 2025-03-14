@@ -32,6 +32,7 @@ import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Twist2d;
 import edu.wpi.first.math.interpolation.TimeInterpolatableBuffer;
@@ -62,6 +63,8 @@ import frc.robot.subsystems.Vision.VisionIOSim;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.TippingUtil;
 import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -139,6 +142,8 @@ public class Drive extends SubsystemBase {
   private PIDController autoYController = new PIDController(1.2, 0, 0);
   private PIDController autoThetaController = new PIDController(1.2, 0, 0);
 
+  private List<Pose2d> branchScoreLocations;
+
   /* For vision solves. Do we want this in robotState instead? */
   private final TimeInterpolatableBuffer<Rotation2d> headingBuffer =
       TimeInterpolatableBuffer.createBuffer(1.0);
@@ -158,6 +163,13 @@ public class Drive extends SubsystemBase {
       ModuleIO frModuleIO,
       ModuleIO blModuleIO,
       ModuleIO brModuleIO) {
+
+    branchScoreLocations = new ArrayList<>(FieldConstants.Reef.branchLocations);
+    for (int i = 0, length = branchScoreLocations.size(); i < length; i++) {
+      Pose2d pose = branchScoreLocations.get(i);
+      branchScoreLocations.set(
+          i, pose.transformBy(new Transform2d(DRIVE_BASE_RADIUS * 1.1, 0, new Rotation2d(Math.PI / 2))));
+    }
 
     cameras = new Vision[visionIOs.length];
 
@@ -225,6 +237,8 @@ public class Drive extends SubsystemBase {
 
   @Override
   public void periodic() {
+    if (FieldConstants.Reef.branchLocations != null)
+      Logger.recordOutput("Branches", branchScoreLocations.toArray(new Pose2d[0]));
     odometryLock.lock(); // Prevents odometry updates while reading data
     gyroIO.updateInputs(gyroInputs);
     Logger.processInputs("Drive/Gyro", gyroInputs);
