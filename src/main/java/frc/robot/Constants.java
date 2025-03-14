@@ -24,6 +24,7 @@ import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.RobotBase;
+import frc.robot.subsystems.Coral.Arm.Arm;
 import java.io.IOException;
 import org.photonvision.simulation.SimCameraProperties;
 
@@ -179,7 +180,7 @@ public final class Constants {
       public static final double JKG_METERS_SQUARED =
           ARM_LENGTH * ARM_LENGTH * Units.lbsToKilograms(5) * 1 / 3; // TODO: get from hw
 
-      public static final double MIN_ANGLE = -1.8999;
+      public static final double MIN_ANGLE = Arm.INTERMEDIATE_SCOREL2 - 0.01;
       // Units.degreesToRadians(-130); // TODO: Get actual min angle
       public static final double MAX_ANGLE = 2.22;
 
