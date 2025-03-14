@@ -14,7 +14,7 @@ public interface StrafeIO {
     public double closedLoopReference = 0.0;
 
     public double temp;
-    public boolean limitSwitch;
+    public boolean inductionSensor;
     public boolean connected;
   }
 

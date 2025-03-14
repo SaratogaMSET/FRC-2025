@@ -33,19 +33,20 @@ public class Elevator extends SubsystemBase {
   ElevatorIO io;
   public static final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
 
-  public static final double IDLE = 0.085446104; // TBD
-  public static final double TRANSFER = IDLE; // TBD
-  public static final double HAND_OFF_CLAW = 0.3053149; // TBD
-  public static final double INTAKE_CLAW_GRAB = 0.414137;
-  public static final double STICK_OUT = HAND_OFF_CLAW; // TODO fix
+  public static final double IDLE = 0.085446104 + Units.inchesToMeters(0.125); // TBD
+  public static final double TRANSFER = IDLE + Units.inchesToMeters(0.125); // TBD
+  public static final double HAND_OFF_CLAW = 0.3053149 + Units.inchesToMeters(0.125); // TBD
+  public static final double INTAKE_CLAW_GRAB = 0.414137 + Units.inchesToMeters(0.125);
+  public static final double STICK_OUT = HAND_OFF_CLAW + Units.inchesToMeters(0.125); // TODO fix
 
-  public static final double PREPL4 = 0.6608005;
-  public static final double PREPL3 = 0.0;
-  public static final double PREPL2 = ElevatorConstants.HARD_LIMIT_HEIGHT;
+  public static final double PREPL4 = 0.6608005 + Units.inchesToMeters(0.125);
+  public static final double PREPL3 = 0.0 + Units.inchesToMeters(0.125);
+  public static final double PREPL2 =
+      ElevatorConstants.HARD_LIMIT_HEIGHT + Units.inchesToMeters(0.125);
 
-  public static final double SCOREL4 = IDLE;
-  public static final double SCOREL3 = 0.2163575;
-  public static final double SCOREL2 = 0.3781662;
+  public static final double SCOREL4 = IDLE + Units.inchesToMeters(0.125);
+  public static final double SCOREL3 = 0.2163575 + Units.inchesToMeters(0.125);
+  public static final double SCOREL2 = 0.3781662 + Units.inchesToMeters(0.125);
 
   private static final LoggedTunableNumber ELEVATOR_KP_SIM =
       new LoggedTunableNumber("Elevator/ElevatorKP", ElevatorConstants.Sim.kP);
@@ -115,12 +116,20 @@ public class Elevator extends SubsystemBase {
     RobotState.getInstance().setElevatorHeightMeters(getAverageExtension());
     RobotState.getInstance()
         .setCenterGravityHeightMeters(
-            Units.inchesToMeters(13)); // TODO: Change this to the correct formula
+            Units.inchesToMeters(
+                MathUtil.interpolate(
+                    13,
+                    18,
+                    getAverageExtension()
+                        / ElevatorConstants
+                            .HARD_LIMIT_HEIGHT))); // TODO: Change this to the correct formula
 
     updateControllers();
     visualizer.update(getAverageExtension());
 
     RobotState.getInstance().setElevatorSetpointMeters(elevatorSetpointGoal);
+
+    Logger.recordOutput("Debug/COG", RobotState.getInstance().getCenterGravityHeightMeters());
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/Elevator", this.getCurrentCommand().getName());

@@ -10,6 +10,7 @@ import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionTorqueCurrentFOC;
 import com.ctre.phoenix6.controls.TorqueCurrentFOC;
 import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -125,7 +126,7 @@ public class ElevatorIOReal implements ElevatorIO {
         masterTorqueCurrent,
         masterSupplyCurrent,
         masterTemp);
-    // ParentDevice.optimizeBusUtilizationForAll(followerMotor, masterMotor);
+    ParentDevice.optimizeBusUtilizationForAll(followerMotor, masterMotor);
   }
 
   @Override

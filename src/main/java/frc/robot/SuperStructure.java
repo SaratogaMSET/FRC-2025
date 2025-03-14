@@ -78,6 +78,12 @@ public class SuperStructure {
   @AutoLogOutput(key = "SuperStructure/Requests/HomeRequest")
   Trigger homeRequest;
 
+  @AutoLogOutput(key = "SuperStructure/Requests/BailOutRequest")
+  Trigger bailOutRequest;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/DunkRequest")
+  Trigger dunkRequest;
+
   boolean stepOverride; // TODO TEST ONLY
 
   Trigger setL2ScoringPosition;
@@ -89,11 +95,16 @@ public class SuperStructure {
   private SuperstructureVisualizer realVisualizer =
       new SuperstructureVisualizer("SuperStructureReal", null);
 
+  @AutoLogOutput(key = "SuperStructure/AutoRequests/IntakeRequest")
   Trigger autoIntakeRequest =
       new Trigger(() -> AutoPathHelper.getIntakeRequest() && DriverStation.isAutonomousEnabled());
+
+  @AutoLogOutput(key = "SuperStructure/AutoRequests/PrepCoralRequest")
   Trigger autoPrepCoralRequest =
       new Trigger(
           () -> AutoPathHelper.getPrepCoralRequest() && DriverStation.isAutonomousEnabled());
+
+  @AutoLogOutput(key = "SuperStructure/AutoRequests/ScoreCoralRequest")
   Trigger autoScoreCoralRequest =
       new Trigger(
           () -> AutoPathHelper.getScoreCoralRequest() && DriverStation.isAutonomousEnabled());
@@ -176,6 +187,9 @@ public class SuperStructure {
     robot.gunner.povUp().onTrue(new InstantCommand(() -> stepOverride = true));
 
     overrideIdleRequest = robot.gunner.povDown().or(robot.controller.povDown());
+
+    bailOutRequest = robot.gunner.leftBumper();
+    dunkRequest = robot.gunner.rightBumper();
 
     setL2ScoringPosition = robot.gunner.a();
     setL3ScoringPosition = robot.gunner.x();
@@ -335,8 +349,7 @@ public class SuperStructure {
             CoralCommands.setArmAndStrafeStateAvoidingCollision(
                     strafe, arm, CoralPositions.TRANSFER)
                 .until(() -> arm.atPosition(Arm.TRANSFER, 10))
-                .withName("hilo")
-                .andThen(arm.setVoltageState(-1)))
+                .andThen(arm.setVoltageState(-2)))
 
         // State Transition
         .and(
@@ -454,20 +467,25 @@ public class SuperStructure {
                     flipOutFlipOut,
                     Commands.none(),
                     () -> elevator.getAverageExtension() < Elevator.STICK_OUT)
-                //               .andThen(alignToReef)
+                .andThen(alignToReef)
                 .andThen(intermediateArm.alongWith(strafe.holdCommand())))
         // State Transition)
         // .and(
         //     () ->
         //         CoralCommands.atIntermediatePosition(arm, currentScoringPosition)
         //             || stateTimer.hasElapsed(2))
-        .and(() -> stepOverride)
+        .and(dunkRequest)
         .or(
             () ->
                 DriverStation.isAutonomousEnabled()
                     && (CoralCommands.atIntermediatePosition(arm, currentScoringPosition)))
         //             || stateTimer.hasElapsed(2)))
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
+
+    // stateTriggers
+    //     .get(SuperStructureState.INTERMEDIATE_SCORE_CORAL)
+    //     .and(bailOutRequest)
+    //     .onTrue(setStateCommand(SuperStructureState.PREP_SCORE_CORAL));
 
     // SCORE_CORAL
     stateTriggers

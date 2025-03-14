@@ -11,6 +11,7 @@ import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
+import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
 import frc.robot.RobotState.ArmStrafeState;
@@ -28,10 +29,10 @@ public class Strafe extends SubsystemBase {
 
   public boolean atGoal;
 
-  public static final double IDLE = 0.0535725;
   public static final double TRANSFER = 0.04101218;
+  public static final double IDLE = TRANSFER;
   public static final double AVOIDING_COLLISIONS = TRANSFER;
-  public static final double PREPL4 = 0.08; // TODO change
+  public static final double PREPL4 = TRANSFER; // TODO change
   public static final double PREPL3 = PREPL4; // TODO change
   public static final double PREPL2 = PREPL4; // TODO change\
 
@@ -175,22 +176,23 @@ public class Strafe extends SubsystemBase {
             (interrupted) -> {
               io.setVoltage(0.0);
               if (!interrupted) {
-                // io.setEncoder(RobotState.metersToRotationsElevator(TRANSFER,
-                // ElevatorConstants.drumRadiusMeters));
-                io.resetEncoder();
+                io.setEncoder(
+                    RobotState.metersToRotationsElevator(
+                        TRANSFER, ElevatorConstants.drumRadiusMeters));
+                // io.resetEncoder();
                 setHomed(true);
               }
             });
   }
 
   public boolean didStrafeHitReef() {
-    // return inputs.limitSwitch;
+    return inputs.inductionSensor || inputs.torqueCurrent > 30;
     // return Math.abs(
     //         RobotState.rotationsToMetersElevator(
     //                 inputs.closedLoopReference, CoralStrafeConstants.DRUM_RADIUS_METERS)
     //             - inputs.meters)
     //     > STRAFE_CLOSEDLOOPTOLERANCE.get();
-    return Math.abs(inputs.torqueCurrent) > STRAFE_ALIGN_TOLERANCE_AMPS.get();
+    // return Math.abs(inputs.torqueCurrent) > STRAFE_ALIGN_TOLERANCE_AMPS.get();
   }
 
   public Command alignWithReef(Supplier<ScoringPosition> state) {

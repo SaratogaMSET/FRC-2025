@@ -75,14 +75,16 @@ public class ArmIOReal implements ArmIO {
             .withGravityType(GravityTypeValue.Arm_Cosine);
 
     MotionMagicConfigs armMotionMagicConfigs = armConfig.MotionMagic;
-    armMotionMagicConfigs.MotionMagicCruiseVelocity = 2.14; // Target cruise velocity of 2.14 rps
-    armMotionMagicConfigs.MotionMagicAcceleration = 8.56; // Target acceleration of 8.56 rps/s
-    armMotionMagicConfigs.MotionMagicJerk = 34; // Target jerk of 34 rps/s/s
+    armMotionMagicConfigs.MotionMagicCruiseVelocity =
+        2.14; // 2.14; // Target cruise velocity of 2.14 rps
+    armMotionMagicConfigs.MotionMagicAcceleration =
+        4.15; // 8.56; // Target acceleration of 8.56 rps/s
+    armMotionMagicConfigs.MotionMagicJerk = 12; // 34; // Target jerk of 34 rps/s/s
 
     CANcoderConfiguration armEncoderConfig = new CANcoderConfiguration();
     armEncoderConfig.MagnetSensor.AbsoluteSensorDiscontinuityPoint = 0.5;
-    armEncoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.Clockwise_Positive;
-    armEncoderConfig.MagnetSensor.MagnetOffset = 0.387305;
+    armEncoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
+    armEncoderConfig.MagnetSensor.MagnetOffset = -0.290771;
     PhoenixUtil.tryUntilOk(5, () -> armEncoder.getConfigurator().apply(armEncoderConfig));
 
     armConfig.Feedback.FeedbackRemoteSensorID = armEncoder.getDeviceID();
