@@ -123,16 +123,18 @@ public class VisionIOSim implements VisionIO {
     sim.update(robotPose);
 
     var results = camera.getAllUnreadResults();
-    if (!results.isEmpty()) result = results.get(0);
-    else return;
 
-    inputs.pipelineResult = result;
-    inputs.timestamp = result.getTimestampSeconds();
-    inputs.averageAmbiguity =
-        result.getTargets().stream().mapToDouble((target) -> target.getPoseAmbiguity()).sum()
-            / result.getTargets().size();
-    inputs.targetCount = result.getTargets().size();
-    inputs.estPose = photonPoseEstimator.update(result);
+    for (int i = 0; i < results.size(); i++) {
+      inputs.pipelineResult.add(results.get(i));
+      inputs.timestamp.add(results.get(i).getTimestampSeconds());
+      inputs.averageAmbiguity.add(
+          results.get(i).getTargets().stream()
+                  .mapToDouble((target) -> target.getPoseAmbiguity())
+                  .sum()
+              / results.get(i).getTargets().size());
+      inputs.targetCount.add((double) results.get(i).getTargets().size());
+      inputs.estPose.add(photonPoseEstimator.update(results.get(i)));
+    }
     inputs.cameraTransform = robotToCam;
   }
 

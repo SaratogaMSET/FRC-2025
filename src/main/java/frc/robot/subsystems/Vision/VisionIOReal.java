@@ -8,15 +8,14 @@ import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
 import org.photonvision.PhotonPoseEstimator.PoseStrategy;
 import org.photonvision.estimation.TargetModel;
-import org.photonvision.targeting.PhotonPipelineResult;
 
 public class VisionIOReal implements VisionIO {
   private int index;
   PhotonCamera camera;
   Transform3d robotToCamera;
-
-  PhotonPipelineResult result;
+  // PhotonPipelineResult result;
   PhotonPoseEstimator photonPoseEstimator;
+  PhotonPoseEstimator photonPoseEstimatorTrig;
 
   /** Creates a IO object to represent a physical hardware camera. */
   public VisionIOReal(int index) {
@@ -41,22 +40,36 @@ public class VisionIOReal implements VisionIO {
         new PhotonPoseEstimator(field, PoseStrategy.MULTI_TAG_PNP_ON_COPROCESSOR, robotToCamera);
     photonPoseEstimator.setTagModel(TargetModel.kAprilTag36h11);
     photonPoseEstimator.setMultiTagFallbackStrategy(PoseStrategy.LOWEST_AMBIGUITY);
+
+    photonPoseEstimator =
+        new PhotonPoseEstimator(field, PoseStrategy.PNP_DISTANCE_TRIG_SOLVE, robotToCamera);
+    photonPoseEstimator.setTagModel(TargetModel.kAprilTag36h11);
+    photonPoseEstimator.setMultiTagFallbackStrategy(PoseStrategy.LOWEST_AMBIGUITY);
   }
 
   @Override
   public void updateInputs(VisionIOInputs inputs, Pose3d robotPose) {
     /** Modifies the inputs object, while recieving pose data. */
     var results = camera.getAllUnreadResults();
-    if (!results.isEmpty()) result = results.get(0);
-    else return;
 
-    inputs.pipelineResult = result;
-    inputs.timestamp = result.getTimestampSeconds();
-    inputs.averageAmbiguity =
-        result.getTargets().stream().mapToDouble((target) -> target.getPoseAmbiguity()).sum()
-            / result.getTargets().size();
-    inputs.targetCount = result.getTargets().size();
-    inputs.estPose = photonPoseEstimator.update(result);
+    inputs.pipelineResult.clear();
+    inputs.timestamp.clear();
+    inputs.averageAmbiguity.clear();
+    inputs.targetCount.clear();
+    inputs.estPose.clear();
+
+    for (int i = 0; i < results.size(); i++) {
+      inputs.pipelineResult.add(results.get(i));
+      inputs.timestamp.add(results.get(i).getTimestampSeconds());
+      inputs.averageAmbiguity.add(
+          results.get(i).getTargets().stream()
+                  .mapToDouble((target) -> target.getPoseAmbiguity())
+                  .sum()
+              / results.get(i).getTargets().size());
+      inputs.targetCount.add((double) results.get(i).getTargets().size());
+      inputs.estPose.add(photonPoseEstimator.update(results.get(i)));
+      inputs.estPoseTrig.add(photonPoseEstimatorTrig.update(results.get(i)));
+    }
     inputs.cameraTransform = robotToCamera;
   }
 

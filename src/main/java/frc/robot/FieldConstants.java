@@ -10,7 +10,6 @@ import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.Filesystem;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -189,9 +188,8 @@ public class FieldConstants {
 
   static {
     try {
-      aprilTags =
-          new AprilTagFieldLayout(
-              Filesystem.getDeployDirectory().toPath().resolve("map-room.json"));
+      aprilTags = AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
+      // new AprilTagFieldLayout(Filesystem.getDeployDirectory().toPath().resolve("map-room.json"));
       Logger.recordOutput("Loaded in the custom AprilTag map", true);
     } catch (Exception e) {
       Logger.recordOutput("Failed to load custom tag map, loading the normal version", false);

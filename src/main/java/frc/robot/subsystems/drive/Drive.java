@@ -13,15 +13,23 @@
 
 package frc.robot.subsystems.drive;
 
-import static edu.wpi.first.units.Units.*;
+import java.util.Optional;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
-import choreo.trajectory.SwerveSample;
+import org.littletonrobotics.junction.AutoLogOutput;
+import org.littletonrobotics.junction.Logger;
+import org.photonvision.EstimatedRobotPose;
+import org.photonvision.targeting.PhotonTrackedTarget;
+
 import com.ctre.phoenix6.CANBus;
 import com.pathplanner.lib.config.ModuleConfig;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.util.DriveFeedforwards;
 import com.pathplanner.lib.util.swerve.SwerveSetpoint;
+
+import choreo.trajectory.SwerveSample;
 import edu.wpi.first.hal.FRCNetComm.tInstances;
 import edu.wpi.first.hal.FRCNetComm.tResourceType;
 import edu.wpi.first.hal.HAL;
@@ -48,6 +56,8 @@ import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
+import static edu.wpi.first.units.Units.MetersPerSecond;
+import static edu.wpi.first.units.Units.Volts;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -68,13 +78,6 @@ import frc.robot.subsystems.Vision.VisionIOSim;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.GeomUtil;
 import frc.robot.util.TippingUtil;
-import java.util.Optional;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
-import org.littletonrobotics.junction.AutoLogOutput;
-import org.littletonrobotics.junction.Logger;
-import org.photonvision.EstimatedRobotPose;
-import org.photonvision.targeting.PhotonTrackedTarget;
 
 public class Drive extends SubsystemBase {
   // TunerConstants doesn't include these constants, so they are declared locally
@@ -248,8 +251,8 @@ public class Drive extends SubsystemBase {
 
   // Units: meters
   // TODO: Potentially Wrong, double check docs
-  public double distanceToAprilTag(int targetIndex, VisionIOInputs inputs) {
-    PhotonTrackedTarget target = inputs.pipelineResult.targets.get(0);
+  public double distanceToAprilTag(int targetIndex, VisionIOInputs inputs, int i) {
+    PhotonTrackedTarget target = inputs.pipelineResult.get(i).targets.get(targetIndex);
     Transform3d bestCameraToTarget = target.getBestCameraToTarget();
     double distance =
         Math.sqrt(
@@ -333,24 +336,25 @@ public class Drive extends SubsystemBase {
     isVisionTargetSeen = false;
 
     for (Vision camera : cameras) {
+      int i = 0;
       camera.updateInputs(new Pose3d(getBlindPose()));
 
-      Optional<EstimatedRobotPose> visionData = camera.inputs.estPose;
-      double timestamp = camera.inputs.timestamp;
+      Optional<EstimatedRobotPose> visionData = camera.inputs.estPose.get(i);
+      double timestamp = camera.inputs.timestamp.get(i);
 
       if (!visionData.isPresent()) continue;
 
       Logger.recordOutput(
-          "Vision/6328 Demons", getTyTxSingleTargetPose(camera, 1).orElse(new Pose2d()));
+          "Vision/6328 Demons", getTyTxSingleTargetPose(camera, 1, i).orElse(new Pose2d()));
 
       Logger.recordOutput(
           "Vision/Transform to Target",
-          camera.inputs.pipelineResult.targets.get(0).getBestCameraToTarget());
+          camera.inputs.pipelineResult.get(i).targets.get(0).getBestCameraToTarget());
 
-      if (camera.inputs.pipelineResult.getMultiTagResult().isPresent())
+      if (camera.inputs.pipelineResult.get(i).getMultiTagResult().isPresent())
         Logger.recordOutput(
             "Vision/Raw Pose of Camera" + String.valueOf(camera.getIndex()),
-            camera.inputs.pipelineResult.getMultiTagResult().get().estimatedPose.best);
+            camera.inputs.pipelineResult.get(i).getMultiTagResult().get().estimatedPose.best);
       Logger.recordOutput(
           "Vision/Robot Center Pose of Camera" + String.valueOf(camera.getIndex()),
           visionData.get().estimatedPose); // Serialize for 3dField
@@ -371,10 +375,11 @@ public class Drive extends SubsystemBase {
         //     Units.radiansToDegrees(visionData.get().estimatedPose.getRotation().getX()));
         visionData = Optional.empty();
       }
-      Logger.recordOutput("Distance to April Tag", distanceToAprilTag(0, camera.inputs));
+      Logger.recordOutput("Distance to April Tag", distanceToAprilTag(0, camera.inputs, i));
 
-      if (camera.inputs.targetCount == 1
-          && camera.inputs.averageAmbiguity > 0.4) // Consider doing 6328 for high ambiguity.
+      // if (camera.inputs.targetCount.get(i) == 1){
+      // }///&& camera.inputs.averageAmbiguity.get(i) > 0.4){} // Consider doing 6328 for high
+      // ambiguity.
       visionData = Optional.empty();
 
       if (!visionData.isPresent()) continue;
@@ -386,22 +391,40 @@ public class Drive extends SubsystemBase {
         poseEstimator.resetPosition(rawGyroRotation, getModulePositions(), inst_pose);
         Logger.recordOutput("Vision/Seed Pose", inst_pose);
         isVisionTargetSeen = true;
-      } else {
-        // var optimizedSingleTargetPose = getTyTxSingleTargetPose(camera, 1)
-        if (getTyTxSingleTargetPose(camera, 1).isPresent())
-          poseEstimator.addVisionMeasurement(
-              getTyTxSingleTargetPose(camera, 1).get(),
-              timestamp,
-              findVisionMeasurementStdDevs(visionData.get()));
-        else
+      } else if (visionData.isPresent()) {
+        Pose2d trig_pose = camera.inputs.estPoseTrig.get(i).get().estimatedPose.toPose2d();
+        if (trig_pose.getTranslation().getDistance(inst_pose.getTranslation())
+            > Units.inchesToMeters(2)) {
           poseEstimator.addVisionMeasurement(
               inst_pose, timestamp, findVisionMeasurementStdDevs(visionData.get()));
-        Logger.recordOutput("Vision/Vision Poses", inst_pose);
-        // && getPose().getTranslation().getDistance(inst_pose.getTranslation())
-        //     > Units.inchesToMeters(2)) {
-        isVisionTargetSeen = true;
+        } else {
+          poseEstimator.addVisionMeasurement(
+              trig_pose, timestamp, findVisionMeasurementStdDevs(visionData.get()));
+        }
       }
+      // if (camera.inputs.targetCount.get(i) == 1){
+      //   int tagId = camera.inputs.pipelineResult.get(i).targets.get(0).fiducialId;
+      //   Pose2d single_target_trig_pose = getTyTxSingleTargetPose(camera, tagId, i).get();
+      //   double max_height = 1; //TODO: Change value
+      //   double distance = distanceToAprilTag(tagId,camera.inputs,i);
+      // use z,distance,and roll to determine which pose is ambiguous
+      // treat 3 values as points and figure out which pose has values closest to (0,distance,0)
+
+      // if (Math.abs() >=){
+
+      // }
+      // Pose2d blind_pose = odometryBlind.getPoseMeters();
+      // inst_pose = blind_pose.nearest(new
+      // ArrayList<>(List.of(inst_pose,single_target_trig_pose)));
+
+      poseEstimator.addVisionMeasurement(
+          inst_pose, timestamp, findVisionMeasurementStdDevs(visionData.get()));
+      Logger.recordOutput("Vision/Vision Poses", inst_pose);
+      // && getPose().getTranslation().getDistance(inst_pose.getTranslation())
+      //     > Units.inchesToMeters(2)) {
+      isVisionTargetSeen = true;
       Logger.recordOutput("Vision/Vision Timestamp", timestamp);
+      i++;
     }
     Logger.recordOutput("Vision/Vision Target Seen?", isVisionTargetSeen);
     Logger.recordOutput("Measured Field Relative Speeds", getFieldRelativeSpeeds());
@@ -645,10 +668,10 @@ public class Drive extends SubsystemBase {
    * @param tagID
    * @return
    */
-  public Optional<Pose2d> getTyTxSingleTargetPose(Vision vision, int tagID) {
+  public Optional<Pose2d> getTyTxSingleTargetPose(Vision vision, int tagID, int index) {
     PhotonTrackedTarget targetSpecimen = null;
 
-    for (PhotonTrackedTarget target : vision.inputs.pipelineResult.getTargets()) {
+    for (PhotonTrackedTarget target : vision.inputs.pipelineResult.get(index).getTargets()) {
       if (target.getFiducialId() == tagID) {
         targetSpecimen = target;
       }
@@ -704,12 +727,12 @@ public class Drive extends SubsystemBase {
     Logger.recordOutput("Vision/Pitch to Target", targetSpecimen.getPitch());
     Logger.recordOutput("Vision/Yaw to Target", targetSpecimen.getYaw());
 
-    if (getHeadingSample(vision.inputs.timestamp).isEmpty()) {
+    if (getHeadingSample(vision.inputs.timestamp.get(index)).isEmpty()) {
       // new Alert("No Poses In Pose Buffer", AlertType.kWarning);
       return Optional.empty();
     }
 
-    Rotation2d headingSample = getHeadingSample(vision.inputs.timestamp).get();
+    Rotation2d headingSample = getHeadingSample(vision.inputs.timestamp.get(index)).get();
 
     /* potentially wrong */
     Rotation2d camToTagRotation =
@@ -770,17 +793,17 @@ public class Drive extends SubsystemBase {
    * @return Robot relative transform to gamepiece.
    */
   // get the closest game piece to the robot
-  public Optional<Translation2d> distanceToGamepiece() {
+  public Optional<Translation2d> distanceToGamepiece(int index) {
     // 0 is the game piece camera
     cameras[0].setPipeline(2);
-    if (cameras[0].inputs.targetCount == 0) {
+    if (cameras[0].inputs.targetCount.get(index) == 0) {
       return Optional.empty();
     }
     double closest_dist = Integer.MAX_VALUE;
     Optional<Translation2d> translation = Optional.empty();
     double dist;
     Transform3d transform3d;
-    for (PhotonTrackedTarget target : cameras[0].inputs.pipelineResult.getTargets()) {
+    for (PhotonTrackedTarget target : cameras[0].inputs.pipelineResult.get(index).getTargets()) {
       // TODO: Figure out which variable and value corresponds to coral
       if (target.objDetectId == 0) {
         transform3d = target.getBestCameraToTarget();
