@@ -251,9 +251,9 @@ public final class Constants {
     public static final int K_MOTOR_PORT = 54;
     public static final int K_ENCODER_DIO = 0;
 
-    public static final double MIN_ANGLE = 0.639;
+    public static final double MIN_ANGLE = 0.112;
     // -Units.degreesToRadians(-35); // TODO: Get actual min angle
-    public static final double MAX_ANGLE = 2.07;
+    public static final double MAX_ANGLE = 1.570;
     // Units.degreesToRadians(135); // TODO: Get actual max angle
     public static final double TIME_TO_GOAL = 0.339;
 

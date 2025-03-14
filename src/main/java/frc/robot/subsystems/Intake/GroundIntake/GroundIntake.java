@@ -15,6 +15,8 @@ import frc.robot.RobotState;
 import frc.robot.subsystems.Intake.GroundIntakeVisualizer;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
+import lombok.Getter;
+import lombok.Setter;
 import org.littletonrobotics.junction.Logger;
 
 public class GroundIntake extends SubsystemBase {
@@ -25,6 +27,8 @@ public class GroundIntake extends SubsystemBase {
       new GroundIntakeIOInputsAutoLogged();
 
   public boolean atGoal;
+
+  @Getter @Setter public boolean deployed = false;
 
   private static final LoggedTunableNumber GROUND_INTAKE_KP_SIM =
       new LoggedTunableNumber("GroundIntake/groundIntakeKPSIM", GroundIntakeConstants.Sim.kP);
@@ -171,5 +175,9 @@ public class GroundIntake extends SubsystemBase {
   public Command stopCommand() {
     return this.runOnce(() -> groundIntakeIO.stop())
         .andThen(new InstantCommand(() -> groundIntakeIO.setBrakeMode(false)));
+  }
+
+  public Command setVoltageState(double voltage) {
+    return this.run(() -> groundIntakeIO.setVoltage(voltage));
   }
 }
