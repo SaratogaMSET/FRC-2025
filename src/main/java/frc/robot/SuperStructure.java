@@ -196,11 +196,12 @@ public class SuperStructure {
 
     stateTriggers
         .get(SuperStructureState.HOME_EVERYTHING)
-        .whileTrue(
-            Commands.parallel(elevator.elevatorHomeCommand(), CoralCommands.homeStrafe(arm, strafe))
-                .andThen(
-                    Commands.waitUntil(homeRequest.negate()),
-                    this.setStateCommand(SuperStructureState.IDLE)))
+        // .whileTrue(
+        //     Commands.parallel(elevator.elevatorHomeCommand(), CoralCommands.homeStrafe(arm,
+        // strafe))
+        //         .andThen(
+        //             Commands.waitUntil(homeRequest.negate()),
+        //             this.setStateCommand(SuperStructureState.IDLE)))
         .and(() -> elevator.isHomed() && strafe.isHomed() && !homeRequest.getAsBoolean())
         .whileTrue(setStateCommand(previousState));
 
@@ -208,33 +209,32 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.IDLE)
         .and(() -> RobotState.getInstance().getArmAngleRads() >= 0)
-        .onTrue(roller.setIntakeMode(false))
-        .onTrue(roller.setVoltage(0))
-        .onTrue(elevator.setElevatorState(() -> Elevator.IDLE).withName("Elevator Idle"))
-        .onTrue(
-            Commands.either(
-                CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                    strafe, arm, CoralPositions.IDLE),
-                CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                    strafe, arm, CoralPositions.IDLE, true),
-                () -> DriverStation.isAutonomousEnabled()))
-        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE)) // Idle position
+        // .onTrue(roller.setIntakeMode(false))
+        // .onTrue(roller.setVoltage(0))
+        // .onTrue(elevator.setElevatorState(() -> Elevator.IDLE).withName("Elevator Idle"))
+        // .onTrue(
+        //     Commands.either(
+        //         CoralCommands.setArmAndStrafeStateAvoidingCollision(
+        //             strafe, arm, CoralPositions.IDLE),
+        //         CoralCommands.setArmAndStrafeStateAvoidingCollision(
+        //             strafe, arm, CoralPositions.IDLE, true),
+        //         () -> DriverStation.isAutonomousEnabled()))
+        // .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE)) // Idle position
 
         // State Transition.
         .and(intakeRequest)
         .onTrue(setStateCommand(SuperStructureState.INTAKE_GROUND_CORAL));
 
     // Collision avoidance
-    stateTriggers
-        .get(SuperStructureState.IDLE)
-        .and(() -> RobotState.getInstance().getArmAngleRads() < 0)
-        .onTrue(
-            elevator
-                .setElevatorState(() -> Elevator.INTAKE_CLAW_GRAB)
-                .until(() -> elevator.atPosition(Elevator.INTAKE_CLAW_GRAB))
-                .andThen(
-                    CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                        strafe, arm, CoralPositions.IDLE)));
+    stateTriggers.get(SuperStructureState.IDLE);
+    // .and(() -> RobotState.getInstance().getArmAngleRads() < 0)
+    // .onTrue(
+    //     elevator
+    //         .setElevatorState(() -> Elevator.INTAKE_CLAW_GRAB)
+    //         .until(() -> elevator.atPosition(Elevator.INTAKE_CLAW_GRAB))
+    //         .andThen(
+    //             CoralCommands.setArmAndStrafeStateAvoidingCollision(
+    //                 strafe, arm, CoralPositions.IDLE)));
 
     // Transition to Home
     stateTriggers

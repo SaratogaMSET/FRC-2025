@@ -24,7 +24,8 @@ public class GroundIntakeIOSim implements GroundIntakeIO {
     inputs.groundIntakeRad = sim.getAngleRads();
     inputs.groundIntakeRadPerSec = sim.getVelocityRadPerSec();
     inputs.groundIntakeVoltage = groundIntakeVoltage;
-    inputs.groundIntakeCurrent = sim.getCurrentDrawAmps();
+    inputs.groundIntakeTorqueCurrent = sim.getCurrentDrawAmps();
+    inputs.groundIntakeSupplyCurrent = sim.getCurrentDrawAmps();
   }
 
   @Override

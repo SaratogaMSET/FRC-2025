@@ -2,8 +2,7 @@ package frc.robot.subsystems.Intake.GroundIntake;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ArmFeedforward;
-import edu.wpi.first.math.controller.ProfiledPIDController;
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
@@ -45,12 +44,12 @@ public class GroundIntake extends SubsystemBase {
   private static final LoggedTunableNumber GROUND_INTAKE_KV_REAL =
       new LoggedTunableNumber("GroundIntake/groundIntakeKVREAL", GroundIntakeConstants.Real.kV);
 
-  public static final double IDLE = Units.degreesToRadians(90); // TBD
-  public static final double INTAKING = Units.degreesToRadians(0); // TBD
+  public static final double IDLE = GroundIntakeConstants.MAX_ANGLE;
+  public static final double INTAKING = GroundIntakeConstants.MIN_ANGLE; // TBD
 
   public static double groundIntakeSetpointGoal;
 
-  ProfiledPIDController groundIntakePID;
+  PIDController groundIntakePID;
   ArmFeedforward groundIntakeFF;
 
   double setpointRads = 0;
@@ -64,26 +63,12 @@ public class GroundIntake extends SubsystemBase {
     this.groundIntakeIO = groundIntakeIO;
     if (Robot.isSimulation()) {
       groundIntakePID =
-          new ProfiledPIDController(
-              GROUND_INTAKE_KP_SIM.get(),
-              0,
-              GROUND_INTAKE_KD_SIM.get(),
-              new TrapezoidProfile.Constraints(
-                  (Math.PI * 2) / GroundIntakeConstants.TIME_TO_GOAL,
-                  (Math.PI * 4)
-                      / (GroundIntakeConstants.TIME_TO_GOAL * GroundIntakeConstants.TIME_TO_GOAL)));
+          new PIDController(GROUND_INTAKE_KP_SIM.get(), 0, GROUND_INTAKE_KD_SIM.get());
       groundIntakeFF =
           new ArmFeedforward(0, GROUND_INTAKE_KG_SIM.get(), GROUND_INTAKE_KV_SIM.get());
     } else if (Robot.isReal()) {
       groundIntakePID =
-          new ProfiledPIDController(
-              GROUND_INTAKE_KP_REAL.get(),
-              0,
-              GROUND_INTAKE_KD_REAL.get(),
-              new TrapezoidProfile.Constraints(
-                  (Math.PI * 2) / GroundIntakeConstants.TIME_TO_GOAL,
-                  (Math.PI * 4)
-                      / (GroundIntakeConstants.TIME_TO_GOAL * GroundIntakeConstants.TIME_TO_GOAL)));
+          new PIDController(GROUND_INTAKE_KP_REAL.get(), 0, GROUND_INTAKE_KD_REAL.get());
       groundIntakeFF =
           new ArmFeedforward(0, GROUND_INTAKE_KG_REAL.get(), GROUND_INTAKE_KV_REAL.get());
     }
@@ -157,11 +142,7 @@ public class GroundIntake extends SubsystemBase {
   public void runToSetpoint(double angleRads) {
     MathUtil.clamp(angleRads, GroundIntakeConstants.MIN_ANGLE, GroundIntakeConstants.MAX_ANGLE);
     this.setpointRads = angleRads;
-    if (Robot.isReal()) {
-      groundIntakeIO.setProfiledMotionMagic(angleRads, 0);
-    } else {
-      runPID(angleRads);
-    }
+    runPID(angleRads);
 
     Logger.recordOutput("SubsystemGoals/GroundIntake Setpoint", angleRads);
     atGoal = atPosition(angleRads);
@@ -172,9 +153,7 @@ public class GroundIntake extends SubsystemBase {
   private void runPID(double angleRads) {
     groundIntakeIO.setVoltage(
         groundIntakePID.calculate(groundIntakeInputs.groundIntakeRad, angleRads)
-            + groundIntakeFF.calculate(
-                groundIntakePID.getSetpoint().position, groundIntakePID.getSetpoint().velocity));
-    Logger.recordOutput(TAG + "/Ground Intake Setpoint", angleRads);
+            + groundIntakeFF.calculate(getAngleRads(), 0));
   }
 
   public boolean atPosition(double angleRads) {

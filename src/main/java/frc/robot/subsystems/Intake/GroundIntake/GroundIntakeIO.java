@@ -9,7 +9,8 @@ public interface GroundIntakeIO {
     public double groundIntakeRadPerSec;
 
     public double groundIntakeVoltage = 0.0;
-    public double groundIntakeCurrent = 0.0;
+    public double groundIntakeTorqueCurrent = 0.0;
+    public double groundIntakeSupplyCurrent = 0.0;
 
     public double groundIntakeTemp;
     public boolean motorConnected;
