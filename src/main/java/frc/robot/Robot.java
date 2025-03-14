@@ -60,8 +60,6 @@ public class Robot extends LoggedRobot {
         break;
     }
 
-
-      
     // Set up data receivers & replay source
     switch (Constants.currentMode) {
       case REAL:
@@ -123,13 +121,12 @@ public class Robot extends LoggedRobot {
 
     // alerts for battery
     if (RobotController.getBatteryVoltage() > 12) {
-        battery.set(true);
+      battery.set(true);
     }
-    
+
     if (RobotController.getBatteryVoltage() <= 12) {
       battery.set(false);
     }
-    
 
     // Runs the Scheduler. This is responsible for polling buttons, adding
     // newly-scheduled commands, running already-scheduled commands, removing

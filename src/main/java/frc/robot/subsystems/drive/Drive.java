@@ -62,8 +62,8 @@ import frc.robot.subsystems.Vision.VisionIO;
 import frc.robot.subsystems.Vision.VisionIOSim;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.TippingUtil;
-import java.util.Arrays;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.locks.Lock;
@@ -143,6 +143,7 @@ public class Drive extends SubsystemBase {
   private PIDController autoThetaController = new PIDController(1.2, 0, 0);
 
   private List<Pose2d> branchScoreLocations;
+  private List<Pose2d> faceScoreLocations = new ArrayList<>(FieldConstants.Reef.faceLocations);
 
   /* For vision solves. Do we want this in robotState instead? */
   private final TimeInterpolatableBuffer<Rotation2d> headingBuffer =
@@ -168,7 +169,9 @@ public class Drive extends SubsystemBase {
     for (int i = 0, length = branchScoreLocations.size(); i < length; i++) {
       Pose2d pose = branchScoreLocations.get(i);
       branchScoreLocations.set(
-          i, pose.transformBy(new Transform2d(DRIVE_BASE_RADIUS * 1.1, 0, new Rotation2d(Math.PI / 2))));
+          i,
+          pose.transformBy(
+              new Transform2d(DRIVE_BASE_RADIUS * 1.1, 0, new Rotation2d(Math.PI / 2))));
     }
 
     cameras = new Vision[visionIOs.length];
@@ -237,8 +240,12 @@ public class Drive extends SubsystemBase {
 
   @Override
   public void periodic() {
-    if (FieldConstants.Reef.branchLocations != null)
+    if (FieldConstants.Reef.branchLocations != null) {
       Logger.recordOutput("Branches", branchScoreLocations.toArray(new Pose2d[0]));
+      Logger.recordOutput("PoseShenanigans/currentBranchLeft", getLeftorRightBranch(true));
+      Logger.recordOutput("PoseShenanigans/currentBranchRight", getLeftorRightBranch(false));
+    }
+
     odometryLock.lock(); // Prevents odometry updates while reading data
     gyroIO.updateInputs(gyroInputs);
     Logger.processInputs("Drive/Gyro", gyroInputs);
@@ -471,6 +478,10 @@ public class Drive extends SubsystemBase {
     runVelocityNoGenerator(ChassisSpeeds.fromFieldRelativeSpeeds(speeds, getPose().getRotation()));
   }
 
+  public void runFieldRelativeVelocityWithAccel(ChassisSpeeds speeds) {
+    runVelocity(ChassisSpeeds.fromFieldRelativeSpeeds(speeds, getPose().getRotation()));
+  }
+
   /** Runs the drive in a straight line with the specified drive output. */
   public void runCharacterization(double output) {
     for (int i = 0; i < 4; i++) {
@@ -496,6 +507,26 @@ public class Drive extends SubsystemBase {
                 + autoThetaController.calculate(pose.getRotation().getRadians(), sample.heading));
     // Apply the generated speeds
     runFieldRelativeVelocityAuto(speeds);
+  }
+
+  public void choreoControllerWithAccel(SwerveSample sample) {
+    // Get the current pose of the robot
+    Pose2d pose = getPose();
+    Logger.recordOutput("Choreo/CurrentPose", sample.getPose());
+    Logger.recordOutput(
+        "Choreo/FlipPaths",
+        DriverStation.getAlliance().isPresent()
+            && DriverStation.getAlliance().get() == Alliance.Red);
+
+    // Generate the next speeds for the robot
+    ChassisSpeeds speeds =
+        new ChassisSpeeds(
+            sample.vx + autoXController.calculate(pose.getX(), sample.x),
+            sample.vy + autoYController.calculate(pose.getY(), sample.y),
+            sample.omega
+                + autoThetaController.calculate(pose.getRotation().getRadians(), sample.heading));
+    // Apply the generated speeds
+    runFieldRelativeVelocityWithAccel(speeds);
   }
 
   /** Stops the drive. */
@@ -613,6 +644,25 @@ public class Drive extends SubsystemBase {
             .boxed()
             .min((a, b) -> Double.compare(Math.abs(a - num), Math.abs(b - num)))
             .orElse(30)); // Default case (shouldn't occur)
+  }
+
+  public Pose2d getNearestReefLocation() {
+    Pose2d currentPose = getPose();
+    return faceScoreLocations.stream()
+        .min(
+            (loc1, loc2) ->
+                Double.compare(
+                    currentPose.getTranslation().getDistance(loc1.getTranslation()),
+                    currentPose.getTranslation().getDistance(loc2.getTranslation())))
+        .orElse(new Pose2d());
+  }
+
+  public Pose2d getLeftorRightBranch(boolean left) {
+    Pose2d nearestReef = getNearestReefLocation();
+    if (nearestReef.equals(new Pose2d())) return new Pose2d(); // Never gonna happen lol
+    int index = faceScoreLocations.indexOf(nearestReef);
+    int branchIndex = index * 2 + (left ? 1 : 0);
+    return branchScoreLocations.get(branchIndex);
   }
 
   /** Resets the current odometry pose. */

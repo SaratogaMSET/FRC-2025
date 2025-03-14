@@ -82,6 +82,7 @@ public class FieldConstants {
     public static final List<Map<ReefHeight, Pose3d>> branchPositions =
         new ArrayList<>(); // Starting at the right branch facing the driver station in clockwise
     public static final List<Pose2d> branchLocations = new ArrayList<>();
+    public static final List<Pose2d> faceLocations = new ArrayList<>();
 
     static {
       // Initialize faces
@@ -143,6 +144,15 @@ public class FieldConstants {
                         .transformBy(new Transform2d(adjustX, -adjustY, new Rotation2d()))
                         .getY()),
                 new Rotation2d(poseDirection.getRotation().getRadians())));
+        // add midpoint of the two branches to the list of face locations
+        faceLocations.add(
+            new Pose2d(
+                new Translation2d(
+                    poseDirection.transformBy(new Transform2d(adjustX, 0, new Rotation2d())).getX(),
+                    poseDirection
+                        .transformBy(new Transform2d(adjustX, 0, new Rotation2d()))
+                        .getY()),
+                new Rotation2d(poseDirection.getRotation().getRadians())));
         for (var level : ReefHeight.values()) {
 
           fillRight.put(
@@ -184,6 +194,12 @@ public class FieldConstants {
         branchLocations.add(
             AllianceFlipUtil.flipToOtherAlliance(FieldConstants.Reef.branchLocations.get(i)));
       }
+      int faceLocationsLength = faceLocations.size();
+      for (int i = 0; i < faceLocationsLength; i++) {
+        faceLocations.add(
+            AllianceFlipUtil.flipToOtherAlliance(FieldConstants.Reef.faceLocations.get(i)));
+      }
+      Logger.recordOutput("branch locations", branchLocations.toArray(new Pose2d[0]));
     }
   }
 

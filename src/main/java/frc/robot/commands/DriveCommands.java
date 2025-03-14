@@ -34,6 +34,7 @@ import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
@@ -140,6 +141,19 @@ public class DriveCommands {
                   linearVelocity.getY() * drive.getMaxLinearSpeedMetersPerSec(),
                   omega * drive.getMaxAngularSpeedRadPerSec());
           drive.runVelocity(speeds);
+        },
+        drive);
+  }
+
+  public static Command goToBranchWithObstacles(Drive drive, BooleanSupplier branch) {
+    RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
+    return Commands.run(
+        () -> {
+          Pose2d targetPose = drive.getLeftorRightBranch(branch.getAsBoolean());
+          obstacles.setGoal(targetPose.getTranslation());
+          drive.choreoController(
+              obstacles.getCmd(
+                  drive.getPose(), drive.getChassisSpeeds(), 4, true, targetPose.getRotation()));
         },
         drive);
   }
