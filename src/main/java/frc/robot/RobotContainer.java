@@ -30,6 +30,7 @@ import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Coral.CoralCommands;
+import frc.robot.commands.Coral.CoralCommands.CoralPositions;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.SuperStructure.FollowCommand;
 import frc.robot.generated.TunerConstants;
@@ -150,11 +151,11 @@ public class RobotContainer {
     autoChooser = buildAutoChooser();
     SmartDashboard.putData("AutoChooser", autoChooser);
 
-    SmartDashboard.putData(elevator.runServo().withName("Servo"));
+    // SmartDashboard.putData(elevator.runServo().withName("Servo"));
 
-    SmartDashboard.putData(elevator.runTestCurrent().withName("Test TorqueFOC Elevator"));
+    // SmartDashboard.putData(elevator.runTestCurrent().withName("Test TorqueFOC Elevator"));
 
-    SmartDashboard.putData(elevator.runTestPosition().withName("Arbitary Sepoint"));
+    // SmartDashboard.putData(elevator.runTestPosition().withName("Arbitary Sepoint"));
 
     SmartDashboard.putData(
         DriveCommands.joystickDrive(drive, () -> 0.5, () -> 0, () -> 0)
@@ -246,11 +247,11 @@ public class RobotContainer {
 
     SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
 
-    SmartDashboard.putData(
-        groundIntake.setGroundIntakeState(GroundIntake.IDLE).withName("Ground Intake Idle"));
+    // SmartDashboard.putData(
+    //     groundIntake.setGroundIntakeState(GroundIntake.IDLE).withName("Ground Intake Idle"));
 
-    SmartDashboard.putData(
-        groundIntake.setGroundIntakeState(GroundIntake.INTAKING).withName("Ground Intaking"));
+    // SmartDashboard.putData(
+    //     groundIntake.setGroundIntakeState(GroundIntake.INTAKING).withName("Ground Intaking"));
     // Configure the button bindings
     configureButtonBindings();
 
@@ -286,14 +287,14 @@ public class RobotContainer {
     //     .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
     //     .withName("Ground Intake Default"));
 
-    // elevator.setDefaultCommand(
-    //     elevator.setElevatorState(() -> Elevator.IDLE).withName("Elevator Default"));
+    elevator.setDefaultCommand(
+        elevator.setElevatorState(() -> Elevator.IDLE).withName("Elevator Default"));
 
     roller.setDefaultCommand(roller.setVoltage(0));
 
-    // arm.setDefaultCommand(
-    //     CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE)
-    //         .withName("Arm Default"));
+    arm.setDefaultCommand(
+        CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE)
+            .withName("Arm Default"));
 
     // Lock to 0° when A button is held
     // controller

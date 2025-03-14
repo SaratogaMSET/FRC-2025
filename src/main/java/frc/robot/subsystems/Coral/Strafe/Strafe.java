@@ -166,7 +166,9 @@ public class Strafe extends SubsystemBase {
   }
 
   public void resetEncoder() {
-    io.resetEncoder();
+    io.setEncoder(
+        RobotState.metersToRotationsElevator(TRANSFER, ElevatorConstants.drumRadiusMeters));
+    // io.resetEncoder();
   }
 
   public Command home() {
