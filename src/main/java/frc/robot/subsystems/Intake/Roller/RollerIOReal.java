@@ -40,7 +40,7 @@ public class RollerIOReal implements RollerIO {
   TalonFX feeder = new TalonFX(RollerConstants.K_FEEDER_MOTOR_PORT, Constants.CAN_BUS);
 
   /* true when the limit switch is tripped. */
-  DigitalInput mickyMouseLimitSwitch = new DigitalInput(1);
+  DigitalInput mickyMouseLimitSwitch = new DigitalInput(RollerConstants.MICKEY_MOUSE_DIO);
 
   TalonFXConfiguration intakeConfig = new TalonFXConfiguration();
   TalonFXConfiguration feederConfig = new TalonFXConfiguration();

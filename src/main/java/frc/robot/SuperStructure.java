@@ -237,10 +237,12 @@ public class SuperStructure {
                 () -> DriverStation.isAutonomousEnabled()))
         .onTrue(
             Commands.either(
-                    groundIntake.setVoltageState(-2.5).withTimeout(0.20),
+                    Commands.waitUntil(() -> DriverStation.isEnabled())
+                        .andThen(groundIntake.setVoltageState(-2.5).withTimeout(0.20)),
                     Commands.none(),
                     () -> !groundIntake.isDeployed())
                 .andThen(Commands.runOnce(() -> groundIntake.setDeployed(true)))
+                .andThen(groundIntake.setVoltageState(0))
                 .withName("BRUH")) // Idle position
 
         // State Transition.

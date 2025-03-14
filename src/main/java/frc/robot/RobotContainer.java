@@ -151,11 +151,11 @@ public class RobotContainer {
     autoChooser = buildAutoChooser();
     SmartDashboard.putData("AutoChooser", autoChooser);
 
-    // SmartDashboard.putData(elevator.runServo().withName("Servo"));
+    SmartDashboard.putData(elevator.runServo().withName("Servo"));
 
-    // SmartDashboard.putData(elevator.runTestCurrent().withName("Test TorqueFOC Elevator"));
+    SmartDashboard.putData(elevator.runTestCurrent().withName("Test TorqueFOC Elevator"));
 
-    // SmartDashboard.putData(elevator.runTestPosition().withName("Arbitary Sepoint"));
+    SmartDashboard.putData(elevator.runTestPosition().withName("Arbitary Sepoint"));
 
     SmartDashboard.putData(
         DriveCommands.joystickDrive(drive, () -> 0.5, () -> 0, () -> 0)
@@ -177,6 +177,8 @@ public class RobotContainer {
         CoralCommands.setArmAndStrafeStateAvoidingCollision(
                 strafe, arm, Units.degreesToRadians(60), CoralStrafeConstants.MAX_HEIGHT)
             .withName("Score Right"));
+
+    SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("Ground Intake Down"));
 
     SmartDashboard.putData(
         elevator
@@ -247,11 +249,6 @@ public class RobotContainer {
 
     SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
 
-    // SmartDashboard.putData(
-    //     groundIntake.setGroundIntakeState(GroundIntake.IDLE).withName("Ground Intake Idle"));
-
-    // SmartDashboard.putData(
-    //     groundIntake.setGroundIntakeState(GroundIntake.INTAKING).withName("Ground Intaking"));
     // Configure the button bindings
     configureButtonBindings();
 
@@ -282,10 +279,10 @@ public class RobotContainer {
             DriveCommands.robotRelativeDrive(
                 drive, () -> -gunner.getLeftY() / 3, () -> 0, () -> 0));
 
-    groundIntake.setDefaultCommand(groundIntake.setVoltageState(0));
-    // groundIntake
-    //     .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
-    //     .withName("Ground Intake Default"));
+    // groundIntake.setDefaultCommand(
+    //     groundIntake
+    //         .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
+    //         .withName("Ground Intake Default"));
 
     elevator.setDefaultCommand(
         elevator.setElevatorState(() -> Elevator.IDLE).withName("Elevator Default"));
@@ -360,6 +357,7 @@ public class RobotContainer {
     out.addRoutine(
         "Basic Path Merger", () -> AutoPathHelper.BasicAutoTriggers(drive, "Right Coral", 2));
     out.addRoutine("Mid 1 Coral", () -> AutoPathHelper.BasicAutoTriggers(drive, "Mid Coral", 1));
+    out.addCmd("Leave 1 Coral", () -> AutoPathHelper.choreoCommand(drive, "Leave 1 Coral"));
 
     return out;
   }
