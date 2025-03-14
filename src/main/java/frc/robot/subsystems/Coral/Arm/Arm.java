@@ -59,7 +59,7 @@ public class Arm extends SubsystemBase {
   public boolean atGoal;
 
   public static final double IDLE = Units.degreesToRadians(90);
-  public static final double TRANSFER = -1.23638851;
+  public static final double TRANSFER = -1.2394565;
   public static final double HAND_OFF_CLAW = -1.371378;
   public static final double INTAKE_CLAW_GRAB = -1.359107;
 

@@ -155,9 +155,10 @@ public class GroundIntake extends SubsystemBase {
   }
 
   private void runPID(double angleRads) {
-    groundIntakeIO.setVoltage(
-        groundIntakePID.calculate(groundIntakeInputs.groundIntakeRad, angleRads)
-            + groundIntakeFF.calculate(getAngleRads(), 0));
+    groundIntakeIO.setVoltage(0); // TODO TEMPORARY
+    // groundIntakeIO.setVoltage(
+    //     groundIntakePID.calculate(groundIntakeInputs.groundIntakeRad, angleRads)
+    //         + groundIntakeFF.calculate(getAngleRads(), 0));
   }
 
   public boolean atPosition(double angleRads) {
