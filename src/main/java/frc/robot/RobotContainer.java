@@ -177,8 +177,6 @@ public class RobotContainer {
                 strafe, arm, Units.degreesToRadians(60), CoralStrafeConstants.MAX_HEIGHT)
             .withName("Score Right"));
 
-    SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("Ground Intake Down"));
-
     SmartDashboard.putData(
         elevator
             .setElevatorState(() -> ElevatorConstants.SOFT_LIMIT_HEIGHT)
@@ -283,10 +281,10 @@ public class RobotContainer {
             DriveCommands.robotRelativeDrive(
                 drive, () -> -gunner.getLeftY() / 3, () -> 0, () -> 0));
 
-    // groundIntake.setDefaultCommand(
-    //     groundIntake
-    //         .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
-    //         .withName("Ground Intake Default"));
+    groundIntake.setDefaultCommand(groundIntake.setVoltageState(0));
+    // groundIntake
+    //     .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
+    //     .withName("Ground Intake Default"));
 
     // elevator.setDefaultCommand(
     //     elevator.setElevatorState(() -> Elevator.IDLE).withName("Elevator Default"));

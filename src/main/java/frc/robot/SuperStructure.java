@@ -209,6 +209,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.IDLE)
         .and(() -> RobotState.getInstance().getArmAngleRads() >= 0)
+        .and(() -> DriverStation.isEnabled())
         // .onTrue(roller.setIntakeMode(false))
         // .onTrue(roller.setVoltage(0))
         // .onTrue(elevator.setElevatorState(() -> Elevator.IDLE).withName("Elevator Idle"))
@@ -219,22 +220,29 @@ public class SuperStructure {
         //         CoralCommands.setArmAndStrafeStateAvoidingCollision(
         //             strafe, arm, CoralPositions.IDLE, true),
         //         () -> DriverStation.isAutonomousEnabled()))
-        // .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE)) // Idle position
+        .onTrue(
+            Commands.either(
+                    groundIntake.setVoltageState(-2.5).withTimeout(0.20),
+                    Commands.none(),
+                    () -> !groundIntake.isDeployed())
+                .andThen(Commands.runOnce(() -> groundIntake.setDeployed(true)))
+                .withName("BRUH")) // Idle position
 
         // State Transition.
         .and(intakeRequest)
         .onTrue(setStateCommand(SuperStructureState.INTAKE_GROUND_CORAL));
 
     // Collision avoidance
-    stateTriggers.get(SuperStructureState.IDLE);
-    // .and(() -> RobotState.getInstance().getArmAngleRads() < 0)
-    // .onTrue(
-    //     elevator
-    //         .setElevatorState(() -> Elevator.INTAKE_CLAW_GRAB)
-    //         .until(() -> elevator.atPosition(Elevator.INTAKE_CLAW_GRAB))
-    //         .andThen(
-    //             CoralCommands.setArmAndStrafeStateAvoidingCollision(
-    //                 strafe, arm, CoralPositions.IDLE)));
+    stateTriggers
+        .get(SuperStructureState.IDLE)
+        .and(() -> RobotState.getInstance().getArmAngleRads() < 0)
+        .onTrue(
+            elevator
+                .setElevatorState(() -> Elevator.INTAKE_CLAW_GRAB)
+                .until(() -> elevator.atPosition(Elevator.INTAKE_CLAW_GRAB))
+                .andThen(
+                    CoralCommands.setArmAndStrafeStateAvoidingCollision(
+                        strafe, arm, CoralPositions.IDLE)));
 
     // Transition to Home
     stateTriggers
