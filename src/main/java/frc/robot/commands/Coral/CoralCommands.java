@@ -202,6 +202,20 @@ public class CoralCommands {
         Set.of(arm, strafe));
   }
 
+  public static Command setArmBailState(Arm arm, Supplier<ScoringPosition> state, boolean slow) {
+    return Commands.defer(
+        () -> {
+          if (state.get() == ScoringPosition.L2)
+            return arm.setStateNaive(() -> CoralPositions.PREPL2.armAngleRad(), slow);
+          if (state.get() == ScoringPosition.L3)
+            return arm.setStateNaive(() -> CoralPositions.PREPL3.armAngleRad(), slow);
+          if (state.get() == ScoringPosition.L4)
+            return arm.setStateNaive(() -> CoralPositions.PREPL4.armAngleRad(), slow);
+          return new InstantCommand();
+        },
+        Set.of(arm));
+  }
+
   /**
    * BE ABSOLUTELY CERTAIN THIS WILL NOT COLLIDE WITH ANYTHING
    *
@@ -210,7 +224,6 @@ public class CoralCommands {
    * @param state
    * @return
    */
-  @Deprecated
   public static Command setScoreArmState(Arm arm, Supplier<ScoringPosition> state, boolean slow) {
     return Commands.defer(
         () -> {

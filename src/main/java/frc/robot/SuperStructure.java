@@ -123,6 +123,7 @@ public class SuperStructure {
 
     PREP_SCORE_CORAL,
     INTERMEDIATE_SCORE_CORAL,
+    BAIL_SCORE_CORAL,
     SCORE_CORAL,
 
     ALGAE_ICECREAM_INTAKE,
@@ -434,7 +435,7 @@ public class SuperStructure {
     Command intermediateArm =
         CoralCommands.intermediateScore(arm, elevator, () -> currentScoringPosition, true);
 
-    // /* Funny FLIPOUT Logic */
+    /* Funny FLIPOUT Logic */
     Command flipOutFlipOut = Commands.none();
 
     // Commands.sequence(
@@ -482,21 +483,37 @@ public class SuperStructure {
         //             || stateTimer.hasElapsed(2)))
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
 
-    // stateTriggers
-    //     .get(SuperStructureState.INTERMEDIATE_SCORE_CORAL)
-    //     .and(bailOutRequest)
-    //     .onTrue(setStateCommand(SuperStructureState.PREP_SCORE_CORAL));
+    stateTriggers
+        .get(SuperStructureState.BAIL_SCORE_CORAL)
+        .onTrue(CoralCommands.setArmBailState(arm, () -> currentScoringPosition, true))
+        .onTrue(strafe.holdCommand())
+        .onTrue(elevator.setElevatorState(() -> elevator.getAverageExtension()))
+        .and(scoreCoralRequest)
+        .onTrue(setStateCommand(SuperStructureState.INTERMEDIATE_SCORE_CORAL));
+
+    stateTriggers
+        .get(SuperStructureState.BAIL_SCORE_CORAL)
+        // State Transition
+        .and(() -> currentScoringPosition != prevLoopScoringPosition)
+        .or(prepScoreCoralRequest)
+        .onTrue(setStateCommand(SuperStructureState.PREP_SCORE_CORAL));
+
+    stateTriggers
+        .get(SuperStructureState.INTERMEDIATE_SCORE_CORAL)
+        .and(bailOutRequest)
+        .onTrue(setStateCommand(SuperStructureState.BAIL_SCORE_CORAL));
 
     // SCORE_CORAL
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
         .whileTrue(
-            // move elevator and arm to scoring position.
+            // Anti Arm Collision For L4
             Commands.either(
                     arm.setStateNaive(() -> Arm.AVOIDING_REEF)
                         .until(() -> arm.atPosition(Arm.AVOIDING_REEF)),
                     Commands.none(),
                     () -> currentScoringPosition == ScoringPosition.L4)
+                // Actually runs scoring path
                 .andThen(
                     CoralCommands.setScoreFollowCommand(
                         arm, elevator, () -> currentScoringPosition, true)))
