@@ -251,25 +251,19 @@ public final class Constants {
     public static final int K_MOTOR_PORT = 54;
     public static final int K_ENCODER_DIO = 0;
 
-    public static final double MIN_ANGLE =
-        -Units.degreesToRadians(35); // TODO: Get actual min angle
-    public static final double MAX_ANGLE =
-        Units.degreesToRadians(135); // TODO: Get actual max angle
+    public static final double MIN_ANGLE = 0.112;
+    // -Units.degreesToRadians(-35); // TODO: Get actual min angle
+    public static final double MAX_ANGLE = 1.570;
+    // Units.degreesToRadians(135); // TODO: Get actual max angle
     public static final double TIME_TO_GOAL = 0.339;
 
-    public static final double K_SENSOR_TO_MECHANISM = 20.0; // TODO: GET VALUE FROM HARDWARE
+    public static final double K_SENSOR_TO_MECHANISM = 50; // TODO: GET VALUE FROM HARDWARE
     public static final double K_ROTOR_TO_SENSOR = 1.0; // TODO: GET VALUE FROM HARDWARE
     public static final double K_MOTOR_GEARING =
         K_SENSOR_TO_MECHANISM * K_ROTOR_TO_SENSOR; // TODO: GET VALUE FROM HARDWARE
 
     // simulation
     public class Sim {
-      // old
-      // public static final double kP = 1.2;
-      // public static final double kD = 0.00;
-      // public static final double kV = 0.22;
-      // public static final double kG = 0.65;
-
       // new
       public static final double kP = 3.5;
       public static final double kD = 0.125;

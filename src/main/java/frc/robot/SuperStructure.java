@@ -210,11 +210,12 @@ public class SuperStructure {
 
     stateTriggers
         .get(SuperStructureState.HOME_EVERYTHING)
-        .whileTrue(
-            Commands.parallel(elevator.elevatorHomeCommand(), CoralCommands.homeStrafe(arm, strafe))
-                .andThen(
-                    Commands.waitUntil(homeRequest.negate()),
-                    this.setStateCommand(SuperStructureState.IDLE)))
+        // .whileTrue(
+        //     Commands.parallel(elevator.elevatorHomeCommand(), CoralCommands.homeStrafe(arm,
+        // strafe))
+        //         .andThen(
+        //             Commands.waitUntil(homeRequest.negate()),
+        //             this.setStateCommand(SuperStructureState.IDLE)))
         .and(() -> elevator.isHomed() && strafe.isHomed() && !homeRequest.getAsBoolean())
         .whileTrue(setStateCommand(previousState));
 
@@ -222,17 +223,24 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.IDLE)
         .and(() -> RobotState.getInstance().getArmAngleRads() >= 0)
-        .onTrue(roller.setIntakeMode(false))
-        .onTrue(roller.setVoltage(0))
-        .onTrue(elevator.setElevatorState(() -> Elevator.IDLE).withName("Elevator Idle"))
+        .and(() -> DriverStation.isEnabled())
+        // .onTrue(roller.setIntakeMode(false))
+        // .onTrue(roller.setVoltage(0))
+        // .onTrue(elevator.setElevatorState(() -> Elevator.IDLE).withName("Elevator Idle"))
+        // .onTrue(
+        //     Commands.either(
+        //         CoralCommands.setArmAndStrafeStateAvoidingCollision(
+        //             strafe, arm, CoralPositions.IDLE),
+        //         CoralCommands.setArmAndStrafeStateAvoidingCollision(
+        //             strafe, arm, CoralPositions.IDLE, true),
+        //         () -> DriverStation.isAutonomousEnabled()))
         .onTrue(
             Commands.either(
-                CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                    strafe, arm, CoralPositions.IDLE),
-                CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                    strafe, arm, CoralPositions.IDLE, true),
-                () -> DriverStation.isAutonomousEnabled()))
-        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE)) // Idle position
+                    groundIntake.setVoltageState(-2.5).withTimeout(0.20),
+                    Commands.none(),
+                    () -> !groundIntake.isDeployed())
+                .andThen(Commands.runOnce(() -> groundIntake.setDeployed(true)))
+                .withName("BRUH")) // Idle position
 
         // State Transition.
         .and(intakeRequest)
