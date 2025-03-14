@@ -43,7 +43,7 @@ public class StrafeIOReal implements StrafeIO {
   MotionMagicVoltage motionMagicVoltage =
       new MotionMagicVoltage(0).withSlot(0).withUpdateFreqHz(0).withEnableFOC(true);
 
-  DigitalInput limitSwitch = new DigitalInput(CoralStrafeConstants.LIMIT_SWITCH_DIO);
+  DigitalInput inductionSensor = new DigitalInput(CoralStrafeConstants.LIMIT_SWITCH_DIO);
 
   public StrafeIOReal() {
 
@@ -126,7 +126,7 @@ public class StrafeIOReal implements StrafeIO {
     inputs.torqueCurrent = torqueCurrent.getValueAsDouble();
     inputs.supplyCurrent = supplyCurrent.getValueAsDouble();
     inputs.temp = temp.getValueAsDouble();
-    inputs.limitSwitch = !limitSwitch.get();
+    inputs.inductionSensor = !inductionSensor.get();
     inputs.connected = connectedDebouncer.calculate(status.isOK());
     inputs.closedLoopReference = closedLoopReference.getValueAsDouble();
 
