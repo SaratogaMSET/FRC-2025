@@ -290,6 +290,8 @@ public class RobotContainer {
 
     roller.setDefaultCommand(roller.setVoltage(0));
 
+    gunner.povUp().onTrue(groundIntake.setVoltageState(-4).withTimeout(0.20).andThen(groundIntake.setVoltageState(0)));
+
     arm.setDefaultCommand(
         CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE)
             .withName("Arm Default"));
