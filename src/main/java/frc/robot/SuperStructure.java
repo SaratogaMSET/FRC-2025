@@ -1,5 +1,6 @@
 package frc.robot;
 
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.util.Color;
@@ -123,8 +124,9 @@ public class SuperStructure {
 
     PREP_SCORE_CORAL,
     INTERMEDIATE_SCORE_CORAL,
-    BAIL_SCORE_CORAL,
     SCORE_CORAL,
+    BAIL_SCORE_CORAL,
+    INTERMEDIATE_SCORE_AFTER_BAIL_CORAL,
 
     ALGAE_ICECREAM_INTAKE,
     ALGAE_REEF_INTAKE,
@@ -235,15 +237,15 @@ public class SuperStructure {
                 CoralCommands.setArmAndStrafeStateAvoidingCollision(
                     strafe, arm, CoralPositions.IDLE, true),
                 () -> DriverStation.isAutonomousEnabled()))
-        .onTrue(
-            Commands.either(
-                    Commands.waitUntil(() -> DriverStation.isEnabled())
-                        .andThen(groundIntake.setVoltageState(-4).withTimeout(0.20)),
-                    Commands.none(),
-                    () -> !groundIntake.isDeployed())
-                .andThen(Commands.runOnce(() -> groundIntake.setDeployed(true)))
-                .andThen(groundIntake.setVoltageState(0))
-                .withName("BRUH")) // Idle position
+        // .onTrue(
+        //     Commands.either(
+        //             Commands.waitUntil(() -> DriverStation.isEnabled())
+        //                 .andThen(groundIntake.setVoltageState(-4).withTimeout(0.20)),
+        //             Commands.none(),
+        //             () -> !groundIntake.isDeployed())
+        //         .andThen(Commands.runOnce(() -> groundIntake.setDeployed(true)))
+        //         .andThen(groundIntake.setVoltageState(0))
+        //         .withName("BRUH")) // Idle position
 
         // State Transition.
         .and(intakeRequest)
@@ -316,7 +318,7 @@ public class SuperStructure {
         .onTrue(elevator.setElevatorState(() -> Elevator.IDLE))
         .onTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE))
-        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING)) // Scoring position
+        // .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING)) // Scoring position
         .onTrue(roller.groundIntakeLoop())
         .whileTrue(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
 
@@ -346,7 +348,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.INTAKE_CORAL_STOP)
         .onTrue(roller.setFeederCurrent(40))
-        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
+        // .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
         .onTrue(elevator.setElevatorState(() -> Elevator.TRANSFER))
         .onTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(
@@ -395,10 +397,27 @@ public class SuperStructure {
                         (elevator.atPosition(Elevator.INTAKE_CLAW_GRAB)
                                 && arm.atPosition(Arm.INTAKE_CLAW_GRAB))
                             || stateTimer.hasElapsed(1))
+                .andThen(
+                    Commands.parallel(
+                            elevator.setElevatorState(
+                                () -> RobotState.getInstance().getElevatorHeightMeters()),
+                            arm.setStateNaive(() -> RobotState.getInstance().getArmAngleRads()),
+                            strafe.setStateNaive(() -> Strafe.IDLE + 0.03))
+                        .until(() -> strafe.atPosition(Strafe.IDLE + 0.03)))
+                .andThen(
+                    elevator
+                        .setElevatorState(() -> 0.265533)
+                        .alongWith(
+                            arm.setStateNaive(() -> RobotState.getInstance().getArmAngleRads()))
+                        .until(() -> elevator.atPosition(0.265533)))
+                .andThen(
+                    arm.setStateNaive(() -> -1.2517 - Units.degreesToRadians(6), true)
+                        .until(() -> arm.atPosition(-1.2517 - Units.degreesToRadians(6)))
+                        .withTimeout(0.5))
                 .andThen(arm.setStateNaive(() -> Arm.IDLE, true)))
 
         // State Transition
-        .and(() -> stepOverride || (arm.atPosition(Arm.IDLE) && stateTimer.hasElapsed(1)))
+        .and(() -> stepOverride || (arm.atPosition(Arm.IDLE) && stateTimer.hasElapsed(2)))
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // PREP_SCORE
@@ -470,7 +489,7 @@ public class SuperStructure {
                     flipOutFlipOut,
                     Commands.none(),
                     () -> elevator.getAverageExtension() < Elevator.STICK_OUT)
-                .andThen(alignToReef)
+                // .andThen(alignToReef)
                 .andThen(intermediateArm.alongWith(strafe.holdCommand())))
         // State Transition)
         // .and(
@@ -491,7 +510,7 @@ public class SuperStructure {
         .onTrue(strafe.holdCommand())
         .onTrue(elevator.setElevatorState(() -> elevator.getAverageExtension()))
         .and(scoreCoralRequest)
-        .onTrue(setStateCommand(SuperStructureState.INTERMEDIATE_SCORE_CORAL));
+        .onTrue(setStateCommand(SuperStructureState.INTERMEDIATE_SCORE_AFTER_BAIL_CORAL));
 
     stateTriggers
         .get(SuperStructureState.BAIL_SCORE_CORAL)
@@ -502,6 +521,24 @@ public class SuperStructure {
 
     stateTriggers
         .get(SuperStructureState.INTERMEDIATE_SCORE_CORAL)
+        .and(bailOutRequest)
+        .onTrue(setStateCommand(SuperStructureState.BAIL_SCORE_CORAL));
+
+    stateTriggers
+        .get(SuperStructureState.INTERMEDIATE_SCORE_AFTER_BAIL_CORAL)
+        .onTrue(
+            CoralCommands.intermediateScore(arm, elevator, () -> currentScoringPosition, true)
+                .alongWith(strafe.holdCommand()))
+        .and(dunkRequest)
+        .or(
+            () ->
+                DriverStation.isAutonomousEnabled()
+                    && (CoralCommands.atIntermediatePosition(arm, currentScoringPosition)))
+        //             || stateTimer.hasElapsed(2)))
+        .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
+
+    stateTriggers
+        .get(SuperStructureState.INTERMEDIATE_SCORE_AFTER_BAIL_CORAL)
         .and(bailOutRequest)
         .onTrue(setStateCommand(SuperStructureState.BAIL_SCORE_CORAL));
 

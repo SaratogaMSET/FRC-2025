@@ -32,6 +32,7 @@ import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.Coral.CoralCommands.CoralPositions;
 import frc.robot.commands.DriveCommands;
+import frc.robot.commands.GroundIntake.GroundIntakeDeploy;
 import frc.robot.commands.SuperStructure.FollowCommand;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Coral.Arm.Arm;
@@ -280,17 +281,18 @@ public class RobotContainer {
             DriveCommands.robotRelativeDrive(
                 drive, () -> -gunner.getLeftY() / 3, () -> 0, () -> 0));
 
-    // groundIntake.setDefaultCommand(
-    //     groundIntake
-    //         .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
-    //         .withName("Ground Intake Default"));
+    groundIntake.setDefaultCommand(groundIntake.setVoltageState(0));
+    // groundIntake
+    //     .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
+    //     .withName("Ground Intake Default"));
 
     elevator.setDefaultCommand(
         elevator.setElevatorState(() -> Elevator.IDLE).withName("Elevator Default"));
 
     roller.setDefaultCommand(roller.setVoltage(0));
 
-    gunner.povUp().onTrue(groundIntake.setVoltageState(-4).withTimeout(0.20).andThen(groundIntake.setVoltageState(0)));
+    /* Positive votlage deploys downwards(inverts inside command) */
+    gunner.povUp().whileTrue(new GroundIntakeDeploy(groundIntake, 1, 4, 1.5));
 
     arm.setDefaultCommand(
         CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE)
@@ -361,7 +363,10 @@ public class RobotContainer {
     out.addRoutine(
         "Basic Path Merger", () -> AutoPathHelper.BasicAutoTriggers(drive, "Right Coral", 2));
     out.addRoutine("Mid 1 Coral", () -> AutoPathHelper.BasicAutoTriggers(drive, "Mid Coral", 1));
-    out.addCmd("Leave 1 Coral", () -> AutoPathHelper.choreoCommand(drive, "Leave 1 Coral"));
+    out.addCmd(
+        "Leave 1 Coral",
+        () ->
+            Commands.waitSeconds(3).andThen(AutoPathHelper.choreoCommand(drive, "Leave 1 Coral")));
 
     return out;
   }

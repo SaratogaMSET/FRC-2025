@@ -139,6 +139,10 @@ public class GroundIntake extends SubsystemBase {
     }
   }
 
+  public void setVoltage(double voltage) {
+    groundIntakeIO.setVoltage(voltage);
+  }
+
   public double getAngleRads() {
     return groundIntakeInputs.groundIntakeRad;
   }
