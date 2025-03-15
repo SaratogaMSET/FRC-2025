@@ -238,7 +238,7 @@ public class SuperStructure {
         .onTrue(
             Commands.either(
                     Commands.waitUntil(() -> DriverStation.isEnabled())
-                        .andThen(groundIntake.setVoltageState(-2.5).withTimeout(0.20)),
+                        .andThen(groundIntake.setVoltageState(-4).withTimeout(0.20)),
                     Commands.none(),
                     () -> !groundIntake.isDeployed())
                 .andThen(Commands.runOnce(() -> groundIntake.setDeployed(true)))

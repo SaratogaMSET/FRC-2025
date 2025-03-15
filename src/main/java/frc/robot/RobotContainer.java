@@ -272,6 +272,7 @@ public class RobotContainer {
             () -> -controller.getLeftY(),
             () -> -controller.getLeftX(),
             () -> -controller.getRightX()));
+
     gunner
         .axisGreaterThan(1, 0.1)
         .or(gunner.axisLessThan(1, -0.1))
@@ -330,8 +331,8 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), new Rotation2d())),
                     drive)
                 .ignoringDisable(true));
-    controller.leftBumper().whileTrue(DriveCommands.goToBranchWithObstacles(drive, () -> true));
-    controller.rightBumper().whileTrue(DriveCommands.goToBranchWithObstacles(drive, () -> false));
+    // controller.leftBumper().whileTrue(DriveCommands.goToBranchWithObstacles(drive, () -> true));
+    // controller.rightBumper().whileTrue(DriveCommands.goToBranchWithObstacles(drive, () -> false));
   }
 
   public AutoChooser buildAutoChooser() {
