@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Constants.ElevatorConstants;
@@ -42,6 +43,8 @@ public class Strafe extends SubsystemBase {
   // TODO these shouldn't ever be run this comp.
   public static final double SCOREL3 = PREPL4; // TODO change
   public static final double SCOREL2 = PREPL4; // TODO change
+
+  public static final double FLIP_OUT = 0.0762;
 
   private static final double MAX_HEIGHT_L2 = 0.180; // Still hits igus sometimes
 
@@ -209,12 +212,16 @@ public class Strafe extends SubsystemBase {
   }
 
   public Command alignWithReef(double maxDistance) {
-    return this.run(() -> setVoltage(1))
-        .until(
-            () ->
-                didStrafeHitReef()
-                    || inputs.meters >= (CoralStrafeConstants.MAX_HEIGHT - 0.01)
-                    || inputs.meters >= maxDistance)
+    return setStateNaive(Strafe.FLIP_OUT)
+        .until(() -> atPosition(Strafe.FLIP_OUT))
+        .andThen(Commands.waitSeconds(2))
+        .andThen(
+            this.run(() -> setVoltage(1))
+                .until(
+                    () ->
+                        didStrafeHitReef()
+                            || inputs.meters >= (CoralStrafeConstants.MAX_HEIGHT - 0.01)
+                            || inputs.meters >= maxDistance))
         .andThen(this.runOnce(() -> setVoltage(0))) // or stop it.
         .withName("Align Strafe with Reef");
   }

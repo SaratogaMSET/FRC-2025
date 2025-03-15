@@ -332,7 +332,8 @@ public class RobotContainer {
                     drive)
                 .ignoringDisable(true));
     // controller.leftBumper().whileTrue(DriveCommands.goToBranchWithObstacles(drive, () -> true));
-    // controller.rightBumper().whileTrue(DriveCommands.goToBranchWithObstacles(drive, () -> false));
+    // controller.rightBumper().whileTrue(DriveCommands.goToBranchWithObstacles(drive, () ->
+    // false));
   }
 
   public AutoChooser buildAutoChooser() {
