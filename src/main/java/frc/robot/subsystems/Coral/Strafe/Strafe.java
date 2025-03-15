@@ -209,13 +209,12 @@ public class Strafe extends SubsystemBase {
   }
 
   public Command alignWithReef(double maxDistance) {
-    return this.run(() -> setVoltage(1.5))
+    return this.run(() -> setVoltage(1))
         .until(
             () ->
                 didStrafeHitReef()
-                    || inputs.meters >= (CoralStrafeConstants.MAX_HEIGHT)
-                    || inputs.meters >= maxDistance
-                    || Robot.isSimulation())
+                    || inputs.meters >= (CoralStrafeConstants.MAX_HEIGHT - 0.01)
+                    || inputs.meters >= maxDistance)
         .andThen(this.runOnce(() -> setVoltage(0))) // or stop it.
         .withName("Align Strafe with Reef");
   }
