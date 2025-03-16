@@ -213,7 +213,7 @@ public class Strafe extends SubsystemBase {
 
   public Command alignWithReef(double maxDistance) {
     return Commands.sequence(
-        setStateNaive(Strafe.FLIP_OUT).withDeadline(Commands.waitSeconds(2)),
+        setStateNaive(() -> Strafe.FLIP_OUT).withDeadline(Commands.waitSeconds(2)),
         this.run(() -> setVoltage(1))
             .until(
                 () ->
@@ -223,8 +223,8 @@ public class Strafe extends SubsystemBase {
         this.runOnce(() -> setVoltage(0)).withName("Align Strafe with Reef"));
   }
 
-  public Command setStateNaive(double strafeDistance) {
-    return this.run(() -> clampedPID(strafeDistance)).withName("Set Strafe State Naive");
+  public Command setStateNaive(Supplier<Double> strafeDistance) {
+    return this.run(() -> clampedPID(strafeDistance.get())).withName("Set Strafe State Naive");
   }
 
   public Command stopCommand() {

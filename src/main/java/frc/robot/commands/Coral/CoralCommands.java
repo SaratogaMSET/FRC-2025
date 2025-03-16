@@ -45,7 +45,7 @@ public class CoralCommands {
   public static Command setArmAndStrafeStateNaive(
       Strafe strafe, Arm arm, DoubleSupplier armAngle, double strafeDistance, boolean slow) {
     return Commands.parallel(
-            strafe.setStateNaive(strafeDistance), arm.setStateNaive(armAngle, slow))
+            strafe.setStateNaive(() -> strafeDistance), arm.setStateNaive(armAngle, slow))
         .withName("Set Arm and Strafe State Naive");
   }
 

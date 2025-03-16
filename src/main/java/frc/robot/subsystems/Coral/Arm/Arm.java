@@ -62,6 +62,7 @@ public class Arm extends SubsystemBase {
   public static final double TRANSFER = -1.264565;
   public static final double HAND_OFF_CLAW = -1.371378;
   public static final double INTAKE_CLAW_GRAB = -1.043;
+  public static final double SLAM_CORAL = -1.2517 - Units.degreesToRadians(6);
   // HAND_OFF_CLAW; // -1.359107 - Units.degreesToRadians(6);
 
   public static final double PREPL4 = 1.3222914; // TODO
@@ -270,6 +271,10 @@ public class Arm extends SubsystemBase {
     return this.run(() -> clampedPID(armAngle.getAsDouble(), slow))
         .until(() -> Math.abs(armInputs.armTorqueCurrent) > 50 && Robot.isReal())
         .withName("Slow Naive Arm Set State");
+  }
+
+  public Command holdAtCurrentPosition() {
+    return this.run(() -> clampedPID(getPosRads())).withName("Hold Arm Position");
   }
 
   /** SETS TO NEUTRAL MODE */

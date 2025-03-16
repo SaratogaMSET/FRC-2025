@@ -1,6 +1,5 @@
 package frc.robot;
 
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.util.Color;
@@ -401,18 +400,17 @@ public class SuperStructure {
                     Commands.parallel(
                             elevator.setElevatorState(
                                 () -> RobotState.getInstance().getElevatorHeightMeters()),
-                            arm.setStateNaive(() -> RobotState.getInstance().getArmAngleRads()),
-                            strafe.setStateNaive(Strafe.IDLE + 0.03))
+                            arm.holdAtCurrentPosition(),
+                            strafe.setStateNaive(() -> Strafe.IDLE + 0.03))
                         .until(() -> strafe.atPosition(Strafe.IDLE + 0.03)))
                 .andThen(
                     elevator
-                        .setElevatorState(() -> 0.265533)
-                        .alongWith(
-                            arm.setStateNaive(() -> RobotState.getInstance().getArmAngleRads()))
-                        .until(() -> elevator.atPosition(0.265533)))
+                        .setElevatorState(() -> Elevator.SLAM_CORAL)
+                        .alongWith(arm.holdAtCurrentPosition())
+                        .until(() -> elevator.atPosition(Elevator.SLAM_CORAL)))
                 .andThen(
-                    arm.setStateNaive(() -> -1.2517 - Units.degreesToRadians(6), true)
-                        .until(() -> arm.atPosition(-1.2517 - Units.degreesToRadians(6)))
+                    arm.setStateNaive(() -> Arm.SLAM_CORAL, true)
+                        .until(() -> arm.atPosition(Arm.SLAM_CORAL))
                         .withTimeout(0.5))
                 .andThen(arm.setStateNaive(() -> Arm.IDLE, true)))
 

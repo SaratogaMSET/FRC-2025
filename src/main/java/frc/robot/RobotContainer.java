@@ -190,7 +190,7 @@ public class RobotContainer {
 
     SmartDashboard.putData(
         arm.setStateNaive(() -> Units.degreesToRadians(120))
-            .alongWith(strafe.setStateNaive(CoralStrafeConstants.MAX_HEIGHT / 2))
+            .alongWith(strafe.setStateNaive(() -> CoralStrafeConstants.MAX_HEIGHT / 2))
             .alongWith(elevator.setElevatorState(() -> 0.62))
             .withName("Score L4 Naive"));
 

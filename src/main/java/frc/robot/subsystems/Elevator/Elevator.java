@@ -37,6 +37,7 @@ public class Elevator extends SubsystemBase {
   public static final double TRANSFER = 0.0858; // TBD
   public static final double HAND_OFF_CLAW = 0.3053149 + Units.inchesToMeters(0.125); // TBD
   public static final double INTAKE_CLAW_GRAB = 0.414137 + Units.inchesToMeters(0.125);
+  public static final double SLAM_CORAL = 0.265533;
   public static final double STICK_OUT = HAND_OFF_CLAW + Units.inchesToMeters(0.125); // TODO fix
 
   public static final double PREPL4 = 0.6768477;
