@@ -319,7 +319,7 @@ public class SuperStructure {
         .onTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE))
         // .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING)) // Scoring position
-        .onTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE))
+        .onTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE, Roller.INTAKE_FEEDER_VOLTAGE))
         .whileTrue(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
 
         // State Transition
@@ -411,8 +411,8 @@ public class SuperStructure {
                             arm.setStateNaive(() -> RobotState.getInstance().getArmAngleRads()))
                         .until(() -> elevator.atPosition(0.265533)))
                 .andThen(
-                    arm.setStateNaive(() -> -1.2517 - Units.degreesToRadians(6), true)
-                        .until(() -> arm.atPosition(-1.2517 - Units.degreesToRadians(6)))
+                    arm.setStateNaive(() -> -1.2517 - Units.degreesToRadians(8), true)
+                        .until(() -> arm.atPosition(-1.2517 - Units.degreesToRadians(8)))
                         .withTimeout(0.5))
                 .andThen(arm.setStateNaive(() -> Arm.IDLE, true)))
 
@@ -508,7 +508,7 @@ public class SuperStructure {
         .get(SuperStructureState.BAIL_SCORE_CORAL)
         .onTrue(CoralCommands.setArmBailState(arm, () -> currentScoringPosition, true))
         .onTrue(strafe.holdCommand())
-        .onTrue(elevator.setElevatorState(() -> elevator.getAverageExtension()))
+        .onTrue(elevator.setPrepElevatorState(() -> currentScoringPosition))
         .and(scoreCoralRequest)
         .onTrue(setStateCommand(SuperStructureState.INTERMEDIATE_SCORE_AFTER_BAIL_CORAL));
 
