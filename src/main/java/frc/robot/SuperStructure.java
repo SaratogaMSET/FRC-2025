@@ -27,7 +27,7 @@ public class SuperStructure {
 
   public HashMap<SuperStructureState, Trigger> stateTriggers = new HashMap<>();
 
-  public SuperStructureState currentState = SuperStructureState.IDLE;
+  public SuperStructureState currentState = SuperStructureState.TEST_STATE;
   public SuperStructureState previousState = SuperStructureState.IDLE;
   public ScoringPosition currentScoringPosition = ScoringPosition.L4;
   public ScoringPosition prevLoopScoringPosition = ScoringPosition.L4;
@@ -388,30 +388,16 @@ public class SuperStructure {
         .onTrue(roller.setVoltage(0, Roller.INTAKE_CLAW_GRAB))
         .whileTrue(Commands.run(() -> CoralVisualizer.moveToArm()))
         .onTrue(
-            elevator
-                .setElevatorState(() -> Elevator.INTAKE_CLAW_GRAB)
-                .alongWith(arm.setStateNaive(() -> Arm.INTAKE_CLAW_GRAB, true))
-                .until(
-                    () ->
-                        (elevator.atPosition(Elevator.INTAKE_CLAW_GRAB)
-                                && arm.atPosition(Arm.INTAKE_CLAW_GRAB))
-                            || stateTimer.hasElapsed(1))
-                .andThen(
-                    Commands.parallel(
-                            elevator.setElevatorState(
-                                () -> RobotState.getInstance().getElevatorHeightMeters()),
-                            arm.holdAtCurrentPosition(),
-                            strafe.setStateNaive(() -> Strafe.IDLE + 0.03))
-                        .until(() -> strafe.atPosition(Strafe.IDLE + 0.03)))
-                .andThen(
-                    elevator
-                        .setElevatorState(() -> Elevator.SLAM_CORAL)
-                        .alongWith(arm.holdAtCurrentPosition())
-                        .until(() -> elevator.atPosition(Elevator.SLAM_CORAL)))
-                .andThen(
-                    arm.setStateNaive(() -> Arm.SLAM_CORAL, true)
-                        .until(() -> arm.atPosition(Arm.SLAM_CORAL))
-                        .withTimeout(0.5))
+            CoralCommands.moveElevAndArmUntilPosition(
+                    elevator,
+                    arm,
+                    () -> Elevator.INTAKE_CLAW_GRAB,
+                    () -> Arm.INTAKE_CLAW_GRAB,
+                    true)
+                .withTimeout(2)
+                .andThen(strafe.naiveUntilPosition(() -> Strafe.SLAM_CORAL))
+                .andThen(elevator.setStateUntilSetpoint(() -> Elevator.SLAM_CORAL))
+                .andThen(arm.moveNaiveUntilSetpoint(() -> Arm.SLAM_CORAL, true).withTimeout(0.5))
                 .andThen(arm.setStateNaive(() -> Arm.IDLE, true)))
 
         // State Transition

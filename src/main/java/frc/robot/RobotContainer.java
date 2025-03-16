@@ -30,7 +30,6 @@ import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Coral.CoralCommands;
-import frc.robot.commands.Coral.CoralCommands.CoralPositions;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.GroundIntake.GroundIntakeDeploy;
 import frc.robot.commands.SuperStructure.FollowCommand;
@@ -286,17 +285,21 @@ public class RobotContainer {
     //     .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
     //     .withName("Ground Intake Default"));
 
-    elevator.setDefaultCommand(
-        elevator.setElevatorState(() -> Elevator.IDLE).withName("Elevator Default"));
+    // elevator.setDefaultCommand(
+    //     elevator.setElevatorState(() -> Elevator.IDLE).withName("Elevator Default"));
 
     roller.setDefaultCommand(roller.setVoltage(0));
 
     /* Positive votlage deploys downwards(inverts inside command) */
     gunner.povUp().whileTrue(new GroundIntakeDeploy(groundIntake, 1, 4, 1.5));
 
-    arm.setDefaultCommand(
-        CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE)
-            .withName("Arm Default"));
+    // arm.setDefaultCommand(
+    //     CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE)
+    //         .withName("Arm Default"));
+
+    arm.setDefaultCommand(arm.holdPosition());
+    elevator.setDefaultCommand(elevator.holdPosition());
+    strafe.setDefaultCommand(strafe.stopCommand().repeatedly());
 
     // Lock to 0° when A button is held
     // controller

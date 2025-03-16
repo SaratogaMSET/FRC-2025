@@ -32,6 +32,7 @@ public class Strafe extends SubsystemBase {
 
   public static final double TRANSFER = 0.04101218;
   public static final double IDLE = TRANSFER;
+  public static final double SLAM_CORAL = IDLE + 0.03;
   public static final double AVOIDING_COLLISIONS = TRANSFER;
   public static final double PREPL4 = TRANSFER; // TODO change
   public static final double PREPL3 = PREPL4; // TODO change
@@ -249,5 +250,11 @@ public class Strafe extends SubsystemBase {
 
   public void setHomed(boolean b) {
     RobotState.getInstance().setStrafeHasHomed(b);
+  }
+
+  public Command naiveUntilPosition(Supplier<Double> strafeDistance) {
+    return setStateNaive(strafeDistance)
+        .until(() -> atPosition(strafeDistance.get()))
+        .andThen(stopCommand());
   }
 }
