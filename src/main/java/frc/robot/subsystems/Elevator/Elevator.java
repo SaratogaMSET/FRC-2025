@@ -39,8 +39,9 @@ public class Elevator extends SubsystemBase {
   public static final double INTAKE_CLAW_GRAB = 0.414137 + Units.inchesToMeters(0.125);
   public static final double STICK_OUT = HAND_OFF_CLAW + Units.inchesToMeters(0.125); // TODO fix
 
-  public static final double PREPL4 = 0.6768477;
-  public static final double PREPL3 = 0.0;
+  // Arm is angled wrong in svr. 
+  public static final double PREPL4 = ElevatorConstants.HARD_LIMIT_HEIGHT; // 0.6768477;
+  public static final double PREPL3 = 0.0374; // 0.0
   public static final double PREPL2 = ElevatorConstants.HARD_LIMIT_HEIGHT;
 
   public static final double SCOREL4 = IDLE;
