@@ -20,8 +20,6 @@ import frc.robot.SuperStructure.ScoringPosition;
 import frc.robot.subsystems.Coral.StrafeVisualizer;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
-
-import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 
