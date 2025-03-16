@@ -299,7 +299,7 @@ public class RobotContainer {
 
     arm.setDefaultCommand(arm.holdPosition());
     elevator.setDefaultCommand(elevator.holdPosition());
-    strafe.setDefaultCommand(strafe.stopCommand().repeatedly());
+    strafe.setDefaultCommand(strafe.holdCommand());
 
     // Lock to 0° when A button is held
     // controller

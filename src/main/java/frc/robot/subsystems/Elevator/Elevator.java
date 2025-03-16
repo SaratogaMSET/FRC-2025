@@ -326,7 +326,7 @@ public class Elevator extends SubsystemBase {
     RobotState.getInstance().setElevatorHasHomed(b);
   }
 
-  public Command setStateUntilSetpoint(Supplier<Double> meters) {
+  public Command stateUntilSetpoint(Supplier<Double> meters) {
     return setElevatorState(meters).until(() -> atPosition(meters.get()));
   }
 

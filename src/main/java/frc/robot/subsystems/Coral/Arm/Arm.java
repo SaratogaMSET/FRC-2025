@@ -277,7 +277,7 @@ public class Arm extends SubsystemBase {
     return this.run(() -> clampedPID(getPosRads())).withName("Hold Arm Position");
   }
 
-  public Command moveNaiveUntilSetpoint(DoubleSupplier armAngle, boolean slow) {
+  public Command naiveUntilSetpoint(DoubleSupplier armAngle, boolean slow) {
     return setStateNaive(armAngle, slow)
         .until(() -> atPosition(armAngle.getAsDouble()))
         .withName("More Naive Arm Set State");

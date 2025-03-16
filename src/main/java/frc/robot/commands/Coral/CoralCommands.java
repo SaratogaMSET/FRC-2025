@@ -323,10 +323,10 @@ public class CoralCommands {
         .withName("Home Strafe");
   }
 
-  public static Command moveElevAndArmUntilPosition(
+  public static Command elevAndArmUntilPosition(
       Elevator elevator, Arm arm, Supplier<Double> meters, DoubleSupplier armAngle, boolean slow) {
     return elevator
-        .setStateUntilSetpoint(meters)
-        .alongWith(arm.moveNaiveUntilSetpoint(armAngle, slow));
+        .stateUntilSetpoint(meters)
+        .alongWith(arm.naiveUntilSetpoint(armAngle, slow));
   }
 }
