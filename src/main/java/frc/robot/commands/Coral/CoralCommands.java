@@ -326,7 +326,7 @@ public class CoralCommands {
   public static Command elevAndArmUntilPosition(
       Elevator elevator, Arm arm, Supplier<Double> meters, DoubleSupplier armAngle, boolean slow) {
     return elevator
-        .stateUntilSetpoint(meters)
-        .alongWith(arm.naiveUntilSetpoint(armAngle, slow));
+        .stateUntilPosition(meters)
+        .alongWith(arm.naiveUntilPosition(armAngle, slow));
   }
 }

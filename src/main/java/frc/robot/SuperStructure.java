@@ -396,8 +396,8 @@ public class SuperStructure {
                     true)
                 .withTimeout(2)
                 .andThen(strafe.naiveUntilPosition(() -> Strafe.SLAM_CORAL))
-                .andThen(elevator.stateUntilSetpoint(() -> Elevator.SLAM_CORAL))
-                .andThen(arm.naiveUntilSetpoint(() -> Arm.SLAM_CORAL, true).withTimeout(0.5))
+                .andThen(elevator.stateUntilPosition(() -> Elevator.SLAM_CORAL))
+                .andThen(arm.naiveUntilPosition(() -> Arm.SLAM_CORAL, true).withTimeout(0.5))
                 .andThen(arm.setStateNaive(() -> Arm.IDLE, true)))
 
         // State Transition
