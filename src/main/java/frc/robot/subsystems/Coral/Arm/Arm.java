@@ -62,7 +62,7 @@ public class Arm extends SubsystemBase {
   public static final double TRANSFER = -1.264565;
   public static final double HAND_OFF_CLAW = -1.371378;
   public static final double INTAKE_CLAW_GRAB = -1.043;
-  public static final double SLAM_CORAL = -1.2517 - Units.degreesToRadians(6);
+  public static final double SLAM_CORAL = -1.2517 - Units.degreesToRadians(8);
   // HAND_OFF_CLAW; // -1.359107 - Units.degreesToRadians(6);
 
   public static final double PREPL4 = 1.3222914; // TODO
