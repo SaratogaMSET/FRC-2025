@@ -225,6 +225,7 @@ public class SuperStructure {
     // IDLE
     stateTriggers
         .get(SuperStructureState.IDLE)
+        .and(() -> DriverStation.isEnabled())
         .and(() -> RobotState.getInstance().getArmAngleRads() >= 0)
         .onTrue(roller.setIntakeMode(false))
         .onTrue(roller.setVoltage(0))
@@ -253,6 +254,7 @@ public class SuperStructure {
     // Collision avoidance
     stateTriggers
         .get(SuperStructureState.IDLE)
+        .and(() -> DriverStation.isEnabled())
         .and(() -> RobotState.getInstance().getArmAngleRads() < 0)
         .onTrue(
             elevator
@@ -265,6 +267,7 @@ public class SuperStructure {
     // Transition to Home
     stateTriggers
         .get(SuperStructureState.IDLE)
+        .and(() -> DriverStation.isEnabled())
         .and(
             () ->
                 elevator.atPosition(Elevator.IDLE)

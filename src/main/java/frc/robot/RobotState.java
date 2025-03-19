@@ -85,6 +85,10 @@ public class RobotState {
     return rotations * (2 * Math.PI * drumRadiusMeters);
   }
 
+  public static double roundToNearestThouandths(double value) {
+    return Math.round(value * 1000) / 1000;
+  }
+
   /**
    * Inverse kinematics for the arm
    *

@@ -274,7 +274,8 @@ public class Arm extends SubsystemBase {
   }
 
   public Command holdPosition() {
-    return this.run(() -> clampedPID(getPosRads())).withName("Hold Arm Position");
+    return this.run(() -> clampedPID(RobotState.roundToNearestThouandths(getPosRads())))
+        .withName("Hold Arm Position");
   }
 
   public Command naiveUntilPosition(DoubleSupplier armAngle, boolean slow) {

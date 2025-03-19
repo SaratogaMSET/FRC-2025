@@ -281,6 +281,7 @@ public class RobotContainer {
                 drive, () -> -gunner.getLeftY() / 3, () -> 0, () -> 0));
 
     groundIntake.setDefaultCommand(groundIntake.setVoltageState(0));
+
     // groundIntake
     //     .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
     //     .withName("Ground Intake Default"));

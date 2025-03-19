@@ -332,6 +332,6 @@ public class Elevator extends SubsystemBase {
   }
 
   public Command holdPosition() {
-    return setElevatorState(() -> getElevatorHeight());
+    return setElevatorState(() -> RobotState.roundToNearestThouandths(getElevatorHeight()));
   }
 }
