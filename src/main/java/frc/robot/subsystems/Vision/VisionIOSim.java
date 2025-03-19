@@ -132,7 +132,7 @@ public class VisionIOSim implements VisionIO {
         result.getTargets().stream().mapToDouble((target) -> target.getPoseAmbiguity()).sum()
             / result.getTargets().size();
     inputs.targetCount = result.getTargets().size();
-    inputs.estPose = photonPoseEstimator.update(result);
+    inputs.estPoseMegatag1 = photonPoseEstimator.update(result);
     inputs.cameraTransform = robotToCam;
   }
 

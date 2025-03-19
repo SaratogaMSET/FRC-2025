@@ -318,7 +318,7 @@ public class Drive extends SubsystemBase {
     for (Vision camera : cameras) {
       camera.updateInputs(new Pose3d(getBlindPose()));
 
-      Optional<EstimatedRobotPose> visionData = camera.inputs.estPose;
+      Optional<EstimatedRobotPose> visionData = camera.inputs.estPoseMegatag1;
       double timestamp = camera.inputs.timestamp;
 
       if (!visionData.isPresent()) continue;

@@ -10,54 +10,38 @@ import org.photonvision.PhotonPoseEstimator.PoseStrategy;
 import org.photonvision.estimation.TargetModel;
 import org.photonvision.targeting.PhotonPipelineResult;
 
-public class VisionIOReal implements VisionIO {
+public class VisionIOLimelightReal implements VisionIO {
   private int index;
-  PhotonCamera camera;
-  Transform3d robotToCamera;
+  private static String camera_name;
 
-  PhotonPipelineResult result;
-  PhotonPoseEstimator photonPoseEstimator;
+  private Transform3d robotToCamera;
 
   /** Creates a IO object to represent a physical hardware camera. */
-  public VisionIOReal(int index) {
+  public VisionIOLimelightReal(int index) {
     this.index = index;
     // Allows for easy organization of multiple cameras.
     switch (index) {
       case 0:
-        camera = new PhotonCamera("Chum_Camera");
+        camera_name = VisionConstants.LLMIDDLE;
         robotToCamera = VisionConstants.CHUM_CAMERA;
         break;
       case 1:
-        camera = new PhotonCamera("Chum_Camera_2");
+        camera_name = VisionConstants.LLBACK;
         robotToCamera = VisionConstants.CHUM_CAMERA_2;
         break;
       default:
+        camera_name = VisionConstants.LLMIDDLE;
+        robotToCamera = VisionConstants.CHUM_CAMERA;
         throw new RuntimeException("Invalid Index");
     }
 
     var field = FieldConstants.aprilTags;
-
-    photonPoseEstimator =
-        new PhotonPoseEstimator(field, PoseStrategy.MULTI_TAG_PNP_ON_COPROCESSOR, robotToCamera);
-    photonPoseEstimator.setTagModel(TargetModel.kAprilTag36h11);
-    photonPoseEstimator.setMultiTagFallbackStrategy(PoseStrategy.LOWEST_AMBIGUITY);
   }
 
   @Override
   public void updateInputs(VisionIOInputs inputs, Pose3d robotPose) {
     /** Modifies the inputs object, while recieving pose data. */
-    var results = camera.getAllUnreadResults();
-    if (!results.isEmpty()) result = results.get(0);
-    else return;
 
-    inputs.pipelineResult = result;
-    inputs.timestamp = result.getTimestampSeconds();
-    inputs.averageAmbiguity =
-        result.getTargets().stream().mapToDouble((target) -> target.getPoseAmbiguity()).sum()
-            / result.getTargets().size();
-    inputs.targetCount = result.getTargets().size();
-    inputs.estPose = photonPoseEstimator.update(result);
-    inputs.cameraTransform = robotToCamera;
   }
 
   public int index() {

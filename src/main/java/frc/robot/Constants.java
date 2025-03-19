@@ -75,6 +75,9 @@ public final class Constants {
 
   public static class VisionConstants {
 
+    public static final String LLMIDDLE = "limelight-m";
+    public static final String LLBACK = "limelight-b";
+
     /* Facing toward the tag */
     public static final Pose3d TEST_POSE3D =
         new Pose3d(new Translation3d(3, 0, 0), new Rotation3d(0, 0, Math.PI));
@@ -92,8 +95,6 @@ public final class Constants {
             -Units.inchesToMeters(11.75),
             Units.inchesToMeters(8.5),
             new Rotation3d(Math.PI, -Units.degreesToRadians(17.5), Units.degreesToRadians(30)));
-
-    public static final Transform3d GAMEPIECE_CAMERA = new Transform3d(0, 0, 0, new Rotation3d());
 
     public static SimCameraProperties CHUM_CAMERA_SIM_CONSTANTS;
     public static SimCameraProperties CHUM_CAMERA_2_SIM_CONSTANTS;

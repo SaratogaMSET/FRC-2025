@@ -21,14 +21,14 @@ public interface VisionIO {
     public double targetCount = 0.0; // Number of targets seen
     public Pose3d pose = new Pose3d();
     public Transform3d cameraTransform = new Transform3d();
-    public Optional<EstimatedRobotPose> estPose = Optional.empty();
+    public Optional<EstimatedRobotPose> estPoseMegatag1 = Optional.empty();
+    public Optional<EstimatedRobotPose> estPoseMegatag2 = Optional.empty();
 
     @Override
     public void toLog(LogTable table) {
       table.put("Timestamp", timestamp);
       table.put("Average Ambiguity", averageAmbiguity);
       table.put("Number of Targets Tracked", targetCount);
-      table.put("Pose", pose);
       table.put("Camera Transform", cameraTransform);
     }
 
@@ -37,7 +37,6 @@ public interface VisionIO {
       timestamp = table.get("Timestamp", timestamp);
       averageAmbiguity = table.get("Average Ambiguity", averageAmbiguity);
       targetCount = table.get("Number of Targets Tracked", targetCount);
-      pose = table.get("Pose", pose);
       cameraTransform = table.get("Camera Transform", cameraTransform);
     }
   }
