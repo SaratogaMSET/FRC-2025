@@ -30,7 +30,6 @@ import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -57,10 +56,7 @@ import frc.robot.Constants.Mode;
 import frc.robot.FieldConstants;
 import frc.robot.RobotState;
 import frc.robot.generated.TunerConstants;
-import frc.robot.subsystems.Vision.Vision;
-import frc.robot.subsystems.Vision.VisionIO;
-import frc.robot.subsystems.Vision.VisionIOSim;
-import frc.robot.util.EqualsUtil;
+// import frc.robot.subsystems.Vision.VisionIOSim;
 import frc.robot.util.TippingUtil;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -111,7 +107,6 @@ public class Drive extends SubsystemBase {
   private final GyroIO gyroIO;
   private final GyroIOInputsAutoLogged gyroInputs = new GyroIOInputsAutoLogged();
   private final Module[] modules = new Module[4]; // FL, FR, BL, BR
-  private final Vision[] cameras;
   private final SysIdRoutine sysId;
   private final Alert gyroDisconnectedAlert =
       new Alert("Disconnected gyro, using kinematics as fallback.", AlertType.kError);
@@ -135,9 +130,6 @@ public class Drive extends SubsystemBase {
   private SwerveDriveOdometry odometryBlind =
       new SwerveDriveOdometry(kinematics, rawGyroRotation, lastModulePositions);
 
-  boolean isVisionTargetSeen = false;
-  private boolean seeded = false;
-
   private PIDController autoXController = new PIDController(1.2, 0, 0);
   private PIDController autoYController = new PIDController(1.2, 0, 0);
   private PIDController autoThetaController = new PIDController(1.2, 0, 0);
@@ -158,7 +150,6 @@ public class Drive extends SubsystemBase {
   }
 
   public Drive(
-      Vision[] visionIOs,
       GyroIO gyroIO,
       ModuleIO flModuleIO,
       ModuleIO frModuleIO,
@@ -174,11 +165,6 @@ public class Drive extends SubsystemBase {
               new Transform2d(DRIVE_BASE_RADIUS * 1.1, 0, new Rotation2d(Math.PI / 2))));
     }
 
-    cameras = new Vision[visionIOs.length];
-
-    for (int i = 0; i < visionIOs.length; i++) {
-      cameras[i] = visionIOs[i];
-    }
     autoThetaController.enableContinuousInput(-Math.PI, Math.PI);
 
     this.gyroIO = gyroIO;
@@ -224,18 +210,6 @@ public class Drive extends SubsystemBase {
                 (state) -> Logger.recordOutput("Drive/SysIdState", state.toString())),
             new SysIdRoutine.Mechanism(
                 (voltage) -> runCharacterization(voltage.in(Volts)), null, this));
-  }
-
-  public static Vision[] createCamerasReal() {
-    return new Vision[] {};
-  }
-
-  public static Vision[] createCamerasSim() {
-    return new Vision[] {new Vision(new VisionIOSim(1))};
-  }
-
-  public static Vision[] createVisionIOs() {
-    return new Vision[] {new Vision(new VisionIO() {})};
   }
 
   @Override
@@ -313,69 +287,6 @@ public class Drive extends SubsystemBase {
 
     RobotState.getInstance().setRobotVelocity(robotRelativeVelocity.toTwist2d(0.02));
 
-    isVisionTargetSeen = false;
-
-    for (Vision camera : cameras) {
-      camera.updateInputs(new Pose3d(getBlindPose()));
-
-      Optional<EstimatedRobotPose> visionData = camera.inputs.estPoseMegatag1;
-      double timestamp = camera.inputs.timestamp;
-
-      if (!visionData.isPresent()) continue;
-
-      Logger.recordOutput(
-          "Vision/Transform to Target",
-          camera.inputs.pipelineResult.targets.get(0).getBestCameraToTarget());
-
-      if (camera.inputs.pipelineResult.getMultiTagResult().isPresent())
-        Logger.recordOutput(
-            "Vision/Raw Pose of Camera" + String.valueOf(camera.getIndex()),
-            camera.inputs.pipelineResult.getMultiTagResult().get().estimatedPose.best);
-      Logger.recordOutput(
-          "Vision/Robot Center Pose of Camera" + String.valueOf(camera.getIndex()),
-          visionData.get().estimatedPose); // Serialize for 3dField
-      // If too far off the ground, or too far off rotated, we consider it as bad data.
-      if (!EqualsUtil.epsilonEquals(visionData.get().estimatedPose.getZ(), 0, 0.25)
-          || !EqualsUtil.epsilonEquals(
-              visionData.get().estimatedPose.getRotation().getX(), 0, Units.degreesToRadians(12))
-          || !EqualsUtil.epsilonEquals(
-              visionData.get().estimatedPose.getRotation().getY(), 0, Units.degreesToRadians(12))
-          // || visionData.get().targetsUsed.size() <= 1 // Only consider multitag. Thanks 8033.
-          // No targets in autonomous
-          || (DriverStation.isAutonomous())) {
-        // Logger.recordOutput(
-        //     "Vision/Vision Pitch(Degrees)",
-        //     Units.radiansToDegrees(visionData.get().estimatedPose.getRotation().getY()));
-        // Logger.recordOutput(
-        //     "Vision/Vision Roll(Degrees)",
-        //     Units.radiansToDegrees(visionData.get().estimatedPose.getRotation().getX()));
-        visionData = Optional.empty();
-      }
-
-      if (camera.inputs.targetCount == 1
-          && camera.inputs.averageAmbiguity > 0.4) // Consider doing 6328 for high ambiguity.
-      visionData = Optional.empty();
-
-      if (!visionData.isPresent()) continue;
-
-      Pose2d inst_pose = visionData.get().estimatedPose.toPose2d();
-
-      if (seeded == false) {
-        seeded = true;
-        poseEstimator.resetPosition(rawGyroRotation, getModulePositions(), inst_pose);
-        Logger.recordOutput("Vision/Seed Pose", inst_pose);
-        isVisionTargetSeen = true;
-      } else {
-        poseEstimator.addVisionMeasurement(
-            inst_pose, timestamp, findVisionMeasurementStdDevs(visionData.get()));
-        Logger.recordOutput("Vision/Vision Poses", inst_pose);
-        // && getPose().getTranslation().getDistance(inst_pose.getTranslation())
-        //     > Units.inchesToMeters(2)) {
-        isVisionTargetSeen = true;
-      }
-      Logger.recordOutput("Vision/Vision Timestamp", timestamp);
-    }
-    Logger.recordOutput("Vision/Vision Target Seen?", isVisionTargetSeen);
     Logger.recordOutput("Measured Field Relative Speeds", getFieldRelativeSpeeds());
     Logger.recordOutput("Raw Gyro Rotation", rawGyroRotation);
 
@@ -701,16 +612,17 @@ public class Drive extends SubsystemBase {
     };
   }
 
-  /**
-   * In Meters, Robot Relative Translation 2d. +x is robot forward, +y is left Untested
-   *
-   * @return Robot relative transform to gamepiece.
-   */
-  public static Translation2d distanceToGamepiece() {
-    double heightDifference =
-        Constants.VisionConstants.GAMEPIECE_CAMERA.getZ() - FieldConstants.ALGAE_DIAMETER_METERS;
-    double ty = 0; // TODO: get from camera
-    double depressionAngle = Constants.VisionConstants.GAMEPIECE_CAMERA.getRotation().getY() + ty;
-    return new Translation2d(Math.tan(depressionAngle) * heightDifference, 0);
-  }
+  // /**
+  //  * In Meters, Robot Relative Translation 2d. +x is robot forward, +y is left Untested
+  //  *
+  //  * @return Robot relative transform to gamepiece.
+  //  */
+  // public static Translation2d distanceToGamepiece() {
+  //   double heightDifference =
+  //       Constants.VisionConstants.GAMEPIECE_CAMERA.getZ() - FieldConstants.ALGAE_DIAMETER_METERS;
+  //   double ty = 0; // TODO: get from camera
+  //   double depressionAngle = Constants.VisionConstants.GAMEPIECE_CAMERA.getRotation().getY() +
+  // ty;
+  //   return new Translation2d(Math.tan(depressionAngle) * heightDifference, 0);
+  // }
 }

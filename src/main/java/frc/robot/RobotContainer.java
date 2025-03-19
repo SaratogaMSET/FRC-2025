@@ -95,7 +95,6 @@ public class RobotContainer {
         elevator = new Elevator(new ElevatorIOReal());
         drive =
             new Drive(
-                Drive.createCamerasReal(),
                 new GyroIOPigeon2(),
                 new ModuleIOTalonFX(TunerConstants.FrontLeft),
                 new ModuleIOTalonFX(TunerConstants.FrontRight),
@@ -113,7 +112,6 @@ public class RobotContainer {
         elevator = new Elevator(new ElevatorIOSim());
         drive =
             new Drive(
-                Drive.createCamerasSim(),
                 new GyroIO() {},
                 new ModuleIOSim(TunerConstants.FrontLeft),
                 new ModuleIOSim(TunerConstants.FrontRight),
@@ -130,7 +128,6 @@ public class RobotContainer {
         elevator = null;
         drive =
             new Drive(
-                Drive.createVisionIOs(),
                 new GyroIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {},

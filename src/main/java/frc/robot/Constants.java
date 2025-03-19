@@ -73,59 +73,6 @@ public final class Constants {
     public static final double MAX_ANGULAR_ACCELERATION = 57.487;
   }
 
-  public static class VisionConstants {
-
-    public static final String LLMIDDLE = "limelight-m";
-    public static final String LLBACK = "limelight-b";
-
-    /* Facing toward the tag */
-    public static final Pose3d TEST_POSE3D =
-        new Pose3d(new Translation3d(3, 0, 0), new Rotation3d(0, 0, Math.PI));
-
-    public static final Transform3d CHUM_CAMERA =
-        new Transform3d(
-            -Units.inchesToMeters(0.75),
-            0,
-            Units.inchesToMeters(11.12),
-            new Rotation3d(Math.PI, -Units.degreesToRadians(17), 0));
-
-    public static final Transform3d CHUM_CAMERA_2 =
-        new Transform3d(
-            Units.inchesToMeters(12.7),
-            -Units.inchesToMeters(11.75),
-            Units.inchesToMeters(8.5),
-            new Rotation3d(Math.PI, -Units.degreesToRadians(17.5), Units.degreesToRadians(30)));
-
-    public static SimCameraProperties CHUM_CAMERA_SIM_CONSTANTS;
-    public static SimCameraProperties CHUM_CAMERA_2_SIM_CONSTANTS;
-
-    static {
-      try {
-        CHUM_CAMERA_SIM_CONSTANTS =
-            new SimCameraProperties(
-                Filesystem.getDeployDirectory().toPath().resolve("chum-9782.json"), 1280, 800);
-        CHUM_CAMERA_2_SIM_CONSTANTS =
-            new SimCameraProperties(
-                Filesystem.getDeployDirectory().toPath().resolve("chum-9281.json"), 1280, 800);
-      } catch (IOException e) {
-        throw new RuntimeException(e.getMessage(), e);
-      }
-    }
-
-    public static final double distanceFactor = 0.5;
-
-    public static final Matrix<N3, N1> stateSTD = VecBuilder.fill(0.25, 0.25, 0.01); // 0.995
-    public static final Matrix<N3, N1> visDataSTD =
-        VecBuilder.fill(0.25, 0.25, 0.25); // This gets filtered by scaling
-    // std's and whatnot.
-
-    public static final double ALIGNMENT_ALLOWED_TOLERANCE_TRANSLATIONAL = 0.1; // meters
-    public static final double ALIGNMENT_ALLOWED_TOLERANCE_ROTATIONAL = 0.122; // radians
-
-    public static double xyCoeff = 0.01; // TODO: FIX, THESE VALUES ARE NOT TUNED
-    public static double rotationCoeff = 0.01; // TODO: FIX, THESE VALUES ARE NOT TUNED
-  }
-
   public static class ElevatorConstants {
     public static final int CLIMB_RIGHT_MOTOR = 56;
     public static final int CLIMB_LEFT_MOTOR = 55;
