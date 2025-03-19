@@ -31,6 +31,8 @@ import org.littletonrobotics.junction.Logger;
  */
 public class FieldConstants {
   public static double aprilTagWidth = Units.inchesToMeters(6.50);
+  public static final String WELDED = "2025-reefscape-welded.json";
+  public static final String ANDYMARK = "2025-reefscape-andymark.json";
   public static AprilTagFieldLayout aprilTags;
   public static final int aprilTagCount = 22;
 
@@ -234,7 +236,9 @@ public class FieldConstants {
     try {
       aprilTags =
           new AprilTagFieldLayout(
-              Filesystem.getDeployDirectory().toPath().resolve("map-room.json"));
+              Filesystem.getDeployDirectory()
+                  .toPath()
+                  .resolve(WELDED)); // TODO: change to either WELDED or ANDYMARK
       Logger.recordOutput("Loaded in the custom AprilTag map", true);
     } catch (Exception e) {
       Logger.recordOutput("Failed to load custom tag map, loading the normal version", false);
