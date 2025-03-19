@@ -8,6 +8,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Robot;
 import frc.robot.RobotState;
 import frc.robot.util.EqualsUtil;
+import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
@@ -33,6 +34,11 @@ public class Roller extends SubsystemBase {
     intakeDisconnectedAlert = new Alert("Intake motor disconnected.", Alert.AlertType.kError);
     feederDisconnectedAlert = new Alert("Feeder motor disconnected.", Alert.AlertType.kError);
   }
+
+  private static final LoggedTunableNumber INTAKE_VOLTAGE_ARB =
+      new LoggedTunableNumber("Roller/Intake Arbitary Voltage", 6);
+  private static final LoggedTunableNumber FEEDER_VOLTAGE_ARB =
+      new LoggedTunableNumber("Roller/Feeder Arbitary Voltage", 6);
 
   @Override
   public void periodic() {
@@ -98,6 +104,15 @@ public class Roller extends SubsystemBase {
               setFeederVoltage(voltageFeeder);
             })
         .withName("Set Voltage Command");
+  }
+
+  public Command setTestVoltage() {
+    return this.run(
+            () -> {
+              setIntakeVoltage(INTAKE_VOLTAGE_ARB.get());
+              setFeederVoltage(FEEDER_VOLTAGE_ARB.get());
+            })
+        .withName("Set Test Voltage Command");
   }
 
   public Command groundIntakeLoop() {

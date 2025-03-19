@@ -20,6 +20,7 @@ import frc.robot.SuperStructure.ScoringPosition;
 import frc.robot.subsystems.Coral.StrafeVisualizer;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
+import java.util.Set;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 
@@ -59,6 +60,11 @@ public class Strafe extends SubsystemBase {
       new LoggedTunableNumber(TAG + "Strafe/strafeAlignAmps", 15);
   private static final LoggedTunableNumber STRAFE_CLOSEDLOOPTOLERANCE =
       new LoggedTunableNumber(TAG + "Strafe/strafeClosedLoopTolerance", 0.05);
+
+  private static final LoggedTunableNumber STRAFE_SETPOINT_METERS =
+      new LoggedTunableNumber("Strafe/Strafe Arbitary Setpoint (Meters)", 0.1);
+  private static final LoggedTunableNumber STRAFE_VOLTAGE =
+      new LoggedTunableNumber("Strafe/Strafe Arbitary Voltage", 0.1);
 
   private ProfiledPIDController strafePID;
   private ElevatorFeedforward strafeFF;
@@ -146,6 +152,10 @@ public class Strafe extends SubsystemBase {
 
   public void setVoltage(double voltage) {
     io.setVoltage(voltage);
+  }
+
+  public Command setVoltageState(Supplier<Double> voltageSupplier) {
+    return this.run(() -> setVoltage(voltageSupplier.get()));
   }
 
   public boolean atPosition(double strafeDistance) {
@@ -256,5 +266,13 @@ public class Strafe extends SubsystemBase {
     return setStateNaive(strafeDistance)
         .until(() -> atPosition(strafeDistance.get()))
         .andThen(stopCommand());
+  }
+
+  public Command runTestPosition() {
+    return Commands.defer(() -> setStateNaive(() -> STRAFE_SETPOINT_METERS.get()), Set.of(this));
+  }
+
+  public Command runTestVoltage() {
+    return Commands.defer(() -> this.run(() -> setVoltage(STRAFE_VOLTAGE.get())), Set.of(this));
   }
 }
