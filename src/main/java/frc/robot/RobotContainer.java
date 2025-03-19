@@ -27,7 +27,6 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Constants.ElevatorConstants;
-import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.DriveCommands;
@@ -50,6 +49,10 @@ import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
 import frc.robot.subsystems.Intake.Roller.Roller;
 import frc.robot.subsystems.Intake.Roller.RollerIOReal;
 import frc.robot.subsystems.Intake.Roller.RollerIOSim;
+import frc.robot.subsystems.Vision.Vision;
+import frc.robot.subsystems.Vision.VisionConstants;
+import frc.robot.subsystems.Vision.VisionIOLimelight;
+import frc.robot.subsystems.Vision.VisionIOPhotonVisionSim;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
@@ -76,6 +79,7 @@ public class RobotContainer {
   public final GroundIntake groundIntake;
   public final Roller roller;
   public final Elevator elevator;
+  public final Vision vision;
 
   // Dashboard inputs
   private final AutoChooser autoChooser;
@@ -101,6 +105,11 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
         // Real robot, instantiate hardware IO implementations
+        vision =
+            new Vision(
+                drive::addVisionMeasurement,
+                new VisionIOLimelight(VisionConstants.camera0Name, drive::getRotation),
+                new VisionIOLimelight(VisionConstants.camera1Name, drive::getRotation));
         break;
 
       case SIM:
@@ -117,6 +126,17 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.FrontRight),
                 new ModuleIOSim(TunerConstants.BackLeft),
                 new ModuleIOSim(TunerConstants.BackRight));
+        vision =
+            new Vision(
+                drive::addVisionMeasurement,
+                new VisionIOPhotonVisionSim(
+                    VisionConstants.camera0Name,
+                    VisionConstants.robotToCamera0,
+                    drive::getBlindPose),
+                new VisionIOPhotonVisionSim(
+                    VisionConstants.camera1Name,
+                    VisionConstants.robotToCamera1,
+                    drive::getBlindPose));
         break;
 
       default:
@@ -133,6 +153,7 @@ public class RobotContainer {
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {});
+        vision = null;
         break;
     }
 
@@ -161,13 +182,14 @@ public class RobotContainer {
     SmartDashboard.putData(
         DriveCommands.autoAlignToPose(
                 drive,
-                () -> VisionConstants.TEST_POSE3D.toPose2d(),
+                () -> frc.robot.subsystems.Vision.VisionConstants.TEST_POSE3D.toPose2d(),
                 () -> new Translation2d(),
                 false)
             .withName("AutoAlign"));
 
     SmartDashboard.putData(
-        DriveCommands.alignToFieldPose(drive, VisionConstants.TEST_POSE3D.toPose2d())
+        DriveCommands.alignToFieldPose(
+                drive, frc.robot.subsystems.Vision.VisionConstants.TEST_POSE3D.toPose2d())
             .withName("AutoAlign -> AKIT DEFAULT"));
 
     SmartDashboard.putData(

@@ -13,21 +13,25 @@
 
 package frc.robot.subsystems.Vision;
 
-import java.io.IOException;
-
-import org.photonvision.simulation.SimCameraProperties;
-
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Filesystem;
+import frc.robot.FieldConstants;
+import java.io.IOException;
+import org.photonvision.simulation.SimCameraProperties;
 
 public class VisionConstants {
   // AprilTag layout
-  public static AprilTagFieldLayout aprilTagLayout =
-      AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
+  public static AprilTagFieldLayout aprilTagLayout = FieldConstants.aprilTags;
+  //   AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
+
+  /* Facing toward the tag */
+  public static final Pose3d TEST_POSE3D =
+      new Pose3d(new Translation3d(3, 0, 0), new Rotation3d(0, 0, Math.PI));
 
   // Camera names, must match names configured on coprocessor
   public static String camera0Name = "limelight-m";
@@ -52,7 +56,9 @@ public class VisionConstants {
   public static double maxAmbiguity = 0.4;
   public static double maxZError = 0.25;
 
-  // Standard deviation baselines, for 1 meter distance and 1 tag
+  // For reference, odom baselines are 0.1 meters and 0.1 radians.
+  // Standard deviation baselines for vision, for 1 meter distance and 1 tag(before being scaled for
+  // distance and # of tags)
   // (Adjusted automatically based on distance and # of tags)
   public static double linearStdDevBaseline = 0.02; // Meters
   public static double angularStdDevBaseline = 0.06; // Radians
@@ -65,25 +71,25 @@ public class VisionConstants {
         1.0 // Camera 1
       };
 
-  // Multipliers to apply for MegaTag 2 observations
+  // Multipliers to apply for MegaTag 2 observations. Ignores rotation and cuts the linear std in
+  // half (trust it 2x more)
   public static double linearStdDevMegatag2Factor = 0.5; // More stable than full 3D solve
   public static double angularStdDevMegatag2Factor =
       Double.POSITIVE_INFINITY; // No rotation data available
-
 
   public static SimCameraProperties CHUM_CAMERA_SIM_CONSTANTS;
   public static SimCameraProperties CHUM_CAMERA_2_SIM_CONSTANTS;
 
   static {
-      try {
+    try {
       CHUM_CAMERA_SIM_CONSTANTS =
           new SimCameraProperties(
               Filesystem.getDeployDirectory().toPath().resolve("chum-9782.json"), 1280, 800);
       CHUM_CAMERA_2_SIM_CONSTANTS =
           new SimCameraProperties(
               Filesystem.getDeployDirectory().toPath().resolve("chum-9281.json"), 1280, 800);
-      } catch (IOException e) {
+    } catch (IOException e) {
       throw new RuntimeException(e.getMessage(), e);
-      }
+    }
   }
 }

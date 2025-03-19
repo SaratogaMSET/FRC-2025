@@ -26,7 +26,6 @@ import edu.wpi.first.hal.FRCNetComm.tInstances;
 import edu.wpi.first.hal.FRCNetComm.tResourceType;
 import edu.wpi.first.hal.HAL;
 import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -66,7 +65,6 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
-import org.photonvision.EstimatedRobotPose;
 
 public class Drive extends SubsystemBase {
   // TunerConstants doesn't include these constants, so they are declared locally
@@ -293,33 +291,6 @@ public class Drive extends SubsystemBase {
     Logger.recordOutput("Debug/Nearest 60 degrees", getNearestReefRotation().getDegrees());
     // Update gyro alert
     gyroDisconnectedAlert.set(!gyroInputs.connected && Constants.currentMode != Mode.SIM);
-  }
-
-  public static Matrix<N3, N1> findVisionMeasurementStdDevs(EstimatedRobotPose estimation) {
-    double sumDistance = 0;
-    for (var target : estimation.targetsUsed) {
-      var t3d = target.getBestCameraToTarget();
-
-      sumDistance +=
-          Math.sqrt(Math.pow(t3d.getX(), 2) + Math.pow(t3d.getY(), 2) + Math.pow(t3d.getZ(), 2));
-    }
-
-    double avgDistance = sumDistance / estimation.targetsUsed.size(); // R^2?
-
-    // At two meters it starts trusting vision less!
-    var deviation =
-        Constants.VisionConstants.visDataSTD
-            .times(avgDistance * Constants.VisionConstants.distanceFactor)
-            .plus(VecBuilder.fill(0, 0, 100));
-
-    // Fudge rotation to not be considered.
-    // TAG_COUNT_DEVIATION_PARAMS
-    //     .get(
-    //         MathUtil.clamp(
-    //             estimation.targetsUsed.size() - 1, 0, TAG_COUNT_DEVIATION_PARAMS.size() - 1))
-    //     .computeDeviation(avgDistance);
-
-    return deviation;
   }
 
   /**
