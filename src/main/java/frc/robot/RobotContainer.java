@@ -153,8 +153,7 @@ public class RobotContainer {
     SmartDashboard.putData("AutoChooser", autoChooser);
 
     // Rumble Controller
-    RumbleUtil rumbleUtil = new RumbleUtil();
-    Command rumbleCommand = Commands.run(() -> rumbleUtil.rumbleCommand(controller));
+    Command rumbleCommand = RumbleUtil.rumbleCommand(controller);
     SmartDashboard.putData("RumbleController", rumbleCommand);
 
     SmartDashboard.putData(elevator.runServo().withName("Servo"));
