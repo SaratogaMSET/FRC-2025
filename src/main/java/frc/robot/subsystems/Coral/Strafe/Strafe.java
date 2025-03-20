@@ -236,10 +236,6 @@ public class Strafe extends SubsystemBase {
     return this.run(() -> io.stop());
   }
 
-  // public Command holdPID() {
-  //   return setStateNaive(strafe)
-  // }
-
   public boolean isRunning() {
     return !EqualsUtil.epsilonEquals(inputs.voltage, 0.0, 0.05);
   }

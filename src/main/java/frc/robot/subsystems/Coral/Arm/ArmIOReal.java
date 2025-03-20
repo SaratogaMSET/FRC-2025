@@ -28,7 +28,6 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.Timer;
-import frc.robot.Constants;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
 import frc.robot.util.PhoenixUtil;
 import org.littletonrobotics.junction.Logger;
@@ -43,7 +42,6 @@ public class ArmIOReal implements ArmIO {
   private final StatusSignal<Current> armTorqueCurrent;
   private final StatusSignal<Current> armSupplyCurrent;
   private final StatusSignal<Temperature> armTemp;
-  private final StatusSignal<Double> closedLoopReference;
   private final Debouncer motorConnectedDebouncer = new Debouncer(0.5);
   private final Debouncer encoderConnectedDebouncer = new Debouncer(0.5);
 
@@ -60,8 +58,8 @@ public class ArmIOReal implements ArmIO {
 
   public ArmIOReal() {
     TalonFXConfiguration armConfig = new TalonFXConfiguration();
-    armTalon = new TalonFX(CoralArmConstants.K_MOTOR_PORT, Constants.CAN_BUS);
-    armEncoder = new CANcoder(CoralArmConstants.K_ENCODER_PORT, Constants.CAN_BUS);
+    armTalon = new TalonFX(CoralArmConstants.K_MOTOR_PORT, "rio");
+    armEncoder = new CANcoder(CoralArmConstants.K_ENCODER_PORT, "rio");
 
     armConfig.Slot0 =
         new Slot0Configs()
@@ -107,10 +105,15 @@ public class ArmIOReal implements ArmIO {
     armTorqueCurrent = armTalon.getTorqueCurrent();
     armSupplyCurrent = armTalon.getSupplyCurrent();
     armTemp = armTalon.getDeviceTemp();
-    closedLoopReference = armTalon.getClosedLoopReference();
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        50.0, armRotations, armRotationsPerSec, armVoltage, armTorqueCurrent, armTemp);
+        50.0,
+        armRotations,
+        armRotationsPerSec,
+        armVoltage,
+        armSupplyCurrent,
+        armTorqueCurrent,
+        armTemp);
 
     ParentDevice.optimizeBusUtilizationForAll(armTalon);
   }
@@ -119,8 +122,7 @@ public class ArmIOReal implements ArmIO {
   public void updateInputs(ArmIOInputs inputs) {
     double entryTime = Timer.getFPGATimestamp();
     var motorStatus =
-        BaseStatusSignal.refreshAll(
-            armVoltage, armSupplyCurrent, armTorqueCurrent, armTemp, closedLoopReference);
+        BaseStatusSignal.refreshAll(armVoltage, armSupplyCurrent, armTorqueCurrent, armTemp);
 
     var encoderStatus = BaseStatusSignal.refreshAll(armRotations, armRotationsPerSec);
 
@@ -132,7 +134,6 @@ public class ArmIOReal implements ArmIO {
     inputs.armTorqueCurrent = armTorqueCurrent.getValueAsDouble();
     inputs.armSupplyCurrent = armSupplyCurrent.getValueAsDouble();
     inputs.armTemp = armTemp.getValueAsDouble();
-    inputs.closedLoopReference = closedLoopReference.getValueAsDouble();
     inputs.motorConnected = motorConnectedDebouncer.calculate(motorStatus.isOK());
     inputs.encoderConnected = encoderConnectedDebouncer.calculate(encoderStatus.isOK());
 
