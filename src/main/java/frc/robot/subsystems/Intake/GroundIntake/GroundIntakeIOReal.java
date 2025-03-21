@@ -45,7 +45,7 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
 
   public GroundIntakeIOReal() {
     TalonFXConfiguration talonConfig = new TalonFXConfiguration();
-    talon = new TalonFX(GroundIntakeConstants.K_MOTOR_PORT, "rio");
+    talon = new TalonFX(GroundIntakeConstants.K_MOTOR_PORT);
     encoder = new RevThroughBoreEncoder(GroundIntakeConstants.K_ENCODER_DIO);
     encoder.setOffset(Rotation2d.fromRotations(0.49));
     // encoder = new DutyCycleEncoder(GroundIntakeConstants.K_ENCODER_DIO, 1, 0);

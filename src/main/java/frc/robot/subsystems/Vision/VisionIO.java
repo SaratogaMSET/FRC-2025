@@ -1,49 +1,60 @@
-// Copyright 2021-2025 FRC 6328
-// http://github.com/Mechanical-Advantage
-//
-// This program is free software; you can redistribute it and/or
-// modify it under the terms of the GNU General Public License
-// version 3 as published by the Free Software Foundation or
-// available in the root directory of this project.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
+// Copyright (c) FIRST and other WPILib contributors.
+// Open Source Software; you can modify and/or share it under the terms of
+// the WPILib BSD license file in the root directory of this project.
 
 package frc.robot.subsystems.Vision;
 
 import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import org.littletonrobotics.junction.AutoLog;
+import edu.wpi.first.math.geometry.Transform3d;
+import java.util.Optional;
+import org.littletonrobotics.junction.LogTable;
+import org.littletonrobotics.junction.inputs.LoggableInputs;
+import org.photonvision.EstimatedRobotPose;
+import org.photonvision.targeting.PhotonPipelineResult;
 
+/** Vision interface, holds data for logging and methods to interact with hardware. */
 public interface VisionIO {
-  @AutoLog
-  public static class VisionIOInputs {
-    public boolean connected = false;
-    public TargetObservation latestTargetObservation =
-        new TargetObservation(new Rotation2d(), new Rotation2d());
-    public PoseObservation[] poseObservations = new PoseObservation[0];
-    public int[] tagIds = new int[0];
+  public static class VisionIOInputs implements LoggableInputs {
+    public double timestamp = 0.0;
+    public PhotonPipelineResult pipelineResult = new PhotonPipelineResult();
+    public double averageAmbiguity = 0.0;
+    public double targetCount = 0.0; // Number of targets seen
+    public Pose3d pose = new Pose3d();
+    public Transform3d cameraTransform = new Transform3d();
+    public Optional<EstimatedRobotPose> estPose = Optional.empty();
+
+    @Override
+    public void toLog(LogTable table) {
+      table.put("Timestamp", timestamp);
+      table.put("Average Ambiguity", averageAmbiguity);
+      table.put("Number of Targets Tracked", targetCount);
+      table.put("Pose", pose);
+      table.put("Camera Transform", cameraTransform);
+    }
+
+    @Override
+    public void fromLog(LogTable table) {
+      timestamp = table.get("Timestamp", timestamp);
+      averageAmbiguity = table.get("Average Ambiguity", averageAmbiguity);
+      targetCount = table.get("Number of Targets Tracked", targetCount);
+      pose = table.get("Pose", pose);
+      cameraTransform = table.get("Camera Transform", cameraTransform);
+    }
   }
 
-  /** Represents the angle to a simple target, not used for pose estimation. */
-  public static record TargetObservation(Rotation2d tx, Rotation2d ty) {}
+  /**
+   * Modifies the inputs object that is passed in, so the subsystems can pull updated data from it.
+   * robotPose is for feeding data into simulation
+   */
+  public default void updateInputs(VisionIOInputs inputs, Pose3d robotPose) {}
 
-  /** Represents a robot pose sample used for pose estimation. */
-  public static record PoseObservation(
-      double timestamp,
-      Pose3d pose,
-      double ambiguity,
-      int tagCount,
-      double averageTagDistance,
-      PoseObservationType type) {}
+  /** Enabled or disabled vision LEDs. */
+  public default void setLeds(boolean enabled) {}
 
-  public static enum PoseObservationType {
-    MEGATAG_1,
-    MEGATAG_2,
-    PHOTONVISION
+  /** Sets the pipeline number. */
+  public default void setPipeline(int pipeline) {}
+
+  public default int index() {
+    return 0;
   }
-
-  public default void updateInputs(VisionIOInputs inputs) {}
 }

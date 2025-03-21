@@ -27,6 +27,7 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Constants.ElevatorConstants;
+import frc.robot.Constants.VisionConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.DriveCommands;
@@ -49,10 +50,6 @@ import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
 import frc.robot.subsystems.Intake.Roller.Roller;
 import frc.robot.subsystems.Intake.Roller.RollerIOReal;
 import frc.robot.subsystems.Intake.Roller.RollerIOSim;
-import frc.robot.subsystems.Vision.Vision;
-import frc.robot.subsystems.Vision.VisionConstants;
-import frc.robot.subsystems.Vision.VisionIOLimelight;
-import frc.robot.subsystems.Vision.VisionIOPhotonVisionSim;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
@@ -79,7 +76,6 @@ public class RobotContainer {
   public final GroundIntake groundIntake;
   public final Roller roller;
   public final Elevator elevator;
-  public final Vision vision;
 
   // Dashboard inputs
   private final AutoChooser autoChooser;
@@ -99,17 +95,13 @@ public class RobotContainer {
         elevator = new Elevator(new ElevatorIOReal());
         drive =
             new Drive(
+                Drive.createCamerasReal(),
                 new GyroIOPigeon2(),
                 new ModuleIOTalonFX(TunerConstants.FrontLeft),
                 new ModuleIOTalonFX(TunerConstants.FrontRight),
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
         // Real robot, instantiate hardware IO implementations
-        vision =
-            new Vision(
-                drive::addVisionMeasurement,
-                new VisionIOLimelight(VisionConstants.camera0Name, drive::getRotation),
-                new VisionIOLimelight(VisionConstants.camera1Name, drive::getRotation));
         break;
 
       case SIM:
@@ -121,22 +113,12 @@ public class RobotContainer {
         elevator = new Elevator(new ElevatorIOSim());
         drive =
             new Drive(
+                Drive.createCamerasSim(),
                 new GyroIO() {},
                 new ModuleIOSim(TunerConstants.FrontLeft),
                 new ModuleIOSim(TunerConstants.FrontRight),
                 new ModuleIOSim(TunerConstants.BackLeft),
                 new ModuleIOSim(TunerConstants.BackRight));
-        vision =
-            new Vision(
-                drive::addVisionMeasurement,
-                new VisionIOPhotonVisionSim(
-                    VisionConstants.camera0Name,
-                    VisionConstants.robotToCamera0,
-                    drive::getBlindPose),
-                new VisionIOPhotonVisionSim(
-                    VisionConstants.camera1Name,
-                    VisionConstants.robotToCamera1,
-                    drive::getBlindPose));
         break;
 
       default:
@@ -148,12 +130,12 @@ public class RobotContainer {
         elevator = null;
         drive =
             new Drive(
+                Drive.createVisionIOs(),
                 new GyroIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {});
-        vision = null;
         break;
     }
 
@@ -186,14 +168,13 @@ public class RobotContainer {
     SmartDashboard.putData(
         DriveCommands.autoAlignToPose(
                 drive,
-                () -> frc.robot.subsystems.Vision.VisionConstants.TEST_POSE3D.toPose2d(),
+                () -> VisionConstants.TEST_POSE3D.toPose2d(),
                 () -> new Translation2d(),
                 false)
             .withName("AutoAlign"));
 
     SmartDashboard.putData(
-        DriveCommands.alignToFieldPose(
-                drive, frc.robot.subsystems.Vision.VisionConstants.TEST_POSE3D.toPose2d())
+        DriveCommands.alignToFieldPose(drive, VisionConstants.TEST_POSE3D.toPose2d())
             .withName("AutoAlign -> AKIT DEFAULT"));
 
     SmartDashboard.putData(

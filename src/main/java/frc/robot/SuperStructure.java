@@ -477,8 +477,7 @@ public class SuperStructure {
                     Commands.none(),
                     () -> elevator.getAverageExtension() < Elevator.STICK_OUT)
                 // .andThen(alignToReef)
-                .andThen(intermediateArm.alongWith(strafe.holdCommand()))
-                .withName("Intermediate Score"))
+                .andThen(intermediateArm.alongWith(strafe.holdCommand())))
         // State Transition)
         // .and(
         //     () ->
@@ -543,8 +542,7 @@ public class SuperStructure {
                 // Actually runs scoring path
                 .andThen(
                     CoralCommands.setScoreFollowCommand(
-                        arm, elevator, () -> currentScoringPosition, true))
-                .withName("Score Follow Command"))
+                        arm, elevator, () -> currentScoringPosition, true)))
         // State Transition
         .and(
             () ->
