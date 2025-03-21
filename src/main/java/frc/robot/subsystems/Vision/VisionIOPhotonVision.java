@@ -15,19 +15,29 @@ package frc.robot.subsystems.Vision;
 
 import static frc.robot.subsystems.Vision.VisionConstants.*;
 
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.wpilibj.Timer;
+import frc.robot.FieldConstants;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
+import org.photonvision.EstimatedRobotPose;
 import org.photonvision.PhotonCamera;
+import org.photonvision.PhotonPoseEstimator;
+import org.photonvision.PhotonPoseEstimator.PoseStrategy;
 
 /** IO implementation for real PhotonVision hardware. */
 public class VisionIOPhotonVision implements VisionIO {
   protected final PhotonCamera camera;
   protected final Transform3d robotToCamera;
+  protected final Supplier<Pose2d> robotPoseSupplier;
+  protected final PhotonPoseEstimator photonPoseEstimator;
 
   /**
    * Creates a new VisionIOPhotonVision.
@@ -35,9 +45,15 @@ public class VisionIOPhotonVision implements VisionIO {
    * @param name The configured name of the camera.
    * @param rotationSupplier The 3D position of the camera relative to the robot.
    */
-  public VisionIOPhotonVision(String name, Transform3d robotToCamera) {
+  public VisionIOPhotonVision(
+      String name, Transform3d robotToCamera, Supplier<Pose2d> robotPoseSupplier) {
     camera = new PhotonCamera(name);
     this.robotToCamera = robotToCamera;
+    this.robotPoseSupplier = robotPoseSupplier;
+    this.photonPoseEstimator =
+        new PhotonPoseEstimator(
+            FieldConstants.aprilTags, PoseStrategy.MULTI_TAG_PNP_ON_COPROCESSOR, robotToCamera);
+    this.photonPoseEstimator.setMultiTagFallbackStrategy(PoseStrategy.PNP_DISTANCE_TRIG_SOLVE);
   }
 
   @Override
@@ -90,7 +106,7 @@ public class VisionIOPhotonVision implements VisionIO {
         var target = result.targets.get(0);
 
         // Calculate robot pose
-        var tagPose = aprilTagLayout.getTagPose(target.fiducialId);
+        var tagPose = FieldConstants.aprilTags.getTagPose(target.fiducialId);
         if (tagPose.isPresent()) {
           Transform3d fieldToTarget =
               new Transform3d(tagPose.get().getTranslation(), tagPose.get().getRotation());
@@ -111,6 +127,22 @@ public class VisionIOPhotonVision implements VisionIO {
                   1, // Tag count
                   cameraToTarget.getTranslation().getNorm(), // Average tag distance
                   PoseObservationType.PHOTONVISION)); // Observation type
+
+          // Photon Pose Estimator for Trig Solve
+          photonPoseEstimator.addHeadingData(
+              Timer.getFPGATimestamp(), robotPoseSupplier.get().getRotation());
+          Optional<EstimatedRobotPose> photonEstimate = photonPoseEstimator.update(result);
+          if (photonEstimate.isPresent()) {
+            EstimatedRobotPose currentEstimate = photonEstimate.get();
+            poseObservations.add(
+                new PoseObservation(
+                    currentEstimate.timestampSeconds,
+                    currentEstimate.estimatedPose,
+                    0.0,
+                    1,
+                    cameraToTarget.getTranslation().getNorm(),
+                    PoseObservationType.TRIG_SOLVE));
+          }
         }
       }
     }

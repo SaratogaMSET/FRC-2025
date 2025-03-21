@@ -106,11 +106,19 @@ public class Vision extends SubsystemBase {
                 || Math.abs(observation.pose().getZ())
                     > maxZError // Must have realistic Z coordinate
 
+                // Trig Solve Deteriorates at Longer Distances
+                || (Math.abs(observation.averageTagDistance()) > 4
+                    && observation.type() == PoseObservationType.TRIG_SOLVE)
+
                 // Must be within the field boundaries
                 || observation.pose().getX() < 0.0
                 || observation.pose().getX() > aprilTagLayout.getFieldLength()
                 || observation.pose().getY() < 0.0
                 || observation.pose().getY() > aprilTagLayout.getFieldWidth();
+
+        if (observation.type() == PoseObservationType.TRIG_SOLVE) {
+          Logger.recordOutput("Debug/Trig Pose", observation.pose());
+        }
 
         // Add pose to log
         robotPoses.add(observation.pose());
@@ -130,7 +138,10 @@ public class Vision extends SubsystemBase {
             Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
         double linearStdDev = linearStdDevBaseline * stdDevDistanceFactor;
         double angularStdDev = angularStdDevBaseline * stdDevDistanceFactor;
-        if (observation.type() == PoseObservationType.MEGATAG_2) {
+
+        // Both have no gyro influence
+        if (observation.type() == PoseObservationType.MEGATAG_2
+            || observation.type() == PoseObservationType.TRIG_SOLVE) {
           linearStdDev *= linearStdDevMegatag2Factor;
           angularStdDev *= angularStdDevMegatag2Factor;
         }
