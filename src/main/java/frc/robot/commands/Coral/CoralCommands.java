@@ -1,5 +1,6 @@
 package frc.robot.commands.Coral;
 
+import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
@@ -32,6 +33,16 @@ public class CoralCommands {
     public static final ArmStrafeState SCOREL3 = new ArmStrafeState(Arm.SCOREL3, 0);
     public static final ArmStrafeState SCOREL2 = new ArmStrafeState(Arm.SCOREL2, 0);
   }
+
+  private enum CollisionCase {
+    UNFEASABLE_SETPOINT,
+    ARM_TOO_LOW,
+    ARM_SETPOINT_TOO_LOW,
+    NO_COLLISION
+  }
+
+  Alert unfeasableSetpointAlert =
+      new Alert("Unfeasable Setpoint in universal move", Alert.AlertType.kWarning);
 
   /**
    * Assumes no collision will occur. DO NOT RUN THIS UNLESS YOU'RE SURE THERES NO COLLISION
@@ -352,7 +363,7 @@ public class CoralCommands {
    * @param slow
    * @return
    */
-  private static String collisionCase(
+  private static CollisionCase collisionCase(
       Elevator elevator,
       Strafe strafe,
       Arm arm,
@@ -360,16 +371,23 @@ public class CoralCommands {
       double elevMeters,
       boolean slow) {
 
+    // Elevator is too low to fit arm under
+    if (position.armAngleRad() < Arm.ARM_COLLISION
+        && elevMeters < Elevator.NO_COLLISION_WITH_LOW_ARM) {
+      Logger.recordOutput("SuperStructure/UniversalMoveCase", "Unfeasable Setpoint");
+      return CollisionCase.UNFEASABLE_SETPOINT;
+    }
+
     if (RobotState.getInstance().getArmAngleRads() < Arm.ARM_COLLISION) {
       Logger.recordOutput("SuperStructure/UniversalMoveCase", "Arm too low case");
-      return "Arm too low case";
+      return CollisionCase.ARM_TOO_LOW;
     }
     if (position.armAngleRad() < Arm.ARM_COLLISION) {
       Logger.recordOutput("SuperStructure/UniversalMoveCase", "Arm setpoint low case");
-      return "Arm setpoint too low case";
+      return CollisionCase.ARM_SETPOINT_TOO_LOW;
     }
     Logger.recordOutput("SuperStructure/UniversalMoveCase", "No collision case");
-    return "No collision case";
+    return CollisionCase.NO_COLLISION;
   }
 
   public static Command moveAllWithoutCollision(
@@ -385,16 +403,17 @@ public class CoralCommands {
     return new SelectCommand<>(
             Map.ofEntries(
                 Map.entry(
-                    "Arm too low case",
+                    CollisionCase.ARM_TOO_LOW,
                     moveAllNoCollisionArmTooLow(elevator, strafe, arm, position, elevMeters, slow)),
                 Map.entry(
-                    "Arm setpoint too low case",
+                    CollisionCase.ARM_SETPOINT_TOO_LOW,
                     moveAllNoCollisionArmSetpointTooLow(
                         elevator, strafe, arm, position, elevMeters, slow)),
                 Map.entry(
-                    "No collision case",
+                    CollisionCase.NO_COLLISION,
                     setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow)
-                        .alongWith(elevator.setElevatorState(() -> elevMeters)))),
+                        .alongWith(elevator.setElevatorState(() -> elevMeters))),
+                Map.entry(CollisionCase.UNFEASABLE_SETPOINT, Commands.none())),
             () -> collisionCase(elevator, strafe, arm, position, elevMeters, slow))
         .withName("Move All Without Collision");
   }

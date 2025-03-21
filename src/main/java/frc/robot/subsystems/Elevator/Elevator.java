@@ -41,6 +41,7 @@ public class Elevator extends SubsystemBase {
   public static final double STICK_OUT = HAND_OFF_CLAW + Units.inchesToMeters(0.125); // TODO fix
 
   public static final double NO_COLLISION = INTAKE_CLAW_GRAB;
+  public static final double NO_COLLISION_WITH_LOW_ARM = 0.65;
 
   // Arm is angled wrong in svr.
   public static final double PREPL4 = ElevatorConstants.HARD_LIMIT_HEIGHT; // 0.6768477;
