@@ -126,8 +126,6 @@ public class ArmIOReal implements ArmIO {
 
     var encoderStatus = BaseStatusSignal.refreshAll(armRotations, armRotationsPerSec);
 
-    BaseStatusSignal.refreshAll(armRotations, armRotationsPerSec);
-
     inputs.armRad = Units.rotationsToRadians(armRotations.getValueAsDouble());
     inputs.armRadPerSec = Units.rotationsToRadians(armRotationsPerSec.getValueAsDouble());
     inputs.armVoltage = armVoltage.getValueAsDouble();
