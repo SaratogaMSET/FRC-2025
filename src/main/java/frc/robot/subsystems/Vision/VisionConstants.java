@@ -44,7 +44,7 @@ public class VisionConstants {
       new Transform3d(
           -Units.inchesToMeters(2.6),
           Units.inchesToMeters(13.25),
-          Units.inchesToMeters(6.25),
+          Units.inchesToMeters(6.75),
           new Rotation3d(0, -Units.degreesToRadians(24.45), Units.degreesToRadians(45.1)));
 
   // LIMELIGHT BACK
