@@ -27,6 +27,7 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Constants.ElevatorConstants;
+import frc.robot.SuperStructure.SuperStructureState;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.DriveCommands;
@@ -271,6 +272,13 @@ public class RobotContainer {
     SmartDashboard.putData(CoralCommands.homeStrafe(arm, strafe).withName("Home Arm"));
 
     SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
+
+    SmartDashboard.putData(
+        superstructure
+            .setStateCommand(SuperStructureState.DIAGNOSTIC_STATE).ignoringDisable(true)
+            .withName("Diagnostic/Diagnostic Mode"));
+    SmartDashboard.putData(
+        superstructure.setStateCommand(SuperStructureState.IDLE).ignoringDisable(true).withName("Diagnostic/Diagnostic Exit"));
 
     // Configure the button bindings
     setUpDiagnosticCommands();

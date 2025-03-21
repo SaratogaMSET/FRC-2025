@@ -138,7 +138,8 @@ public class SuperStructure {
 
     HOME_EVERYTHING,
 
-    TEST_STATE
+    TEST_STATE,
+    DIAGNOSTIC_STATE
   }
 
   public enum ScoringPosition {
@@ -210,7 +211,9 @@ public class SuperStructure {
       trigger.and(overrideIdleRequest).onTrue(setStateCommand(SuperStructureState.IDLE));
     }
 
-    new Trigger(() -> DriverStation.isEnabled()).onTrue(setStateCommand(SuperStructureState.IDLE));
+    new Trigger(
+            () -> DriverStation.isEnabled() && currentState != SuperStructureState.DIAGNOSTIC_STATE)
+        .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     stateTriggers
         .get(SuperStructureState.HOME_EVERYTHING)
@@ -667,7 +670,7 @@ public class SuperStructure {
     this.currentScoringPosition = position;
   }
 
-  private Command setStateCommand(SuperStructureState state) {
+  public Command setStateCommand(SuperStructureState state) {
     return new InstantCommand(() -> setState(state));
   }
 
