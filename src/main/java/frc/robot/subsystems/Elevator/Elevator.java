@@ -40,6 +40,8 @@ public class Elevator extends SubsystemBase {
   public static final double SLAM_CORAL = 0.265533;
   public static final double STICK_OUT = HAND_OFF_CLAW + Units.inchesToMeters(0.125); // TODO fix
 
+  public static final double NO_COLLISION = INTAKE_CLAW_GRAB;
+
   // Arm is angled wrong in svr.
   public static final double PREPL4 = ElevatorConstants.HARD_LIMIT_HEIGHT; // 0.6768477;
   public static final double PREPL3 = 0.0374; // 0.0
@@ -223,6 +225,13 @@ public class Elevator extends SubsystemBase {
           return new InstantCommand();
         },
         Set.of(this));
+  }
+
+  public double scorePositionToPrepMeters(ScoringPosition state) {
+    if (state == ScoringPosition.L2) return PREPL2;
+    if (state == ScoringPosition.L3) return PREPL3;
+    if (state == ScoringPosition.L4) return PREPL4;
+    return 0.0; // Default case
   }
 
   public Command setScoreElevatorState(Supplier<ScoringPosition> state) {

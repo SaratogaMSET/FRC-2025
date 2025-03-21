@@ -79,6 +79,8 @@ public class Arm extends SubsystemBase {
   public static final double SCOREL3 = 1.972699;
   public static final double SCOREL2 = -1.9558255;
 
+  public static final double ARM_COLLISION = -0.34;
+
   private static final LoggedTunableNumber ARM_KP_SIM =
       new LoggedTunableNumber(TAG + "/armKP", CoralArmConstants.Sim.kP);
   private static final LoggedTunableNumber ARM_KD_SIM =

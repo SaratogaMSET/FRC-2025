@@ -3,6 +3,8 @@ package frc.robot.commands.Coral;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
+import edu.wpi.first.wpilibj2.command.SelectCommand;
 import frc.robot.RobotState;
 import frc.robot.RobotState.ArmStrafeState;
 import frc.robot.SuperStructure.ScoringPosition;
@@ -10,9 +12,11 @@ import frc.robot.commands.SuperStructure.FollowCommand;
 import frc.robot.subsystems.Coral.Arm.Arm;
 import frc.robot.subsystems.Coral.Strafe.Strafe;
 import frc.robot.subsystems.Elevator.Elevator;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
+import org.littletonrobotics.junction.Logger;
 
 public class CoralCommands {
 
@@ -167,6 +171,13 @@ public class CoralCommands {
       Strafe strafe, Arm arm, ArmStrafeState state, boolean slow) {
     return setArmAndStrafeStateAvoidingCollision(
         strafe, arm, state.armAngleRad(), state.strafeDistanceMeters(), slow);
+  }
+
+  public static ArmStrafeState scoringPositionToPrep(Supplier<ScoringPosition> state) {
+    if (state.get() == ScoringPosition.L2) return CoralPositions.PREPL2;
+    if (state.get() == ScoringPosition.L3) return CoralPositions.PREPL3;
+    if (state.get() == ScoringPosition.L4) return CoralPositions.PREPL4;
+    return null;
   }
 
   public static Command setPrepArmState(
@@ -326,5 +337,154 @@ public class CoralCommands {
   public static Command elevAndArmUntilPosition(
       Elevator elevator, Arm arm, Supplier<Double> meters, DoubleSupplier armAngle, boolean slow) {
     return elevator.stateUntilPosition(meters).alongWith(arm.naiveUntilPosition(armAngle, slow));
+  }
+
+  /**
+   * THESE STRINGS ARE SUPER DUPER IMPORTANT(MAKE ENUMS?? or constants MAYBE NEXT YEAR I'M LAZY)
+   *
+   * <p>IF THE STRINGS ARE MODIFIED THE ROBOT WILL BREAK
+   *
+   * @param elevator
+   * @param strafe
+   * @param arm
+   * @param position
+   * @param elevMeters
+   * @param slow
+   * @return
+   */
+  private static String collisionCase(
+      Elevator elevator,
+      Strafe strafe,
+      Arm arm,
+      ArmStrafeState position,
+      double elevMeters,
+      boolean slow) {
+
+    if (RobotState.getInstance().getArmAngleRads() < Arm.ARM_COLLISION) {
+      Logger.recordOutput("SuperStructure/UniversalMoveCase", "Arm too low case");
+      return "Arm too low case";
+    }
+    if (position.armAngleRad() < Arm.ARM_COLLISION) {
+      Logger.recordOutput("SuperStructure/UniversalMoveCase", "Arm setpoint low case");
+      return "Arm setpoint too low case";
+    }
+    Logger.recordOutput("SuperStructure/UniversalMoveCase", "No collision case");
+    return "No collision case";
+  }
+
+  public static Command moveAllWithoutCollision(
+      Elevator elevator,
+      Strafe strafe,
+      Arm arm,
+      ArmStrafeState position,
+      double elevMeters,
+      boolean slow) {
+
+    double armRads = position.armAngleRad();
+    double strafeMeters = position.strafeDistanceMeters();
+    return new SelectCommand<>(
+            Map.ofEntries(
+                Map.entry(
+                    "Arm too low case",
+                    moveAllNoCollisionArmTooLow(elevator, strafe, arm, position, elevMeters, slow)),
+                Map.entry(
+                    "Arm setpoint too low case",
+                    moveAllNoCollisionArmSetpointTooLow(
+                        elevator, strafe, arm, position, elevMeters, slow)),
+                Map.entry(
+                    "No collision case",
+                    setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow)
+                        .alongWith(elevator.setElevatorState(() -> elevMeters)))),
+            () -> collisionCase(elevator, strafe, arm, position, elevMeters, slow))
+        .withName("Move All Without Collision");
+  }
+
+  /**
+   * ARM IS CURRENTLY BELOW THE COLLISION POINT AND WANTS TO MOVE UP INTO THE COLLISION POINT.
+   *
+   * <p>ELEVATOR MOVES UP UNTIL IT'S CLEAR OF THE COLLISION POINT, THEN WE MOVE THE ARM AND ELEVATOR
+   * IN PARALLEL TO THE ANTI-COLLISION POINT.
+   *
+   * <p>THE FINAL MOVEMENT WAITS TILL ARM IS PAST THE ANTICOLLISION THRESHOLD BEFORE MOVING.
+   *
+   * @param elevator
+   * @param strafe
+   * @param arm
+   * @param position
+   * @param elevMeters
+   * @param slow
+   * @return
+   */
+  public static Command moveAllNoCollisionArmTooLow(
+      Elevator elevator,
+      Strafe strafe,
+      Arm arm,
+      ArmStrafeState position,
+      double elevMeters,
+      boolean slow) {
+    double armRads = position.armAngleRad();
+    double strafeMeters = position.strafeDistanceMeters();
+    return elevator
+        .stateUntilPosition(() -> Elevator.NO_COLLISION)
+        .unless(() -> RobotState.getInstance().getElevatorHeightMeters() > Elevator.NO_COLLISION)
+        .andThen(
+            new ParallelCommandGroup(
+                Commands.waitUntil(
+                        () -> RobotState.getInstance().getArmAngleRads() >= Arm.ARM_COLLISION)
+                    .andThen(elevator.setElevatorState(() -> elevMeters)),
+                setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow)));
+  }
+
+  /**
+   * THIS CASE OCCURS WHEN THE ARM IS CURRENTLY ABOVE THE COLLISION POINT AND WANTS TO MOVE INTO THE
+   * COLLISION POINT
+   *
+   * <p>HERE, WE'LL MOVE ELEVATOR TO A NON COLLIDING STATE IN PARALLEL WITH MOVING THE ARM TO THE
+   * THRESHOLD OF THE NON-COLLIDING STATE.
+   *
+   * <p>THEN WE'LL, MOVE THE ARM AND ELEVATOR TO THEIR FINAL DESIRED STATES.
+   *
+   * <p>THIS MEANS IF THE ARM AND ELEVATOR FINAL DESIRED STATES IS A COLLISION(E.G ARM IS SMASHING
+   * INTO MICKY AND FEEDER, it WILL crush the arm) This case is handled in the collisionCase method
+   * above, instead throwing the request as COMMANDS.NONE() + a warning alert.
+   *
+   * @param elevator
+   * @param strafe
+   * @param arm
+   * @param position
+   * @param elevMeters
+   * @param slow
+   * @return
+   */
+  public static Command moveAllNoCollisionArmSetpointTooLow(
+      Elevator elevator,
+      Strafe strafe,
+      Arm arm,
+      ArmStrafeState position,
+      double elevMeters,
+      boolean slow) {
+    double armRads = position.armAngleRad();
+    double strafeMeters = position.strafeDistanceMeters();
+    return Commands.deadline(
+            elevator.stateUntilPosition(() -> Elevator.NO_COLLISION),
+            setArmAndStrafeStateAvoidingCollision(
+                strafe, arm, Arm.ARM_COLLISION, strafeMeters, slow))
+        .unless(() -> RobotState.getInstance().getElevatorHeightMeters() > Elevator.NO_COLLISION)
+        .andThen(
+            setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow)
+                .alongWith(elevator.setElevatorState(() -> elevMeters)));
+  }
+
+  // Syntax sugar to converts the scoring position supplier to run anticollision(for superstructure
+  // class)
+  public static Command moveAllWithoutCollisionPrep(
+      Elevator elevator, Strafe strafe, Arm arm, Supplier<ScoringPosition> position, boolean slow) {
+    return Commands.defer(
+        () -> {
+          ArmStrafeState armState = scoringPositionToPrep(position);
+          double elevMeters = elevator.scorePositionToPrepMeters(position.get());
+          return moveAllWithoutCollision(elevator, strafe, arm, armState, elevMeters, slow);
+        },
+        Set.of(elevator, strafe, arm));
   }
 }

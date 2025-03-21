@@ -226,16 +226,14 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.IDLE)
         .and(() -> DriverStation.isEnabled())
-        .and(() -> RobotState.getInstance().getArmAngleRads() >= 0)
         .onTrue(roller.setIntakeMode(false))
         .onTrue(roller.setVoltage(0))
-        .onTrue(elevator.setElevatorState(() -> Elevator.IDLE).withName("Elevator Idle"))
         .onTrue(
             Commands.either(
-                CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                    strafe, arm, CoralPositions.IDLE),
-                CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                    strafe, arm, CoralPositions.IDLE, true),
+                CoralCommands.moveAllWithoutCollision(
+                    elevator, strafe, arm, CoralPositions.IDLE, Elevator.IDLE, false),
+                CoralCommands.moveAllWithoutCollision(
+                    elevator, strafe, arm, CoralPositions.IDLE, Elevator.IDLE, true),
                 () -> DriverStation.isAutonomousEnabled()))
         // .onTrue(
         //     Commands.either(
@@ -252,17 +250,17 @@ public class SuperStructure {
         .onTrue(setStateCommand(SuperStructureState.INTAKE_GROUND_CORAL));
 
     // Collision avoidance
-    stateTriggers
-        .get(SuperStructureState.IDLE)
-        .and(() -> DriverStation.isEnabled())
-        .and(() -> RobotState.getInstance().getArmAngleRads() < 0)
-        .onTrue(
-            elevator
-                .setElevatorState(() -> Elevator.INTAKE_CLAW_GRAB)
-                .until(() -> elevator.atPosition(Elevator.INTAKE_CLAW_GRAB))
-                .andThen(
-                    CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                        strafe, arm, CoralPositions.IDLE)));
+    // stateTriggers
+    //     .get(SuperStructureState.IDLE)
+    //     .and(() -> DriverStation.isEnabled())
+    //     .and(() -> RobotState.getInstance().getArmAngleRads() < 0)
+    //     .onTrue(
+    //         elevator
+    //             .setElevatorState(() -> Elevator.INTAKE_CLAW_GRAB)
+    //             .until(() -> elevator.atPosition(Elevator.INTAKE_CLAW_GRAB))
+    //             .andThen(
+    //                 CoralCommands.setArmAndStrafeStateAvoidingCollision(
+    //                     strafe, arm, CoralPositions.IDLE)));
 
     // Transition to Home
     stateTriggers
@@ -412,12 +410,13 @@ public class SuperStructure {
     Command elevatorPrep = elevator.setPrepElevatorState(() -> currentScoringPosition);
     Command armPrep =
         CoralCommands.setPrepArmState(arm, strafe, () -> currentScoringPosition, true);
+    Command prepScore =
+        CoralCommands.moveAllWithoutCollisionPrep(
+            elevator, strafe, arm, () -> currentScoringPosition, stepOverride);
 
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
-        .onTrue(new InstantCommand(() -> elevatorPrep.schedule()))
-        // move elevator and arm to scoring position
-        .onTrue(new InstantCommand(() -> armPrep.schedule()))
+        .onTrue(new InstantCommand(() -> prepScore.schedule()))
         // State Transition
         .and(
             () ->
@@ -433,11 +432,8 @@ public class SuperStructure {
         .get(SuperStructureState.PREP_SCORE_CORAL)
         .and(() -> currentScoringPosition != prevLoopScoringPosition)
         .onTrue(
-            new InstantCommand(() -> elevatorPrep.cancel())
-                .andThen(new InstantCommand(() -> elevatorPrep.schedule())))
-        .onTrue(
-            new InstantCommand(() -> armPrep.cancel())
-                .andThen(new InstantCommand(() -> armPrep.schedule())));
+            new InstantCommand(() -> prepScore.cancel())
+                .andThen(new InstantCommand(() -> prepScore.schedule())));
 
     Command alignToReef = strafe.alignWithReef(() -> currentScoringPosition);
     Command intermediateArm =
