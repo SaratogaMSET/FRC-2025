@@ -5,7 +5,6 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionTorqueCurrentFOC;
 import com.ctre.phoenix6.controls.TorqueCurrentFOC;
@@ -27,7 +26,6 @@ import frc.robot.RobotState;
 import org.littletonrobotics.junction.Logger;
 
 public class ElevatorIOReal implements ElevatorIO {
-  public TalonFX followerMotor;
   public TalonFX masterMotor;
 
   private final TorqueCurrentFOC torqueCurrentRequest =
@@ -40,34 +38,20 @@ public class ElevatorIOReal implements ElevatorIO {
   private final VoltageOut voltageRequest =
       new VoltageOut(0.0).withUpdateFreqHz(0.0).withEnableFOC(true);
 
-  private final Follower followerRequest;
-
   private final StatusSignal<Angle> positionRotations;
   private final StatusSignal<AngularVelocity> velocityRotations;
-
-  private final StatusSignal<Voltage> followerVoltage;
-  private final StatusSignal<Current> followerTorqueCurrent;
-  private final StatusSignal<Current> followerSupplyCurrent;
-  private final StatusSignal<Temperature> followerTemp;
 
   private final StatusSignal<Voltage> masterVoltage;
   private final StatusSignal<Current> masterTorqueCurrent;
   private final StatusSignal<Current> masterSupplyCurrent;
   private final StatusSignal<Temperature> masterTemp;
   private final Debouncer masterConnectedDebouncer = new Debouncer(0.5);
-  private final Debouncer followerConnectedDebouncer = new Debouncer(0.5);
 
   public ElevatorIOReal() {
     masterMotor = new TalonFX(ElevatorConstants.CLIMB_RIGHT_MOTOR, "rio");
-    followerMotor = new TalonFX(ElevatorConstants.CLIMB_LEFT_MOTOR, "rio");
 
     positionRotations = masterMotor.getPosition();
     velocityRotations = masterMotor.getVelocity();
-
-    followerVoltage = followerMotor.getMotorVoltage();
-    followerTorqueCurrent = followerMotor.getTorqueCurrent();
-    followerSupplyCurrent = followerMotor.getSupplyCurrent();
-    followerTemp = followerMotor.getDeviceTemp();
 
     masterVoltage = masterMotor.getMotorVoltage();
     masterTorqueCurrent = masterMotor.getTorqueCurrent();
@@ -108,31 +92,19 @@ public class ElevatorIOReal implements ElevatorIO {
     elevatorMotionMagicConfigs.MotionMagicJerk = 1600; // Target jerk of 1600 rps/s/s (0.1 seconds)
     masterMotor.getConfigurator().apply(config);
 
-    followerMotor.setNeutralMode(NeutralModeValue.Coast);
-
-    followerRequest = new Follower(masterMotor.getDeviceID(), false).withUpdateFreqHz(0);
-    followerMotor.setControl(followerRequest);
-
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0,
         positionRotations,
         velocityRotations,
-        followerVoltage,
-        followerTorqueCurrent,
-        followerSupplyCurrent,
-        followerTemp,
         masterVoltage,
         masterTorqueCurrent,
         masterSupplyCurrent,
         masterTemp);
-    ParentDevice.optimizeBusUtilizationForAll(followerMotor, masterMotor);
+    ParentDevice.optimizeBusUtilizationForAll(masterMotor);
   }
 
   @Override
   public void updateInputs(ElevatorIOInputs inputs) {
-    var followerStatus =
-        BaseStatusSignal.refreshAll(
-            followerVoltage, followerTorqueCurrent, followerSupplyCurrent, followerTemp);
     var masterStatus =
         BaseStatusSignal.refreshAll(
             masterVoltage,
@@ -157,12 +129,6 @@ public class ElevatorIOReal implements ElevatorIO {
     inputs.supplyCurrentAmps = masterSupplyCurrent.getValueAsDouble();
     inputs.tempCelsius = masterTemp.getValueAsDouble();
 
-    inputs.followerConnected = followerConnectedDebouncer.calculate(followerStatus.isOK());
-    inputs.followerAppliedVolts = followerVoltage.getValueAsDouble();
-    inputs.followerTorqueCurrentAmps = followerTorqueCurrent.getValueAsDouble();
-    inputs.followerSupplyCurrentAmps = followerSupplyCurrent.getValueAsDouble();
-    inputs.followerTempCelsius = followerTemp.getValueAsDouble();
-
     double exitTime = Timer.getFPGATimestamp();
     Logger.recordOutput("Input Time/Elevator", exitTime - entryTime);
   }
@@ -176,7 +142,6 @@ public class ElevatorIOReal implements ElevatorIO {
         motionMagicVoltage
             .withPosition(elevatorTargetRotations)
             .withFeedForward(additionalVoltage));
-    followerMotor.setControl(followerRequest);
   }
 
   public void setProfiledMotionMagicVoltage(double elevatorTargetMeters) {
@@ -191,19 +156,16 @@ public class ElevatorIOReal implements ElevatorIO {
   @Override
   public void setVoltage(double voltage) {
     masterMotor.setControl(voltageRequest.withOutput(voltage));
-    followerMotor.setControl(followerRequest);
   }
 
   @Override
   public void setTorqueAmps(double current) {
     masterMotor.setControl(torqueCurrentRequest.withOutput(current));
-    followerMotor.setControl(followerRequest);
   }
 
   @Override
   public void stop() {
     masterMotor.stopMotor();
-    followerMotor.setControl(followerRequest);
   }
 
   @Override
@@ -211,8 +173,6 @@ public class ElevatorIOReal implements ElevatorIO {
     new Thread(
             () -> {
               masterMotor.setNeutralMode(enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast);
-              followerMotor.setNeutralMode(
-                  enabled ? NeutralModeValue.Brake : NeutralModeValue.Coast);
             })
         .start();
   }
