@@ -293,18 +293,13 @@ public class Drive extends SubsystemBase {
     gyroDisconnectedAlert.set(!gyroInputs.connected && Constants.currentMode != Mode.SIM);
   }
 
-  /**
-   * Runs the drive at the desired velocity. Robot Relative
-   *
-   * @param speeds Speeds in meters/sec
-   */
-  public void runVelocity(ChassisSpeeds speeds) {
+  public void runVelocity(ChassisSpeeds speeds, double maxVelocity, double maxAccel) {
     PathConstraints maxAccelConstraint =
         new PathConstraints(
             maxVelocity, maxAccel, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
+
     // Calculate module setpoints
     // ChassisSpeeds discreteSpeeds = ChassisSpeeds.discretize(speeds, 0.02);
-
     previousSetpoint =
         setpointGenerator.generateSetpoint(
             previousSetpoint, // The previous setpoint
@@ -314,19 +309,15 @@ public class Drive extends SubsystemBase {
             );
     SwerveModuleState[] setpointStates = previousSetpoint.moduleStates();
     // SwerveDriveKinematics.desaturateWheelSpeeds(setpointStates, TunerConstants.kSpeedAt12Volts);
-
     // Log unoptimized setpoints and setpoint speeds
     Logger.recordOutput("SwerveStates/Setpoints", setpointStates);
     Logger.recordOutput("SwerveStates/SetpointsMeasured", getModuleStates());
-
     // Send setpoints to modules
     for (int i = 0; i < 4; i++) {
       modules[i].runSetpoint(setpointStates[i]);
     }
-
     // Log optimized setpoints (runSetpoint mutates each state)
     Logger.recordOutput("SwerveStates/SetpointsOptimized", setpointStates);
-
     Logger.recordOutput("SwerveStates/Speed Setpoint", setpointStates[0].speedMetersPerSecond);
     Logger.recordOutput("SwerveStates/Speed", getModuleStates()[0].speedMetersPerSecond);
   }
