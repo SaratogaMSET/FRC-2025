@@ -39,12 +39,16 @@ public class VisionConstants {
 
   // Robot to camera transforms
   // (Not used by Limelight, configure in web UI instead)
-  public static Transform3d robotToCamera0 =
+
+  // LIMELIGHT MIDDLE
+  public static final Transform3d robotToCamera0 =
       new Transform3d(
-          -Units.inchesToMeters(0.75),
-          0,
-          Units.inchesToMeters(11.12),
-          new Rotation3d(Math.PI, -Units.degreesToRadians(17), 0));
+          -Units.inchesToMeters(2.6),
+          Units.inchesToMeters(13.25),
+          Units.inchesToMeters(6.25),
+          new Rotation3d(0, -Units.degreesToRadians(24.45), Units.degreesToRadians(45.1)));
+
+  // LIMELIGHT BACK
   public static Transform3d robotToCamera1 =
       new Transform3d(
           Units.inchesToMeters(12.7),
