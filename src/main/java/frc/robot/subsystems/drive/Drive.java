@@ -411,18 +411,10 @@ public class Drive extends SubsystemBase {
     return deviation;
   }
 
-  /**
-   * Runs the drive at the desired velocity. Robot Relative
-   *
-   * @param speeds Speeds in meters/sec
-   */
-  public void runVelocity(ChassisSpeeds speeds) {
+  public void runVelocity(ChassisSpeeds speeds, double maxVelocity, double maxAccel) {
     PathConstraints maxAccelConstraint =
         new PathConstraints(
-            Double.POSITIVE_INFINITY,
-            TippingUtil.maxAccelWithoutTipping(),
-            Double.POSITIVE_INFINITY,
-            Double.POSITIVE_INFINITY);
+            maxVelocity, maxAccel, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
     // Calculate module setpoints
     // ChassisSpeeds discreteSpeeds = ChassisSpeeds.discretize(speeds, 0.02);
 
@@ -433,7 +425,6 @@ public class Drive extends SubsystemBase {
             maxAccelConstraint,
             0.02 // The loop time of the robot code, in seconds
             );
-    // SwerveModuleState[] setpointStates = kinematics.toSwerveModuleStates(discreteSpeeds);
     SwerveModuleState[] setpointStates = previousSetpoint.moduleStates();
     // SwerveDriveKinematics.desaturateWheelSpeeds(setpointStates, TunerConstants.kSpeedAt12Volts);
 
@@ -451,6 +442,15 @@ public class Drive extends SubsystemBase {
 
     Logger.recordOutput("SwerveStates/Speed Setpoint", setpointStates[0].speedMetersPerSecond);
     Logger.recordOutput("SwerveStates/Speed", getModuleStates()[0].speedMetersPerSecond);
+  }
+
+  /**
+   * Runs the drive at the desired velocity. Robot Relative
+   *
+   * @param speeds Speeds in meters/sec
+   */
+  public void runVelocity(ChassisSpeeds speeds) {
+    runVelocity(speeds, Double.MAX_VALUE, TippingUtil.maxAccelWithoutTipping());
   }
 
   public void runVelocityNoGenerator(ChassisSpeeds speeds) {
@@ -482,6 +482,13 @@ public class Drive extends SubsystemBase {
     runVelocity(ChassisSpeeds.fromFieldRelativeSpeeds(speeds, getPose().getRotation()));
   }
 
+  public void runFieldRelativeVelocity(ChassisSpeeds speeds, double velocityCap, double accelCap) {
+    runVelocity(
+        ChassisSpeeds.fromFieldRelativeSpeeds(speeds, getPose().getRotation()),
+        velocityCap,
+        accelCap);
+  }
+
   /** Runs the drive in a straight line with the specified drive output. */
   public void runCharacterization(double output) {
     for (int i = 0; i < 4; i++) {
@@ -507,6 +514,30 @@ public class Drive extends SubsystemBase {
                 + autoThetaController.calculate(pose.getRotation().getRadians(), sample.heading));
     // Apply the generated speeds
     runFieldRelativeVelocityAuto(speeds);
+  }
+
+  public void driveController(SwerveSample sample) {
+    driveController(sample, Double.MAX_VALUE, TippingUtil.maxAccelWithoutTipping());
+  }
+
+  public void driveController(SwerveSample sample, double velocityCap, double accelCap) {
+    // Get the current pose of the robot
+    Pose2d pose = getPose();
+    Logger.recordOutput("Choreo/CurrentPose", sample.getPose());
+    Logger.recordOutput(
+        "Choreo/FlipPaths",
+        DriverStation.getAlliance().isPresent()
+            && DriverStation.getAlliance().get() == Alliance.Red);
+
+    // Generate the next speeds for the robot
+    ChassisSpeeds speeds =
+        new ChassisSpeeds(
+            sample.vx + autoXController.calculate(pose.getX(), sample.x),
+            sample.vy + autoYController.calculate(pose.getY(), sample.y),
+            sample.omega
+                + autoThetaController.calculate(pose.getRotation().getRadians(), sample.heading));
+    // Apply the generated speeds
+    runFieldRelativeVelocity(speeds, velocityCap, accelCap);
   }
 
   public void choreoControllerWithAccel(SwerveSample sample) {

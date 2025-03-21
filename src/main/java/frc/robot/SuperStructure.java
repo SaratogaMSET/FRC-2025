@@ -179,9 +179,9 @@ public class SuperStructure {
     prepScoreCoralRequest = robot.gunner.leftTrigger().or(autoPrepCoralRequest);
     extakeRequest = robot.controller.leftTrigger();
 
-    algaeReefRequest = robot.gunner.povRight();
-    algaeGroundRequest = robot.gunner.povUp();
-    algaeIceCreamRequest = robot.gunner.povUp();
+    algaeReefRequest = robot.gunner.pov(1);
+    algaeGroundRequest = robot.gunner.pov(2);
+    algaeIceCreamRequest = robot.gunner.pov(3);
 
     bargeRequest = robot.gunner.povDown();
     processorRequest = robot.gunner.povUpLeft();
