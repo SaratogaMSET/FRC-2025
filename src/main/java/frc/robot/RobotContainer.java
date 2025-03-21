@@ -57,7 +57,6 @@ import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.util.RepulsorFieldPlanner;
-import frc.robot.util.RumbleUtil;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -153,8 +152,8 @@ public class RobotContainer {
     SmartDashboard.putData("AutoChooser", autoChooser);
 
     // Rumble Controller
-    Command rumbleCommand = RumbleUtil.rumbleCommand(controller);
-    SmartDashboard.putData("RumbleController", rumbleCommand);
+    // Command rumbleCommand = RumbleUtil.rumbleCommand(controller);
+    // SmartDashboard.putData("RumbleController", rumbleCommand);
 
     SmartDashboard.putData(elevator.runServo().withName("Servo"));
 
