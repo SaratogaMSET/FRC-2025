@@ -55,7 +55,7 @@ public class FollowCommand extends Command {
 
   @Override
   public void execute() {
-    Double time = Math.round(timer.get() * 100) / 100.0;
+    Double time = Math.round(timer.get() / 0.02) * 0.02;
     if (path.containsKey(time) && path.get(time).isPresent()) {
       currentSetpoint = path.get(time).get();
       endEffector.add(
