@@ -89,7 +89,6 @@ public class Elevator extends SubsystemBase {
 
   private Servo servo = new Servo(ElevatorConstants.SERVO_PORT_PWM);
   private final Alert masterDisconnectedAlert;
-  private final Alert followerDisconnectedAlert;
 
   public Elevator(ElevatorIO io) {
     this.io = io;
@@ -108,8 +107,6 @@ public class Elevator extends SubsystemBase {
     resetEncoders();
     masterDisconnectedAlert =
         new Alert("Disconnected master motor on elevator.", Alert.AlertType.kError);
-    followerDisconnectedAlert =
-        new Alert("Disconnected follower motor on elevator.", Alert.AlertType.kError);
   }
 
   @Override
@@ -138,7 +135,6 @@ public class Elevator extends SubsystemBase {
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/Elevator", this.getCurrentCommand().getName());
     masterDisconnectedAlert.set(!inputs.masterConnected);
-    followerDisconnectedAlert.set(!inputs.followerConnected);
   }
 
   public double getAverageExtension() {

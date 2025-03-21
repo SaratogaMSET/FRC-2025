@@ -11,20 +11,10 @@ public interface ElevatorIO {
     double torqueCurrentAmps;
     double supplyCurrentAmps;
     double tempCelsius;
-    double followerAppliedVolts;
-    double followerTorqueCurrentAmps;
-    double followerSupplyCurrentAmps;
-    double followerTempCelsius;
     boolean masterConnected;
-    boolean followerConnected;
   }
 
   public default void updateInputs(ElevatorIOInputs inputs) {}
-
-  // public default void setProfiledMotionMagicTorque(double desiredPositionMeters) {}
-
-  // public default void setProfiledMotionMagicTorque(
-  //     double desiredPositionMeters, double additionalCurrent) {}
 
   public default void setProfiledMotionMagicVoltage(
       double desiredPositionMeters, double additionalVoltage) {}
