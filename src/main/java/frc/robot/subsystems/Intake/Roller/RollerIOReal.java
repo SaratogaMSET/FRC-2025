@@ -7,6 +7,7 @@ import com.ctre.phoenix6.controls.CoastOut;
 import com.ctre.phoenix6.controls.StaticBrake;
 import com.ctre.phoenix6.controls.TorqueCurrentFOC;
 import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -17,7 +18,6 @@ import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.Timer;
-import frc.robot.Constants;
 import frc.robot.Constants.RollerConstants;
 import org.littletonrobotics.junction.Logger;
 
@@ -37,7 +37,7 @@ public class RollerIOReal implements RollerIO {
   private final StatusSignal<AngularVelocity> angVelocityFeeder;
 
   TalonFX intake = new TalonFX(RollerConstants.K_INTAKE_MOTOR_PORT, "rio");
-  TalonFX feeder = new TalonFX(RollerConstants.K_FEEDER_MOTOR_PORT, Constants.CAN_BUS);
+  TalonFX feeder = new TalonFX(RollerConstants.K_FEEDER_MOTOR_PORT, "rio");
 
   /* true when the limit switch is tripped. */
   DigitalInput mickyMouseLimitSwitch = new DigitalInput(RollerConstants.MICKEY_MOUSE_DIO);
@@ -75,9 +75,7 @@ public class RollerIOReal implements RollerIO {
     feederConfig.CurrentLimits.SupplyCurrentLimit = 30;
     feederConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
 
-    // intake.setControl(new StaticBrake());
     intake.getConfigurator().apply(intakeConfig);
-    // feeder.setControl(new StaticBrake());
     feeder.getConfigurator().apply(feederConfig);
 
     intakeAppliedVolts = intake.getMotorVoltage();
@@ -104,7 +102,7 @@ public class RollerIOReal implements RollerIO {
         feederTemperature,
         angVelocityFeeder,
         angVelocityIntake);
-    // ParentDevice.optimizeBusUtilizationForAll(intake, feeder);
+    ParentDevice.optimizeBusUtilizationForAll(intake, feeder);
   }
 
   @Override
