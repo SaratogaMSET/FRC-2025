@@ -351,9 +351,10 @@ public class CoralCommands {
   }
 
   /**
-   * THESE STRINGS ARE SUPER DUPER IMPORTANT(MAKE ENUMS?? or constants MAYBE NEXT YEAR I'M LAZY)
+   * Function that returns what collision case the robot is in based on current position and setpoint position
+   * Each case requires a different command to be run to avoid collision/be run faster
    *
-   * <p>IF THE STRINGS ARE MODIFIED THE ROBOT WILL BREAK
+   * 
    *
    * @param elevator
    * @param strafe
