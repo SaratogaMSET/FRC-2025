@@ -351,10 +351,9 @@ public class CoralCommands {
   }
 
   /**
-   * Function that returns what collision case the robot is in based on current position and setpoint position
-   * Each case requires a different command to be run to avoid collision/be run faster
-   *
-   * 
+   * Function that returns what collision case the robot is in based on current position and
+   * setpoint position Each case requires a different command to be run to avoid collision/be run
+   * faster
    *
    * @param elevator
    * @param strafe

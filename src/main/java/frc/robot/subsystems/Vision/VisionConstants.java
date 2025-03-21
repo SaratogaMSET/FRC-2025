@@ -27,7 +27,6 @@ import org.photonvision.simulation.SimCameraProperties;
 public class VisionConstants {
   // AprilTag layout
   public static AprilTagFieldLayout aprilTagLayout = FieldConstants.aprilTags;
-  //   AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
 
   /* Facing toward the tag */
   public static final Pose3d TEST_POSE3D =

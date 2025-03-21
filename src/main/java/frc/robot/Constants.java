@@ -77,7 +77,6 @@ public final class Constants {
     public static final double kG = 0.15; // 0.1
     public static final double maxV = 12;
 
-    // TODO: ASK HARDWARE
     public static final double carriageMassKg = Units.lbsToKilograms(2);
     public static final double drumRadiusMeters = Units.inchesToMeters(0.75);
     public static final double kMotorGearing = 12.0;
@@ -118,10 +117,9 @@ public final class Constants {
 
       public static final double ARM_LENGTH = Units.inchesToMeters(21); // This is in meters
       public static final double JKG_METERS_SQUARED =
-          ARM_LENGTH * ARM_LENGTH * Units.lbsToKilograms(5) * 1 / 3; // TODO: get from hw
+          ARM_LENGTH * ARM_LENGTH * Units.lbsToKilograms(5) * 1 / 3;
 
       public static final double MIN_ANGLE = Arm.INTERMEDIATE_SCOREL2 - 0.01;
-      // Units.degreesToRadians(-130); // TODO: Get actual min angle
       public static final double MAX_ANGLE = 2.22;
 
       public static final double TIME_TO_GOAL = 0.511;
