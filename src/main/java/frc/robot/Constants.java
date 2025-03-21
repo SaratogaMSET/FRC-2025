@@ -95,13 +95,14 @@ public final class Constants {
   }
 
   public static class CoralConstants {
-    // Center of Laterator at 0 meters extended, elevator fully down. tranform relative to robot
-    // center.
+    // Center of arm end effector projected down to the plane of the arm base at IDLE position for
+    // strafe, elevator fully down.
+    // transform relative to robot center
     public static Transform3d LATERATOR_TO_CENTER_OF_ROBOT =
         new Transform3d(
-            Units.inchesToMeters(0.28575),
-            Units.inchesToMeters(6),
-            Units.inchesToMeters(30),
+            Units.inchesToMeters(4),
+            Units.inchesToMeters(6.75),
+            Units.inchesToMeters(30.5),
             new Rotation3d());
 
     public static class CoralArmConstants {

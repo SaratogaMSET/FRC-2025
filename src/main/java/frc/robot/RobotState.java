@@ -92,7 +92,8 @@ public class RobotState {
   /**
    * Inverse kinematics for the arm
    *
-   * @param translation3d pose of the end effector relative to the robot center.
+   * @param translation3d pose of the end effector relative to the robot center. Strafe(the x
+   *     coordinate, doesn't do anything)
    * @return [strafeHeight, elevatorHeight, armAngle]
    */
   public static Optional<double[]> coralInverseKinematics(Translation3d pose) {
