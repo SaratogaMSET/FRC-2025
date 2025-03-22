@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
 import frc.robot.Robot;
@@ -17,6 +18,7 @@ import frc.robot.RobotState.ArmStrafeState;
 import frc.robot.subsystems.Coral.ArmVisualizer;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
+import java.util.Set;
 import java.util.function.DoubleSupplier;
 import org.littletonrobotics.junction.Logger;
 
@@ -89,6 +91,12 @@ public class Arm extends SubsystemBase {
       new LoggedTunableNumber(TAG + "/armKG", CoralArmConstants.Sim.kG);
   private static final LoggedTunableNumber ARM_KV_SIM =
       new LoggedTunableNumber(TAG + "/armKV", CoralArmConstants.Sim.kV);
+
+  private static final LoggedTunableNumber ARM_SETPOINT_RAD =
+      new LoggedTunableNumber("Arm/Arm Arbitary Setpoint (Radians)", 0.0);
+
+  private static final LoggedTunableNumber ARM_VOLTAGE =
+      new LoggedTunableNumber("Arm/Arm Arbitary Voltage", 0.1);
 
   private ProfiledPIDController armPID;
   private ArmFeedforward armFF;
@@ -286,6 +294,10 @@ public class Arm extends SubsystemBase {
         .withName("More Naive Arm Set State");
   }
 
+  public Command runTestPosition() {
+    return Commands.defer(() -> setStateNaive(() -> ARM_SETPOINT_RAD.get()), Set.of(this));
+  }
+
   /** SETS TO NEUTRAL MODE */
   public void stopArm() {
     armIO.stop();
@@ -293,5 +305,9 @@ public class Arm extends SubsystemBase {
 
   public void setBrakeMode(boolean enabled) {
     armIO.setBrakeMode(enabled);
+  }
+
+  public Command runTestVoltage() {
+    return Commands.defer(() -> this.run(() -> setVoltage(ARM_VOLTAGE.get())), Set.of(this));
   }
 }

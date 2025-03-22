@@ -71,7 +71,10 @@ public class Elevator extends SubsystemBase {
       new LoggedTunableNumber("Elevator/Current Amps to Test", 0);
 
   private static final LoggedTunableNumber ELEVATOR_SETPOINT_METERS =
-      new LoggedTunableNumber("Elevator/Meters to Test", 0.54545);
+      new LoggedTunableNumber("Elevator/Elevator Arbitary Setpoint (Meters)", 0.54545);
+
+  private static final LoggedTunableNumber ELEVATOR_VOLTAGE =
+      new LoggedTunableNumber("Elevator/Elevator Arbitary Voltage", 0.1);
 
   private ElevatorVisualizer visualizer = new ElevatorVisualizer("ElevatorReal", null);
   private ElevatorVisualizer setpointVisualizer =
@@ -338,5 +341,13 @@ public class Elevator extends SubsystemBase {
 
   public Command holdPosition() {
     return setElevatorState(() -> RobotState.roundToNearestThouandths(getElevatorHeight()));
+  }
+
+  public Command runTestVoltage() {
+    return Commands.defer(() -> this.run(() -> setVoltage(ELEVATOR_VOLTAGE.get())), Set.of(this));
+  }
+
+  public Command setVoltageState(Supplier<Double> voltageSupplier) {
+    return this.run(() -> setVoltage(voltageSupplier.get()));
   }
 }

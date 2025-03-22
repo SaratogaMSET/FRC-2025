@@ -27,6 +27,7 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Constants.ElevatorConstants;
+import frc.robot.SuperStructure.SuperStructureState;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.DriveCommands;
@@ -175,6 +176,10 @@ public class RobotContainer {
     autoChooser = buildAutoChooser();
     SmartDashboard.putData("AutoChooser", autoChooser);
 
+    // Rumble Controller
+    // Command rumbleCommand = RumbleUtil.rumbleCommand(controller);
+    // SmartDashboard.putData("RumbleController", rumbleCommand);
+
     SmartDashboard.putData(elevator.runServo().withName("Servo"));
 
     SmartDashboard.putData(elevator.runTestCurrent().withName("Test TorqueFOC Elevator"));
@@ -274,7 +279,15 @@ public class RobotContainer {
 
     SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
 
+    SmartDashboard.putData(
+        superstructure
+            .setStateCommand(SuperStructureState.DIAGNOSTIC_STATE).ignoringDisable(true)
+            .withName("Diagnostic/Diagnostic Mode"));
+    SmartDashboard.putData(
+        superstructure.setStateCommand(SuperStructureState.IDLE).ignoringDisable(true).withName("Diagnostic/Diagnostic Exit"));
+
     // Configure the button bindings
+    setUpDiagnosticCommands();
     configureButtonBindings();
 
     // Testing only
@@ -367,6 +380,109 @@ public class RobotContainer {
     // controller.leftBumper().whileTrue(DriveCommands.goToBranchWithObstacles(drive, () -> true));
     // controller.rightBumper().whileTrue(DriveCommands.goToBranchWithObstacles(drive, () ->
     // false));
+  }
+
+  public void setUpDiagnosticCommands() {
+    SmartDashboard.putData(
+        "Diagnostic/DT/Drivetrain Forward",
+        DriveCommands.joystickDrive(drive, () -> 0.5, () -> 0, () -> 0).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/DT/Drivetrain Backward",
+        DriveCommands.joystickDrive(drive, () -> -0.5, () -> 0, () -> 0).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/DT/Drivetrain Left",
+        DriveCommands.joystickDrive(drive, () -> 0, () -> -0.5, () -> 0).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/DT/Drivetrain Right",
+        DriveCommands.joystickDrive(drive, () -> 0, () -> 0.5, () -> 0).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/DT/Drivetrain Clockwise",
+        DriveCommands.joystickDrive(drive, () -> 0, () -> 0, () -> 0.5).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/DT/Drivetrain CounterClockwise",
+        DriveCommands.joystickDrive(drive, () -> -0.5, () -> 0, () -> -0.5).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/DT/Reset Gyro",
+        Commands.runOnce(
+            () -> drive.setPose(new Pose2d(drive.getPose().getTranslation(), new Rotation2d())),
+            drive));
+
+    SmartDashboard.putData(
+        "Diagnostic/Roller/Run Both Rollers 8V",
+        roller
+            .setVoltage(8)
+            .alongWith(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
+            .ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Roller/Run Feeder 8V",
+        roller
+            .setVoltage(0, 8)
+            .alongWith(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
+            .ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Roller/Run Intake Roller 8V",
+        roller
+            .setVoltage(8, 0)
+            .alongWith(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
+            .ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Roller/Stop Both Rollers",
+        roller
+            .setVoltage(0)
+            .alongWith(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
+            .ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Roller/Run Arbitrary Voltage", roller.setTestVoltage().ignoringDisable(true));
+
+    SmartDashboard.putData(
+        "Diagnostic/Arm/Arm Arbitrary Voltage", arm.runTestVoltage().ignoringDisable(true));
+    SmartDashboard.putData("Diagnostic/Arm/Arm Stop", arm.setVoltageState(0).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Arm/Arm Naive Neutral (0 deg)",
+        arm.setStateNaive(() -> 0.0).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Arm/Arm Naive Down (-90 deg)",
+        arm.setStateNaive(() -> Units.degreesToRadians(-90)).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Arm/Arm Naive Up (90 deg)",
+        arm.setStateNaive(() -> Units.degreesToRadians(90)).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Arm/Arm Naive Arbitrary", arm.runTestPosition().ignoringDisable(true));
+
+    SmartDashboard.putData(
+        "Diagnostic/Strafe/Strafe Arbitrary Voltage",
+        strafe.runTestVoltage().ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Strafe/Strafe Stop", strafe.setVoltageState(() -> 0.0).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Strafe/Strafe Naive Min (0.0m)",
+        strafe.setStateNaive(() -> 0.0).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Strafe/Strafe Naive Max (~0.29m)",
+        strafe.setStateNaive(() -> CoralStrafeConstants.MAX_HEIGHT).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Strafe/Strafe Naive Arbitrary", strafe.runTestPosition().ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Strafe/Strafe Align with Reef", strafe.alignWithReef().ignoringDisable(true));
+    SmartDashboard.putData("Diagnostic/Strafe/Home Strafe", strafe.home().ignoringDisable(true));
+
+    SmartDashboard.putData(
+        "Diagnostic/Elevator/Elevator Arbitrary Voltage",
+        elevator.runTestVoltage().ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Elevator/Elevator Stop",
+        elevator.setVoltageState(() -> 0.0).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Elevator/Elevator Naive Min (0.0m)",
+        elevator.setElevatorState(() -> 0.0).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Elevator/Elevator Naive Max (~0.69m)",
+        elevator.setElevatorState(() -> ElevatorConstants.HARD_LIMIT_HEIGHT).ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Elevator/Elevator Naive Arbitrary",
+        elevator.runTestPosition().ignoringDisable(true));
+    SmartDashboard.putData(
+        "Diagnostic/Elevator/Home Elevator", elevator.elevatorHomeCommand().ignoringDisable(true));
   }
 
   public AutoChooser buildAutoChooser() {

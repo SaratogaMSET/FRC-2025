@@ -13,6 +13,7 @@
 
 package frc.robot.commands;
 
+import choreo.trajectory.SwerveSample;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
@@ -151,9 +152,22 @@ public class DriveCommands {
         () -> {
           Pose2d targetPose = drive.getLeftorRightBranch(branch.getAsBoolean());
           obstacles.setGoal(targetPose.getTranslation());
-          drive.choreoController(
+          double distance =
+              targetPose.getTranslation().getDistance(drive.getPose().getTranslation());
+          Logger.recordOutput("Distance to BranchTarget", distance);
+          SwerveSample sample =
               obstacles.getCmd(
-                  drive.getPose(), drive.getChassisSpeeds(), 4, true, targetPose.getRotation()));
+                  drive.getPose(), drive.getChassisSpeeds(), 4, true, targetPose.getRotation());
+          if (distance < 0.05) {
+            obstacles.setGoal(drive.getPose().getTranslation());
+            drive.driveController(sample);
+          } else if (distance < 1) {
+            drive.driveController(sample, 1, 1.75);
+          } else if (distance < 2.5) {
+            drive.driveController(sample, distance, distance * 1.75);
+          } else {
+            drive.driveController(sample);
+          }
         },
         drive);
   }
