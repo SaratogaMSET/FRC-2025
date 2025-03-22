@@ -50,7 +50,7 @@ public class Roller extends SubsystemBase {
     feederDisconnectedAlert.set(!inputs.feederConnected);
   }
 
-  public void setIntakeVoltage(double voltage) { // TODO rename to ground and feeder
+  public void setIntakeVoltage(double voltage) {
     io.setIntakeVoltage(voltage);
   }
 
@@ -90,7 +90,6 @@ public class Roller extends SubsystemBase {
         .withName("Set Voltage Command");
   }
 
-  // TODO: rename these variables bruh
   public Command setVoltage(double voltageIntake, double voltageFeeder) {
     return this.run(
             () -> {

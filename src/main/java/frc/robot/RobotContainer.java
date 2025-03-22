@@ -16,7 +16,6 @@ package frc.robot;
 import choreo.auto.AutoChooser;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
@@ -184,19 +183,6 @@ public class RobotContainer {
     SmartDashboard.putData(
         DriveCommands.joystickDrive(drive, () -> 0.5, () -> 0, () -> 0)
             .withName("Drivetrain Forward"));
-
-    SmartDashboard.putData(
-        DriveCommands.autoAlignToPose(
-                drive,
-                () -> frc.robot.subsystems.Vision.VisionConstants.TEST_POSE3D.toPose2d(),
-                () -> new Translation2d(),
-                false)
-            .withName("AutoAlign"));
-
-    SmartDashboard.putData(
-        DriveCommands.alignToFieldPose(
-                drive, frc.robot.subsystems.Vision.VisionConstants.TEST_POSE3D.toPose2d())
-            .withName("AutoAlign -> AKIT DEFAULT"));
 
     SmartDashboard.putData(
         CoralCommands.setArmAndStrafeStateAvoidingCollision(
