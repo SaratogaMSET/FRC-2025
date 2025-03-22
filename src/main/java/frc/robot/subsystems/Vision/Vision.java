@@ -69,7 +69,7 @@ public class Vision extends SubsystemBase {
   public void periodic() {
     for (int i = 0; i < io.length; i++) {
       io[i].updateInputs(inputs[i]);
-      Logger.processInputs("Vision/Camera" + Integer.toString(i), inputs[i]);
+      // Logger.processInputs("Vision/Camera" + Integer.toString(i), inputs[i]);
     }
 
     // Initialize logging values
@@ -116,11 +116,6 @@ public class Vision extends SubsystemBase {
                 || observation.pose().getX() > FieldConstants.aprilTags.getFieldLength()
                 || observation.pose().getY() < 0.0
                 || observation.pose().getY() > FieldConstants.aprilTags.getFieldWidth();
-
-        if (observation.type() == PoseObservationType.TRIG_SOLVE) {
-          System.out.println("Please show up");
-          Logger.recordOutput("Debug/Trig Pose", observation.pose());
-        }
 
         // Add pose to log
         robotPoses.add(observation.pose());

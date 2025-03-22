@@ -28,6 +28,7 @@ public final class Constants {
   public static final Mode simMode = Mode.SIM;
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
   public static final String CAN_BUS = "649-Robot-CANivore";
+  public static final double LOOP_PERIOD_SECONDS = 0.02;
 
   public static final boolean tuningMode = true;
 
@@ -57,11 +58,11 @@ public final class Constants {
 
     /* METERS / SECOND */
     public static final double MAX_LINEAR_VELOCITY = 4.023;
-    public static final double MAX_LINEAR_ACCELERATION = 12.355;
+    public static final double MAX_LINEAR_ACCELERATION = 8;
 
     /* RADIANS / SECOND */
     public static final double MAX_ANGULAR_VELOCITY = 10.180;
-    public static final double MAX_ANGULAR_ACCELERATION = 57.487;
+    public static final double MAX_ANGULAR_ACCELERATION = 40;
   }
 
   public static class ElevatorConstants {

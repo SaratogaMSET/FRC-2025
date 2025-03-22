@@ -66,16 +66,16 @@ public class DriveCommands {
         .getTranslation();
   }
 
-  public static Command autoAlignToPose(
-      Drive drive,
-      Supplier<Pose2d> targetPoseSupplier,
-      Supplier<Translation2d> feedforwardSupplier,
-      boolean slowMode) {
-    AutoAlignController autoAlignController =
-        new AutoAlignController(targetPoseSupplier, feedforwardSupplier, slowMode);
-    return Commands.run(() -> drive.runVelocity(autoAlignController.update()), drive)
-        .until(() -> autoAlignController.atGoal());
-  }
+  // public static Command autoAlignToPose(
+  //     Drive drive,
+  //     Supplier<Pose2d> targetPoseSupplier,
+  //     Supplier<Translation2d> feedforwardSupplier,
+  //     boolean slowMode) {
+  //   AutoAlignController autoAlignController =
+  //       new AutoAlignController(targetPoseSupplier, feedforwardSupplier, slowMode);
+  //   return Commands.run(() -> drive.runVelocity(autoAlignController.update()), drive)
+  //       .until(() -> autoAlignController.atGoal());
+  // }
 
   /**
    * Field relative drive command using two joysticks (controlling linear and angular velocities).
@@ -145,23 +145,23 @@ public class DriveCommands {
         drive);
   }
 
+  // supplier branch true = left, supplier branch false = right
   public static Command goToBranchWithObstacles(Drive drive, BooleanSupplier branch) {
-    RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
-    return Commands.run(
-        () -> {
-          Pose2d targetPose = drive.getLeftorRightBranch(branch.getAsBoolean());
-          obstacles.setGoal(targetPose.getTranslation());
-          drive.choreoController(
-              obstacles.getCmd(
-                  drive.getPose(), drive.getChassisSpeeds(), 4, true, targetPose.getRotation()));
-        },
-        drive);
+    return new DriveToPose(drive, () -> drive.getLeftorRightBranch(branch.getAsBoolean()));
+    // RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
+    // return Commands.run(
+    //     () -> {
+    //       Pose2d targetPose = drive.getLeftorRightBranch(branch.getAsBoolean());
+    //       obstacles.setGoal(targetPose.getTranslation());
+    //       drive.choreoController(
+    //           obstacles.getCmd(
+    //               drive.getPose(), drive.getChassisSpeeds(), 2, true, targetPose.getRotation()));
+    //     },
+    //     drive);
   }
 
   public static Command alignToFieldPoseWithObstacles(Drive drive, Pose2d targetPose) {
     RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
-    AutoAlignController autoAlignController =
-        new AutoAlignController(() -> targetPose, () -> new Translation2d(), false);
     return Commands.run(
         () -> {
           double a =

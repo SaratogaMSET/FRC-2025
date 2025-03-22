@@ -19,7 +19,7 @@ public class ElevatorVisualizer {
   public ElevatorVisualizer(String logKey, Color8Bit colorOverride) {
     this.logKey = logKey;
     this.panel = new LoggedMechanism2d(4, 4);
-    this.root = panel.getRoot("root", 2, 1); // TODO: change to physical constants
+    this.root = panel.getRoot("root", 2, 1);
 
     this.elevator =
         root.append(
@@ -36,8 +36,7 @@ public class ElevatorVisualizer {
     Logger.recordOutput("Mechanism2d/" + logKey, panel);
 
     /* change to elevator height + constant */
-    Pose3d elevatorPose =
-        new Pose3d(0, 0, elevatorPosMeters, new Rotation3d()); // TODO: change to physical constants
+    Pose3d elevatorPose = new Pose3d(0, 0, elevatorPosMeters, new Rotation3d());
 
     Logger.recordOutput("Mechanism3d/" + logKey, elevatorPose);
   }
