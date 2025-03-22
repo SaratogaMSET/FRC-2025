@@ -355,10 +355,9 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), new Rotation2d())),
                     drive)
                 .ignoringDisable(true));
+                
     controller.leftBumper().whileTrue(DriveCommands.goToBranch(drive, () -> true));
-    controller.rightBumper().whileTrue(strafe.alignToBranch(() -> true));
-    // controller.rightBumper().whileTrue(DriveCommands.goToBranch(drive, () ->
-    // false));
+    controller.rightBumper().whileTrue(DriveCommands.goToBranch(drive, () -> false));
   }
 
   public AutoChooser buildAutoChooser() {
