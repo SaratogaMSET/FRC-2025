@@ -132,6 +132,7 @@ public class Drive extends SubsystemBase {
   private PIDController autoYController = new PIDController(1.2, 0, 0);
   private PIDController autoThetaController = new PIDController(1.2, 0, 0);
 
+  // In terms of where the drivetrain needs to be to score in these positions.
   private List<Pose2d> branchScoreLocations;
   private List<Pose2d> faceScoreLocations = new ArrayList<>(FieldConstants.Reef.faceLocations);
 
@@ -290,7 +291,6 @@ public class Drive extends SubsystemBase {
     Logger.recordOutput("Measured Field Relative Speeds", getFieldRelativeSpeeds());
     Logger.recordOutput("Raw Gyro Rotation", rawGyroRotation);
 
-    Logger.recordOutput("Debug/Nearest 60 degrees", getNearestReefRotation().getDegrees());
     // Update gyro alert
     gyroDisconnectedAlert.set(!gyroInputs.connected && Constants.currentMode != Mode.SIM);
   }

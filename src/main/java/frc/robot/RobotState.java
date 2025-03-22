@@ -95,10 +95,11 @@ public class RobotState {
    * Ex. having the strafe be centered relative to robot center requires it to be
    * at Strafe.IDLE + LATERATOR_TO_CENTER_OF_ROBOT.getX() in meters
    *
-   * @return X coordinate of the strafe in meters relative to the center of robot (0 is center)
+   * @return Converts a robot relative x position(where x+ goess to the intake and x- goes towards the elevator) into position of strafe inside strafe's coordinate system
+   * (where strafe's internal coordinate system increases as the x position decreaeses)
    */
-  public static double robotRelativeToStrafeMeters(double strafeMeters) {
-    return -strafeMeters
+  public static double robotRelativeToStrafeMeters(double robotRelativeMeters) {
+    return -robotRelativeMeters
         + Strafe.IDLE
         + Constants.CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX();
   }
@@ -109,8 +110,8 @@ public class RobotState {
    *
    * @return Robot relative coordinate of the strafe in meters
    */
-  public static double strafeMetersToRobotRelative(double robotRelativeMeters) {
-    return -(robotRelativeMeters
+  public static double strafeMetersToRobotRelative(double strafeMeters) {
+    return -(strafeMeters
         - Strafe.IDLE
         - Constants.CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX());
   }

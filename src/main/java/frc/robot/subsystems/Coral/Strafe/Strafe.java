@@ -267,7 +267,7 @@ public class Strafe extends SubsystemBase {
           Pose2d currentPose = RobotState.getInstance().getEstimatedPose();
           double strafeTargetRobotRelative = targetPose.minus(currentPose).getX();
           Logger.recordOutput(
-              "strafeTarget",
+              "Strafe/StrafeTargetFieldRelative",
               currentPose.transformBy(
                   new Transform2d(strafeTargetRobotRelative, 0, new Rotation2d(Math.PI / 2))));
           Logger.recordOutput(
