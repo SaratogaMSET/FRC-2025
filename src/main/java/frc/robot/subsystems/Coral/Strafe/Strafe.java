@@ -33,7 +33,7 @@ public class Strafe extends SubsystemBase {
 
   public boolean atGoal;
 
-  public static final double TRANSFER = 0.04101218;
+  public static final double TRANSFER = 0.04401218;
   public static final double IDLE = TRANSFER;
   public static final double SLAM_CORAL = IDLE + 0.03;
   public static final double AVOIDING_COLLISIONS = TRANSFER;
@@ -119,8 +119,9 @@ public class Strafe extends SubsystemBase {
   }
 
   public void clampedPID(double strafeDistance) {
-    MathUtil.clamp(
-        strafeDistance, CoralStrafeConstants.MIN_HEIGHT, CoralStrafeConstants.MAX_HEIGHT);
+    strafeDistance =
+        MathUtil.clamp(
+            strafeDistance, CoralStrafeConstants.MIN_HEIGHT, CoralStrafeConstants.MAX_HEIGHT);
 
     if (Robot.isReal()) {
       io.setMotionMagicVoltage(strafeDistance, 0);

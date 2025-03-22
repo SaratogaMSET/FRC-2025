@@ -161,7 +161,7 @@ public class Drive extends SubsystemBase {
       branchScoreLocations.set(
           i,
           pose.transformBy(
-              new Transform2d(DRIVE_BASE_RADIUS * 1.1, 0, new Rotation2d(Math.PI / 2))));
+              new Transform2d(DRIVE_BASE_RADIUS * 1.25, 0, new Rotation2d(Math.PI / 2))));
     }
 
     autoThetaController.enableContinuousInput(-Math.PI, Math.PI);

@@ -264,13 +264,10 @@ public class CoralCommands {
    * @param state
    * @return
    */
-  public static boolean atPrepPosition(Strafe strafe, Arm arm, ScoringPosition state) {
-    if (state == ScoringPosition.L2)
-      return arm.atPosition(CoralPositions.PREPL2) && strafe.atPosition(CoralPositions.PREPL2);
-    if (state == ScoringPosition.L3)
-      return arm.atPosition(CoralPositions.PREPL3) && strafe.atPosition(CoralPositions.PREPL3);
-    if (state == ScoringPosition.L4)
-      return arm.atPosition(CoralPositions.PREPL4) && strafe.atPosition(CoralPositions.PREPL4);
+  public static boolean atPrepPosition(Arm arm, ScoringPosition state) {
+    if (state == ScoringPosition.L2) return arm.atPosition(CoralPositions.PREPL2);
+    if (state == ScoringPosition.L3) return arm.atPosition(CoralPositions.PREPL3);
+    if (state == ScoringPosition.L4) return arm.atPosition(CoralPositions.PREPL4);
     return false;
   }
 

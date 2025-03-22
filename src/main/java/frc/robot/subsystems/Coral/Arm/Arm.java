@@ -155,7 +155,7 @@ public class Arm extends SubsystemBase {
   }
 
   public void clampedPID(double armAngle, boolean slow) {
-    MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE); // TODO
+    armAngle = MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
 
     if (Robot.isReal()) {
       if (slow) {
@@ -276,7 +276,8 @@ public class Arm extends SubsystemBase {
   }
 
   public Command holdPosition() {
-    return this.run(() -> clampedPID(RobotState.roundToNearestThouandths(getPosRads())))
+    return this.run(
+            () -> clampedPID(RobotState.roundToNearest(getPosRads(), Units.degreesToRadians(3))))
         .withName("Hold Arm Position");
   }
 

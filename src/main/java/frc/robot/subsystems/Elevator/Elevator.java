@@ -267,9 +267,6 @@ public class Elevator extends SubsystemBase {
     goal = MathUtil.clamp(goal, 0, ElevatorConstants.HARD_LIMIT_HEIGHT);
     boolean atGoal = EqualsUtil.epsilonEquals(getAverageExtension(), goal, 0.02);
     Logger.recordOutput("SubsystemGoals/ElevatorAtGoal?", atGoal);
-    Logger.recordOutput(
-        "SubsystemGoals/Elevator Tolerance",
-        RobotState.rotationsToMetersElevator(0.05, ElevatorConstants.drumRadiusMeters));
     return atGoal;
   }
 
@@ -337,6 +334,6 @@ public class Elevator extends SubsystemBase {
   }
 
   public Command holdPosition() {
-    return setElevatorState(() -> RobotState.roundToNearestThouandths(getElevatorHeight()));
+    return setElevatorState(() -> RobotState.roundToNearest(getElevatorHeight(), 0.02));
   }
 }

@@ -116,8 +116,20 @@ public class RobotState {
         - Constants.CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX());
   }
 
-  public static double roundToNearestThouandths(double value) {
-    return Math.round(value * 1000) / 1000.0;
+  /**
+   * IF I WANTED TO ROUND 0.056 SECONDS TO THE NEAREST 0.02 SECONDS (ROBOT LOOP TIME), VALUE TO
+   * ROUND = 0.056, INCREMENT TO ROUND TO = 0.02, ROUNDS TO 0.06
+   *
+   * @param valueToRound
+   * @param incrementToRoundTo
+   * @return
+   */
+  public static double roundToNearest(double valueToRound, double incrementToRoundTo) {
+    return Math.round(valueToRound / incrementToRoundTo) * incrementToRoundTo;
+  }
+
+  public static double roundToNearestHundredth(double value) {
+    return roundToNearest(value, 0.01);
   }
 
   /**

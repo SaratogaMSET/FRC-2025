@@ -65,10 +65,10 @@ public class ArmIOReal implements ArmIO {
         new Slot0Configs()
             .withKP(40)
             .withKD(0)
-            .withKS(0.25)
+            .withKS(0)
             .withKV(4.4)
-            .withKG(0)
-            .withKA(0.25)
+            .withKG(0.4)
+            .withKA(0)
             .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign)
             .withGravityType(GravityTypeValue.Arm_Cosine);
 
