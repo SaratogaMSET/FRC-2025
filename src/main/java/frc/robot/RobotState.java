@@ -12,6 +12,7 @@ import edu.wpi.first.wpilibj.Alert.AlertType;
 import frc.robot.Constants.CoralConstants;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
 import frc.robot.Constants.ElevatorConstants;
+import frc.robot.subsystems.Coral.Strafe.Strafe;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -87,6 +88,31 @@ public class RobotState {
 
   public static double rotationsToMetersElevator(double rotations, double drumRadiusMeters) {
     return rotations * (2 * Math.PI * drumRadiusMeters);
+  }
+
+  /*
+   * Converts from robot coordinate system setoint to a strafe setpoint in meters
+   * Ex. having the strafe be centered relative to robot center requires it to be
+   * at Strafe.IDLE + LATERATOR_TO_CENTER_OF_ROBOT.getX() in meters
+   *
+   * @return X coordinate of the strafe in meters relative to the center of robot (0 is center)
+   */
+  public static double robotRelativeToStrafeMeters(double strafeMeters) {
+    return -strafeMeters
+        + Strafe.IDLE
+        + Constants.CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX();
+  }
+
+  /*
+   * Converts from strafe coordinate system to a robot relative system
+   * Mostly useful for logging laterator pose using the current strafe position
+   *
+   * @return Robot relative coordinate of the strafe in meters
+   */
+  public static double strafeMetersToRobotRelative(double robotRelativeMeters) {
+    return -(robotRelativeMeters
+        - Strafe.IDLE
+        - Constants.CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX());
   }
 
   public static double roundToNearestThouandths(double value) {

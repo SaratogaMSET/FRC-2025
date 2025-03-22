@@ -655,7 +655,10 @@ public class SuperStructure {
             .getEstimatedPose()
             .transformBy(
                 new Transform2d(
-                    strafe.strafeMetersRobotRelative(), 0.0, new Rotation2d(Math.PI / 2))));
+                    RobotState.robotRelativeToStrafeMeters(
+                        RobotState.getInstance().getStrafePosMeters()),
+                    0.0,
+                    new Rotation2d(Math.PI / 2))));
     Logger.recordOutput("SuperStructure/CurrentState", currentState);
     Logger.recordOutput("SuperStructure/PreviousState", previousState);
     Logger.recordOutput("SuperStructure/CurrentScoringPosition", currentScoringPosition);

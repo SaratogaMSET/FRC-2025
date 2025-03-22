@@ -14,7 +14,6 @@ import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Constants;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Robot;
@@ -258,19 +257,6 @@ public class Strafe extends SubsystemBase {
         .andThen(stopCommand());
   }
 
-  /*
-   * X coordinate of the strafe in meters relative to the center of robot (0 is center)
-   */
-  public double strafeMetersRobotRelative() {
-    return -inputs.meters + IDLE + Constants.CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX();
-  }
-
-  public double strafeMetersToReachRobotRelative(double strafeRobotRelative) {
-    return -(strafeRobotRelative
-        - IDLE
-        - Constants.CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX());
-  }
-
   public Command alignToBranch(Supplier<Boolean> left) {
     return Commands.run(
         () -> {
@@ -285,8 +271,9 @@ public class Strafe extends SubsystemBase {
               currentPose.transformBy(
                   new Transform2d(strafeTargetRobotRelative, 0, new Rotation2d(Math.PI / 2))));
           Logger.recordOutput(
-              "strafeSetpointBranch", strafeMetersToReachRobotRelative(strafeTargetRobotRelative));
-          clampedPID(strafeMetersToReachRobotRelative(strafeTargetRobotRelative));
+              "strafeSetpointBranch",
+              RobotState.strafeMetersToRobotRelative(strafeTargetRobotRelative));
+          clampedPID(RobotState.strafeMetersToRobotRelative(strafeTargetRobotRelative));
         },
         this);
   }
