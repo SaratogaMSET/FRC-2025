@@ -271,7 +271,7 @@ public class Strafe extends SubsystemBase {
               currentPose.transformBy(
                   new Transform2d(strafeTargetRobotRelative, 0, new Rotation2d(Math.PI / 2))));
           Logger.recordOutput(
-              "strafeSetpointBranch",
+              "Strafe/StrafeSetpointBranch",
               RobotState.strafeMetersToRobotRelative(strafeTargetRobotRelative));
           clampedPID(RobotState.strafeMetersToRobotRelative(strafeTargetRobotRelative));
         },

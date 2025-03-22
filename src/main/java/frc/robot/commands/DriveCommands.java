@@ -148,19 +148,31 @@ public class DriveCommands {
 
   // supplier branch true = left, supplier branch false = right
   public static Command goToBranchWithObstacles(Drive drive, BooleanSupplier left) {
-    return new DriveToPose(drive, () -> left.getAsBoolean()
-    ? RobotState.getInstance().getLeftBranchPose()
-    : RobotState.getInstance().getRightBranchPose());
-    // RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
-    // return Commands.run(
-    //     () -> {
-    //       Pose2d targetPose = drive.getLeftorRightBranch(branch.getAsBoolean());
-    //       obstacles.setGoal(targetPose.getTranslation());
-    //       drive.choreoController(
-    //           obstacles.getCmd(
-    //               drive.getPose(), drive.getChassisSpeeds(), 2, true, targetPose.getRotation()));
-    //     },
-    //     drive);
+    // return new DriveToPose(drive, () -> left.getAsBoolean()
+    // ? RobotState.getInstance().getLeftBranchPose()
+    // : RobotState.getInstance().getRightBranchPose());
+    RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
+    return Commands.run(
+        () -> {
+          Pose2d targetPose =
+              left.getAsBoolean()
+                  ? RobotState.getInstance().getLeftBranchPose()
+                  : RobotState.getInstance().getRightBranchPose();
+          obstacles.setGoal(targetPose.getTranslation());
+          drive.choreoController(
+              obstacles.getCmd(
+                  drive.getPose(), drive.getChassisSpeeds(), 2, true, targetPose.getRotation()));
+        },
+        drive);
+  }
+
+  public static Command goToBranch(Drive drive, BooleanSupplier left) {
+    return new DriveToPose(
+        drive,
+        () ->
+            left.getAsBoolean()
+                ? RobotState.getInstance().getLeftBranchPose()
+                : RobotState.getInstance().getRightBranchPose());
   }
 
   //   public static Command goToBranchWithObstacles(

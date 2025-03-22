@@ -358,10 +358,10 @@ public class RobotContainer {
     controller
         .leftBumper()
         .whileTrue(
-            DriveCommands.goToBranchWithObstacles(drive, () -> true)
+            DriveCommands.goToBranch(drive, () -> true)
                 .alongWith(strafe.alignToBranch(() -> true)));
     controller.rightBumper().whileTrue(strafe.alignToBranch(() -> true));
-    // controller.rightBumper().whileTrue(DriveCommands.goToBranchWithObstacles(drive, () ->
+    // controller.rightBumper().whileTrue(DriveCommands.goToBranch(drive, () ->
     // false));
   }
 
@@ -388,10 +388,7 @@ public class RobotContainer {
     out.addRoutine(
         "Basic Path Merger", () -> AutoPathHelper.BasicAutoTriggers(drive, "Right Coral", 2));
     out.addRoutine("Mid 1 Coral", () -> AutoPathHelper.BasicAutoTriggers(drive, "Mid Coral", 1));
-    out.addCmd(
-        "Leave 1 Coral",
-        () ->
-            Commands.waitSeconds(3).andThen(AutoPathHelper.choreoCommand(drive, "Leave 1 Coral")));
+    out.addCmd("Leave 1 Coral", () -> AutoPathHelper.choreoCommand(drive, "Leave 1 Coral"));
 
     return out;
   }
