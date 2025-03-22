@@ -58,6 +58,10 @@ public class RobotState {
   @Getter @Setter private double armSetpointRadians = 0;
   @Getter @Setter private double groundIntakeSetpointRadians = 0;
 
+  // Drive Setpoints
+  @Getter @Setter private Pose2d leftBranchPose = new Pose2d();
+  @Getter @Setter private Pose2d rightBranchPose = new Pose2d();
+
   private static RobotState instance;
 
   private RobotState() {}
@@ -86,7 +90,7 @@ public class RobotState {
   }
 
   public static double roundToNearestThouandths(double value) {
-    return Math.round(value * 1000) / 1000;
+    return Math.round(value * 1000) / 1000.0;
   }
 
   /**

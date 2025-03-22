@@ -276,6 +276,8 @@ public class Drive extends SubsystemBase {
     /* Update odometry objects */
     RobotState.getInstance().setEstimatedPose(getPose());
     RobotState.getInstance().setBlindOdometryPose(odometryBlind.getPoseMeters());
+    RobotState.getInstance().setLeftBranchPose(getLeftorRightBranch(true));
+    RobotState.getInstance().setRightBranchPose(getLeftorRightBranch(false));
 
     ChassisSpeeds robotRelativeVelocity = getChassisSpeeds();
     robotRelativeVelocity.omegaRadiansPerSecond =

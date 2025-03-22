@@ -271,12 +271,14 @@ public class Strafe extends SubsystemBase {
         - Constants.CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX());
   }
 
-  public Command alignToBranch(
-      Supplier<Pose2d> currentPoseSupplier, Supplier<Pose2d> targetPoseSupplier) {
+  public Command alignToBranch(Supplier<Boolean> left) {
     return Commands.run(
         () -> {
-          Pose2d targetPose = targetPoseSupplier.get();
-          Pose2d currentPose = currentPoseSupplier.get();
+          Pose2d targetPose =
+              left.get()
+                  ? RobotState.getInstance().getLeftBranchPose()
+                  : RobotState.getInstance().getRightBranchPose();
+          Pose2d currentPose = RobotState.getInstance().getEstimatedPose();
           double strafeTargetRobotRelative = targetPose.minus(currentPose).getX();
           Logger.recordOutput(
               "strafeTarget",

@@ -373,11 +373,8 @@ public class RobotContainer {
         .leftBumper()
         .whileTrue(
             DriveCommands.goToBranchWithObstacles(drive, () -> true)
-                .alongWith(
-                    strafe.alignToBranch(drive::getPose, () -> drive.getLeftorRightBranch(true))));
-    controller
-        .rightBumper()
-        .whileTrue(strafe.alignToBranch(drive::getPose, () -> drive.getLeftorRightBranch(true)));
+                .alongWith(strafe.alignToBranch(() -> true)));
+    controller.rightBumper().whileTrue(strafe.alignToBranch(() -> true));
     // controller.rightBumper().whileTrue(DriveCommands.goToBranchWithObstacles(drive, () ->
     // false));
   }
