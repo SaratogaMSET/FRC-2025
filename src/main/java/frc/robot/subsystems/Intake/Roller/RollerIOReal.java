@@ -141,7 +141,8 @@ public class RollerIOReal implements RollerIO {
     inputs.angVelocityIntakeRadsPerSec = angVelocityIntake.getValueAsDouble();
     inputs.angVelocityFeederRadsPerSec = angVelocityFeeder.getValueAsDouble();
 
-    inputs.mickyMouseLimitSwitch = mickyMouseLimitSwitch.get();
+    inputs.mickyMouseLimitSwitch =
+        !mickyMouseLimitSwitch.get(); // TODO change back to MickeyMouseLimitSwitch.get()
     inputs.intakeConnected = intakeConnectedDebouncer.calculate(intakeStatus.isOK());
     inputs.feederConnected = feederConnectedDebouncer.calculate(feederStatus.isOK());
 
