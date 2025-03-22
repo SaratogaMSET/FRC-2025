@@ -31,6 +31,7 @@ import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.GroundIntake.GroundIntakeDeploy;
+import frc.robot.commands.Rumble.RumbleCommand;
 import frc.robot.commands.SuperStructure.FollowCommand;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Coral.Arm.Arm;
@@ -210,6 +211,8 @@ public class RobotContainer {
             .setElevatorState(() -> ElevatorConstants.SOFT_LIMIT_HEIGHT)
             .withName("Elevator Up"));
 
+    SmartDashboard.putData(new RumbleCommand(3, controller).withName("Rumble Controller"));
+
     SmartDashboard.putData(elevator.setElevatorState(() -> 0.0).withName("Elevator Down"));
 
     SmartDashboard.putData(
@@ -364,6 +367,7 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), new Rotation2d())),
                     drive)
                 .ignoringDisable(true));
+
     // controller.leftBumper().whileTrue(DriveCommands.goToBranchWithObstacles(drive, () -> true));
     // controller.rightBumper().whileTrue(DriveCommands.goToBranchWithObstacles(drive, () ->
     // false));
