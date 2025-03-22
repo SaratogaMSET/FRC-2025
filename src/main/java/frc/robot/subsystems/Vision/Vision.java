@@ -118,7 +118,6 @@ public class Vision extends SubsystemBase {
                 || observation.pose().getY() > FieldConstants.aprilTags.getFieldWidth();
 
         if (observation.type() == PoseObservationType.TRIG_SOLVE) {
-          System.out.println("Please show up");
           Logger.recordOutput("Debug/Trig Pose", observation.pose());
         }
 

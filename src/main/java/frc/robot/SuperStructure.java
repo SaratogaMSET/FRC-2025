@@ -1,5 +1,7 @@
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.util.Color;
@@ -647,6 +649,13 @@ public class SuperStructure {
     }
 
     prevLoopScoringPosition = currentScoringPosition;
+    Logger.recordOutput(
+        "SuperStructure/CoralPose",
+        RobotState.getInstance()
+            .getEstimatedPose()
+            .transformBy(
+                new Transform2d(
+                    strafe.strafeMetersRobotRelative(), 0.0, new Rotation2d(Math.PI / 2))));
     Logger.recordOutput("SuperStructure/CurrentState", currentState);
     Logger.recordOutput("SuperStructure/PreviousState", previousState);
     Logger.recordOutput("SuperStructure/CurrentScoringPosition", currentScoringPosition);

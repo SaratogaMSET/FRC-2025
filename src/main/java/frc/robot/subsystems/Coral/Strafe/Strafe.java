@@ -3,6 +3,9 @@ package frc.robot.subsystems.Coral.Strafe;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.ProfiledPIDController;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
@@ -11,6 +14,7 @@ import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Robot;
@@ -253,4 +257,45 @@ public class Strafe extends SubsystemBase {
         .until(() -> atPosition(strafeDistance.get()))
         .andThen(stopCommand());
   }
+
+  /*
+   * X coordinate of the strafe in meters relative to the center of robot (0 is center)
+   */
+  public double strafeMetersRobotRelative() {
+    return -inputs.meters + IDLE + Constants.CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX();
+  }
+
+  public double strafeMetersToReachRobotRelative(double strafeRobotRelative) {
+    return -(strafeRobotRelative
+        - IDLE
+        - Constants.CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX());
+  }
+
+  public Command alignToBranch(
+      Supplier<Pose2d> currentPoseSupplier, Supplier<Pose2d> targetPoseSupplier) {
+    return Commands.run(
+        () -> {
+          Pose2d targetPose = targetPoseSupplier.get();
+          Pose2d currentPose = currentPoseSupplier.get();
+          double strafeTargetRobotRelative = targetPose.minus(currentPose).getX();
+          Logger.recordOutput(
+              "strafeTarget",
+              currentPose.transformBy(
+                  new Transform2d(strafeTargetRobotRelative, 0, new Rotation2d(Math.PI / 2))));
+          Logger.recordOutput(
+              "strafeSetpointBranch", strafeMetersToReachRobotRelative(strafeTargetRobotRelative));
+          clampedPID(strafeMetersToReachRobotRelative(strafeTargetRobotRelative));
+        },
+        this);
+  }
+
+  // public Command alignStrafeToBranchPosition(Supplier<Pose2d> poseSupplier, Supplier<Pose2d>
+  // branchSupplier) {
+  //   return this.run(() -> {
+  //         Pose2d pose = poseSupplier.get();
+  //         Pose2d branch = branchSupplier.get();
+  //         double strafeDistance;
+  //         clampedPID(strafeDistance);
+  //       });
+  // }
 }

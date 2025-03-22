@@ -319,6 +319,11 @@ public class RobotContainer {
     /* Positive votlage deploys downwards(inverts inside command) */
     gunner.povUp().whileTrue(new GroundIntakeDeploy(groundIntake, 1, 4, 1.5));
 
+    controller
+        .povLeft()
+        .whileTrue(strafe.setStateNaive(() -> CoralStrafeConstants.MAX_HEIGHT)); // Align to reef
+    controller.povRight().whileTrue(strafe.setStateNaive(() -> 0.0)); // Align to ground
+
     // arm.setDefaultCommand(
     //     CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE)
     //         .withName("Arm Default"));
@@ -364,7 +369,15 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), new Rotation2d())),
                     drive)
                 .ignoringDisable(true));
-    // controller.leftBumper().whileTrue(DriveCommands.goToBranchWithObstacles(drive, () -> true));
+    controller
+        .leftBumper()
+        .whileTrue(
+            DriveCommands.goToBranchWithObstacles(drive, () -> true)
+                .alongWith(
+                    strafe.alignToBranch(drive::getPose, () -> drive.getLeftorRightBranch(true))));
+    controller
+        .rightBumper()
+        .whileTrue(strafe.alignToBranch(drive::getPose, () -> drive.getLeftorRightBranch(true)));
     // controller.rightBumper().whileTrue(DriveCommands.goToBranchWithObstacles(drive, () ->
     // false));
   }
