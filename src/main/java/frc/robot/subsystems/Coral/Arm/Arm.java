@@ -59,25 +59,25 @@ public class Arm extends SubsystemBase {
   public boolean atGoal;
 
   public static final double IDLE = Units.degreesToRadians(90);
-  public static final double TRANSFER = -1.2547962;
+  public static final double TRANSFER = -1.2333206;
   public static final double HAND_OFF_CLAW = -1.371378;
   public static final double INTAKE_CLAW_GRAB = -1.043;
   public static final double SLAM_CORAL = -1.2517 - Units.degreesToRadians(8);
   // HAND_OFF_CLAW; // -1.359107 - Units.degreesToRadians(6);
 
   public static final double PREPL4 = 1.3222914; // TODO
-  public static final double PREPL3 = 1.3713788;
-  public static final double PREPL2 = -1.5723303;
+  public static final double PREPL3 = 1.3437672;
+  public static final double PREPL2 = -1.4695536;
 
-  public static final double INTERMEDIATE_SCOREL4 = 1.96;
-  public static final double INTERMEDIATE_SCOREL3 = 1.93588375;
-  public static final double INTERMEDIATE_SCOREL2 = -1.98190318;
+  public static final double INTERMEDIATE_SCOREL4 = 1.87145656;
+  public static final double INTERMEDIATE_SCOREL3 = 1.99110706;
+  public static final double INTERMEDIATE_SCOREL2 = -2.0279226;
 
   public static final double AVOIDING_REEF = PREPL4;
 
   public static final double SCOREL4 = IDLE;
-  public static final double SCOREL3 = 1.972699;
-  public static final double SCOREL2 = -1.9558255;
+  public static final double SCOREL3 = 1.98803910;
+  public static final double SCOREL2 = -1.8837284;
 
   public static final double ARM_COLLISION = -0.34;
 

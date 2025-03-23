@@ -432,17 +432,17 @@ public class SuperStructure {
         .onTrue(roller.setVoltage(0, Roller.INTAKE_CLAW_GRAB))
         .whileTrue(Commands.run(() -> CoralVisualizer.moveToArm()))
         .onTrue(
-            CoralCommands.elevAndArmUntilPosition(
-                    elevator,
-                    arm,
-                    () -> Elevator.INTAKE_CLAW_GRAB,
-                    () -> Arm.INTAKE_CLAW_GRAB,
-                    true)
-                .withTimeout(2)
-                .andThen(strafe.naiveUntilPosition(() -> Strafe.SLAM_CORAL))
-                .andThen(elevator.stateUntilPosition(() -> Elevator.SLAM_CORAL))
-                .andThen(arm.naiveUntilPosition(() -> Arm.SLAM_CORAL, true).withTimeout(0.5))
-                .andThen(arm.setStateNaive(() -> Arm.IDLE, true)))
+            // CoralCommands.elevAndArmUntilPosition(
+            //         elevator,
+            //         arm,
+            //         () -> Elevator.INTAKE_CLAW_GRAB,
+            //         () -> Arm.INTAKE_CLAW_GRAB,
+            //         true)
+            //     .withTimeout(2)
+            //     .andThen(strafe.naiveUntilPosition(() -> Strafe.SLAM_CORAL))
+            //     .andThen(elevator.stateUntilPosition(() -> Elevator.SLAM_CORAL))
+            //     .andThen(arm.naiveUntilPosition(() -> Arm.SLAM_CORAL, true).withTimeout(0.5))
+            (arm.setStateNaive(() -> Arm.IDLE, true)))
 
         // State Transition
         .and(() -> stepOverride || (arm.atPosition(Arm.IDLE) || stateTimer.hasElapsed(5)))
