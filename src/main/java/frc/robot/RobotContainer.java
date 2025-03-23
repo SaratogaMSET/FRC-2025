@@ -416,22 +416,20 @@ public class RobotContainer {
   }
 
   public Command RumbleCommandTime(double time) {
-    return Commands.sequence(
-        Commands.runOnce(
+    return Commands.startEnd(
             () -> {
-              controller.setRumble(RumbleType.kLeftRumble, 1.0);
-              controller.setRumble(RumbleType.kRightRumble, 1.0);
-              gunner.setRumble(RumbleType.kLeftRumble, 1.0);
-              gunner.setRumble(RumbleType.kRightRumble, 1.0);
-            }),
-        Commands.waitSeconds(time),
-        Commands.runOnce(
+              controller.getHID().setRumble(RumbleType.kLeftRumble, 1.0);
+              gunner.getHID().setRumble(RumbleType.kLeftRumble, 1.0);
+              controller.getHID().setRumble(RumbleType.kRightRumble, 1.0);
+              gunner.getHID().setRumble(RumbleType.kRightRumble, 1.0);
+            },
             () -> {
-              controller.setRumble(RumbleType.kLeftRumble, 0.0);
-              controller.setRumble(RumbleType.kRightRumble, 0.0);
-              gunner.setRumble(RumbleType.kLeftRumble, 0.0);
-              gunner.setRumble(RumbleType.kRightRumble, 0.0);
-            }));
+              controller.getHID().setRumble(RumbleType.kLeftRumble, 0.0);
+              gunner.getHID().setRumble(RumbleType.kLeftRumble, 0.0);
+              controller.getHID().setRumble(RumbleType.kRightRumble, 0.0);
+              gunner.getHID().setRumble(RumbleType.kRightRumble, 0.0);
+            })
+        .withTimeout(time);
   }
 
   public Command RumbleCommandStart() {
