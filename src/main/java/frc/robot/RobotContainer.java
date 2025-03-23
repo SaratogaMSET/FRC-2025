@@ -19,6 +19,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.GenericHID;
+import edu.wpi.first.wpilibj.GenericHID.RumbleType;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -31,7 +32,6 @@ import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.GroundIntake.GroundIntakeDeploy;
-import frc.robot.commands.Rumble.RumbleCommand;
 import frc.robot.commands.SuperStructure.FollowCommand;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Coral.Arm.Arm;
@@ -211,7 +211,9 @@ public class RobotContainer {
             .setElevatorState(() -> ElevatorConstants.SOFT_LIMIT_HEIGHT)
             .withName("Elevator Up"));
 
-    SmartDashboard.putData(new RumbleCommand(3, controller).withName("Rumble Controller"));
+    SmartDashboard.putData(RumbleCommandTime(3).withName("Rumble Command Time"));
+    SmartDashboard.putData(RumbleCommandStart().withName("Rumble Command Start"));
+    SmartDashboard.putData(RumbleCommandEnd().withName("Rumble Command End"));
 
     SmartDashboard.putData(elevator.setElevatorState(() -> 0.0).withName("Elevator Down"));
 
@@ -411,5 +413,44 @@ public class RobotContainer {
    */
   public Command getAutonomousCommand() {
     return autoChooser.selectedCommand();
+  }
+
+  public Command RumbleCommandTime(double time) {
+    return Commands.sequence(
+        Commands.runOnce(
+            () -> {
+              controller.setRumble(RumbleType.kLeftRumble, 1.0);
+              controller.setRumble(RumbleType.kRightRumble, 1.0);
+              gunner.setRumble(RumbleType.kLeftRumble, 1.0);
+              gunner.setRumble(RumbleType.kRightRumble, 1.0);
+            }),
+        Commands.waitSeconds(time),
+        Commands.runOnce(
+            () -> {
+              controller.setRumble(RumbleType.kLeftRumble, 0.0);
+              controller.setRumble(RumbleType.kRightRumble, 0.0);
+              gunner.setRumble(RumbleType.kLeftRumble, 0.0);
+              gunner.setRumble(RumbleType.kRightRumble, 0.0);
+            }));
+  }
+
+  public Command RumbleCommandStart() {
+    return Commands.runOnce(
+        () -> {
+          controller.setRumble(RumbleType.kLeftRumble, 1.0);
+          controller.setRumble(RumbleType.kRightRumble, 1.0);
+          gunner.setRumble(RumbleType.kLeftRumble, 1.0);
+          gunner.setRumble(RumbleType.kRightRumble, 1.0);
+        });
+  }
+
+  public Command RumbleCommandEnd() {
+    return Commands.runOnce(
+        () -> {
+          controller.setRumble(RumbleType.kLeftRumble, 0.0);
+          controller.setRumble(RumbleType.kRightRumble, 0.0);
+          gunner.setRumble(RumbleType.kLeftRumble, 0.0);
+          gunner.setRumble(RumbleType.kRightRumble, 0.0);
+        });
   }
 }
