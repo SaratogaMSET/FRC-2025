@@ -211,9 +211,9 @@ public class RobotContainer {
             .setElevatorState(() -> ElevatorConstants.SOFT_LIMIT_HEIGHT)
             .withName("Elevator Up"));
 
-    SmartDashboard.putData(RumbleCommandTime(3).withName("Rumble Command Time"));
-    SmartDashboard.putData(RumbleCommandStart().withName("Rumble Command Start"));
-    SmartDashboard.putData(RumbleCommandEnd().withName("Rumble Command End"));
+    SmartDashboard.putData(rumbleCommandTime(3).withName("Rumble Command Time"));
+    SmartDashboard.putData(rumbleCommandStart().withName("Rumble Command Start"));
+    SmartDashboard.putData(rumbleCommandEnd().withName("Rumble Command End"));
 
     SmartDashboard.putData(elevator.setElevatorState(() -> 0.0).withName("Elevator Down"));
 
@@ -427,30 +427,17 @@ public class RobotContainer {
     controller.setRumble(RumbleType.kRightRumble, 0.0);
     gunner.setRumble(RumbleType.kLeftRumble, 0.0);
     gunner.setRumble(RumbleType.kRightRumble, 0.0);
+}
+
+public Command rumbleCommandTime(double time) {
+    return Commands.startEnd(this::rumbleOn, this::rumbleOff).withTimeout(time);
+}
+
+public Command rumbleCommandStart() {
+    return Commands.runOnce(this::rumbleOn);
   }
 
-  public Command RumbleCommandTime(double time) {
-    return Commands.startEnd(
-            () -> {
-              rumbleOn();
-            },
-            () -> {
-              rumbleOff();
-            })
-        .withTimeout(time);
-  }
-
-  public Command RumbleCommandStart() {
-    return Commands.runOnce(
-        () -> {
-          rumbleOn();
-        });
-  }
-
-  public Command RumbleCommandEnd() {
-    return Commands.runOnce(
-        () -> {
-          rumbleOff();
-        });
+  public Command rumbleCommandEnd() {
+    return Commands.runOnce(this::rumbleOff);
   }
 }
