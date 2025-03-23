@@ -415,25 +415,25 @@ public class RobotContainer {
     return autoChooser.selectedCommand();
   }
 
-  private void rumbleOn(){
+  private void rumbleOn() {
     controller.setRumble(RumbleType.kLeftRumble, 1.0);
     controller.setRumble(RumbleType.kRightRumble, 1.0);
     gunner.setRumble(RumbleType.kLeftRumble, 1.0);
     gunner.setRumble(RumbleType.kRightRumble, 1.0);
   }
 
-  private void rumbleOff(){
+  private void rumbleOff() {
     controller.setRumble(RumbleType.kLeftRumble, 0.0);
     controller.setRumble(RumbleType.kRightRumble, 0.0);
     gunner.setRumble(RumbleType.kLeftRumble, 0.0);
     gunner.setRumble(RumbleType.kRightRumble, 0.0);
-}
+  }
 
-public Command rumbleCommandTime(double time) {
+  public Command rumbleCommandTime(double time) {
     return Commands.startEnd(this::rumbleOn, this::rumbleOff).withTimeout(time);
-}
+  }
 
-public Command rumbleCommandStart() {
+  public Command rumbleCommandStart() {
     return Commands.runOnce(this::rumbleOn);
   }
 
