@@ -5,7 +5,6 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
-// SteppableCommand (List of commands to run that run in order) but they are still bound in steps.
 
 public class RumbleCommand extends Command {
   private final double time;
