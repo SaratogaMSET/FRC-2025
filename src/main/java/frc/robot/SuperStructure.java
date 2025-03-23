@@ -21,7 +21,6 @@ import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.Roller.Roller;
 import frc.robot.subsystems.SuperstructureVisualizer;
 import java.util.HashMap;
-import java.util.function.Supplier;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
@@ -53,6 +52,8 @@ public class SuperStructure {
 
   @AutoLogOutput(key = "SuperStructure/Requests/CoralScoreRequest")
   Trigger scoreCoralRequest;
+
+  Trigger allScoreRequest;
 
   @AutoLogOutput(key = "SuperStructure/Requests/AlgaeReefPickupRequest")
   Trigger algaeReefRequest;
@@ -89,7 +90,13 @@ public class SuperStructure {
   boolean stepOverride; // TODO TEST ONLY
 
   // Should align to left branch?
-  Supplier<Boolean> leftBranch;
+  public BranchSelection branch;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/LeftBranchRequest")
+  Trigger leftBranchRequest;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/RightBranchRequest")
+  Trigger rightBranchRequest;
 
   Trigger setL2ScoringPosition;
   Trigger setL3ScoringPosition;
@@ -113,6 +120,9 @@ public class SuperStructure {
   Trigger autoScoreCoralRequest =
       new Trigger(
           () -> AutoPathHelper.getScoreCoralRequest() && DriverStation.isAutonomousEnabled());
+
+  Trigger teleopAutoAllScoreRequest =
+      new Trigger(() -> RobotState.getInstance().isReadyToAutoScore());
 
   private Timer stateTimer = new Timer();
 
@@ -155,6 +165,12 @@ public class SuperStructure {
     CORAL
   }
 
+  public enum BranchSelection {
+    LEFT,
+    RIGHT,
+    NONE
+  }
+
   public SuperStructure(RobotContainer robot) {
     /* Instantiate hashmap */
     this.robot = robot;
@@ -170,6 +186,7 @@ public class SuperStructure {
 
     configureRequests();
     configureSetScoringBindings();
+    configureBranchBindings();
     configureStateBindings();
 
     stateTimer.start();
@@ -178,31 +195,42 @@ public class SuperStructure {
   }
 
   public void configureRequests() {
+
+    allScoreRequest = robot.controller.rightBumper().or(teleopAutoAllScoreRequest);
     intakeRequest = robot.controller.rightTrigger().or(autoIntakeRequest);
-    scoreCoralRequest = robot.gunner.rightTrigger().or(autoScoreCoralRequest);
-    prepScoreCoralRequest = robot.gunner.leftTrigger().or(autoPrepCoralRequest);
+    scoreCoralRequest = robot.controller.b().or(autoScoreCoralRequest).or(allScoreRequest);
+
+    prepScoreCoralRequest =
+        robot
+            .controller
+            .leftBumper()
+            .or(autoPrepCoralRequest)
+            .or(() -> RobotState.getInstance().isReadyToPrep());
     extakeRequest = robot.controller.leftTrigger();
 
-    algaeReefRequest = robot.gunner.povRight();
-    algaeGroundRequest = robot.gunner.povUp();
-    algaeIceCreamRequest = robot.gunner.povUp();
+    algaeReefRequest = robot.gunner.pov(2);
+    algaeGroundRequest = robot.gunner.pov(3);
+    algaeIceCreamRequest = robot.gunner.pov(4);
 
     bargeRequest = robot.gunner.povDown();
     processorRequest = robot.gunner.povUpLeft();
+
+    leftBranchRequest = robot.gunner.povLeft();
+    rightBranchRequest = robot.gunner.povRight();
 
     robot.gunner.povUp().onTrue(new InstantCommand(() -> stepOverride = true));
 
     overrideIdleRequest = robot.gunner.povDown().or(robot.controller.povDown());
 
     bailOutRequest = robot.gunner.leftBumper();
-    dunkRequest = robot.gunner.rightBumper();
+    dunkRequest = robot.controller.a();
 
     setL2ScoringPosition = robot.gunner.a();
     setL3ScoringPosition = robot.gunner.x();
     setL4ScoringPosition = robot.gunner.y();
     homeRequest = robot.gunner.b();
 
-    leftBranch = () -> robot.controller.leftBumper().getAsBoolean();
+    branch = BranchSelection.LEFT;
   }
 
   public void configureSetScoringBindings() {
@@ -211,9 +239,18 @@ public class SuperStructure {
     setL4ScoringPosition.onTrue(setScoringPositionCommand(ScoringPosition.L4));
   }
 
+  public void configureBranchBindings() {
+    leftBranchRequest.onTrue(setBranchPosition(BranchSelection.LEFT));
+    rightBranchRequest.onTrue(setBranchPosition(BranchSelection.RIGHT));
+  }
+
   public void configureStateBindings() {
     for (Trigger trigger : stateTriggers.values()) {
-      trigger.and(overrideIdleRequest).onTrue(setStateCommand(SuperStructureState.IDLE));
+      trigger
+          .and(overrideIdleRequest)
+          .onTrue(new InstantCommand(() -> RobotState.getInstance().setReadyToAutoScore(false)))
+          .onTrue(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(false)))
+          .onTrue(setStateCommand(SuperStructureState.IDLE));
     }
 
     new Trigger(() -> DriverStation.isEnabled()).onTrue(setStateCommand(SuperStructureState.IDLE));
@@ -412,13 +449,11 @@ public class SuperStructure {
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // PREP_SCORE
-    Command strafeTrackBranch =
-        Commands.parallel(
-            arm.holdPosition(), elevator.holdPosition(), strafe.alignToBranch(leftBranch));
+    Command strafeTrackBranch = strafe.alignToBranchSelection(() -> branch);
     // These two commands are needed in order for the state to loop into itself
     Command prepScore =
         CoralCommands.moveAllWithoutCollisionPrep(
-                elevator, strafe, arm, () -> currentScoringPosition, stepOverride)
+                elevator, strafe, arm, () -> currentScoringPosition, stepOverride, () -> branch)
             .until(
                 () ->
                     CoralCommands.atPrepPosition(arm, currentScoringPosition)
@@ -427,12 +462,15 @@ public class SuperStructure {
 
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
+        .onTrue(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(false)))
         .onTrue(new InstantCommand(() -> prepScore.schedule()))
         // State Transition
         .and(
             () ->
                 (CoralCommands.atPrepPosition(arm, currentScoringPosition)
                         && elevator.atPrepPosition(currentScoringPosition)
+                        && strafe.atPosition(
+                            strafe.strafeAlignTarget(() -> strafe.branchToBoolean(branch)))
                         && scoreCoralRequest.getAsBoolean())
                     || (DriverStation.isAutonomousEnabled()
                         && stateTimer.hasElapsed(3))) // at goal + score request
@@ -451,22 +489,19 @@ public class SuperStructure {
 
     stateTriggers
         .get(SuperStructureState.INTERMEDIATE_SCORE_CORAL)
+        .onTrue(new InstantCommand(() -> RobotState.getInstance().setReadyToAutoScore(false)))
         .onTrue(intermediateArm.alongWith(strafe.holdCommand()).withName("Intermediate Score"))
         // State Transition)
         // .and(
         //     () ->
         //         CoralCommands.atIntermediatePosition(arm, currentScoringPosition)
         //             || stateTimer.hasElapsed(2))
-        .and(dunkRequest)
-        .or(
-            () ->
-                DriverStation.isAutonomousEnabled()
-                    && (CoralCommands.atIntermediatePosition(arm, currentScoringPosition)))
+        .and(() -> (CoralCommands.atIntermediatePosition(arm, currentScoringPosition)))
         //             || stateTimer.hasElapsed(2)))
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
 
     Command holdElevatorAndTrackBranch =
-        Commands.parallel(elevator.holdPosition(), strafe.alignToBranch(leftBranch));
+        Commands.parallel(elevator.holdPosition(), strafe.alignToBranchSelection(() -> branch));
 
     stateTriggers
         .get(SuperStructureState.BAIL_SCORE_CORAL)
@@ -620,9 +655,13 @@ public class SuperStructure {
                         RobotState.getInstance().getStrafePosMeters()),
                     0.0,
                     new Rotation2d(Math.PI / 2))));
+    Logger.recordOutput("SuperStructure/BranchSelection", branch);
     Logger.recordOutput("SuperStructure/CurrentState", currentState);
     Logger.recordOutput("SuperStructure/PreviousState", previousState);
     Logger.recordOutput("SuperStructure/CurrentScoringPosition", currentScoringPosition);
+    Logger.recordOutput("SuperStructure/AtBranchPose", RobotState.getInstance().isAtBranchPose());
+    Logger.recordOutput(
+        "SuperStructure/readytoautoscore", RobotState.getInstance().isReadyToAutoScore());
   }
 
   private void setState(SuperStructureState state) {
@@ -646,5 +685,9 @@ public class SuperStructure {
 
   public SuperStructureState getState() {
     return currentState;
+  }
+
+  public Command setBranchPosition(BranchSelection branch) {
+    return new InstantCommand(() -> this.branch = branch);
   }
 }

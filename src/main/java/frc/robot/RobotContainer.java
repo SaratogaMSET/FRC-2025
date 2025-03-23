@@ -343,7 +343,7 @@ public class RobotContainer {
     //     ));
 
     // Switch to X pattern when X button is pressed
-    controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
+    // controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
     // Reset gyro to 0° when Y button is pressed
     controller
@@ -355,9 +355,11 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), new Rotation2d())),
                     drive)
                 .ignoringDisable(true));
-                
-    controller.leftBumper().whileTrue(DriveCommands.goToBranch(drive, () -> true));
-    controller.rightBumper().whileTrue(DriveCommands.goToBranch(drive, () -> false));
+
+    controller
+        .x()
+        .whileTrue(DriveCommands.goToBranchWithObstacles(drive, () -> superstructure.branch));
+    // controller.rightBumper().whileTrue(DriveCommands.goToBranch(drive, () -> false));
   }
 
   public AutoChooser buildAutoChooser() {

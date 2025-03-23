@@ -19,10 +19,12 @@ import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
 import frc.robot.RobotState.ArmStrafeState;
+import frc.robot.SuperStructure.BranchSelection;
 import frc.robot.SuperStructure.ScoringPosition;
 import frc.robot.subsystems.Coral.StrafeVisualizer;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
+import java.util.Set;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 
@@ -261,12 +263,8 @@ public class Strafe extends SubsystemBase {
   public Command alignToBranch(Supplier<Boolean> left) {
     return Commands.run(
         () -> {
-          Pose2d targetPose =
-              left.get()
-                  ? RobotState.getInstance().getLeftBranchPose()
-                  : RobotState.getInstance().getRightBranchPose();
+          double strafeTargetRobotRelative = strafeAlignTargetRobotRelative(left);
           Pose2d currentPose = RobotState.getInstance().getEstimatedPose();
-          double strafeTargetRobotRelative = targetPose.minus(currentPose).getX();
           Logger.recordOutput(
               "Strafe/StrafeTargetFieldRelative",
               currentPose.transformBy(
@@ -277,6 +275,40 @@ public class Strafe extends SubsystemBase {
           clampedPID(RobotState.strafeMetersToRobotRelative(strafeTargetRobotRelative));
         },
         this);
+  }
+
+  public double strafeAlignTarget(Supplier<Boolean> left) {
+    return RobotState.strafeMetersToRobotRelative(strafeAlignTargetRobotRelative(left));
+  }
+
+  public double strafeAlignTargetRobotRelative(Supplier<Boolean> left) {
+    Pose2d targetPose =
+        left.get()
+            ? RobotState.getInstance().getLeftBranchPose()
+            : RobotState.getInstance().getRightBranchPose();
+    Pose2d currentPose = RobotState.getInstance().getEstimatedPose();
+    double strafeTargetRobotRelative = targetPose.minus(currentPose).getX();
+    return strafeTargetRobotRelative;
+  }
+
+  public Command alignToBranchSelection(Supplier<BranchSelection> branch) {
+    return Commands.defer(
+        () -> {
+          if (branch.get() == BranchSelection.NONE) {
+            return Commands.none(); // No branch selected, do nothing
+          }
+          return alignToBranch(branch.get() == BranchSelection.LEFT ? () -> true : () -> false);
+        },
+        Set.of(this));
+  }
+
+  public boolean branchToBoolean(BranchSelection branch) {
+    if (branch == BranchSelection.LEFT) {
+      return true;
+    } else if (branch == BranchSelection.RIGHT) {
+      return false;
+    }
+    return false; // Default to false for NONE or any other unexpected value
   }
 
   // public Command alignStrafeToBranchPosition(Supplier<Pose2d> poseSupplier, Supplier<Pose2d>

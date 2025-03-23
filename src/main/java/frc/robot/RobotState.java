@@ -63,6 +63,10 @@ public class RobotState {
   @Getter @Setter private Pose2d leftBranchPose = new Pose2d();
   @Getter @Setter private Pose2d rightBranchPose = new Pose2d();
 
+  @Getter @Setter private boolean atBranchPose = false;
+  @Getter @Setter private boolean readyToAutoScore = false;
+  @Getter @Setter private boolean readyToPrep = false;
+
   private static RobotState instance;
 
   private RobotState() {}

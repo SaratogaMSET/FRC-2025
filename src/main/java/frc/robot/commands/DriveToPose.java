@@ -124,6 +124,7 @@ public class DriveToPose extends Command {
 
   @Override
   public void initialize() {
+    Logger.recordOutput("DriveToPose/Done?", false);
     Pose2d currentPose = robot.get();
     ChassisSpeeds fieldVelocity =
         new ChassisSpeeds(
@@ -276,7 +277,11 @@ public class DriveToPose extends Command {
   public void end(boolean interrupted) {
     drive.stop();
     running = false;
+    if (!interrupted) {
+      RobotState.getInstance().setAtBranchPose(true);
+    }
     // Clear logs
+    Logger.recordOutput("DriveToPose/Done?", true);
     Logger.recordOutput("DriveToPose/Setpoint", new Pose2d[] {});
     Logger.recordOutput("DriveToPose/Goal", new Pose2d[] {});
   }
@@ -284,6 +289,10 @@ public class DriveToPose extends Command {
   /** Checks if the robot is stopped at the final pose. */
   public boolean atGoal() {
     return running && driveController.atGoal() && thetaController.atGoal();
+  }
+
+  public boolean isFinished() {
+    return withinTolerance(0.05, new Rotation2d(0.1));
   }
 
   /** Checks if the robot pose is within the allowed drive and theta tolerances. */

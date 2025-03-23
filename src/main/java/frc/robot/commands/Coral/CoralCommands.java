@@ -8,6 +8,7 @@ import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 import edu.wpi.first.wpilibj2.command.SelectCommand;
 import frc.robot.RobotState;
 import frc.robot.RobotState.ArmStrafeState;
+import frc.robot.SuperStructure.BranchSelection;
 import frc.robot.SuperStructure.ScoringPosition;
 import frc.robot.commands.SuperStructure.FollowCommand;
 import frc.robot.subsystems.Coral.Arm.Arm;
@@ -408,7 +409,7 @@ public class CoralCommands {
                         elevator, strafe, arm, position, elevMeters, slow)),
                 Map.entry(
                     CollisionCase.NO_COLLISION,
-                    setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow)
+                    setArmAndStrafeStateNaive(strafe, arm, () -> armRads, strafeMeters, slow)
                         .alongWith(elevator.setElevatorState(() -> elevMeters))),
                 Map.entry(CollisionCase.UNFEASABLE_SETPOINT, Commands.none())),
             () -> collisionCase(elevator, strafe, arm, position, elevMeters, slow))
@@ -494,12 +495,20 @@ public class CoralCommands {
   // Syntax sugar to converts the scoring position supplier to run anticollision(for superstructure
   // class)
   public static Command moveAllWithoutCollisionPrep(
-      Elevator elevator, Strafe strafe, Arm arm, Supplier<ScoringPosition> position, boolean slow) {
+      Elevator elevator,
+      Strafe strafe,
+      Arm arm,
+      Supplier<ScoringPosition> position,
+      boolean slow,
+      Supplier<BranchSelection> branch) {
     return Commands.defer(
         () -> {
           ArmStrafeState armState = scoringPositionToPrep(position);
+          Supplier<Boolean> branchBool = () -> strafe.branchToBoolean(branch.get());
+          ArmStrafeState newStrafePos =
+              new ArmStrafeState(armState.armAngleRad(), strafe.strafeAlignTarget(branchBool));
           double elevMeters = elevator.scorePositionToPrepMeters(position.get());
-          return moveAllWithoutCollision(elevator, strafe, arm, armState, elevMeters, slow);
+          return moveAllWithoutCollision(elevator, strafe, arm, newStrafePos, elevMeters, slow);
         },
         Set.of(elevator, strafe, arm));
   }
