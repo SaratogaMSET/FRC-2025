@@ -415,19 +415,27 @@ public class RobotContainer {
     return autoChooser.selectedCommand();
   }
 
+  private void rumbleOn(){
+    controller.setRumble(RumbleType.kLeftRumble, 1.0);
+    controller.setRumble(RumbleType.kRightRumble, 1.0);
+    gunner.setRumble(RumbleType.kLeftRumble, 1.0);
+    gunner.setRumble(RumbleType.kRightRumble, 1.0);
+  }
+
+  private void rumbleOff(){
+    controller.setRumble(RumbleType.kLeftRumble, 0.0);
+    controller.setRumble(RumbleType.kRightRumble, 0.0);
+    gunner.setRumble(RumbleType.kLeftRumble, 0.0);
+    gunner.setRumble(RumbleType.kRightRumble, 0.0);
+  }
+
   public Command RumbleCommandTime(double time) {
     return Commands.startEnd(
             () -> {
-              controller.getHID().setRumble(RumbleType.kLeftRumble, 1.0);
-              gunner.getHID().setRumble(RumbleType.kLeftRumble, 1.0);
-              controller.getHID().setRumble(RumbleType.kRightRumble, 1.0);
-              gunner.getHID().setRumble(RumbleType.kRightRumble, 1.0);
+              rumbleOn();
             },
             () -> {
-              controller.getHID().setRumble(RumbleType.kLeftRumble, 0.0);
-              gunner.getHID().setRumble(RumbleType.kLeftRumble, 0.0);
-              controller.getHID().setRumble(RumbleType.kRightRumble, 0.0);
-              gunner.getHID().setRumble(RumbleType.kRightRumble, 0.0);
+              rumbleOff();
             })
         .withTimeout(time);
   }
@@ -435,20 +443,14 @@ public class RobotContainer {
   public Command RumbleCommandStart() {
     return Commands.runOnce(
         () -> {
-          controller.setRumble(RumbleType.kLeftRumble, 1.0);
-          controller.setRumble(RumbleType.kRightRumble, 1.0);
-          gunner.setRumble(RumbleType.kLeftRumble, 1.0);
-          gunner.setRumble(RumbleType.kRightRumble, 1.0);
+          rumbleOn();
         });
   }
 
   public Command RumbleCommandEnd() {
     return Commands.runOnce(
         () -> {
-          controller.setRumble(RumbleType.kLeftRumble, 0.0);
-          controller.setRumble(RumbleType.kRightRumble, 0.0);
-          gunner.setRumble(RumbleType.kLeftRumble, 0.0);
-          gunner.setRumble(RumbleType.kRightRumble, 0.0);
+          rumbleOff();
         });
   }
 }
