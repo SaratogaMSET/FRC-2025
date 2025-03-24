@@ -17,11 +17,9 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 import frc.robot.Constants.CandlesConstants;
-
 import org.littletonrobotics.junction.Logger;
 
 public class LEDs extends SubsystemBase {
-
 
   public enum State {
     HAS_CORAL,
@@ -35,14 +33,28 @@ public class LEDs extends SubsystemBase {
   public CANdle led = new CANdle(CandlesConstants.led, Constants.CAN_BUS);
 
   private final FireAnimation fireAnimation =
-      new FireAnimation(1.0, 0.75, CandlesConstants.STRIP_COUNT, 1.0, 0.3, false, CandlesConstants.STRIP_START_IDX);
-      
+      new FireAnimation(
+          1.0,
+          0.75,
+          CandlesConstants.STRIP_COUNT,
+          1.0,
+          0.3,
+          false,
+          CandlesConstants.STRIP_START_IDX);
+
   private final SingleFadeAnimation powderBlueAnimation =
       new SingleFadeAnimation(
-          176, 224, 230, 0, 0.03, CandlesConstants.STRIP_COUNT, CandlesConstants.STRIP_START_IDX); // Powder blue
+          176,
+          224,
+          230,
+          0,
+          0.03,
+          CandlesConstants.STRIP_COUNT,
+          CandlesConstants.STRIP_START_IDX); // Powder blue
 
   private final RainbowAnimation rainbowAnimation =
-      new RainbowAnimation(1, 1, CandlesConstants.STRIP_COUNT, false, CandlesConstants.STRIP_START_IDX);
+      new RainbowAnimation(
+          1, 1, CandlesConstants.STRIP_COUNT, false, CandlesConstants.STRIP_START_IDX);
 
   private final SingleFadeAnimation greenAnimation = createSingleFadeAnimation(0, 255, 0, 0);
 
@@ -130,7 +142,8 @@ public class LEDs extends SubsystemBase {
   }
 
   public SingleFadeAnimation createSingleFadeAnimation(int r, int g, int b, int w) {
-    return new SingleFadeAnimation(r, g, b, w, 0.03, CandlesConstants.STRIP_COUNT, CandlesConstants.STRIP_START_IDX);
+    return new SingleFadeAnimation(
+        r, g, b, w, 0.03, CandlesConstants.STRIP_COUNT, CandlesConstants.STRIP_START_IDX);
   }
 
   private void allianceAnim() {

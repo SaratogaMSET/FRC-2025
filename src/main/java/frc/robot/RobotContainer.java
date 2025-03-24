@@ -48,6 +48,7 @@ import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
 import frc.robot.subsystems.Intake.Roller.Roller;
 import frc.robot.subsystems.Intake.Roller.RollerIOReal;
 import frc.robot.subsystems.Intake.Roller.RollerIOSim;
+import frc.robot.subsystems.LEDs.LEDs;
 import frc.robot.subsystems.Vision.Vision;
 import frc.robot.subsystems.Vision.VisionConstants;
 import frc.robot.subsystems.Vision.VisionIOLimelight;
@@ -79,6 +80,7 @@ public class RobotContainer {
   public final Roller roller;
   public final Elevator elevator;
   public final Vision vision;
+  public static LEDs led = new LEDs();
 
   // Dashboard inputs
   private final AutoChooser autoChooser;

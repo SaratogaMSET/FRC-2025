@@ -232,17 +232,13 @@ public final class Constants {
     public static final int K_INTAKE_MOTOR_PORT = 12;
     public static final int K_FEEDER_MOTOR_PORT = 13;
 
-    public static
-     final int MICKEY_MOUSE_DIO = 2;
+    public static final int MICKEY_MOUSE_DIO = 2;
   }
 
-
-  public static class Candles {
-    //TODO: Change
+  public static class CandlesConstants {
+    // TODO: Change
     public static final int led = 61;
     public static final int STRIP_COUNT = 30;
     public static final int STRIP_START_IDX = 8;
   }
-
-
 }
