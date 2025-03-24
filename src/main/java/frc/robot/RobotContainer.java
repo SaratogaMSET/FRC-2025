@@ -28,8 +28,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
-import frc.robot.commands.Autos.AutoPathHelper.AutoBranchSelection;
-import frc.robot.commands.Autos.AutoPathHelper.FaceLocation;
+import frc.robot.commands.Autos.AutoPathHelper.BranchLocation;
 import frc.robot.commands.Autos.AutoPathHelper.IntakeLocation;
 import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.DriveCommands;
@@ -264,12 +263,11 @@ public class RobotContainer {
 
     SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
 
-    FaceLocation faceLocation = FaceLocation.AWAYFROM_DS_MIDDLE;
-    AutoBranchSelection branch = AutoBranchSelection.LEFT;
+    BranchLocation branch = BranchLocation.C;
     IntakeLocation loc = IntakeLocation.ICE_CREAM_LEFT;
     SmartDashboard.putData(
-        new InstantCommand(() -> AutoPathHelper.logBranchFromEnums(faceLocation, branch))
-            .withName("Auto test branch"));
+        new InstantCommand(() -> AutoPathHelper.logBranchFromEnum(branch))
+            .withName("Auto test branch").ignoringDisable(true));
     SmartDashboard.putData(
         new InstantCommand(() -> AutoPathHelper.logIntakeLocation(loc))
             .withName("Auto test intakelocation"));

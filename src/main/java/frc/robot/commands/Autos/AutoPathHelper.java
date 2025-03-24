@@ -37,8 +37,7 @@ public class AutoPathHelper {
 
   public record CoralCycle(
       ScoringLevel level,
-      FaceLocation face,
-      AutoBranchSelection branch,
+      BranchLocation branch,
       IntakeLocation intakeLoc) {}
 
   public enum ScoringLevel {
@@ -58,17 +57,23 @@ public class AutoPathHelper {
     }
   }
 
-  public enum FaceLocation {
-    TOWARDS_DS_MIDDLE(0),
-    TOWARDS_DS_LEFT(1),
-    AWAYFROM_DS_LEFT(2),
-    AWAYFROM_DS_MIDDLE(3),
-    AWAYFROM_DS_RIGHT(4),
-    TOWARDS_DS_RIGHT(5);
+  public enum BranchLocation {
+    A(1),
+    B(0),
+    C(11),
+    D(10),
+    E(9),
+    F(8),
+    G(7),
+    H(6),
+    I(5),
+    J(4),
+    K(3),
+    L(2);
 
     private final int value;
 
-    FaceLocation(int value) {
+    BranchLocation(int value) {
       this.value = value;
     }
 
@@ -77,20 +82,6 @@ public class AutoPathHelper {
     }
   }
 
-  public enum AutoBranchSelection {
-    RIGHT(0),
-    LEFT(1);
-
-    private final int value;
-
-    AutoBranchSelection(int value) {
-      this.value = value;
-    }
-
-    public int getValue() {
-      return value;
-    }
-  }
 
   public enum IntakeLocation {
     ICE_CREAM_LEFT(
@@ -250,14 +241,14 @@ public class AutoPathHelper {
     return loop;
   }
 
-  private static int getBranchIndex(FaceLocation face, AutoBranchSelection branch) {
+  private static int getBranchIndex(BranchLocation branch) {
     if (DriverStation.getAlliance().isEmpty()) return 0;
     int allianceFactor = DriverStation.getAlliance().get() == Alliance.Red ? 12 : 0;
-    return face.getValue() * 2 + branch.getValue() + allianceFactor;
+    return branch.getValue() + allianceFactor;
   }
 
-  public static void logBranchFromEnums(FaceLocation face, AutoBranchSelection branch) {
-    int index = getBranchIndex(face, branch);
+  public static void logBranchFromEnum(BranchLocation branch) {
+    int index = getBranchIndex(branch);
     Logger.recordOutput(
         "Auto current branch", Drive.getBranchScoreLocations().toArray(new Pose2d[0])[index]);
   }
