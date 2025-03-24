@@ -23,6 +23,7 @@ import frc.robot.RobotState;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.util.GeomUtil;
 import frc.robot.util.LoggedTunableNumber;
+import frc.robot.util.RepulsorFieldPlanner;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 import lombok.Getter;
@@ -57,6 +58,7 @@ public class DriveToPose extends Command {
       new LoggedTunableNumber("DriveToPose/FFMinRadius");
   private static final LoggedTunableNumber ffMaxRadius =
       new LoggedTunableNumber("DriveToPose/FFMaxRadius");
+  private static final RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
 
   static {
     drivekP.initDefault(0.8);
@@ -91,6 +93,7 @@ public class DriveToPose extends Command {
   private double driveErrorAbs = 0.0;
   private double thetaErrorAbs = 0.0;
   @Getter private boolean running = false;
+  private Supplier<Boolean> useObstacles = () -> false;
   private Supplier<Pose2d> robot = RobotState.getInstance()::getEstimatedPose;
 
   private Supplier<Translation2d> linearFF = () -> Translation2d.kZero;
@@ -106,9 +109,14 @@ public class DriveToPose extends Command {
     addRequirements(drive);
   }
 
-  public DriveToPose(Drive drive, Supplier<Pose2d> target, Supplier<Pose2d> robot) {
+  //   public DriveToPose(Drive drive, Supplier<Pose2d> target, Supplier<Pose2d> robot) {
+  //     this(drive, target);
+  //     this.robot = robot;
+  //   }
+
+  public DriveToPose(Drive drive, Supplier<Pose2d> target, Supplier<Boolean> useObstacles) {
     this(drive, target);
-    this.robot = robot;
+    this.useObstacles = useObstacles;
   }
 
   public DriveToPose(
@@ -117,7 +125,8 @@ public class DriveToPose extends Command {
       Supplier<Pose2d> robot,
       Supplier<Translation2d> linearFF,
       DoubleSupplier omegaFF) {
-    this(drive, target, robot);
+    this(drive, target);
+    this.robot = robot;
     this.linearFF = linearFF;
     this.omegaFF = omegaFF;
   }
@@ -254,9 +263,20 @@ public class DriveToPose extends Command {
             thetaVelocity, omegaFF.getAsDouble() * DriveConstants.MAX_ANGULAR_VELOCITY, thetaS);
 
     // Command speeds
-    drive.runVelocity(
-        ChassisSpeeds.fromFieldRelativeSpeeds(
-            driveVelocity.getX(), driveVelocity.getY(), thetaVelocity, currentPose.getRotation()));
+    obstacles.setGoal(targetPose.getTranslation());
+    Logger.recordOutput("DriveToPose/UseObstacles", useObstacles.get());
+    if (useObstacles.get()) {
+      drive.choreoController(
+          obstacles.getCmd(
+              drive.getPose(), drive.getChassisSpeeds(), 2, true, targetPose.getRotation()));
+    } else {
+      drive.runVelocity(
+          ChassisSpeeds.fromFieldRelativeSpeeds(
+              driveVelocity.getX(),
+              driveVelocity.getY(),
+              thetaVelocity,
+              currentPose.getRotation()));
+    }
 
     // Log data
     Logger.recordOutput("DriveToPose/DistanceMeasured", currentDistance);

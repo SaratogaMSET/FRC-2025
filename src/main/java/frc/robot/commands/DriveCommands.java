@@ -149,24 +149,24 @@ public class DriveCommands {
   }
 
   // supplier branch true = left, supplier branch false = right
-  // public static Command goToBranchWithObstacles(Drive drive, BooleanSupplier left) {
-  //   // return new DriveToPose(drive, () -> left.getAsBoolean()
-  //   // ? RobotState.getInstance().getLeftBranchPose()
-  //   // : RobotState.getInstance().getRightBranchPose());
-  //   RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
-  //   return Commands.run(
-  //       () -> {
-  //         Pose2d targetPose =
-  //             left.getAsBoolean()
-  //                 ? RobotState.getInstance().getLeftBranchPose()
-  //                 : RobotState.getInstance().getRightBranchPose();
-  //         obstacles.setGoal(targetPose.getTranslation());
-  //         drive.choreoController(
-  //             obstacles.getCmd(
-  //                 drive.getPose(), drive.getChassisSpeeds(), 2, true, targetPose.getRotation()));
-  //       },
-  //       drive);
-  // }
+  public static Command goToBranchWithObstaclesRepulsor(Drive drive, BooleanSupplier left) {
+    // return new DriveToPose(drive, () -> left.getAsBoolean()
+    // ? RobotState.getInstance().getLeftBranchPose()
+    // : RobotState.getInstance().getRightBranchPose());
+    RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
+    return Commands.run(
+        () -> {
+          Pose2d targetPose =
+              left.getAsBoolean()
+                  ? RobotState.getInstance().getLeftBranchPose()
+                  : RobotState.getInstance().getRightBranchPose();
+          obstacles.setGoal(targetPose.getTranslation());
+          drive.choreoController(
+              obstacles.getCmd(
+                  drive.getPose(), drive.getChassisSpeeds(), 2, true, targetPose.getRotation()));
+        },
+        drive);
+  }
 
   public static Command goToBranchWithObstacles(Drive drive, Supplier<BranchSelection> branch) {
     // return new DriveToPose(drive, () -> left.getAsBoolean()
@@ -176,12 +176,7 @@ public class DriveCommands {
   }
 
   public static Command goToBranch(Drive drive, BooleanSupplier left) {
-    return new DriveToPose(
-            drive,
-            () ->
-                left.getAsBoolean()
-                    ? RobotState.getInstance().getLeftBranchPose()
-                    : RobotState.getInstance().getRightBranchPose())
+    return new DriveToPose(drive, () -> currentBranchPose(left), () -> false)
         .beforeStarting(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true)))
         .andThen(
             new InstantCommand(
@@ -190,6 +185,18 @@ public class DriveCommands {
                       .setReadyToAutoScore(RobotState.getInstance().isAtBranchPose());
                   RobotState.getInstance().setAtBranchPose(false);
                 })); // set the branch selected
+  }
+
+  public static boolean withinTolerance(
+      Pose2d currentPose, Pose2d targetPose, double driveTolerance) {
+    double driveErrorAbs = currentPose.getTranslation().getDistance(targetPose.getTranslation());
+    return Math.abs(driveErrorAbs) < driveTolerance;
+  }
+
+  public static Pose2d currentBranchPose(BooleanSupplier left) {
+    return left.getAsBoolean()
+        ? RobotState.getInstance().getLeftBranchPose()
+        : RobotState.getInstance().getRightBranchPose();
   }
 
   //   public static Command goToBranchWithObstacles(

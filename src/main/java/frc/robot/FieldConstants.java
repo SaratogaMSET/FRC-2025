@@ -194,14 +194,16 @@ public class FieldConstants {
       int length = branchLocations.size();
       for (int i = 0; i < length; i++) {
         branchLocations.add(
-            AllianceFlipUtil.flipToOtherAlliance(FieldConstants.Reef.branchLocations.get(i)));
+            AllianceFlipUtil.flipToOtherAllianceRotational(
+                FieldConstants.Reef.branchLocations.get(i)));
       }
       int faceLocationsLength = faceLocations.size();
       for (int i = 0; i < faceLocationsLength; i++) {
         faceLocations.add(
-            AllianceFlipUtil.flipToOtherAlliance(FieldConstants.Reef.faceLocations.get(i)));
+            AllianceFlipUtil.flipToOtherAllianceRotational(
+                FieldConstants.Reef.faceLocations.get(i)));
       }
-      Logger.recordOutput("branch locations", branchLocations.toArray(new Pose2d[0]));
+      Logger.recordOutput("branch locations", faceLocations.toArray(new Pose2d[0]));
     }
   }
 

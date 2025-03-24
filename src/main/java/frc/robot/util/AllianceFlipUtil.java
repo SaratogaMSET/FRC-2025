@@ -19,11 +19,12 @@ import frc.robot.FieldConstants;
 /** Utility functions for flipping from the blue to red alliance. */
 public class AllianceFlipUtil {
   private static double fieldLength = FieldConstants.fieldLength;
+  private static double fieldWidth = FieldConstants.fieldWidth;
 
-  public static Pose2d flipToOtherAlliance(Pose2d pose) {
+  public static Pose2d flipToOtherAllianceRotational(Pose2d pose) {
     return new Pose2d(
         fieldLength - pose.getX(),
-        pose.getY(),
+        fieldWidth - pose.getY(),
         new Rotation2d(-pose.getRotation().getCos(), pose.getRotation().getSin()));
   }
 
