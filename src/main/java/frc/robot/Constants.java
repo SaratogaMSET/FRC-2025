@@ -238,7 +238,7 @@ public final class Constants {
   public static class CandlesConstants {
     // TODO: Change
     public static final int led = 61;
-    public static final int STRIP_COUNT = 30;
-    public static final int STRIP_START_IDX = 8;
+    public static final int LED_COUNT = 30;
+    public static final int LED_OFFSET = 8;
   }
 }

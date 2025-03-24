@@ -36,11 +36,11 @@ public class LEDs extends SubsystemBase {
       new FireAnimation(
           1.0,
           0.75,
-          CandlesConstants.STRIP_COUNT,
+          CandlesConstants.LED_COUNT,
           1.0,
           0.3,
           false,
-          CandlesConstants.STRIP_START_IDX);
+          CandlesConstants.LED_OFFSET);
 
   private final SingleFadeAnimation powderBlueAnimation =
       new SingleFadeAnimation(
@@ -49,12 +49,12 @@ public class LEDs extends SubsystemBase {
           230,
           0,
           0.03,
-          CandlesConstants.STRIP_COUNT,
-          CandlesConstants.STRIP_START_IDX); // Powder blue
+          CandlesConstants.LED_COUNT,
+          CandlesConstants.LED_OFFSET); // Powder blue
 
   private final RainbowAnimation rainbowAnimation =
       new RainbowAnimation(
-          1, 1, CandlesConstants.STRIP_COUNT, false, CandlesConstants.STRIP_START_IDX);
+          1, 1, CandlesConstants.LED_COUNT, false, CandlesConstants.LED_OFFSET);
 
   private final SingleFadeAnimation greenAnimation = createSingleFadeAnimation(0, 255, 0, 0);
 
@@ -64,7 +64,6 @@ public class LEDs extends SubsystemBase {
 
   private final LarsonAnimation redAllianceAnimation = createLarsonAnimation(199, 21, 133, 0);
 
-  private final ColorFlowAnimation orangeFlowAnimation = createColorFlowAnimation(255, 10, 0, 0);
 
   public LEDs() {
     CANdleConfiguration candleConfiguration = new CANdleConfiguration();
@@ -123,10 +122,10 @@ public class LEDs extends SubsystemBase {
         b,
         w,
         0.03,
-        CandlesConstants.STRIP_COUNT,
+        CandlesConstants.LED_COUNT,
         LarsonAnimation.BounceMode.Center,
         7,
-        CandlesConstants.STRIP_START_IDX);
+        CandlesConstants.LED_OFFSET);
   }
 
   public ColorFlowAnimation createColorFlowAnimation(int r, int g, int b, int w) {
@@ -136,14 +135,14 @@ public class LEDs extends SubsystemBase {
         b,
         w,
         1,
-        CandlesConstants.STRIP_COUNT,
+        CandlesConstants.LED_COUNT,
         ColorFlowAnimation.Direction.Forward,
-        CandlesConstants.STRIP_START_IDX);
+        CandlesConstants.LED_OFFSET);
   }
 
   public SingleFadeAnimation createSingleFadeAnimation(int r, int g, int b, int w) {
     return new SingleFadeAnimation(
-        r, g, b, w, 0.03, CandlesConstants.STRIP_COUNT, CandlesConstants.STRIP_START_IDX);
+        r, g, b, w, 0.03, CandlesConstants.LED_COUNT, CandlesConstants.LED_OFFSET);
   }
 
   private void allianceAnim() {

@@ -17,6 +17,7 @@ import frc.robot.subsystems.Coral.Arm.Arm;
 import frc.robot.subsystems.Coral.CoralVisualizer;
 import frc.robot.subsystems.Coral.Strafe.Strafe;
 import frc.robot.subsystems.Elevator.Elevator;
+import frc.robot.subsystems.LEDs.LEDs;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.Roller.Roller;
 import frc.robot.subsystems.SuperstructureVisualizer;
@@ -37,6 +38,7 @@ public class SuperStructure {
 
   public final Strafe strafe;
   public final Arm arm;
+  public final LEDs led;
   public final GroundIntake groundIntake;
   public final Roller roller;
   public final Elevator elevator;
@@ -178,6 +180,7 @@ public class SuperStructure {
     this.elevator = robot.elevator;
     this.groundIntake = robot.groundIntake;
     this.roller = robot.roller;
+    this.led = robot.led;
     this.strafe = robot.strafe;
 
     for (SuperStructureState state : SuperStructureState.values()) {
@@ -359,6 +362,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.INTAKE_GROUND_CORAL)
         .onTrue(elevator.setElevatorState(() -> Elevator.IDLE))
+        .onTrue(led.setStateCommand(LEDs.State.HAS_CORAL)) //TODO: ADD FOR OTHER STATES
         .onTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE))
         // .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING)) // Scoring position
@@ -691,3 +695,5 @@ public class SuperStructure {
     return new InstantCommand(() -> this.branch = branch);
   }
 }
+
+    
