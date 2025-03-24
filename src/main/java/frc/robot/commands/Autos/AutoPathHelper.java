@@ -35,7 +35,11 @@ public class AutoPathHelper {
   private static boolean scoreCoralRequest;
   private static ScoringLevel scoringLevel = ScoringLevel.LEVEL_4;
 
-  public record CoralCycle(ScoringLevel level, FaceLocation face, AutoBranchSelection branch, IntakeLocation intakeLoc) {}
+  public record CoralCycle(
+      ScoringLevel level,
+      FaceLocation face,
+      AutoBranchSelection branch,
+      IntakeLocation intakeLoc) {}
 
   public enum ScoringLevel {
     LEVEL_1(1),
@@ -89,9 +93,13 @@ public class AutoPathHelper {
   }
 
   public enum IntakeLocation {
-    ICE_CREAM_LEFT(StagingPositions.leftIceCream.transformBy(new Transform2d(0, 0, new Rotation2d(Math.PI)))),
-    ICE_CREAM_MIDDLE(StagingPositions.middleIceCream.transformBy(new Transform2d(0, 0, new Rotation2d(Math.PI)))),
-    ICE_CREAM_RIGHT(StagingPositions.rightIceCream.transformBy(new Transform2d(0, 0, new Rotation2d(Math.PI)))),
+    ICE_CREAM_LEFT(
+        StagingPositions.leftIceCream.transformBy(new Transform2d(0, 0, new Rotation2d(Math.PI)))),
+    ICE_CREAM_MIDDLE(
+        StagingPositions.middleIceCream.transformBy(
+            new Transform2d(0, 0, new Rotation2d(Math.PI)))),
+    ICE_CREAM_RIGHT(
+        StagingPositions.rightIceCream.transformBy(new Transform2d(0, 0, new Rotation2d(Math.PI)))),
     CORAL_STATION_LEFT(CoralStation.leftStationScoringPosition),
     CORAL_STATION_RIGHT(CoralStation.rightStationScoringPosition),
     PRELOAD(new Pose2d());

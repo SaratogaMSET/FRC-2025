@@ -73,10 +73,10 @@ public class FieldConstants {
             Rotation2d.fromDegrees(144.011 - 90));
     public static final Pose2d leftStationScoringPosition =
         leftCenterFace.transformBy(
-            new Transform2d(new Translation2d(0.7, -0.5), new Rotation2d(Math.PI)));
+            new Transform2d(new Translation2d(0.7, 0.5), new Rotation2d(Math.PI)));
     public static final Pose2d rightStationScoringPosition =
         rightCenterFace.transformBy(
-            new Transform2d(new Translation2d(0.7, 0.5), new Rotation2d(Math.PI)));
+            new Transform2d(new Translation2d(0.7, -0.5), new Rotation2d(Math.PI)));
   }
 
   public static class Reef {
