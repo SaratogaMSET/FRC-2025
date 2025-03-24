@@ -22,11 +22,15 @@ import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
+import frc.robot.commands.Autos.AutoPathHelper.AutoBranchSelection;
+import frc.robot.commands.Autos.AutoPathHelper.FaceLocation;
+import frc.robot.commands.Autos.AutoPathHelper.IntakeLocation;
 import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.GroundIntake.GroundIntakeDeploy;
@@ -259,6 +263,16 @@ public class RobotContainer {
     SmartDashboard.putData(CoralCommands.homeStrafe(arm, strafe).withName("Home Arm"));
 
     SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
+
+    FaceLocation faceLocation = FaceLocation.AWAYFROM_DS_MIDDLE;
+    AutoBranchSelection branch = AutoBranchSelection.LEFT;
+    IntakeLocation loc = IntakeLocation.ICE_CREAM_LEFT;
+    SmartDashboard.putData(
+        new InstantCommand(() -> AutoPathHelper.logBranchFromEnums(faceLocation, branch))
+            .withName("Auto test branch"));
+    SmartDashboard.putData(
+        new InstantCommand(() -> AutoPathHelper.logIntakeLocation(loc))
+            .withName("Auto test intakelocation"));
 
     // Configure the button bindings
     configureButtonBindings();

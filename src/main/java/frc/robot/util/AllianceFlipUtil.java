@@ -25,7 +25,12 @@ public class AllianceFlipUtil {
     return new Pose2d(
         fieldLength - pose.getX(),
         fieldWidth - pose.getY(),
-        new Rotation2d(-pose.getRotation().getCos(), pose.getRotation().getSin()));
+        pose.getRotation().rotateBy(Rotation2d.k180deg));
+  }
+
+  public static Pose2d applyRotational(Pose2d pose) {
+    if (shouldFlip()) return flipToOtherAllianceRotational(pose);
+    return pose;
   }
 
   public static double apply(double xCoordinate) {

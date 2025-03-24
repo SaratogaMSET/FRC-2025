@@ -7,6 +7,8 @@ import choreo.auto.AutoTrajectory;
 import choreo.trajectory.SwerveSample;
 import choreo.trajectory.Trajectory;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -14,6 +16,8 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RepeatCommand;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
+import frc.robot.FieldConstants.CoralStation;
+import frc.robot.FieldConstants.StagingPositions;
 import frc.robot.SuperStructure;
 import frc.robot.SuperStructure.SuperStructureState;
 import frc.robot.subsystems.drive.Drive;
@@ -29,7 +33,79 @@ public class AutoPathHelper {
   private static boolean intakeRequest;
   private static boolean prepCoralRequest;
   private static boolean scoreCoralRequest;
-  private static int scoringLevel = 4;
+  private static ScoringLevel scoringLevel = ScoringLevel.LEVEL_4;
+
+  public record CoralCycle(ScoringLevel level, FaceLocation face, AutoBranchSelection branch, IntakeLocation intakeLoc) {}
+
+  public enum ScoringLevel {
+    LEVEL_1(1),
+    LEVEL_2(2),
+    LEVEL_3(3),
+    LEVEL_4(4);
+
+    private final int value;
+
+    ScoringLevel(int value) {
+      this.value = value;
+    }
+
+    public int getValue() {
+      return value;
+    }
+  }
+
+  public enum FaceLocation {
+    TOWARDS_DS_MIDDLE(0),
+    TOWARDS_DS_LEFT(1),
+    AWAYFROM_DS_LEFT(2),
+    AWAYFROM_DS_MIDDLE(3),
+    AWAYFROM_DS_RIGHT(4),
+    TOWARDS_DS_RIGHT(5);
+
+    private final int value;
+
+    FaceLocation(int value) {
+      this.value = value;
+    }
+
+    public int getValue() {
+      return value;
+    }
+  }
+
+  public enum AutoBranchSelection {
+    RIGHT(0),
+    LEFT(1);
+
+    private final int value;
+
+    AutoBranchSelection(int value) {
+      this.value = value;
+    }
+
+    public int getValue() {
+      return value;
+    }
+  }
+
+  public enum IntakeLocation {
+    ICE_CREAM_LEFT(StagingPositions.leftIceCream.transformBy(new Transform2d(0, 0, new Rotation2d(Math.PI)))),
+    ICE_CREAM_MIDDLE(StagingPositions.middleIceCream.transformBy(new Transform2d(0, 0, new Rotation2d(Math.PI)))),
+    ICE_CREAM_RIGHT(StagingPositions.rightIceCream.transformBy(new Transform2d(0, 0, new Rotation2d(Math.PI)))),
+    CORAL_STATION_LEFT(CoralStation.leftStationScoringPosition),
+    CORAL_STATION_RIGHT(CoralStation.rightStationScoringPosition),
+    PRELOAD(new Pose2d());
+
+    private final Pose2d position;
+
+    IntakeLocation(Pose2d position) {
+      this.position = position;
+    }
+
+    public Pose2d getPosition() {
+      return position;
+    }
+  }
 
   public static void createFactory(Drive swerve, SuperStructure ss) {
     if (autoFactory == null) {
@@ -70,7 +146,7 @@ public class AutoPathHelper {
         new InstantCommand(() -> scoreCoralRequest = false));
   }
 
-  public static Command setScoringLevel(int newScoringLevel) {
+  public static Command setScoringLevel(ScoringLevel newScoringLevel) {
     return new InstantCommand(() -> scoringLevel = newScoringLevel);
   }
 
@@ -88,7 +164,7 @@ public class AutoPathHelper {
   }
 
   public static int getScoringLevel() {
-    return scoringLevel;
+    return scoringLevel.getValue();
   }
 
   public static Command choreoCommand(Drive swerve, String trajName) { //
@@ -164,5 +240,25 @@ public class AutoPathHelper {
     // Start first trajectory
     loop.active().onTrue(trajectories[0].cmd());
     return loop;
+  }
+
+  private static int getBranchIndex(FaceLocation face, AutoBranchSelection branch) {
+    if (DriverStation.getAlliance().isEmpty()) return 0;
+    int allianceFactor = DriverStation.getAlliance().get() == Alliance.Red ? 12 : 0;
+    return face.getValue() * 2 + branch.getValue() + allianceFactor;
+  }
+
+  public static void logBranchFromEnums(FaceLocation face, AutoBranchSelection branch) {
+    int index = getBranchIndex(face, branch);
+    Logger.recordOutput(
+        "Auto current branch", Drive.getBranchScoreLocations().toArray(new Pose2d[0])[index]);
+  }
+
+  private static Pose2d getIntakeLocation(IntakeLocation loc) {
+    return AllianceFlipUtil.applyRotational(loc.getPosition());
+  }
+
+  public static void logIntakeLocation(IntakeLocation loc) {
+    Logger.recordOutput("Auto current intake location", getIntakeLocation(loc));
   }
 }

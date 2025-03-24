@@ -16,12 +16,16 @@ package frc.robot;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants.DriveMotorArrangement;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants.SteerMotorArrangement;
+
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.Threads;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import frc.robot.FieldConstants.CoralStation;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Coral.CoralVisualizer;
 import org.littletonrobotics.junction.LogFileUtil;
@@ -136,6 +140,9 @@ public class Robot extends LoggedRobot {
     }
 
     robotContainer.superstructure.periodic();
+
+    Logger.recordOutput("leftCoralStation", CoralStation.leftStationScoringPosition);
+    Logger.recordOutput("rightCoralStation", CoralStation.rightStationScoringPosition);
 
     // if (robotContainer.getAutonomousCommand().getName() != "Nothing") {
     //   Logger.recordOutput(

@@ -63,6 +63,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
+import lombok.Getter;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
@@ -133,7 +134,7 @@ public class Drive extends SubsystemBase {
   private PIDController autoThetaController = new PIDController(1.2, 0, 0);
 
   // In terms of where the drivetrain needs to be to score in these positions.
-  private List<Pose2d> branchScoreLocations;
+  @Getter private static List<Pose2d> branchScoreLocations;
   private List<Pose2d> faceScoreLocations = new ArrayList<>(FieldConstants.Reef.faceLocations);
 
   /* For vision solves. Do we want this in robotState instead? */
