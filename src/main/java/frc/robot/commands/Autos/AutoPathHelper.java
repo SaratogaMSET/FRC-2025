@@ -101,16 +101,22 @@ public class AutoPathHelper {
   }
 
   public static Pose2d initialPose(Optional<Trajectory<SwerveSample>> fullPath) {
-    return fullPath
-        .get()
-        .getInitialPose(
-            DriverStation.getAlliance().isPresent()
-                && DriverStation.getAlliance().get() == Alliance.Red)
-        .get();
+    if (fullPath.isPresent()) {
+      return fullPath
+          .get()
+          .getInitialPose(
+              DriverStation.getAlliance().isPresent()
+                  && DriverStation.getAlliance().get() == Alliance.Red)
+          .orElseGet(() -> Pose2d.kZero);
+    } else {
+      return new Pose2d();
+    }
   }
 
   public static Pose2d initialPose(String trajName) {
-    return initialPose(Choreo.loadTrajectory(trajName));
+    Optional<Trajectory<SwerveSample>> trajectory = Choreo.loadTrajectory(trajName);
+    if (trajectory.isPresent()) return initialPose(trajectory);
+    else return new Pose2d();
   }
 
   public static void trajLogger(Trajectory<SwerveSample> trajectory, Boolean atEndpoints) {

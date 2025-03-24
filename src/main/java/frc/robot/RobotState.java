@@ -67,6 +67,8 @@ public class RobotState {
   @Getter @Setter private boolean readyToAutoScore = false;
   @Getter @Setter private boolean readyToPrep = false;
 
+  @Getter @Setter private String prevAutoName = "Nothing";
+
   private static RobotState instance;
 
   private RobotState() {}

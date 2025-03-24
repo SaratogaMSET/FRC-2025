@@ -20,6 +20,7 @@ import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.Threads;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.commands.Autos.AutoPathHelper;
@@ -138,17 +139,6 @@ public class Robot extends LoggedRobot {
     }
 
     robotContainer.superstructure.periodic();
-
-    if (robotContainer.getAutonomousCommand().getName() != "Nothing") {
-      Logger.recordOutput(
-          "Auton Start Pose",
-          AutoPathHelper.initialPose(robotContainer.getAutonomousCommand().getName()));
-      Logger.recordOutput(
-          "Robot at Starting Pose",
-          EqualsUtil.GeomExtensions.epsilonEquals(
-              AutoPathHelper.initialPose(robotContainer.getAutonomousCommand().getName()),
-              RobotState.getInstance().getEstimatedPose()));
-    }
   }
 
   /** This function is called once when the robot is disabled. */
@@ -157,7 +147,24 @@ public class Robot extends LoggedRobot {
 
   /** This function is called periodically when disabled. */
   @Override
-  public void disabledPeriodic() {}
+  public void disabledPeriodic() {
+    double start = Timer.getFPGATimestamp();
+    String prevAutoName = RobotState.getInstance().getPrevAutoName();
+
+    if (robotContainer.getAutonomousCommand().getName() != prevAutoName) {
+      RobotState.getInstance().setPrevAutoName(robotContainer.getAutonomousCommand().getName());
+      Logger.recordOutput(
+          "Auton Start Pose",
+          AutoPathHelper.initialPose(robotContainer.getAutonomousCommand().getName()));
+      Logger.recordOutput(
+          "Robot at Starting Pose",
+          EqualsUtil.GeomExtensions.epsilonEquals(
+              AutoPathHelper.initialPose(robotContainer.getAutonomousCommand().getName()),
+              RobotState.getInstance().getEstimatedPose()));
+      double end = Timer.getFPGATimestamp();
+      Logger.recordOutput("Auton Start Pose Time", end - start);
+    }
+  }
 
   /** This autonomous runs the autonomous command selected by your {@link RobotContainer} class. */
   @Override

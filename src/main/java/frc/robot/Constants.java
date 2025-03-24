@@ -31,7 +31,7 @@ public final class Constants {
   public static final String CAN_BUS = "649-Robot-CANivore";
   public static final double LOOP_PERIOD_SECONDS = 0.02;
 
-  public static final boolean tuningMode = true;
+  public static final boolean tuningMode = false;
 
   public static enum Mode {
     /** Running on a real robot. */
