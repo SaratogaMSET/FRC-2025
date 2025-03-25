@@ -22,7 +22,6 @@ import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
@@ -63,7 +62,6 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
-import frc.robot.util.RepulsorFieldPlanner;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -88,8 +86,6 @@ public class RobotContainer {
   // Dashboard inputs
   private final AutoChooser autoChooser;
   public final SuperStructure superstructure;
-
-  private final RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -265,21 +261,11 @@ public class RobotContainer {
 
     SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
 
-    BranchLocation branch = BranchLocation.C;
-    IntakeLocation loc = IntakeLocation.ICE_CREAM_LEFT;
-    SmartDashboard.putData(
-        new InstantCommand(() -> AutoPathHelper.logBranchFromEnum(branch))
-            .withName("Auto test branch")
-            .ignoringDisable(true));
-    SmartDashboard.putData(
-        new InstantCommand(() -> AutoPathHelper.logIntakeLocation(loc))
-            .withName("Auto test intakelocation"));
-
     // Configure the button bindings
     configureButtonBindings();
 
     // Testing only
-    arm.setBrakeMode(true);
+    arm.setBrakeMode(false);
     strafe.setBrakeMode(false);
     elevator.setBrakeMode(false);
   }
@@ -371,43 +357,18 @@ public class RobotContainer {
                     drive)
                 .ignoringDisable(true));
 
-    controller
-        .x()
-        .whileTrue(DriveCommands.goToBranchWithObstacles(drive, () -> superstructure.branch));
+    controller.x().whileTrue(DriveCommands.goToBranch(drive, () -> superstructure.branch));
     // controller.x().whileTrue(DriveCommands.goToBranchWithObstaclesRepulsor(drive, () -> true));
     // controller.rightBumper().whileTrue(DriveCommands.goToBranch(drive, () -> false));
   }
 
   public AutoChooser buildAutoChooser() {
-    final BranchLocation A = BranchLocation.A;
-    final BranchLocation B = BranchLocation.B;
-    final BranchLocation C = BranchLocation.C;
-    final BranchLocation D = BranchLocation.D;
-    final BranchLocation E = BranchLocation.E;
-    final BranchLocation F = BranchLocation.F;
-    final BranchLocation G = BranchLocation.G;
-    final BranchLocation H = BranchLocation.H;
-    final BranchLocation I = BranchLocation.I;
-    final BranchLocation J = BranchLocation.J;
-    final BranchLocation K = BranchLocation.K;
-    final BranchLocation L = BranchLocation.L;
-
-    final IntakeLocation ICE_CREAM_LEFT = IntakeLocation.ICE_CREAM_LEFT;
-    final IntakeLocation ICE_CREAM_RIGHT = IntakeLocation.ICE_CREAM_RIGHT;
-    final IntakeLocation ICE_CREAM_MIDDLE = IntakeLocation.ICE_CREAM_MIDDLE;
-    final IntakeLocation LEFT_STATION = IntakeLocation.CORAL_STATION_LEFT;
-    final IntakeLocation RIGHT_STATION = IntakeLocation.CORAL_STATION_RIGHT;
-    final IntakeLocation PRELOAD = IntakeLocation.PRELOAD;
-
-    final ScoringLevel L1 = ScoringLevel.LEVEL_1;
-    final ScoringLevel L2 = ScoringLevel.LEVEL_2;
-    final ScoringLevel L3 = ScoringLevel.LEVEL_3;
-    final ScoringLevel L4 = ScoringLevel.LEVEL_4;
 
     AutoChooser out = new AutoChooser();
 
-    CoralCycle cycle1 = new CoralCycle(A, L4, PRELOAD);
-    CoralCycle cycle2 = new CoralCycle(F, L4, LEFT_STATION);
+    CoralCycle cycle1 = new CoralCycle(BranchLocation.A, ScoringLevel.L4, IntakeLocation.PRELOAD);
+    CoralCycle cycle2 =
+        new CoralCycle(BranchLocation.F, ScoringLevel.L4, IntakeLocation.CORAL_STATION_LEFT);
 
     Command repulsorAutoTest = AutoPathHelper.repulsorAutoDriveOnly(drive, cycle1, cycle2);
 

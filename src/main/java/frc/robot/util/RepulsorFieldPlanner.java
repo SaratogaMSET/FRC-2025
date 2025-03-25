@@ -137,22 +137,23 @@ public class RepulsorFieldPlanner {
     }
   }
 
-  public static final double GOAL_STRENGTH = 0.65;
+  public static final double GOAL_STRENGTH = 0.75;
 
   public static final List<Obstacle> FIELD_OBSTACLES =
       List.of(
           new SnowmanObstacle(
-              new Translation2d(4.49, 4), 0.6, Units.inchesToMeters(65.5 / 2.0), true),
+              new Translation2d(4.49, 4), 0.7, Units.inchesToMeters(65.5 / 2.0), true),
           new SnowmanObstacle(
-              new Translation2d(13.08, 4), 0.6, Units.inchesToMeters(65.5 / 2.0), true));
+              new Translation2d(13.08, 4), 0.7, Units.inchesToMeters(65.5 / 2.0), true));
   static final double FIELD_LENGTH = 16.42;
   static final double FIELD_WIDTH = 8.16;
+
   public static final List<Obstacle> WALLS =
       List.of(
-          new HorizontalObstacle(0.0, 0.5, true),
-          new HorizontalObstacle(FIELD_WIDTH, 0.5, false),
-          new VerticalObstacle(0.0, 0.5, true),
-          new VerticalObstacle(FIELD_LENGTH, 0.5, false));
+          new HorizontalObstacle(0.0, 0, true),
+          new HorizontalObstacle(FIELD_WIDTH, 0, false),
+          new VerticalObstacle(0.0, 0, true),
+          new VerticalObstacle(FIELD_LENGTH, 0, false));
 
   private List<Obstacle> fixedObstacles = new ArrayList<>();
   private Optional<Translation2d> goalOpt = Optional.empty();

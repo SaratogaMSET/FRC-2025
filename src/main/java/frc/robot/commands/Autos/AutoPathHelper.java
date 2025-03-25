@@ -9,10 +9,10 @@ import choreo.trajectory.Trajectory;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RepeatCommand;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
@@ -24,9 +24,8 @@ import frc.robot.SuperStructure.SuperStructureState;
 import frc.robot.commands.DriveToPose;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.util.AllianceFlipUtil;
+import frc.robot.util.EqualsUtil;
 import java.util.Optional;
-import java.util.Set;
-import java.util.function.Supplier;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
@@ -37,15 +36,15 @@ public class AutoPathHelper {
   private static boolean intakeRequest;
   private static boolean prepCoralRequest;
   private static boolean scoreCoralRequest;
-  private static ScoringLevel scoringLevel = ScoringLevel.LEVEL_4;
+  private static ScoringLevel scoringLevel = ScoringLevel.L4;
 
   public record CoralCycle(BranchLocation branch, ScoringLevel level, IntakeLocation intakeLoc) {}
 
-  public enum ScoringLevel {
-    LEVEL_1(1),
-    LEVEL_2(2),
-    LEVEL_3(3),
-    LEVEL_4(4);
+  public static enum ScoringLevel {
+    L1(1),
+    L2(2),
+    L3(3),
+    L4(4);
 
     private final int value;
 
@@ -58,7 +57,7 @@ public class AutoPathHelper {
     }
   }
 
-  public enum BranchLocation {
+  public static enum BranchLocation {
     A(1),
     B(0),
     C(11),
@@ -83,7 +82,7 @@ public class AutoPathHelper {
     }
   }
 
-  public enum IntakeLocation {
+  public static enum IntakeLocation {
     ICE_CREAM_LEFT(
         StagingPositions.leftIceCream.transformBy(new Transform2d(0, 0, new Rotation2d(Math.PI)))),
     ICE_CREAM_MIDDLE(
@@ -241,57 +240,44 @@ public class AutoPathHelper {
     return loop;
   }
 
-  private static int getBranchIndex(BranchLocation branch) {
-    if (DriverStation.getAlliance().isEmpty()) return 0;
-    int allianceFactor = DriverStation.getAlliance().get() == Alliance.Red ? 12 : 0;
-    return branch.getValue() + allianceFactor;
+  private static Pose2d getIntakingPosition(IntakeLocation intakeLocation) {
+    return AllianceFlipUtil.applyRotational(intakeLocation.getPosition());
   }
 
-  public static void logBranchFromEnum(BranchLocation branch) {
-    int index = getBranchIndex(branch);
-    Logger.recordOutput(
-        "Auto current branch", Drive.getBranchScoreLocations().toArray(new Pose2d[0])[index]);
+  public static Pose2d getBranchScoringPosition(AutoPathHelper.BranchLocation branch) {
+    return AllianceFlipUtil.applyRotational(Drive.getBranchScoreLocations().get(branch.getValue()));
   }
 
-  private static Pose2d getIntakeLocation(IntakeLocation loc) {
-    return AllianceFlipUtil.applyRotational(loc.getPosition());
+  public static Pose2d getRepulsorIntermediatePosition(AutoPathHelper.BranchLocation branch) {
+    return AllianceFlipUtil.applyRotational(
+        Drive.getRepulsorIntermediateLocations().get(branch.getValue()));
   }
 
-  public static void logIntakeLocation(IntakeLocation loc) {
-    Logger.recordOutput("Auto current intake location", getIntakeLocation(loc));
-  }
-
-  public static Command repulsorAutoDriveOnly(Drive swerve, CoralCycle... cycles) {
-    return Commands.defer(
-        () -> {
-          int i = 0;
-          Command out = new WaitCommand(0);
-          for (CoralCycle cycle : cycles) {
-            Logger.recordOutput(
-                "RepulsorAutos/Auto branch " + i, branchIndexToPose(getBranchIndex(cycle.branch)));
-            Logger.recordOutput(
-                "RepulsorAutos/Auto intake location " + i, getIntakeLocation(cycle.intakeLoc));
-            if (cycle.intakeLoc != IntakeLocation.PRELOAD) {
-              out =
-                  out.andThen(
-                      new DriveToPose(
-                          swerve, () -> getIntakeLocation(cycle.intakeLoc), () -> true));
-            }
-            out =
-                out.andThen(
-                    smartDriveToArbitraryBranch(swerve, () -> getBranchIndex(cycle.branch)));
-            i++;
-          }
-          return out;
-        },
-        Set.of());
-  }
-
-  private static Command smartDriveToArbitraryBranch(Drive swerve, Supplier<Integer> index) {
-    return new DriveToPose(swerve, () -> branchIndexToPose(index.get()), () -> true);
-  }
-
-  private static Pose2d branchIndexToPose(int index) {
-    return Drive.getBranchScoreLocations().get(index);
+  public static Command repulsorAutoDriveOnly(Drive drive, CoralCycle... cycles) {
+    int i = 0;
+    SequentialCommandGroup out = new SequentialCommandGroup();
+    for (CoralCycle cycle : cycles) {
+      Logger.recordOutput(
+          "RepulsorAutos/Auto Branch " + i, getBranchScoringPosition(cycle.branch()));
+      Logger.recordOutput(
+          "RepulsorAutos/Auto Intake Location " + i, getIntakingPosition(cycle.intakeLoc()));
+      if (cycle.intakeLoc() != IntakeLocation.PRELOAD) {
+        out.addCommands(
+            new DriveToPose(drive, () -> getIntakingPosition(cycle.intakeLoc()), () -> true));
+      }
+      out.addCommands(
+          new DriveToPose(drive, () -> getRepulsorIntermediatePosition(cycle.branch()), () -> true)
+              .until(
+                  () ->
+                      EqualsUtil.GeomExtensions.episilonEquals(
+                          drive.getPose(),
+                          getRepulsorIntermediatePosition(cycle.branch()),
+                          0.2,
+                          Units.degreesToRadians(10))));
+      out.addCommands(
+          new DriveToPose(drive, () -> getBranchScoringPosition(cycle.branch()), () -> false));
+      i++;
+    }
+    return out;
   }
 }

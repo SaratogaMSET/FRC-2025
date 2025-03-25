@@ -20,7 +20,7 @@ public class StrafeVisualizer {
   public StrafeVisualizer(String logKey, Color8Bit colorOverride) {
     this.logKey = logKey;
     this.panel = new LoggedMechanism2d(4, 4);
-    this.root = panel.getRoot("root", 2, 2); // TODO: change to physical constants
+    this.root = panel.getRoot("root", 2, 2);
     this.strafe =
         root.append(
             new LoggedMechanismLigament2d(

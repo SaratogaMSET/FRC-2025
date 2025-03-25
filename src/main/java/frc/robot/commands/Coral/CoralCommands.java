@@ -506,7 +506,7 @@ public class CoralCommands {
           ArmStrafeState armState = scoringPositionToPrep(position);
           Supplier<Boolean> branchBool = () -> strafe.branchToBoolean(branch.get());
           ArmStrafeState newStrafePos =
-              new ArmStrafeState(armState.armAngleRad(), strafe.strafeAlignTarget(branchBool));
+              new ArmStrafeState(armState.armAngleRad(), strafe.strafeAlignGoal(branchBool));
           double elevMeters = elevator.scorePositionToPrepMeters(position.get());
           return moveAllWithoutCollision(elevator, strafe, arm, newStrafePos, elevMeters, slow);
         },

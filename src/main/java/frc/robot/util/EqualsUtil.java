@@ -38,5 +38,17 @@ public class EqualsUtil {
           && EqualsUtil.epsilonEquals(
               pose.getRotation().getRadians(), other.getRotation().getRadians());
     }
+
+    public static boolean episilonEquals(
+        Pose2d pose, Pose2d other, double epsilonTranslation, double epsilonRotationRads) {
+      return EqualsUtil.epsilonEquals(
+              pose.getTranslation().getX(), other.getTranslation().getX(), epsilonTranslation)
+          && EqualsUtil.epsilonEquals(
+              pose.getTranslation().getY(), other.getTranslation().getY(), epsilonTranslation)
+          && EqualsUtil.epsilonEquals(
+              pose.getRotation().getRadians(),
+              other.getRotation().getRadians(),
+              epsilonRotationRads);
+    }
   }
 }

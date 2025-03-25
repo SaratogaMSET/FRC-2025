@@ -470,7 +470,7 @@ public class SuperStructure {
                 (CoralCommands.atPrepPosition(arm, currentScoringPosition)
                         && elevator.atPrepPosition(currentScoringPosition)
                         && strafe.atPosition(
-                            strafe.strafeAlignTarget(() -> strafe.branchToBoolean(branch)))
+                            strafe.strafeAlignGoal(() -> strafe.branchToBoolean(branch)))
                         && scoreCoralRequest.getAsBoolean())
                     || (DriverStation.isAutonomousEnabled()
                         && stateTimer.hasElapsed(3))) // at goal + score request

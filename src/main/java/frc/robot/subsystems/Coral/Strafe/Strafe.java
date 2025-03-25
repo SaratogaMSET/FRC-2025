@@ -277,7 +277,8 @@ public class Strafe extends SubsystemBase {
         this);
   }
 
-  public double strafeAlignTarget(Supplier<Boolean> left) {
+  // Why does this exist?
+  public double strafeAlignGoal(Supplier<Boolean> left) {
     return RobotState.strafeMetersToRobotRelative(strafeAlignTargetRobotRelative(left));
   }
 
@@ -302,6 +303,7 @@ public class Strafe extends SubsystemBase {
         Set.of(this));
   }
 
+  // Just get rid of the booleans totally
   public boolean branchToBoolean(BranchSelection branch) {
     if (branch == BranchSelection.LEFT) {
       return true;

@@ -37,7 +37,6 @@ import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
@@ -149,17 +148,12 @@ public class DriveCommands {
   }
 
   // supplier branch true = left, supplier branch false = right
-  public static Command goToBranchWithObstaclesRepulsor(Drive drive, BooleanSupplier left) {
-    // return new DriveToPose(drive, () -> left.getAsBoolean()
-    // ? RobotState.getInstance().getLeftBranchPose()
-    // : RobotState.getInstance().getRightBranchPose());
+  public static Command goToBranchWithObstaclesRepulsor(
+      Drive drive, Supplier<BranchSelection> leftOrRightBranch) {
     RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
     return Commands.run(
         () -> {
-          Pose2d targetPose =
-              left.getAsBoolean()
-                  ? RobotState.getInstance().getLeftBranchPose()
-                  : RobotState.getInstance().getRightBranchPose();
+          Pose2d targetPose = currentBranchPose(leftOrRightBranch);
           obstacles.setGoal(targetPose.getTranslation());
           drive.choreoController(
               obstacles.getCmd(
@@ -168,16 +162,10 @@ public class DriveCommands {
         drive);
   }
 
-  public static Command goToBranchWithObstacles(Drive drive, Supplier<BranchSelection> branch) {
-    // return new DriveToPose(drive, () -> left.getAsBoolean()
-    // ? RobotState.getInstance().getLeftBranchPose()
-    // : RobotState.getInstance().getRightBranchPose());
-    return goToBranch(drive, () -> branch.get() == BranchSelection.LEFT);
-  }
-
-  public static Command goToBranch(Drive drive, BooleanSupplier left) {
-    return new DriveToPose(drive, () -> currentBranchPose(left), () -> false)
+  public static Command goToBranch(Drive drive, Supplier<BranchSelection> leftOrRightBranch) {
+    return new DriveToPose(drive, () -> currentBranchPose(leftOrRightBranch), () -> false)
         .beforeStarting(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true)))
+        // After finishing the drive command
         .andThen(
             new InstantCommand(
                 () -> {
@@ -187,14 +175,8 @@ public class DriveCommands {
                 })); // set the branch selected
   }
 
-  public static boolean withinTolerance(
-      Pose2d currentPose, Pose2d targetPose, double driveTolerance) {
-    double driveErrorAbs = currentPose.getTranslation().getDistance(targetPose.getTranslation());
-    return Math.abs(driveErrorAbs) < driveTolerance;
-  }
-
-  public static Pose2d currentBranchPose(BooleanSupplier left) {
-    return left.getAsBoolean()
+  public static Pose2d currentBranchPose(Supplier<BranchSelection> branch) {
+    return branch.get() == BranchSelection.LEFT
         ? RobotState.getInstance().getLeftBranchPose()
         : RobotState.getInstance().getRightBranchPose();
   }
@@ -228,33 +210,33 @@ public class DriveCommands {
   //         strafe);
   //   }
 
-  public static Command alignToFieldPoseWithObstacles(Drive drive, Pose2d targetPose) {
-    RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
-    return Commands.run(
-        () -> {
-          double a =
-              -((targetPose.getY() - drive.getPose().getY())
-                  / (targetPose.getX() - drive.getPose().getX()));
-          double b = 1;
-          double c =
-              +((targetPose.getX() * drive.getPose().getY()
-                      - drive.getPose().getX() * targetPose.getY())
-                  / (targetPose.getX() - drive.getPose().getX()));
-          obstacles.setGoal(targetPose.getTranslation());
-          drive.choreoController(
-              obstacles.getCmd(
-                  drive.getPose(), drive.getChassisSpeeds(), 4, true, targetPose.getRotation()));
-          // if (RepulsorFieldPlanner.checkCollision(a, b, c)) {
-          //   obstacles.setGoal(targetPose.getTranslation());
-          //   drive.choreoController(
-          //       obstacles.getCmd(
-          //           drive.getPose(), drive.getChassisSpeeds(), 4, true, new Rotation2d()));
-          // } else {
-          //   drive.runVelocity(autoAlignController.update());
-          // }
-        },
-        drive);
-  }
+  // public static Command alignToFieldPoseWithObstacles(Drive drive, Pose2d targetPose) {
+  //   RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
+  //   return Commands.run(
+  //       () -> {
+  //         double a =
+  //             -((targetPose.getY() - drive.getPose().getY())
+  //                 / (targetPose.getX() - drive.getPose().getX()));
+  //         double b = 1;
+  //         double c =
+  //             +((targetPose.getX() * drive.getPose().getY()
+  //                     - drive.getPose().getX() * targetPose.getY())
+  //                 / (targetPose.getX() - drive.getPose().getX()));
+  //         obstacles.setGoal(targetPose.getTranslation());
+  //         drive.choreoController(
+  //             obstacles.getCmd(
+  //                 drive.getPose(), drive.getChassisSpeeds(), 4, true, targetPose.getRotation()));
+  //         // if (RepulsorFieldPlanner.checkCollision(a, b, c)) {
+  //         //   obstacles.setGoal(targetPose.getTranslation());
+  //         //   drive.choreoController(
+  //         //       obstacles.getCmd(
+  //         //           drive.getPose(), drive.getChassisSpeeds(), 4, true, new Rotation2d()));
+  //         // } else {
+  //         //   drive.runVelocity(autoAlignController.update());
+  //         // }
+  //       },
+  //       drive);
+  // }
 
   public static Command alignToFieldPose(Drive drive, Pose2d targetPose) {
     // Create PID Controllers for X, Y, and Theta

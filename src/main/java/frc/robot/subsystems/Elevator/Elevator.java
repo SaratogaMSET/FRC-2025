@@ -26,8 +26,6 @@ import org.littletonrobotics.junction.Logger;
 public class Elevator extends SubsystemBase {
   // Device number and CAN ID can only be entered later
 
-  private static final String TAG = "Elevator";
-
   public static double elevatorSetpointGoal;
 
   ElevatorIO io;
@@ -115,15 +113,13 @@ public class Elevator extends SubsystemBase {
     Logger.processInputs(getName(), inputs);
 
     RobotState.getInstance().setElevatorHeightMeters(getAverageExtension());
+
+    // Interpolate between possible CG's
     RobotState.getInstance()
         .setCenterGravityHeightMeters(
             Units.inchesToMeters(
                 MathUtil.interpolate(
-                    13,
-                    18,
-                    getAverageExtension()
-                        / ElevatorConstants
-                            .HARD_LIMIT_HEIGHT))); // TODO: Change this to the correct formula
+                    13, 18, getAverageExtension() / ElevatorConstants.HARD_LIMIT_HEIGHT)));
 
     updateControllers();
     visualizer.update(getAverageExtension());

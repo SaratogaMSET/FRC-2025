@@ -22,7 +22,6 @@ import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.Threads;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import frc.robot.FieldConstants.CoralStation;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Coral.CoralVisualizer;
 import org.littletonrobotics.junction.LogFileUtil;
@@ -137,20 +136,6 @@ public class Robot extends LoggedRobot {
     }
 
     robotContainer.superstructure.periodic();
-
-    Logger.recordOutput("leftCoralStation", CoralStation.leftStationScoringPosition);
-    Logger.recordOutput("rightCoralStation", CoralStation.rightStationScoringPosition);
-
-    // if (robotContainer.getAutonomousCommand().getName() != "Nothing") {
-    //   Logger.recordOutput(
-    //       "Auton Start Pose",
-    //       AutoPathHelper.initialPose(robotContainer.getAutonomousCommand().getName()));
-    //   Logger.recordOutput(
-    //       "Robot at Starting Pose",
-    //       EqualsUtil.GeomExtensions.epsilonEquals(
-    //           AutoPathHelper.initialPose(robotContainer.getAutonomousCommand().getName()),
-    //           RobotState.getInstance().getEstimatedPose()));
-    // }
   }
 
   /** This function is called once when the robot is disabled. */
