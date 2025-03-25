@@ -268,15 +268,6 @@ public class AutoPathHelper {
             new DriveToPose(drive, () -> getIntakingPosition(cycle.intakeLoc()), () -> true));
       }
       out.addCommands(
-          new DriveToPose(drive, () -> getRepulsorIntermediatePosition(cycle.branch()), () -> true)
-              .until(
-                  () ->
-                      EqualsUtil.GeomExtensions.epsilonEquals(
-                          drive.getPose(),
-                          getRepulsorIntermediatePosition(cycle.branch()),
-                          0.2,
-                          Units.degreesToRadians(10))));
-      out.addCommands(
           new DriveToPose(drive, () -> getBranchScoringPosition(cycle.branch()), () -> false));
       i++;
     }
@@ -314,7 +305,8 @@ public class AutoPathHelper {
   }
 
   private static Command driveAndScore(Drive drive, CoralCycle cycle) {
-    return DriveCommands.scoreAtArbitraryPose(drive, () -> getBranchScoringPosition(cycle.branch()), 2)
+    return DriveCommands.scoreAtArbitraryPose(
+            drive, () -> getBranchScoringPosition(cycle.branch()), 2)
         .andThen(
             Commands.waitUntil(() -> ss.getState() == SuperStructureState.SCORE_CORAL)
                 .withTimeout(2))

@@ -177,19 +177,22 @@ public class DriveCommands {
                 })); // set the branch selected
   }
 
-
-  public static Command scoreAtArbitraryPose(Drive drive, Supplier<Pose2d> targetPose, double prepTolerance) {
+  public static Command scoreAtArbitraryPose(
+      Drive drive, Supplier<Pose2d> targetPose, double prepTolerance) {
     return new ParallelCommandGroup(
-      new DriveToPose(drive, targetPose, () -> true).andThen(
-        new InstantCommand(
-            () -> {
-              RobotState.getInstance()
-                  .setReadyToAutoScore(RobotState.getInstance().isAtBranchPose());
-              RobotState.getInstance().setAtBranchPose(false);
-            })),
-      Commands.waitUntil(() -> EqualsUtil.GeomExtensions.epsilonEquals(drive.getPose(), targetPose.get(), prepTolerance, 0.1))
-      .andThen(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true)))
-    );
+        new DriveToPose(drive, targetPose, () -> true)
+            .andThen(
+                new InstantCommand(
+                    () -> {
+                      RobotState.getInstance()
+                          .setReadyToAutoScore(RobotState.getInstance().isAtBranchPose());
+                      RobotState.getInstance().setAtBranchPose(false);
+                    })),
+        Commands.waitUntil(
+                () ->
+                    EqualsUtil.GeomExtensions.epsilonEquals(
+                        drive.getPose(), targetPose.get(), prepTolerance, 0.1))
+            .andThen(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true))));
   }
 
   public static Pose2d currentBranchPose(Supplier<BranchSelection> branch) {
