@@ -111,6 +111,9 @@ public class Vision extends SubsystemBase {
                 || (Math.abs(observation.averageTagDistance()) > 4
                     && observation.type() == PoseObservationType.TRIG_SOLVE)
 
+                // Temporarily remove trig solve until limelight position is measured out
+                // || observation.type() == PoseObservationType.TRIG_SOLVE
+
                 // Must be within the field boundaries
                 || observation.pose().getX() < 0.0
                 || observation.pose().getX() > FieldConstants.aprilTags.getFieldLength()
