@@ -386,6 +386,8 @@ public class RobotContainer {
         "Basic Path Merger", () -> AutoPathHelper.BasicAutoTriggers(drive, "Right Coral", 2));
     out.addRoutine("Mid 1 Coral", () -> AutoPathHelper.BasicAutoTriggers(drive, "Mid Coral", 1));
     out.addCmd("Leave 1 Coral", () -> AutoPathHelper.choreoCommand(drive, "Leave 1 Coral"));
+    out.addRoutine(
+        "Right 1 Coral", () -> AutoPathHelper.BasicAutoTriggers(drive, "Right Coral", 2));
 
     return out;
   }

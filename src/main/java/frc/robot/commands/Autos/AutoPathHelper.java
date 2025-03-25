@@ -91,15 +91,25 @@ public class AutoPathHelper {
     return scoringLevel;
   }
 
-  public static Command choreoCommand(Drive swerve, String trajName) { //
+  /**
+   * Creates a command to follow a Choreo trajectory.
+   * Sets the robot's initial pose and then follows the trajectory.
+   * This is a fundamental building block for creating autonomous routines.
+   */
+  public static Command choreoCommand(Drive swerve, String trajName) { 
     return new InstantCommand(() -> swerve.setPose(initialPose(trajName)))
         .andThen(autoFactory.trajectoryCmd(trajName));
   }
 
+  // Variant that follows a specific split of a trajectory
   public static Command choreoCommand(Drive swerve, String trajName, int split) {
     return autoFactory.trajectoryCmd(trajName, split);
   }
 
+  /**
+   * Gets the initial pose from a trajectory.
+   * Handles alliance flipping if on the red alliance.
+   */
   public static Pose2d initialPose(Optional<Trajectory<SwerveSample>> fullPath) {
     if (fullPath.isPresent()) {
       return fullPath
@@ -125,10 +135,15 @@ public class AutoPathHelper {
         trajectory.samples().stream()
             .map((SwerveSample s) -> AllianceFlipUtil.apply(s.getPose()))
             .toArray(Pose2d[]::new));
-
     // Logger.recordOutput("Choreo/Target Pose", trajectory.sampleAt(trajectory.time, false));
   }
 
+  /**
+   * Generates an array of AutoTrajectory objects from a base path name.
+   * Used to create multi-part autonomous routines.
+   * The naming convention expects paths like "Right Coral" which will be split into
+   * "Right 1 Coral", "Right 2 Coral", etc.
+   */
   private static AutoTrajectory[] generateTrajectoryList(
       String pathName, AutoRoutine routine, int coralCount) {
     AutoTrajectory[] list = new AutoTrajectory[coralCount];
@@ -155,20 +170,33 @@ public class AutoPathHelper {
     return mergedPath;
   }
 
+  /**
+   * Creates an autonomous routine with triggers between trajectory segments.
+   * This is the main method for generating complex autonomous routines.
+   * It creates a sequence of trajectories that trigger each other when completed.
+   * The trajectories are executed in reverse order (from last to first).
+   */
   public static AutoRoutine BasicAutoTriggers(Drive swerve, String pathName, int coralCount) {
     final AutoRoutine loop = autoFactory.newRoutine("mainAuto");
     int numberOfSplits = coralCount; // How many trajectories we have
+
+    // Loop through splits backwards to find out triggers. Add bindings before starting loop.
     AutoTrajectory[] trajectories = generateTrajectoryList(pathName, loop, coralCount);
-    for (int i = numberOfSplits - 1; i >= 0; i--) { // Loop through splits backwards
+    for (int i = numberOfSplits - 1; i >= 0; i--) { 
       AutoTrajectory trajectory = trajectories[i];
       if (i != numberOfSplits - 1) {
-        trajectory.done().onTrue(new WaitCommand(2).andThen(trajectories[i + 1].cmd()));
+        // When this trajectory is done, wait 2 seconds then start the next one
+        trajectory.done().onTrue(new WaitCommand(1).andThen(trajectories[i + 1].cmd()));
       }
     }
+
+    // When this trajectory is done, wait 2 seconds then start the next one
     loop.active()
         .onTrue(new InstantCommand(() -> swerve.setPose(trajectories[0].getInitialPose().get())));
     // Start first trajectory
     loop.active().onTrue(trajectories[0].cmd());
     return loop;
   }
+ 
+  
 }
