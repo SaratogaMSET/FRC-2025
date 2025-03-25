@@ -292,19 +292,6 @@ public class SuperStructure {
         .and(intakeRequest)
         .onTrue(setStateCommand(SuperStructureState.INTAKE_GROUND_CORAL));
 
-    // Collision avoidance
-    // stateTriggers
-    //     .get(SuperStructureState.IDLE)
-    //     .and(() -> DriverStation.isEnabled())
-    //     .and(() -> RobotState.getInstance().getArmAngleRads() < 0)
-    //     .onTrue(
-    //         elevator
-    //             .setElevatorState(() -> Elevator.INTAKE_CLAW_GRAB)
-    //             .until(() -> elevator.atPosition(Elevator.INTAKE_CLAW_GRAB))
-    //             .andThen(
-    //                 CoralCommands.setArmAndStrafeStateAvoidingCollision(
-    //                     strafe, arm, CoralPositions.IDLE)));
-
     // Transition to Home
     stateTriggers
         .get(SuperStructureState.IDLE)
@@ -370,7 +357,7 @@ public class SuperStructure {
         .onTrue(roller.setVoltage(0, Roller.MICKEY_MOUSE_VOLTAGE))
         .onTrue(
             setStateCommand(SuperStructureState.INTAKE_CORAL_STOP)
-                .beforeStarting(Commands.waitSeconds(0.4)));
+                .beforeStarting(Commands.waitSeconds(0.2)));
 
     // GROUND INTAKE NEGATE CONDITION
     stateTriggers
