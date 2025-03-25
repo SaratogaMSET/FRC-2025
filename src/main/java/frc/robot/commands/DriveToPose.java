@@ -160,6 +160,9 @@ public class DriveToPose extends Command {
     lastSetpointTranslation = currentPose.getTranslation();
     lastSetpointRotation = currentPose.getRotation();
     lastTime = Timer.getTimestamp();
+
+    Pose2d targetPose = target.get();
+    obstacles.setGoal(targetPose.getTranslation());
   }
 
   @Override
@@ -263,7 +266,7 @@ public class DriveToPose extends Command {
             thetaVelocity, omegaFF.getAsDouble() * DriveConstants.MAX_ANGULAR_VELOCITY, thetaS);
 
     // Command speeds
-    obstacles.setGoal(targetPose.getTranslation());
+    // obstacles.setGoal(targetPose.getTranslation());
     Logger.recordOutput("DriveToPose/UseObstacles", useObstacles.get());
     if (useObstacles.get()) {
       drive.choreoController(
