@@ -43,6 +43,9 @@ import frc.robot.subsystems.Coral.Strafe.StrafeIOSim;
 import frc.robot.subsystems.Elevator.Elevator;
 import frc.robot.subsystems.Elevator.ElevatorIOReal;
 import frc.robot.subsystems.Elevator.ElevatorIOSim;
+import frc.robot.subsystems.Hang.Hang;
+import frc.robot.subsystems.Hang.HangIOReal;
+import frc.robot.subsystems.Hang.HangIOSim;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOReal;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
@@ -80,6 +83,7 @@ public class RobotContainer {
   public final Roller roller;
   public final Elevator elevator;
   public final Vision vision;
+  public final Hang climb;
 
   // Dashboard inputs
   private final AutoChooser autoChooser;
@@ -97,6 +101,8 @@ public class RobotContainer {
         groundIntake = new GroundIntake(new GroundIntakeIOReal());
         roller = new Roller(new RollerIOReal());
         elevator = new Elevator(new ElevatorIOReal());
+        climb = new Hang(new HangIOReal());
+
         drive =
             new Drive(
                 new GyroIOPigeon2(),
@@ -116,6 +122,7 @@ public class RobotContainer {
                     VisionConstants.camera1Name,
                     VisionConstants.robotToCamera1,
                     drive::getRotation));
+
         break;
 
       case SIM:
@@ -125,6 +132,7 @@ public class RobotContainer {
         groundIntake = new GroundIntake(new GroundIntakeIOSim());
         roller = new Roller(new RollerIOSim());
         elevator = new Elevator(new ElevatorIOSim());
+        climb = new Hang(new HangIOSim());
         drive =
             new Drive(
                 new GyroIO() {},
@@ -152,6 +160,7 @@ public class RobotContainer {
         groundIntake = null;
         roller = null;
         elevator = null;
+        climb = null;
         drive =
             new Drive(
                 new GyroIO() {},
@@ -273,6 +282,8 @@ public class RobotContainer {
     SmartDashboard.putData(CoralCommands.homeStrafe(arm, strafe).withName("Home Arm"));
 
     SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
+
+    SmartDashboard.putData(climb.hangRotationsCommand(3.0).withName("Hang Rotate Command"));
 
     // Configure the button bindings
     configureButtonBindings();

@@ -232,4 +232,34 @@ public final class Constants {
 
     public static final int MICKEY_MOUSE_DIO = 2;
   }
+
+  public static final class ClimberConstants {
+    public static final int CLIMBER_MOTOR_ID = 7;
+    public static final int CLIMBER_MOTOR_CURRENT_LIMIT = 60;
+    public static final double CLIMBER_MOTOR_VOLTAGE_COMP = 12;
+    public static final double CLIMBER_SPEED_DOWN = -0.5;
+    public static final double CLIMBER_SPEED_UP = 0.5;
+    public static final double K_MOTOR_GEARING = 0.5; // TODO
+    public static final double JKG_METERS_SQUARED = 0.5; // TODO
+    public static final double CLIMB_LENGTH = 0.5; // TODO
+    public static final double MIN_ANGLE = 0; // TODO
+    public static final double MAX_ANGLE = 1; // TODO
+    public static final double TIME_TO_GOAL = 0.5; // TODO
+
+    public class Sim {
+      public static final double kP = 1;
+      public static final double kD = 0.00;
+      public static final double kV = 0.0;
+      public static final double kG = 0.00;
+      public static final double kA = 0.0;
+    }
+
+    public class Real {
+      public static final double kP = 1;
+      public static final double kD = 0.00;
+      public static final double kV = 0.0;
+      public static final double kG = 0.00;
+      public static final double kA = 0.0;
+    }
+  }
 }
