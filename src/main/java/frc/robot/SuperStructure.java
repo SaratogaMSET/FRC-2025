@@ -468,12 +468,10 @@ public class SuperStructure {
         .and(
             () ->
                 (CoralCommands.atPrepPosition(arm, currentScoringPosition)
-                        && elevator.atPrepPosition(currentScoringPosition)
-                        && strafe.atPosition(
-                            strafe.strafeAlignGoal(() -> strafe.branchToBoolean(branch)))
-                        && scoreCoralRequest.getAsBoolean())
-                    || (DriverStation.isAutonomousEnabled()
-                        && stateTimer.hasElapsed(3))) // at goal + score request
+                    && elevator.atPrepPosition(currentScoringPosition)
+                    && strafe.atPosition(
+                        strafe.strafeAlignGoal(() -> strafe.branchToBoolean(branch)))
+                    && scoreCoralRequest.getAsBoolean())) // at goal + score request
         .onTrue(setStateCommand(SuperStructureState.INTERMEDIATE_SCORE_CORAL));
 
     // If target scoring position changes while in prep state. Cancel and restart

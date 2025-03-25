@@ -29,9 +29,11 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 import frc.robot.RobotState;
 import frc.robot.SuperStructure.BranchSelection;
 import frc.robot.subsystems.drive.Drive;
+import frc.robot.util.EqualsUtil;
 import frc.robot.util.RepulsorFieldPlanner;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
@@ -173,6 +175,21 @@ public class DriveCommands {
                       .setReadyToAutoScore(RobotState.getInstance().isAtBranchPose());
                   RobotState.getInstance().setAtBranchPose(false);
                 })); // set the branch selected
+  }
+
+
+  public static Command scoreAtArbitraryPose(Drive drive, Supplier<Pose2d> targetPose, double prepTolerance) {
+    return new ParallelCommandGroup(
+      new DriveToPose(drive, targetPose, () -> true).andThen(
+        new InstantCommand(
+            () -> {
+              RobotState.getInstance()
+                  .setReadyToAutoScore(RobotState.getInstance().isAtBranchPose());
+              RobotState.getInstance().setAtBranchPose(false);
+            })),
+      Commands.waitUntil(() -> EqualsUtil.GeomExtensions.epsilonEquals(drive.getPose(), targetPose.get(), prepTolerance, 0.1))
+      .andThen(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true)))
+    );
   }
 
   public static Pose2d currentBranchPose(Supplier<BranchSelection> branch) {

@@ -370,7 +370,7 @@ public class RobotContainer {
     CoralCycle cycle2 =
         new CoralCycle(BranchLocation.F, ScoringLevel.L4, IntakeLocation.CORAL_STATION_LEFT);
 
-    Command repulsorAutoTest = AutoPathHelper.repulsorAutoDriveOnly(drive, cycle1, cycle2);
+    Command repulsorAutoTest = AutoPathHelper.repulsorAuto(drive, cycle1, cycle2);
 
     // Set up SysId routines
     out.addCmd(

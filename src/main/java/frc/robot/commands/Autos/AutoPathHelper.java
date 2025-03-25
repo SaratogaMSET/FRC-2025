@@ -13,7 +13,9 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.ParallelDeadlineGroup;
 import edu.wpi.first.wpilibj2.command.RepeatCommand;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
@@ -21,6 +23,7 @@ import frc.robot.FieldConstants.CoralStation;
 import frc.robot.FieldConstants.StagingPositions;
 import frc.robot.SuperStructure;
 import frc.robot.SuperStructure.SuperStructureState;
+import frc.robot.commands.DriveCommands;
 import frc.robot.commands.DriveToPose;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.util.AllianceFlipUtil;
@@ -122,9 +125,8 @@ public class AutoPathHelper {
 
   public static Command intake() {
     return new SequentialCommandGroup(
-        new RepeatCommand(new InstantCommand(() -> intakeRequest = true))
-            .until(() -> ss.getState() == SuperStructureState.INTAKE_GROUND_CORAL_STOP)
-            .withTimeout(3),
+        new InstantCommand(() -> intakeRequest = true),
+        Commands.waitUntil(() -> ss.getState() == SuperStructureState.INTAKE_GROUND_CORAL_STOP),
         new InstantCommand(() -> intakeRequest = false));
   }
 
@@ -269,7 +271,7 @@ public class AutoPathHelper {
           new DriveToPose(drive, () -> getRepulsorIntermediatePosition(cycle.branch()), () -> true)
               .until(
                   () ->
-                      EqualsUtil.GeomExtensions.episilonEquals(
+                      EqualsUtil.GeomExtensions.epsilonEquals(
                           drive.getPose(),
                           getRepulsorIntermediatePosition(cycle.branch()),
                           0.2,
@@ -279,5 +281,44 @@ public class AutoPathHelper {
       i++;
     }
     return out;
+  }
+
+  public static Command repulsorAuto(Drive drive, CoralCycle... cycles) {
+    int i = 0;
+    SequentialCommandGroup out = new SequentialCommandGroup();
+    for (CoralCycle cycle : cycles) {
+      Logger.recordOutput(
+          "RepulsorAutos/Auto Branch " + i, getBranchScoringPosition(cycle.branch()));
+      Logger.recordOutput(
+          "RepulsorAutos/Auto Intake Location " + i, getIntakingPosition(cycle.intakeLoc()));
+      if (cycle.intakeLoc() != IntakeLocation.PRELOAD) {
+        out.addCommands(intakeAndDrive(drive, cycle));
+      }
+      out.addCommands(driveAndScore(drive, cycle));
+      i++;
+    }
+    return out;
+  }
+
+  private static Command intakeAndDrive(Drive drive, CoralCycle cycle) {
+    return new ParallelDeadlineGroup(
+        Commands.waitUntil(
+                () ->
+                    EqualsUtil.GeomExtensions.epsilonEquals(
+                        drive.getPose(),
+                        getIntakingPosition(cycle.intakeLoc()),
+                        0.8,
+                        Units.degreesToRadians(10)))
+            .andThen(intake().withTimeout(5)),
+        new DriveToPose(drive, () -> getIntakingPosition(cycle.intakeLoc()), () -> true));
+  }
+
+  private static Command driveAndScore(Drive drive, CoralCycle cycle) {
+    return DriveCommands.scoreAtArbitraryPose(drive, () -> getBranchScoringPosition(cycle.branch()), 2)
+        .andThen(
+            Commands.waitUntil(() -> ss.getState() == SuperStructureState.SCORE_CORAL)
+                .withTimeout(2))
+        .andThen(
+            Commands.waitUntil(() -> ss.getState() == SuperStructureState.IDLE).withTimeout(2));
   }
 }

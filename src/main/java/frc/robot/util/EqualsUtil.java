@@ -39,7 +39,7 @@ public class EqualsUtil {
               pose.getRotation().getRadians(), other.getRotation().getRadians());
     }
 
-    public static boolean episilonEquals(
+    public static boolean epsilonEquals(
         Pose2d pose, Pose2d other, double epsilonTranslation, double epsilonRotationRads) {
       return EqualsUtil.epsilonEquals(
               pose.getTranslation().getX(), other.getTranslation().getX(), epsilonTranslation)
