@@ -297,7 +297,7 @@ public class RepulsorFieldPlanner {
   public void setGoal(Translation2d goal) {
     this.goalOpt = Optional.of(goal);
     updateArrows();
-    Logger.recordOutput("Debug/Arrows", arrows.toArray(new Pose2d[0]));
+    // Logger.recordOutput("Debug/Arrows", arrows.toArray(new Pose2d[0]));
   }
 
   public SwerveSample getCmd(

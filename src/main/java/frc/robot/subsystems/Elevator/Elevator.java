@@ -34,16 +34,16 @@ public class Elevator extends SubsystemBase {
   public static final double TRANSFER = 0.0619513; // TBD
 
   public static final double HAND_OFF_CLAW = 0.3053149 + Units.inchesToMeters(0.125); // TBD
-  public static final double IDLE = 0.308;
+  public static final double IDLE = TRANSFER;
   public static final double INTAKE_CLAW_GRAB = 0.414137 + Units.inchesToMeters(0.125);
   public static final double SLAM_CORAL = 0.265533;
   public static final double STICK_OUT = HAND_OFF_CLAW + Units.inchesToMeters(0.125); // TODO fix
 
-  public static final double NO_COLLISION_FEEDER = HAND_OFF_CLAW - Units.inchesToMeters(0.25);
-  public static final double NO_COLLISION_MICKY = 0.65;
+  public static final double NO_COLLISION_FEEDER = TRANSFER;
+  public static final double NO_COLLISION_MICKY = 0.486;
 
   // Arm is angled wrong in svr.
-  public static final double PREPL4 = 0.6490280; // 0.6768477;
+  public static final double PREPL4 = 0.6490280 + Units.inchesToMeters(0.25); // 0.6768477;
   public static final double PREPL3 = 0.0; // 0.0
   public static final double PREPL2 = 0.6774906;
 
@@ -331,6 +331,8 @@ public class Elevator extends SubsystemBase {
   }
 
   public Command holdPosition() {
-    return setElevatorState(() -> RobotState.roundToNearest(getElevatorHeight(), 0.02));
+    double elevatorHeight = getAverageExtension();
+    return setElevatorState(() -> elevatorHeight);
+    // return setElevatorState(() -> RobotState.roundToNearest(getElevatorHeight(), 0.04));
   }
 }
