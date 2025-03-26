@@ -54,8 +54,6 @@ import frc.robot.Constants;
 import frc.robot.Constants.Mode;
 import frc.robot.FieldConstants;
 import frc.robot.RobotState;
-import frc.robot.commands.Autos.AutoPathHelper;
-import frc.robot.commands.Autos.AutoPathHelper.BranchLocation;
 import frc.robot.generated.TunerConstants;
 // import frc.robot.subsystems.Vision.VisionIOSim;
 import frc.robot.util.TippingUtil;
@@ -204,8 +202,8 @@ public class Drive extends SubsystemBase {
         new SwerveSetpoint(
             currentSpeeds, currentStates, DriveFeedforwards.zeros(PP_CONFIG.numModules));
 
-    Logger.recordOutput("RobotMOI", ROBOT_MOI);
-    Logger.recordOutput("Robot_DRIVE_BASE_RADIUS", DRIVE_BASE_RADIUS);
+    // Logger.recordOutput("RobotMOI", ROBOT_MOI);
+    // Logger.recordOutput("Robot_DRIVE_BASE_RADIUS", DRIVE_BASE_RADIUS);
 
     // Configure SysId
     sysId =
@@ -222,11 +220,11 @@ public class Drive extends SubsystemBase {
   @Override
   public void periodic() {
     if (FieldConstants.Reef.branchLocations != null) {
-      Logger.recordOutput("Branches", branchScoreLocations.toArray(new Pose2d[0]));
+      Logger.recordOutput("Autos/Branches", branchScoreLocations.toArray(new Pose2d[0]));
       Logger.recordOutput(
-          "Repulsor Intermediate", repulsorIntermediateLocations.toArray(new Pose2d[0]));
-      Logger.recordOutput("PoseShenanigans/currentBranchLeft", getLeftorRightBranch(true));
-      Logger.recordOutput("PoseShenanigans/currentBranchRight", getLeftorRightBranch(false));
+          "Autos/Repulsor Intermediate", repulsorIntermediateLocations.toArray(new Pose2d[0]));
+      Logger.recordOutput("Autos/currentBranchLeft", getLeftorRightBranch(true));
+      Logger.recordOutput("Autos/currentBranchRight", getLeftorRightBranch(false));
     }
 
     odometryLock.lock(); // Prevents odometry updates while reading data
@@ -297,11 +295,6 @@ public class Drive extends SubsystemBase {
             : robotRelativeVelocity.omegaRadiansPerSecond;
 
     RobotState.getInstance().setRobotVelocity(robotRelativeVelocity.toTwist2d(0.02));
-
-    Logger.recordOutput("Measured Field Relative Speeds", getFieldRelativeSpeeds());
-
-    Logger.recordOutput(
-        "Debug/Branch Pose", AutoPathHelper.getBranchScoringPosition(BranchLocation.E));
 
     // Update gyro alert
     gyroDisconnectedAlert.set(!gyroInputs.connected && Constants.currentMode != Mode.SIM);
@@ -461,7 +454,6 @@ public class Drive extends SubsystemBase {
   }
 
   /** Returns the module states (turn angles and drive velocities) for all of the modules. */
-  @AutoLogOutput(key = "SwerveStates/Measured")
   private SwerveModuleState[] getModuleStates() {
     SwerveModuleState[] states = new SwerveModuleState[4];
     for (int i = 0; i < 4; i++) {

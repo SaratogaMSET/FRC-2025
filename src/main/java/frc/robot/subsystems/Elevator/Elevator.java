@@ -17,6 +17,7 @@ import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
 import frc.robot.SuperStructure.ScoringPosition;
+import frc.robot.commands.SuperStructure.HoldElevator;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
 import java.util.Set;
@@ -331,8 +332,12 @@ public class Elevator extends SubsystemBase {
   }
 
   public Command holdPosition() {
-    // double elevatorHeight = getAverageExtension();
-    // return setElevatorState(() -> elevatorHeight);
-    return setElevatorState(() -> RobotState.roundToNearest(getElevatorHeight(), 0.04));
+    return new HoldElevator(this);
   }
+
+  // public Command holdPosition() {
+  //   // double elevatorHeight = getAverageExtension();
+  //   // return setElevatorState(() -> elevatorHeight);
+  //   return setElevatorState(() -> RobotState.roundToNearest(getElevatorHeight(), 0.04));
+  // }
 }

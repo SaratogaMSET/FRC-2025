@@ -641,7 +641,7 @@ public class CoralCommands {
                     RobotState.getInstance().getElevatorHeightMeters()
                         > Elevator.NO_COLLISION_FEEDER),
         Commands.deadline(
-                elevator.setElevatorState(() -> Elevator.NO_COLLISION_MICKY),
+                elevator.stateUntilPosition(() -> Elevator.NO_COLLISION_MICKY),
                 setArmAndStrafeStateAvoidingCollision(
                     strafe, arm, Arm.ARM_COLLISION_MICKY, strafeMeters, slow))
             .unless(

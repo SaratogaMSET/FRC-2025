@@ -314,6 +314,7 @@ public class DriveToPose extends Command {
     return running && driveController.atGoal() && thetaController.atGoal();
   }
 
+  @Override
   public boolean isFinished() {
     return withinTolerance(0.05, new Rotation2d(0.1));
   }

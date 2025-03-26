@@ -449,12 +449,12 @@ public class SuperStructure {
     Command strafeTrackBranch =
         strafe
             .alignToBranchSelection(() -> branch)
-            .alongWith(arm.holdPosition())
-            .alongWith(elevator.holdPosition());
+            .alongWith(arm.setNaiveToPrep(() -> currentScoringPosition, true))
+            .alongWith(elevator.setPrepElevatorState(() -> currentScoringPosition));
     // These two commands are needed in order for the state to loop into itself
     Command prepScore =
         CoralCommands.moveAllWithoutCollisionPrep(
-                elevator, strafe, arm, () -> currentScoringPosition, stepOverride, () -> branch)
+                elevator, strafe, arm, () -> currentScoringPosition, true, () -> branch)
             .until(
                 () ->
                     CoralCommands.atPrepPosition(arm, currentScoringPosition)
