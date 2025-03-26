@@ -41,7 +41,9 @@ public class Strafe extends SubsystemBase {
   public static final double AVOIDING_COLLISIONS = TRANSFER;
   public static final double PREPL4 = TRANSFER; // TODO change
   public static final double PREPL3 = PREPL4; // TODO change
-  public static final double PREPL2 = PREPL4; // TODO change\
+  public static final double PREPL2 = PREPL4; // TODO change
+
+  public static final double HOME = IDLE;
 
   public static double strafeSetpoint;
   /* These should not be run this competition, only for post vision robot */
@@ -125,9 +127,7 @@ public class Strafe extends SubsystemBase {
     if (RobotState.getInstance().getArmAngleRads() < 0) {
       strafeMax = MAX_HEIGHT_L2;
     }
-    strafeDistance =
-        MathUtil.clamp(
-            strafeDistance, CoralStrafeConstants.MIN_HEIGHT, strafeMax);
+    strafeDistance = MathUtil.clamp(strafeDistance, CoralStrafeConstants.MIN_HEIGHT, strafeMax);
 
     if (Robot.isReal()) {
       io.setMotionMagicVoltage(strafeDistance, 0);

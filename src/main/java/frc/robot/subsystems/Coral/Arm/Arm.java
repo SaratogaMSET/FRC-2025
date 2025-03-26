@@ -58,7 +58,7 @@ public class Arm extends SubsystemBase {
   public static double armSetpointGoal;
   public boolean atGoal;
 
-  public static final double IDLE = Units.degreesToRadians(-70); // Units.degreesToRadians(90);
+  public static final double IDLE = -0.5205; // Units.degreesToRadians(90);
   public static final double TRANSFER = -1.2333206;
   public static final double HAND_OFF_CLAW = -1.371378;
   public static final double INTAKE_CLAW_GRAB = -1.043;
@@ -72,6 +72,8 @@ public class Arm extends SubsystemBase {
   public static final double INTERMEDIATE_SCOREL3 = 1.99110706;
   public static final double INTERMEDIATE_SCOREL2 = -2.0279226;
 
+  public static final double HOME = 1.3222914;
+
   public static final double AVOIDING_REEF = PREPL4;
 
   public static final double SCOREL4 = Units.degreesToRadians(90);
@@ -83,7 +85,7 @@ public class Arm extends SubsystemBase {
       ARM_COLLISION_FEEDER_UPPER - Units.degreesToRadians(5);
 
   // The threshold arm can move to just outside micky
-  public static final double ARM_COLLISION_MICKY = HAND_OFF_CLAW - Units.degreesToRadians(1);
+  public static final double ARM_COLLISION_MICKY = -1.22;
 
   private static final LoggedTunableNumber ARM_KP_SIM =
       new LoggedTunableNumber(TAG + "/armKP", CoralArmConstants.Sim.kP);
@@ -275,13 +277,13 @@ public class Arm extends SubsystemBase {
    */
   public Command setStateNaive(DoubleSupplier armAngle, boolean slow) {
     return this.run(() -> clampedPID(armAngle.getAsDouble(), slow))
-        .until(() -> Math.abs(armInputs.armTorqueCurrent) > 50 && Robot.isReal())
+        .until(() -> Math.abs(armInputs.armTorqueCurrent) > 90 && Robot.isReal())
         .withName("Slow Naive Arm Set State");
   }
 
   public Command holdPosition() {
     return this.run(
-            () -> clampedPID(RobotState.roundToNearest(getPosRads(), Units.degreesToRadians(3))))
+            () -> clampedPID(RobotState.roundToNearest(getPosRads(), Units.degreesToRadians(4.5))))
         .withName("Hold Arm Position");
   }
 
