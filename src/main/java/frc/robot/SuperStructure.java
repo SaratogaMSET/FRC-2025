@@ -257,11 +257,16 @@ public class SuperStructure {
 
     stateTriggers
         .get(SuperStructureState.HOME_EVERYTHING)
-        .whileTrue(
-            Commands.parallel(elevator.elevatorHomeCommand(), CoralCommands.homeStrafe(arm, strafe))
-                .andThen(
-                    Commands.waitUntil(homeRequest.negate()),
-                    this.setStateCommand(SuperStructureState.IDLE)))
+        .onTrue(
+            Commands.sequence(
+                CoralCommands.setArmAndStrafeStateAvoidingCollision(
+                        strafe, arm, Arm.PREPL4, Strafe.IDLE)
+                    .until(() -> CoralCommands.atPosition(strafe, arm, CoralPositions.HOME)),
+                Commands.parallel(
+                        elevator.elevatorHomeCommand(), CoralCommands.homeStrafe(arm, strafe))
+                    .andThen(
+                        Commands.waitUntil(homeRequest.negate()),
+                        this.setStateCommand(SuperStructureState.IDLE))))
         .and(() -> elevator.isHomed() && strafe.isHomed() && !homeRequest.getAsBoolean())
         .whileTrue(setStateCommand(previousState));
 
@@ -296,10 +301,10 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.IDLE)
         .and(() -> DriverStation.isEnabled())
-        .and(
-            () ->
-                elevator.atPosition(Elevator.IDLE)
-                    && CoralCommands.atPosition(strafe, arm, CoralPositions.IDLE))
+        // .and(
+        //     () ->
+        //         elevator.atPosition(Elevator.IDLE)
+        //             && CoralCommands.atPosition(strafe, arm, CoralPositions.IDLE))
         .and(() -> !elevator.isHomed() || !strafe.isHomed())
         // .and(() -> DriverStation.isEnabled())
         .and(() -> Robot.isReal())
@@ -436,7 +441,11 @@ public class SuperStructure {
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // PREP_SCORE
-    Command strafeTrackBranch = strafe.alignToBranchSelection(() -> branch);
+    Command strafeTrackBranch =
+        strafe
+            .alignToBranchSelection(() -> branch)
+            .alongWith(arm.holdPosition())
+            .alongWith(elevator.holdPosition());
     // These two commands are needed in order for the state to loop into itself
     Command prepScore =
         CoralCommands.moveAllWithoutCollisionPrep(

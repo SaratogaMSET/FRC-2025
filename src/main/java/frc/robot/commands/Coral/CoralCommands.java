@@ -5,7 +5,6 @@ import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 import edu.wpi.first.wpilibj2.command.SelectCommand;
 import frc.robot.RobotState;
 import frc.robot.RobotState.ArmStrafeState;
@@ -29,6 +28,8 @@ public class CoralCommands {
     public static final ArmStrafeState PREPL4 = new ArmStrafeState(Arm.PREPL4, Strafe.PREPL4);
     public static final ArmStrafeState PREPL3 = new ArmStrafeState(Arm.PREPL3, Strafe.PREPL3);
     public static final ArmStrafeState PREPL2 = new ArmStrafeState(Arm.PREPL2, Strafe.PREPL2);
+
+    public static final ArmStrafeState HOME = new ArmStrafeState(Arm.PREPL4, Strafe.IDLE);
 
     /* DO NOT RUN TS */
     public static final ArmStrafeState SCOREL4 = new ArmStrafeState(Arm.SCOREL4, 0);
@@ -524,10 +525,11 @@ public class CoralCommands {
     double strafeMeters = targetPosition.strafeDistanceMeters();
     return elevator
         .stateUntilPosition(() -> Elevator.NO_COLLISION_MICKY)
+        .alongWith(arm.holdPosition())
         .unless(
             () -> RobotState.getInstance().getElevatorHeightMeters() > Elevator.NO_COLLISION_MICKY)
         .andThen(
-            new ParallelCommandGroup(
+            Commands.parallel(
                 Commands.waitUntil(
                         () -> RobotState.getInstance().getArmAngleRads() >= Arm.ARM_COLLISION_MICKY)
                     .andThen(elevator.setElevatorState(() -> targetElevMeters)),
@@ -546,9 +548,13 @@ public class CoralCommands {
     double strafeMeters = targetPosition.strafeDistanceMeters();
     return elevator
         .stateUntilPosition(() -> Elevator.NO_COLLISION_MICKY)
+        .alongWith(arm.holdPosition())
         .unless(
             () -> RobotState.getInstance().getElevatorHeightMeters() > Elevator.NO_COLLISION_MICKY)
-        .andThen(setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow));
+        .andThen(
+            Commands.parallel(
+                elevator.setElevatorState(() -> targetElevMeters),
+                setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow)));
   }
 
   public static Command pocketToMicky(
@@ -563,9 +569,13 @@ public class CoralCommands {
     double strafeMeters = targetPosition.strafeDistanceMeters();
     return elevator
         .stateUntilPosition(() -> Elevator.NO_COLLISION_MICKY)
+        .alongWith(arm.holdPosition())
         .unless(
             () -> RobotState.getInstance().getElevatorHeightMeters() > Elevator.NO_COLLISION_MICKY)
-        .andThen(setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow));
+        .andThen(
+            Commands.parallel(
+                elevator.setElevatorState(() -> targetElevMeters),
+                setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow)));
   }
 
   public static Command pocketToAntiCollision(
@@ -580,9 +590,13 @@ public class CoralCommands {
     double strafeMeters = targetPosition.strafeDistanceMeters();
     return elevator
         .stateUntilPosition(() -> Elevator.NO_COLLISION_FEEDER)
+        .alongWith(arm.holdPosition())
         .unless(
             () -> RobotState.getInstance().getElevatorHeightMeters() > Elevator.NO_COLLISION_FEEDER)
-        .andThen(setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow));
+        .andThen(
+            Commands.parallel(
+                elevator.setElevatorState(() -> targetElevMeters),
+                setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow)));
   }
 
   public static Command antiCollisionToPocket(
@@ -601,8 +615,9 @@ public class CoralCommands {
         .unless(
             () -> RobotState.getInstance().getElevatorHeightMeters() > Elevator.NO_COLLISION_FEEDER)
         .andThen(
-            setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow)
-                .alongWith(elevator.setElevatorState(() -> targetElevMeters)));
+            Commands.parallel(
+                elevator.setElevatorState(() -> targetElevMeters),
+                setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow)));
   }
 
   public static Command antiCollisionToMicky(
@@ -615,11 +630,27 @@ public class CoralCommands {
 
     double armRads = targetPosition.armAngleRad();
     double strafeMeters = targetPosition.strafeDistanceMeters();
-    return elevator
-        .stateUntilPosition(() -> Elevator.NO_COLLISION_MICKY)
-        .unless(
-            () -> RobotState.getInstance().getElevatorHeightMeters() > Elevator.NO_COLLISION_MICKY)
-        .andThen(setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow));
+
+    return Commands.sequence(
+        Commands.deadline(
+                elevator.stateUntilPosition(() -> Elevator.NO_COLLISION_FEEDER),
+                setArmAndStrafeStateAvoidingCollision(
+                    strafe, arm, Arm.ARM_COLLISION_FEEDER_UPPER, strafeMeters, slow))
+            .unless(
+                () ->
+                    RobotState.getInstance().getElevatorHeightMeters()
+                        > Elevator.NO_COLLISION_FEEDER),
+        Commands.deadline(
+                elevator.setElevatorState(() -> Elevator.NO_COLLISION_MICKY),
+                setArmAndStrafeStateAvoidingCollision(
+                    strafe, arm, Arm.ARM_COLLISION_MICKY, strafeMeters, slow))
+            .unless(
+                () ->
+                    (RobotState.getInstance().getElevatorHeightMeters()
+                        > Elevator.NO_COLLISION_MICKY)),
+        Commands.parallel(
+            elevator.setElevatorState(() -> targetElevMeters),
+            setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow)));
   }
 
   // /**
