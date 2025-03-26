@@ -58,7 +58,7 @@ public class Arm extends SubsystemBase {
   public static double armSetpointGoal;
   public boolean atGoal;
 
-  public static final double IDLE = Units.degreesToRadians(90);
+  public static final double IDLE = -1; // Units.degreesToRadians(90);
   public static final double TRANSFER = -1.2333206;
   public static final double HAND_OFF_CLAW = -1.371378;
   public static final double INTAKE_CLAW_GRAB = -1.043;
@@ -79,7 +79,12 @@ public class Arm extends SubsystemBase {
   public static final double SCOREL3 = 1.98803910;
   public static final double SCOREL2 = -1.8837284;
 
-  public static final double ARM_COLLISION = -0.34;
+  public static final double ARM_COLLISION_FEEDER_UPPER = -0.34;
+  public static final double ARM_COLLISION_FEEDER_LOWER =
+      ARM_COLLISION_FEEDER_UPPER - Units.degreesToRadians(5);
+
+  // The threshold arm can move to just outside micky
+  public static final double ARM_COLLISION_MICKY = HAND_OFF_CLAW - Units.degreesToRadians(7);
 
   private static final LoggedTunableNumber ARM_KP_SIM =
       new LoggedTunableNumber(TAG + "/armKP", CoralArmConstants.Sim.kP);
