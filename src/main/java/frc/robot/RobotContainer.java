@@ -265,7 +265,7 @@ public class RobotContainer {
     configureButtonBindings();
 
     // Testing only
-    arm.setBrakeMode(true);
+    arm.setBrakeMode(false);
     strafe.setBrakeMode(false);
     elevator.setBrakeMode(false);
   }

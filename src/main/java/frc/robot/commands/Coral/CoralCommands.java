@@ -29,7 +29,7 @@ public class CoralCommands {
     public static final ArmStrafeState PREPL3 = new ArmStrafeState(Arm.PREPL3, Strafe.PREPL3);
     public static final ArmStrafeState PREPL2 = new ArmStrafeState(Arm.PREPL2, Strafe.PREPL2);
 
-    public static final ArmStrafeState HOME = new ArmStrafeState(Arm.HOME, Strafe.HOME);
+    public static final ArmStrafeState HOME = new ArmStrafeState(Arm.PREPL4, Strafe.IDLE);
 
     /* DO NOT RUN TS */
     public static final ArmStrafeState SCOREL4 = new ArmStrafeState(Arm.SCOREL4, 0);
@@ -525,7 +525,7 @@ public class CoralCommands {
     double strafeMeters = targetPosition.strafeDistanceMeters();
     return elevator
         .stateUntilPosition(() -> Elevator.NO_COLLISION_MICKY)
-        .deadlineFor(arm.holdPosition())
+        .alongWith(arm.holdPosition())
         .unless(
             () -> RobotState.getInstance().getElevatorHeightMeters() > Elevator.NO_COLLISION_MICKY)
         .andThen(
@@ -548,7 +548,7 @@ public class CoralCommands {
     double strafeMeters = targetPosition.strafeDistanceMeters();
     return elevator
         .stateUntilPosition(() -> Elevator.NO_COLLISION_MICKY)
-        .deadlineFor(arm.holdPosition())
+        .alongWith(arm.holdPosition())
         .unless(
             () -> RobotState.getInstance().getElevatorHeightMeters() > Elevator.NO_COLLISION_MICKY)
         .andThen(
@@ -569,7 +569,7 @@ public class CoralCommands {
     double strafeMeters = targetPosition.strafeDistanceMeters();
     return elevator
         .stateUntilPosition(() -> Elevator.NO_COLLISION_MICKY)
-        .deadlineFor(arm.holdPosition())
+        .alongWith(arm.holdPosition())
         .unless(
             () -> RobotState.getInstance().getElevatorHeightMeters() > Elevator.NO_COLLISION_MICKY)
         .andThen(
@@ -590,7 +590,7 @@ public class CoralCommands {
     double strafeMeters = targetPosition.strafeDistanceMeters();
     return elevator
         .stateUntilPosition(() -> Elevator.NO_COLLISION_FEEDER)
-        .deadlineFor(arm.holdPosition())
+        .alongWith(arm.holdPosition())
         .unless(
             () -> RobotState.getInstance().getElevatorHeightMeters() > Elevator.NO_COLLISION_FEEDER)
         .andThen(

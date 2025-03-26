@@ -257,16 +257,11 @@ public class SuperStructure {
 
     stateTriggers
         .get(SuperStructureState.HOME_EVERYTHING)
-        // It's unsafe to run the avoiding all collisions code without first homing!
         .onTrue(
             Commands.sequence(
                 CoralCommands.setArmAndStrafeStateAvoidingCollision(
                         strafe, arm, Arm.PREPL4, Strafe.IDLE)
-                    .alongWith(elevator.setElevatorState(() -> Elevator.IDLE))
-                    .until(
-                        () ->
-                            CoralCommands.atPosition(strafe, arm, CoralPositions.HOME)
-                                && elevator.atPosition(Elevator.IDLE)),
+                    .until(() -> CoralCommands.atPosition(strafe, arm, CoralPositions.HOME)),
                 Commands.parallel(
                         elevator.elevatorHomeCommand(), CoralCommands.homeStrafe(arm, strafe))
                     .andThen(
@@ -660,7 +655,7 @@ public class SuperStructure {
     Logger.recordOutput("SuperStructure/CurrentScoringPosition", currentScoringPosition);
     Logger.recordOutput("SuperStructure/AtBranchPose", RobotState.getInstance().isAtBranchPose());
     Logger.recordOutput(
-        "SuperStructure/ReadyToAutoScore", RobotState.getInstance().isReadyToAutoScore());
+        "SuperStructure/readytoautoscore", RobotState.getInstance().isReadyToAutoScore());
   }
 
   private void setState(SuperStructureState state) {
