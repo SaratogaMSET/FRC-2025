@@ -121,9 +121,13 @@ public class Strafe extends SubsystemBase {
   }
 
   public void clampedPID(double strafeDistance) {
+    double strafeMax = CoralStrafeConstants.MAX_HEIGHT;
+    if (RobotState.getInstance().getArmAngleRads() < 0) {
+      strafeMax = MAX_HEIGHT_L2;
+    }
     strafeDistance =
         MathUtil.clamp(
-            strafeDistance, CoralStrafeConstants.MIN_HEIGHT, CoralStrafeConstants.MAX_HEIGHT);
+            strafeDistance, CoralStrafeConstants.MIN_HEIGHT, strafeMax);
 
     if (Robot.isReal()) {
       io.setMotionMagicVoltage(strafeDistance, 0);
