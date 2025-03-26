@@ -364,10 +364,11 @@ public class SuperStructure {
 
         // State Transition
         .and(() -> RobotState.getInstance().isMickeyLimitSwitch() || stepOverride)
+        .debounce(0.1)
         .onTrue(roller.setVoltage(0, Roller.MICKEY_MOUSE_VOLTAGE))
         .onTrue(
             setStateCommand(SuperStructureState.INTAKE_CORAL_STOP)
-                .beforeStarting(Commands.waitSeconds(0.2)));
+                .beforeStarting(Commands.waitSeconds(0.1)));
 
     // GROUND INTAKE NEGATE CONDITION
     stateTriggers

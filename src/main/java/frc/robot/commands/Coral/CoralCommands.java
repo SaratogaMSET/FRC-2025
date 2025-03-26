@@ -344,11 +344,14 @@ public class CoralCommands {
     return Commands.defer(
             () -> {
               if (state.get() == ScoringPosition.L2)
-                return arm.setStateNaive(() -> Arm.INTERMEDIATE_SCOREL2, slow);
+                return arm.setStateNaive(() -> Arm.INTERMEDIATE_SCOREL2, slow)
+                    .alongWith(elevator.setElevatorState(() -> Elevator.PREPL2));
               if (state.get() == ScoringPosition.L3)
-                return arm.setStateNaive(() -> Arm.INTERMEDIATE_SCOREL3, slow);
+                return arm.setStateNaive(() -> Arm.INTERMEDIATE_SCOREL3, slow)
+                    .alongWith(elevator.setElevatorState(() -> Elevator.PREPL3));
               if (state.get() == ScoringPosition.L4)
-                return arm.setStateNaive(() -> Arm.INTERMEDIATE_SCOREL4, slow);
+                return arm.setStateNaive(() -> Arm.INTERMEDIATE_SCOREL4, slow)
+                    .alongWith(elevator.setElevatorState(() -> Elevator.PREPL4));
               return new InstantCommand();
             },
             Set.of(arm, elevator))
