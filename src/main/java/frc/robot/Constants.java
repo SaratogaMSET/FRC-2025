@@ -31,7 +31,7 @@ public final class Constants {
   public static final String CAN_BUS = "649-Robot-CANivore";
   public static final double LOOP_PERIOD_SECONDS = 0.02;
 
-  public static final boolean tuningMode = false;
+  public static final boolean tuningMode = true;
 
   public static enum Mode {
     /** Running on a real robot. */
@@ -183,25 +183,18 @@ public final class Constants {
   public static class GroundIntakeConstants {
     public static final double ARM_LENGTH = Units.inchesToMeters(14); // This is in meters
     public static final double JKG_METERS_SQUARED =
-        ARM_LENGTH
-            * ARM_LENGTH
-            * Units.lbsToKilograms(6.49)
-            * 1
-            / 3; // TODO: GET VALUE FROM CAD/HARDWARE and dont leave it as 649
+        ARM_LENGTH * ARM_LENGTH * Units.lbsToKilograms(6.49) * 1 / 3;
 
     public static final int K_MOTOR_PORT = 54;
     public static final int K_ENCODER_DIO = 0;
 
-    public static final double MIN_ANGLE = 0.112;
-    // -Units.degreesToRadians(-35); // TODO: Get actual min angle
-    public static final double MAX_ANGLE = 1.570;
-    // Units.degreesToRadians(135); // TODO: Get actual max angle
+    public static final double MIN_ANGLE = 0;
+    public static final double MAX_ANGLE = 1.40;
     public static final double TIME_TO_GOAL = 0.339;
 
-    public static final double K_SENSOR_TO_MECHANISM = 50; // TODO: GET VALUE FROM HARDWARE
-    public static final double K_ROTOR_TO_SENSOR = 1.0; // TODO: GET VALUE FROM HARDWARE
-    public static final double K_MOTOR_GEARING =
-        K_SENSOR_TO_MECHANISM * K_ROTOR_TO_SENSOR; // TODO: GET VALUE FROM HARDWARE
+    public static final double K_SENSOR_TO_MECHANISM = 50;
+    public static final double K_ROTOR_TO_SENSOR = 1.0;
+    public static final double K_MOTOR_GEARING = K_SENSOR_TO_MECHANISM * K_ROTOR_TO_SENSOR;
 
     // simulation
     public class Sim {
@@ -214,10 +207,10 @@ public final class Constants {
 
     // real
     public class Real {
-      public static final double kP = 1;
+      public static final double kP = 4;
       public static final double kD = 0.00;
       public static final double kV = 0.0;
-      public static final double kG = 0.051;
+      public static final double kG = 0.6;
       public static final double kA = 0.0;
     }
   }

@@ -66,9 +66,10 @@ public class Arm extends SubsystemBase {
   public static final double ARM_COLLISION_FEEDER_UPPER = -0.34;
   public static final double ARM_COLLISION_FEEDER_LOWER =
       ARM_COLLISION_FEEDER_UPPER - Units.degreesToRadians(5);
-
   // The threshold arm can move to just outside micky
   public static final double ARM_COLLISION_MICKY = -1.22;
+
+  public static final double HANG = CoralArmConstants.MAX_ANGLE;
 
   private static final LoggedTunableNumber ARM_KP_SIM =
       new LoggedTunableNumber(TAG + "/armKP", CoralArmConstants.Sim.kP);

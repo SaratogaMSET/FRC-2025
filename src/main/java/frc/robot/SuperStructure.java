@@ -288,15 +288,7 @@ public class SuperStructure {
                 CoralCommands.moveAllWithoutCollision(
                     elevator, strafe, arm, CoralPositions.IDLE, Elevator.IDLE, true),
                 () -> DriverStation.isAutonomousEnabled()))
-        // .onTrue(
-        //     Commands.either(
-        //             Commands.waitUntil(() -> DriverStation.isEnabled())
-        //                 .andThen(groundIntake.setVoltageState(-4).withTimeout(0.20)),
-        //             Commands.none(),
-        //             () -> !groundIntake.isDeployed())
-        //         .andThen(Commands.runOnce(() -> groundIntake.setDeployed(true)))
-        //         .andThen(groundIntake.setVoltageState(0))
-        //         .withName("BRUH")) // Idle position
+        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.STOW))
 
         // State Transition.
         .and(intakeRequest)
@@ -306,12 +298,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.IDLE)
         .and(() -> DriverStation.isEnabled())
-        // .and(
-        //     () ->
-        //         elevator.atPosition(Elevator.IDLE)
-        //             && CoralCommands.atPosition(strafe, arm, CoralPositions.IDLE))
         .and(() -> !elevator.isHomed() || !strafe.isHomed())
-        // .and(() -> DriverStation.isEnabled())
         .and(() -> Robot.isReal())
         .onTrue(setStateCommand(SuperStructureState.HOME_EVERYTHING));
 
@@ -355,10 +342,10 @@ public class SuperStructure {
     // INTAKE_GROUND_CORAL
     stateTriggers
         .get(SuperStructureState.INTAKE_GROUND_CORAL)
+        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING))
         .onTrue(elevator.setElevatorState(() -> Elevator.IDLE))
         .onTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE))
-        // .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING)) // Scoring position
         .onTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE, Roller.INTAKE_FEEDER_VOLTAGE))
         .whileTrue(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
 

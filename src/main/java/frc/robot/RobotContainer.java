@@ -25,7 +25,6 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
-import frc.robot.Constants.ElevatorConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Autos.AutoPathHelper.BranchLocation;
 import frc.robot.commands.Autos.AutoPathHelper.CoralCycle;
@@ -33,7 +32,6 @@ import frc.robot.commands.Autos.AutoPathHelper.IntakeLocation;
 import frc.robot.commands.Autos.AutoPathHelper.ScoringLevel;
 import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.DriveCommands;
-import frc.robot.commands.GroundIntake.GroundIntakeDeploy;
 import frc.robot.commands.SuperStructure.FollowCommand;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Coral.Arm.Arm;
@@ -175,47 +173,11 @@ public class RobotContainer {
     autoChooser = buildAutoChooser();
     SmartDashboard.putData("AutoChooser", autoChooser);
 
-    SmartDashboard.putData(elevator.runServo().withName("Servo"));
-
-    SmartDashboard.putData(elevator.runTestCurrent().withName("Test TorqueFOC Elevator"));
-
-    SmartDashboard.putData(elevator.runTestPosition().withName("Arbitary Sepoint"));
+    SmartDashboard.putData(
+        groundIntake.setGroundIntakeState(GroundIntake.INTAKING).withName("Ground Intake Down"));
 
     SmartDashboard.putData(
-        DriveCommands.joystickDrive(drive, () -> 0.5, () -> 0, () -> 0)
-            .withName("Drivetrain Forward"));
-
-    SmartDashboard.putData(
-        CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                strafe, arm, Units.degreesToRadians(60), CoralStrafeConstants.MAX_HEIGHT)
-            .withName("Score Right"));
-
-    SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("Ground Intake Down"));
-
-    SmartDashboard.putData(
-        elevator
-            .setElevatorState(() -> ElevatorConstants.SOFT_LIMIT_HEIGHT)
-            .withName("Elevator Up"));
-
-    SmartDashboard.putData(elevator.setElevatorState(() -> 0.0).withName("Elevator Down"));
-
-    SmartDashboard.putData(
-        arm.setStateNaive(() -> Units.degreesToRadians(120))
-            .alongWith(strafe.setStateNaive(() -> CoralStrafeConstants.MAX_HEIGHT / 2))
-            .alongWith(elevator.setElevatorState(() -> 0.62))
-            .withName("Score L4 Naive"));
-
-    SmartDashboard.putData(
-        CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                strafe, arm, Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT)
-            .alongWith(elevator.setElevatorState(() -> 0.3))
-            .withName("Score L4"));
-
-    SmartDashboard.putData(
-        CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                strafe, arm, Units.degreesToRadians(80), 0)
-            .alongWith(elevator.setElevatorState(() -> 0.2))
-            .withName("Prep Horizontal Score"));
+        groundIntake.setGroundIntakeState(GroundIntake.STOW).withName("Ground Intake Up"));
 
     SmartDashboard.putData(
         new FollowCommand(
@@ -232,15 +194,6 @@ public class RobotContainer {
                 RobotState.coralScorePoses(
                     Units.degreesToRadians(80), 0.2, Units.degreesToRadians(80), 0.5))
             .withName("Follow Command Vertical"));
-
-    SmartDashboard.putData(strafe.alignWithReef());
-
-    SmartDashboard.putData(
-        roller
-            .setVoltage(12)
-            .alongWith(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
-            .alongWith(groundIntake.setGroundIntakeState(0))
-            .withName("Run Intake"));
 
     SmartDashboard.putData(
         Commands.runOnce(() -> elevator.resetEncoders(), elevator)
@@ -304,11 +257,12 @@ public class RobotContainer {
     roller.setDefaultCommand(roller.setVoltage(0));
 
     /* Positive votlage deploys downwards(inverts inside command) */
-    gunner.povUp().whileTrue(new GroundIntakeDeploy(groundIntake, 1, 4, 1.5));
+    // gunner.povUp().whileTrue(new GroundIntakeDeploy(groundIntake, 1, 4, 1.5));
 
     controller
         .povLeft()
         .whileTrue(strafe.setStateNaive(() -> CoralStrafeConstants.MAX_HEIGHT)); // Align to reef
+
     controller.povRight().whileTrue(strafe.setStateNaive(() -> 0.0)); // Align to ground
 
     // arm.setDefaultCommand(

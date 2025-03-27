@@ -29,7 +29,6 @@ import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 
 public class Strafe extends SubsystemBase {
-  private static final String TAG = "Strafe";
   private final StrafeIO io;
   private final StrafeIOInputsAutoLogged inputs = new StrafeIOInputsAutoLogged();
 
@@ -57,15 +56,15 @@ public class Strafe extends SubsystemBase {
   private static final double MAX_HEIGHT_L2 = 0.180; // Still hits igus sometimes
 
   private static final LoggedTunableNumber STRAFE_KP_SIM =
-      new LoggedTunableNumber(TAG + "Strafe/strafeKP", CoralStrafeConstants.Sim.kP);
+      new LoggedTunableNumber("Strafe/strafeKP", CoralStrafeConstants.Sim.kP);
   private static final LoggedTunableNumber STRAFE_KD_SIM =
-      new LoggedTunableNumber(TAG + "Strafe/strafeKD", CoralStrafeConstants.Sim.kD);
+      new LoggedTunableNumber("Strafe/strafeKD", CoralStrafeConstants.Sim.kD);
   private static final LoggedTunableNumber STRAFE_KV_SIM =
-      new LoggedTunableNumber(TAG + "Strafe/strafeKV", CoralStrafeConstants.Sim.kV);
+      new LoggedTunableNumber("Strafe/strafeKV", CoralStrafeConstants.Sim.kV);
   private static final LoggedTunableNumber STRAFE_ALIGN_TOLERANCE_AMPS =
-      new LoggedTunableNumber(TAG + "Strafe/strafeAlignAmps", 15);
+      new LoggedTunableNumber("Strafe/strafeAlignAmps", 15);
   private static final LoggedTunableNumber STRAFE_CLOSEDLOOPTOLERANCE =
-      new LoggedTunableNumber(TAG + "Strafe/strafeClosedLoopTolerance", 0.05);
+      new LoggedTunableNumber("Strafe/strafeClosedLoopTolerance", 0.05);
 
   private ProfiledPIDController strafePID;
   private ElevatorFeedforward strafeFF;

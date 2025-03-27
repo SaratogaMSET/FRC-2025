@@ -47,8 +47,7 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
     TalonFXConfiguration talonConfig = new TalonFXConfiguration();
     talon = new TalonFX(GroundIntakeConstants.K_MOTOR_PORT, "rio");
     encoder = new RevThroughBoreEncoder(GroundIntakeConstants.K_ENCODER_DIO);
-    encoder.setOffset(Rotation2d.fromRotations(0.49));
-    // encoder = new DutyCycleEncoder(GroundIntakeConstants.K_ENCODER_DIO, 1, 0);
+    encoder.setOffset(Rotation2d.fromRadians(1.60));
 
     talonConfig.Slot0 =
         new Slot0Configs()
@@ -63,12 +62,8 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
 
     talonConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast; // TODO: brake for comp
     talonConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
-    // talonConfig.TorqueCurrent.PeakForwardTorqueCurrent = 80.0;
-    // talonConfig.TorqueCurrent.PeakReverseTorqueCurrent = -160.0;
     talonConfig.CurrentLimits.StatorCurrentLimit = 50.0;
     talonConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-    // talonConfig.CurrentLimits.SupplyCurrentLimit = 30;
-    // talonConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
 
     talon.getConfigurator().apply(talonConfig);
 
@@ -98,9 +93,11 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
     inputs.groundIntakeTorqueCurrent = torqueCurrent.getValueAsDouble();
     inputs.groundIntakeSupplyCurrent = supplyCurrent.getValueAsDouble();
     inputs.groundIntakeTemp = temp.getValueAsDouble();
+
     inputs.motorConnected = motorConnectedDebouncer.calculate(motorStatus.isOK());
     inputs.encoderConnected = encoderConnectedDebouncer.calculate(encoder.isConnected());
     double exitTime = Timer.getFPGATimestamp();
+
     previousRad = inputs.groundIntakeRad;
     previousRadTimestamp = exitTime;
 
