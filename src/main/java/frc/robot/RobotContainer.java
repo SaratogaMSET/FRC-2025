@@ -174,7 +174,6 @@ public class RobotContainer {
     autoChooser = buildAutoChooser();
     SmartDashboard.putData("AutoChooser", autoChooser);
 
-
     SmartDashboard.putData(rumbleCommandTime(3).withName("Rumble Command Time"));
     SmartDashboard.putData(rumbleCommandStart().withName("Rumble Command Start"));
     SmartDashboard.putData(rumbleCommandEnd().withName("Rumble Command End"));
@@ -316,7 +315,6 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), new Rotation2d())),
                     drive)
                 .ignoringDisable(true));
-
 
     controller.x().whileTrue(DriveCommands.goToBranch(drive, () -> superstructure.branch));
     // controller.x().whileTrue(DriveCommands.goToBranchWithObstaclesRepulsor(drive, () -> true));
