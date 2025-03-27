@@ -1,4 +1,3 @@
-// a note to other teams: please dont steal our code
 package frc.robot.util;
 
 import choreo.trajectory.SwerveSample;
@@ -14,11 +13,11 @@ import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.NetworkTableListener;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.RobotBase;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import org.littletonrobotics.junction.Logger;
 
 @Logged
 public class RepulsorFieldPlanner {
@@ -298,6 +297,7 @@ public class RepulsorFieldPlanner {
   public void setGoal(Translation2d goal) {
     this.goalOpt = Optional.of(goal);
     updateArrows();
+    // Logger.recordOutput("Debug/Arrows", arrows.toArray(new Pose2d[0]));
   }
 
   public SwerveSample getCmd(
@@ -315,7 +315,7 @@ public class RepulsorFieldPlanner {
         new Translation2d(currentSpeeds.vxMetersPerSecond, currentSpeeds.vyMetersPerSecond);
     double currentSpeed =
         Math.hypot(currentSpeeds.vxMetersPerSecond, currentSpeeds.vyMetersPerSecond);
-    double stepSize_m = maxSpeed * 0.05; // TODO
+    double stepSize_m = maxSpeed * 0.02; // TODO
     if (goalOpt.isEmpty()) {
       return sample(pose.getTranslation(), pose.getRotation(), 0, 0, 0);
     } else {
@@ -330,20 +330,18 @@ public class RepulsorFieldPlanner {
         var netForce = obstacleForce;
         if (useGoal) {
           netForce = getGoalForce(curTrans, goal).plus(netForce);
-          SmartDashboard.putNumber("forceLog", netForce.getNorm());
+          Logger.recordOutput("Force Logged", netForce.getNorm());
           // Calculate how quickly to move in this direction
           var closeToGoalMax = maxSpeed * Math.min(err.getNorm() / 2, 1);
 
-          stepSize_m = Math.max(Math.min(maxSpeed, closeToGoalMax) * 0.05, 0.02);
+          stepSize_m = Math.min(maxSpeed, closeToGoalMax) * 0.02;
         }
         var step = new Translation2d(stepSize_m, netForce.getAngle());
+        Logger.recordOutput("Debug/RepulsorAngle", netForce.getAngle().getDegrees());
         var intermediateGoal = curTrans.plus(step);
         var endTime = System.nanoTime();
-        SmartDashboard.putNumber("repulsorTimeS", (endTime - startTime) / 1e9);
-        double omega = -Math.signum(pose.getRotation().minus(goalRotation).getDegrees()) * 3;
-        if (Math.abs(pose.getRotation().minus(goalRotation).getDegrees()) < 0.6) omega = 0;
-        return sample(
-            intermediateGoal, goalRotation, step.getX() / 0.02, step.getY() / 0.02, omega);
+        Logger.recordOutput("Repulsor Time Seconds", (endTime - startTime) / 1e9);
+        return sample(intermediateGoal, goalRotation, step.getX() / 0.02, step.getY() / 0.02, 0);
       }
     }
   }
@@ -374,25 +372,5 @@ public class RepulsorFieldPlanner {
       }
     }
     return traj;
-  }
-
-  public static boolean checkCollision(double a, double b, double c) {
-    for (Obstacle obstacle : FIELD_OBSTACLES) {
-      if (obstacle instanceof SnowmanObstacle) {
-        SnowmanObstacle circle = (SnowmanObstacle) obstacle;
-        double dist =
-            (Math.abs(a * circle.loc.getX() + b * circle.loc.getY() + c))
-                / Math.sqrt(a * a + b * b);
-
-        // Checking if the distance is less than,
-        // greater than or equal to radius.
-
-        /* NO STDDOUT */
-        // System.out.println(circle.radius);
-        // System.out.println(dist);
-        if (circle.radius >= dist) return true;
-      }
-    }
-    return false;
   }
 }

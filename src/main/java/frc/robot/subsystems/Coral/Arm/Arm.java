@@ -6,48 +6,29 @@ import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Alert;
+import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
 import frc.robot.RobotState.ArmStrafeState;
+import frc.robot.SuperStructure.ScoringPosition;
+import frc.robot.commands.SuperStructure.HoldArm;
 import frc.robot.subsystems.Coral.ArmVisualizer;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
+import java.util.Set;
 import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 
 public class Arm extends SubsystemBase {
   private static final String TAG = "Arm";
-
-  /** Definition of Claw is Here Now */
-  // public static enum ClawState {
-  //   OPEN(true),
-  //   CLOSED(false);
-
-  //   private final boolean value;
-
-  //   ClawState(boolean value) {
-  //     this.value = value;
-  //   }
-
-  //   public boolean getValue() {
-  //     return value;
-  //   }
-
-  //   public static ClawState fromBoolean(boolean value) {
-  //     for (ClawState status : ClawState.values()) {
-  //       if (status.getValue() == value) {
-  //         return status;
-  //       }
-  //     }
-
-  //     throw new IllegalArgumentException("Claw States Don't Have a True and False" + value);
-  //   }
-  // }
 
   private final ArmIO armIO;
 
@@ -58,28 +39,37 @@ public class Arm extends SubsystemBase {
   public static double armSetpointGoal;
   public boolean atGoal;
 
-  public static final double IDLE = Units.degreesToRadians(90);
-  public static final double TRANSFER = -1.264565;
+  private static final double MAX_CURRENT_THRESHOLD = 100;
+
+  public static final double IDLE = -0.5205; // Units.degreesToRadians(90);
+  public static final double TRANSFER = -1.2333206;
   public static final double HAND_OFF_CLAW = -1.371378;
   public static final double INTAKE_CLAW_GRAB = -1.043;
   public static final double SLAM_CORAL = -1.2517 - Units.degreesToRadians(8);
-  // HAND_OFF_CLAW; // -1.359107 - Units.degreesToRadians(6);
 
   public static final double PREPL4 = 1.3222914; // TODO
-  public static final double PREPL3 = 1.3713788;
-  public static final double PREPL2 = -1.5723303;
+  public static final double PREPL3 = 1.3437672;
+  public static final double PREPL2 = -1.4695536;
 
-  public static final double INTERMEDIATE_SCOREL4 = 1.96;
-  public static final double INTERMEDIATE_SCOREL3 = 1.93588375;
-  public static final double INTERMEDIATE_SCOREL2 = -1.98190318;
+  public static final double INTERMEDIATE_SCOREL4 = 1.87145656;
+  public static final double INTERMEDIATE_SCOREL3 = 1.99110706;
+  public static final double INTERMEDIATE_SCOREL2 = -2.0279226;
+
+  public static final double HOME = 1.3222914;
 
   public static final double AVOIDING_REEF = PREPL4;
 
-  public static final double SCOREL4 = IDLE;
-  public static final double SCOREL3 = 1.972699;
-  public static final double SCOREL2 = -1.9558255;
+  public static final double SCOREL4 = Units.degreesToRadians(90);
+  public static final double SCOREL3 = 1.98803910;
+  public static final double SCOREL2 = -1.8837284;
 
-  public static final double ARM_COLLISION = -0.34;
+  public static final double ARM_COLLISION_FEEDER_UPPER = -0.34;
+  public static final double ARM_COLLISION_FEEDER_LOWER =
+      ARM_COLLISION_FEEDER_UPPER - Units.degreesToRadians(5);
+  // The threshold arm can move to just outside micky
+  public static final double ARM_COLLISION_MICKY = -1.22;
+
+  public static final double HANG = CoralArmConstants.MAX_ANGLE;
 
   private static final LoggedTunableNumber ARM_KP_SIM =
       new LoggedTunableNumber(TAG + "/armKP", CoralArmConstants.Sim.kP);
@@ -123,7 +113,6 @@ public class Arm extends SubsystemBase {
 
     RobotState.getInstance().setArmAngleRads(getPosRads());
     RobotState.getInstance().setArmSetpointRadians(armSetpointGoal);
-    // RobotState.getInstance().setCoralState(!getClawState().getValue());
 
     visualizer.update(getPosRads());
 
@@ -134,6 +123,12 @@ public class Arm extends SubsystemBase {
 
     motorDisconnectedAlert.set(!armInputs.motorConnected);
     encoderDisconnectedAlert.set(!armInputs.encoderConnected);
+
+    if (armInputs.armTorqueCurrent > MAX_CURRENT_THRESHOLD) {
+      try (Alert armHighCurrent = new Alert("Arm Current Above Threshold", AlertType.kWarning)) {
+        armHighCurrent.set(true);
+      }
+    }
   }
 
   /* Not usable in Real */
@@ -155,7 +150,7 @@ public class Arm extends SubsystemBase {
   }
 
   public void clampedPID(double armAngle, boolean slow) {
-    MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE); // TODO
+    armAngle = MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
 
     if (Robot.isReal()) {
       if (slow) {
@@ -191,19 +186,6 @@ public class Arm extends SubsystemBase {
     return armInputs.armRad;
   }
 
-  /**
-   * True = open, False = close
-   *
-   * @param claw
-   */
-  // public void setClawState(ClawState claw) {
-  //   armIO.setClaw(claw.getValue());
-  // }
-
-  // public ClawState getClawState() {
-  //   return ClawState.fromBoolean(armInputs.claw);
-  // }
-
   public void setVoltage(double voltage) {
     armIO.setVoltage(voltage);
   }
@@ -212,14 +194,6 @@ public class Arm extends SubsystemBase {
     return this.run(() -> setVoltage(voltage));
   }
 
-  // public Command openClaw() {
-  //   return this.run(() -> setClawState(ClawState.OPEN)).withName("Claw Open Command");
-  // }
-
-  // public Command closeClaw() {
-  //   return this.run(() -> setClawState(ClawState.CLOSED)).withName("Claw Close Command");
-  // }
-
   /**
    * THIS SHOULD BE THE ONLY BOUNDS CHECKING CODE RUN FROM THIS SUBSYSTEM. IT HAS TUNED UNITS
    *
@@ -227,11 +201,7 @@ public class Arm extends SubsystemBase {
    * @return True if the subsystem is currently at the passed in goal position. False if not.
    */
   public boolean atPosition(double armAngle) {
-    armAngle = MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
-
-    boolean armAtGoal = EqualsUtil.epsilonEquals(getPosRads(), armAngle, Units.degreesToRadians(3));
-    Logger.recordOutput("SubsystemGoals/ARmAtGoal?", armAtGoal);
-    return armAtGoal;
+    return atPosition(armAngle, 3);
   }
 
   public boolean atPosition(double armAngle, double degreeEpsilon) {
@@ -239,7 +209,7 @@ public class Arm extends SubsystemBase {
 
     boolean armAtGoal =
         EqualsUtil.epsilonEquals(getPosRads(), armAngle, Units.degreesToRadians(degreeEpsilon));
-    Logger.recordOutput("SubsystemGoals/ARmAtGoal?", armAtGoal);
+    Logger.recordOutput("SubsystemGoals/ArmAtGoal?", armAtGoal);
     return armAtGoal;
   }
 
@@ -271,19 +241,33 @@ public class Arm extends SubsystemBase {
    */
   public Command setStateNaive(DoubleSupplier armAngle, boolean slow) {
     return this.run(() -> clampedPID(armAngle.getAsDouble(), slow))
-        .until(() -> Math.abs(armInputs.armTorqueCurrent) > 50 && Robot.isReal())
+        .until(() -> Math.abs(armInputs.armTorqueCurrent) > MAX_CURRENT_THRESHOLD && Robot.isReal())
         .withName("Slow Naive Arm Set State");
   }
 
   public Command holdPosition() {
-    return this.run(() -> clampedPID(RobotState.roundToNearestThouandths(getPosRads())))
-        .withName("Hold Arm Position");
+    return new HoldArm(this);
   }
 
   public Command naiveUntilPosition(DoubleSupplier armAngle, boolean slow) {
     return setStateNaive(armAngle, slow)
         .until(() -> atPosition(armAngle.getAsDouble()))
         .withName("More Naive Arm Set State");
+  }
+
+  public Command setNaiveToPrep(Supplier<ScoringPosition> state, boolean slow) {
+    return Commands.defer(
+            () -> {
+              if (state.get() == ScoringPosition.L2)
+                return this.setStateNaive(() -> Arm.PREPL2, slow);
+              if (state.get() == ScoringPosition.L3)
+                return this.setStateNaive(() -> Arm.PREPL3, slow);
+              if (state.get() == ScoringPosition.L4)
+                return this.setStateNaive(() -> Arm.PREPL4, slow);
+              return new InstantCommand();
+            },
+            Set.of(this))
+        .withName("Intermediate Score");
   }
 
   /** SETS TO NEUTRAL MODE */

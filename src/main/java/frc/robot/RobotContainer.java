@@ -16,7 +16,6 @@ package frc.robot;
 import choreo.auto.AutoChooser;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.GenericHID.RumbleType;
@@ -27,11 +26,13 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
-import frc.robot.Constants.ElevatorConstants;
 import frc.robot.commands.Autos.AutoPathHelper;
+import frc.robot.commands.Autos.AutoPathHelper.BranchLocation;
+import frc.robot.commands.Autos.AutoPathHelper.CoralCycle;
+import frc.robot.commands.Autos.AutoPathHelper.IntakeLocation;
+import frc.robot.commands.Autos.AutoPathHelper.ScoringLevel;
 import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.DriveCommands;
-import frc.robot.commands.GroundIntake.GroundIntakeDeploy;
 import frc.robot.commands.SuperStructure.FollowCommand;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Coral.Arm.Arm;
@@ -60,7 +61,6 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
-import frc.robot.util.RepulsorFieldPlanner;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -85,8 +85,6 @@ public class RobotContainer {
   // Dashboard inputs
   private final AutoChooser autoChooser;
   public final SuperStructure superstructure;
-
-  private final RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -176,64 +174,16 @@ public class RobotContainer {
     autoChooser = buildAutoChooser();
     SmartDashboard.putData("AutoChooser", autoChooser);
 
-    SmartDashboard.putData(elevator.runServo().withName("Servo"));
-
-    SmartDashboard.putData(elevator.runTestCurrent().withName("Test TorqueFOC Elevator"));
-
-    SmartDashboard.putData(elevator.runTestPosition().withName("Arbitary Sepoint"));
-
-    SmartDashboard.putData(
-        DriveCommands.joystickDrive(drive, () -> 0.5, () -> 0, () -> 0)
-            .withName("Drivetrain Forward"));
-
-    SmartDashboard.putData(
-        DriveCommands.autoAlignToPose(
-                drive,
-                () -> frc.robot.subsystems.Vision.VisionConstants.TEST_POSE3D.toPose2d(),
-                () -> new Translation2d(),
-                false)
-            .withName("AutoAlign"));
-
-    SmartDashboard.putData(
-        DriveCommands.alignToFieldPose(
-                drive, frc.robot.subsystems.Vision.VisionConstants.TEST_POSE3D.toPose2d())
-            .withName("AutoAlign -> AKIT DEFAULT"));
-
-    SmartDashboard.putData(
-        CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                strafe, arm, Units.degreesToRadians(60), CoralStrafeConstants.MAX_HEIGHT)
-            .withName("Score Right"));
-
-    SmartDashboard.putData(groundIntake.setGroundIntakeState(0).withName("Ground Intake Down"));
-
-    SmartDashboard.putData(
-        elevator
-            .setElevatorState(() -> ElevatorConstants.SOFT_LIMIT_HEIGHT)
-            .withName("Elevator Up"));
 
     SmartDashboard.putData(rumbleCommandTime(3).withName("Rumble Command Time"));
     SmartDashboard.putData(rumbleCommandStart().withName("Rumble Command Start"));
     SmartDashboard.putData(rumbleCommandEnd().withName("Rumble Command End"));
 
-    SmartDashboard.putData(elevator.setElevatorState(() -> 0.0).withName("Elevator Down"));
+    SmartDashboard.putData(
+        groundIntake.setGroundIntakeState(GroundIntake.INTAKING).withName("Ground Intake Down"));
 
     SmartDashboard.putData(
-        arm.setStateNaive(() -> Units.degreesToRadians(120))
-            .alongWith(strafe.setStateNaive(() -> CoralStrafeConstants.MAX_HEIGHT / 2))
-            .alongWith(elevator.setElevatorState(() -> 0.62))
-            .withName("Score L4 Naive"));
-
-    SmartDashboard.putData(
-        CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                strafe, arm, Units.degreesToRadians(120), CoralStrafeConstants.MAX_HEIGHT)
-            .alongWith(elevator.setElevatorState(() -> 0.3))
-            .withName("Score L4"));
-
-    SmartDashboard.putData(
-        CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                strafe, arm, Units.degreesToRadians(80), 0)
-            .alongWith(elevator.setElevatorState(() -> 0.2))
-            .withName("Prep Horizontal Score"));
+        groundIntake.setGroundIntakeState(GroundIntake.STOW).withName("Ground Intake Up"));
 
     SmartDashboard.putData(
         new FollowCommand(
@@ -250,15 +200,6 @@ public class RobotContainer {
                 RobotState.coralScorePoses(
                     Units.degreesToRadians(80), 0.2, Units.degreesToRadians(80), 0.5))
             .withName("Follow Command Vertical"));
-
-    SmartDashboard.putData(strafe.alignWithReef());
-
-    SmartDashboard.putData(
-        roller
-            .setVoltage(12)
-            .alongWith(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
-            .alongWith(groundIntake.setGroundIntakeState(0))
-            .withName("Run Intake"));
 
     SmartDashboard.putData(
         Commands.runOnce(() -> elevator.resetEncoders(), elevator)
@@ -283,7 +224,7 @@ public class RobotContainer {
     configureButtonBindings();
 
     // Testing only
-    arm.setBrakeMode(false);
+    arm.setBrakeMode(true);
     strafe.setBrakeMode(false);
     elevator.setBrakeMode(false);
   }
@@ -322,7 +263,13 @@ public class RobotContainer {
     roller.setDefaultCommand(roller.setVoltage(0));
 
     /* Positive votlage deploys downwards(inverts inside command) */
-    gunner.povUp().whileTrue(new GroundIntakeDeploy(groundIntake, 1, 4, 1.5));
+    // gunner.povUp().whileTrue(new GroundIntakeDeploy(groundIntake, 1, 4, 1.5));
+
+    controller
+        .povLeft()
+        .whileTrue(strafe.setStateNaive(() -> CoralStrafeConstants.MAX_HEIGHT)); // Align to reef
+
+    controller.povRight().whileTrue(strafe.setStateNaive(() -> 0.0)); // Align to ground
 
     // arm.setDefaultCommand(
     //     CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE)
@@ -357,7 +304,7 @@ public class RobotContainer {
     //     ));
 
     // Switch to X pattern when X button is pressed
-    controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
+    // controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
     // Reset gyro to 0° when Y button is pressed
     controller
@@ -370,13 +317,24 @@ public class RobotContainer {
                     drive)
                 .ignoringDisable(true));
 
-    // controller.leftBumper().whileTrue(DriveCommands.goToBranchWithObstacles(drive, () -> true));
-    // controller.rightBumper().whileTrue(DriveCommands.goToBranchWithObstacles(drive, () ->
-    // false));
+
+    controller.x().whileTrue(DriveCommands.goToBranch(drive, () -> superstructure.branch));
+    // controller.x().whileTrue(DriveCommands.goToBranchWithObstaclesRepulsor(drive, () -> true));
+    // controller.rightBumper().whileTrue(DriveCommands.goToBranch(drive, () -> false));
   }
 
   public AutoChooser buildAutoChooser() {
+
     AutoChooser out = new AutoChooser();
+
+    CoralCycle onePiececycle =
+        new CoralCycle(BranchLocation.A, ScoringLevel.L4, IntakeLocation.PRELOAD);
+
+    CoralCycle cycle1 = new CoralCycle(BranchLocation.A, ScoringLevel.L4, IntakeLocation.PRELOAD);
+    CoralCycle cycle2 =
+        new CoralCycle(BranchLocation.B, ScoringLevel.L4, IntakeLocation.CORAL_STATION_RIGHT);
+
+    Command repulsorAutoTest = AutoPathHelper.repulsorAuto(drive, cycle1, cycle2);
 
     // Set up SysId routines
     out.addCmd(
@@ -398,10 +356,9 @@ public class RobotContainer {
     out.addRoutine(
         "Basic Path Merger", () -> AutoPathHelper.BasicAutoTriggers(drive, "Right Coral", 2));
     out.addRoutine("Mid 1 Coral", () -> AutoPathHelper.BasicAutoTriggers(drive, "Mid Coral", 1));
-    out.addCmd(
-        "Leave 1 Coral",
-        () ->
-            Commands.waitSeconds(3).andThen(AutoPathHelper.choreoCommand(drive, "Leave 1 Coral")));
+    out.addCmd("Leave 1 Coral", () -> AutoPathHelper.choreoCommand(drive, "Leave 1 Coral"));
+    out.addCmd("Repulsor Auto Test", () -> repulsorAutoTest);
+    out.addCmd("Once Piece Cycle", () -> AutoPathHelper.repulsorAuto(drive, onePiececycle));
 
     return out;
   }

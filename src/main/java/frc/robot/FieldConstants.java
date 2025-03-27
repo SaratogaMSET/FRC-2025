@@ -71,6 +71,12 @@ public class FieldConstants {
             Units.inchesToMeters(33.526),
             Units.inchesToMeters(25.824),
             Rotation2d.fromDegrees(144.011 - 90));
+    public static final Pose2d leftStationScoringPosition =
+        leftCenterFace.transformBy(
+            new Transform2d(new Translation2d(0.7, 0.5), new Rotation2d(Math.PI)));
+    public static final Pose2d rightStationScoringPosition =
+        rightCenterFace.transformBy(
+            new Transform2d(new Translation2d(0.7, -0.5), new Rotation2d(Math.PI)));
   }
 
   public static class Reef {
@@ -194,14 +200,16 @@ public class FieldConstants {
       int length = branchLocations.size();
       for (int i = 0; i < length; i++) {
         branchLocations.add(
-            AllianceFlipUtil.flipToOtherAlliance(FieldConstants.Reef.branchLocations.get(i)));
+            AllianceFlipUtil.flipToOtherAllianceRotational(
+                FieldConstants.Reef.branchLocations.get(i)));
       }
       int faceLocationsLength = faceLocations.size();
       for (int i = 0; i < faceLocationsLength; i++) {
         faceLocations.add(
-            AllianceFlipUtil.flipToOtherAlliance(FieldConstants.Reef.faceLocations.get(i)));
+            AllianceFlipUtil.flipToOtherAllianceRotational(
+                FieldConstants.Reef.faceLocations.get(i)));
       }
-      Logger.recordOutput("branch locations", branchLocations.toArray(new Pose2d[0]));
+      Logger.recordOutput("branch locations", faceLocations.toArray(new Pose2d[0]));
     }
   }
 
@@ -242,7 +250,7 @@ public class FieldConstants {
       Logger.recordOutput("Loaded in the custom AprilTag map", true);
     } catch (Exception e) {
       Logger.recordOutput("Failed to load custom tag map, loading the normal version", false);
-      aprilTags = AprilTagFields.k2024Crescendo.loadAprilTagLayoutField();
+      aprilTags = AprilTagFieldLayout.loadField(AprilTagFields.k2025ReefscapeAndyMark);
     }
   }
 }

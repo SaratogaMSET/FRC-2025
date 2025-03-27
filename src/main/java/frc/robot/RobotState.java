@@ -12,6 +12,7 @@ import edu.wpi.first.wpilibj.Alert.AlertType;
 import frc.robot.Constants.CoralConstants;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
 import frc.robot.Constants.ElevatorConstants;
+import frc.robot.subsystems.Coral.Strafe.Strafe;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -58,6 +59,14 @@ public class RobotState {
   @Getter @Setter private double armSetpointRadians = 0;
   @Getter @Setter private double groundIntakeSetpointRadians = 0;
 
+  // Drive Setpoints
+  @Getter @Setter private Pose2d leftBranchPose = new Pose2d();
+  @Getter @Setter private Pose2d rightBranchPose = new Pose2d();
+
+  @Getter @Setter private boolean atBranchPose = false;
+  @Getter @Setter private boolean readyToAutoScore = false;
+  @Getter @Setter private boolean readyToPrep = false;
+
   private static RobotState instance;
 
   private RobotState() {}
@@ -85,8 +94,46 @@ public class RobotState {
     return rotations * (2 * Math.PI * drumRadiusMeters);
   }
 
-  public static double roundToNearestThouandths(double value) {
-    return Math.round(value * 1000) / 1000;
+  /*
+   * Converts from robot coordinate system setoint to a strafe setpoint in meters
+   * Ex. having the strafe be centered relative to robot center requires it to be
+   * at Strafe.IDLE + LATERATOR_TO_CENTER_OF_ROBOT.getX() in meters
+   *
+   * @return Converts a robot relative x position(where x+ goess to the intake and x- goes towards the elevator) into position of strafe inside strafe's coordinate system
+   * (where strafe's internal coordinate system increases as the x position decreaeses)
+   */
+  public static double robotRelativeToStrafeMeters(double robotRelativeMeters) {
+    return -robotRelativeMeters
+        + Strafe.IDLE
+        + Constants.CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX();
+  }
+
+  /*
+   * Converts from strafe coordinate system to a robot relative system
+   * Mostly useful for logging laterator pose using the current strafe position
+   *
+   * @return Robot relative coordinate of the strafe in meters
+   */
+  public static double strafeMetersToRobotRelative(double strafeMeters) {
+    return -(strafeMeters
+        - Strafe.IDLE
+        - Constants.CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX());
+  }
+
+  /**
+   * IF I WANTED TO ROUND 0.056 SECONDS TO THE NEAREST 0.02 SECONDS (ROBOT LOOP TIME), VALUE TO
+   * ROUND = 0.056, INCREMENT TO ROUND TO = 0.02, ROUNDS TO 0.06
+   *
+   * @param valueToRound
+   * @param incrementToRoundTo
+   * @return
+   */
+  public static double roundToNearest(double valueToRound, double incrementToRoundTo) {
+    return Math.round(valueToRound / incrementToRoundTo) * incrementToRoundTo;
+  }
+
+  public static double roundToNearestHundredth(double value) {
+    return roundToNearest(value, 0.01);
   }
 
   /**

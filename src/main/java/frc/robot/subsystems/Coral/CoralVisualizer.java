@@ -71,7 +71,7 @@ public class CoralVisualizer {
 
   public static void takeAutoCoral() {
     for (int i = 0; i < autoCoral.size(); i++) {
-      /* within 0.4 meters TODO: Find final acceptable tolerance for coral simulation */
+      /* within 0.4 meters */
       if (autoCoral.get(i) != null
           && autoCoral.get(i).getDistance(robotPoseSupplier.get().getTranslation()) < 0.4) {
         takeAutoCoral(i);

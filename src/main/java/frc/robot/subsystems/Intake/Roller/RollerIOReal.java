@@ -141,7 +141,7 @@ public class RollerIOReal implements RollerIO {
     inputs.angVelocityIntakeRadsPerSec = angVelocityIntake.getValueAsDouble();
     inputs.angVelocityFeederRadsPerSec = angVelocityFeeder.getValueAsDouble();
 
-    inputs.mickyMouseLimitSwitch = mickyMouseLimitSwitch.get();
+    inputs.mickyMouseLimitSwitch = !mickyMouseLimitSwitch.get();
     inputs.intakeConnected = intakeConnectedDebouncer.calculate(intakeStatus.isOK());
     inputs.feederConnected = feederConnectedDebouncer.calculate(feederStatus.isOK());
 
@@ -187,7 +187,6 @@ public class RollerIOReal implements RollerIO {
     if (brake) {
       feeder.setControl(new StaticBrake());
     } else {
-      // TODO Fix this to be coast
       feeder.setControl(new CoastOut());
     }
   }

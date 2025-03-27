@@ -7,7 +7,6 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.GroundIntakeConstants;
 import frc.robot.Robot;
@@ -48,7 +47,7 @@ public class GroundIntake extends SubsystemBase {
   private static final LoggedTunableNumber GROUND_INTAKE_KV_REAL =
       new LoggedTunableNumber("GroundIntake/groundIntakeKVREAL", GroundIntakeConstants.Real.kV);
 
-  public static final double IDLE = GroundIntakeConstants.MAX_ANGLE;
+  public static final double STOW = GroundIntakeConstants.MAX_ANGLE;
   public static final double INTAKING = GroundIntakeConstants.MIN_ANGLE; // TBD
 
   public static double groundIntakeSetpointGoal;
@@ -77,6 +76,7 @@ public class GroundIntake extends SubsystemBase {
           new ArmFeedforward(0, GROUND_INTAKE_KG_REAL.get(), GROUND_INTAKE_KV_REAL.get());
     }
 
+    groundIntakePID.enableContinuousInput(0, 2 * Math.PI);
     visualizer = new GroundIntakeVisualizer("GroundIntake", null);
     motorDisconnectedAlert = new Alert("Ground Intake Motor Disconnected", AlertType.kError);
     encoderDisconnectedAlert = new Alert("Ground Intake Encoder Disconnected", AlertType.kError);
@@ -99,10 +99,6 @@ public class GroundIntake extends SubsystemBase {
           "CurrentCommands/GroundIntakeCommand", this.getCurrentCommand().getName());
 
     updateControllers();
-
-    Logger.recordOutput(TAG + "/PID/kG", groundIntakeFF.getKg());
-    Logger.recordOutput(TAG + "/PID/kV", groundIntakeFF.getKv());
-    Logger.recordOutput(TAG + "/PID/kP", groundIntakePID.getP());
 
     motorDisconnectedAlert.set(!groundIntakeInputs.motorConnected);
     encoderDisconnectedAlert.set(!groundIntakeInputs.encoderConnected);
@@ -147,7 +143,7 @@ public class GroundIntake extends SubsystemBase {
     return groundIntakeInputs.groundIntakeRad;
   }
 
-  public void runToSetpoint(double angleRads) {
+  public void clampedPID(double angleRads) {
     MathUtil.clamp(angleRads, GroundIntakeConstants.MIN_ANGLE, GroundIntakeConstants.MAX_ANGLE);
     this.setpointRads = angleRads;
     runPID(angleRads);
@@ -159,10 +155,10 @@ public class GroundIntake extends SubsystemBase {
   }
 
   private void runPID(double angleRads) {
-    groundIntakeIO.setVoltage(0); // TODO TEMPORARY
-    // groundIntakeIO.setVoltage(
-    //     groundIntakePID.calculate(groundIntakeInputs.groundIntakeRad, angleRads)
-    //         + groundIntakeFF.calculate(getAngleRads(), 0));
+    // groundIntakeIO.setVoltage(0); // TODO TEMPORARY
+    groundIntakeIO.setVoltage(
+        groundIntakePID.calculate(groundIntakeInputs.groundIntakeRad, angleRads)
+            + groundIntakeFF.calculate(getAngleRads(), 0));
   }
 
   public boolean atPosition(double angleRads) {
@@ -174,12 +170,7 @@ public class GroundIntake extends SubsystemBase {
   }
 
   public Command setGroundIntakeState(double angleRads) {
-    return this.run(() -> runToSetpoint(angleRads));
-  }
-
-  public Command stopCommand() {
-    return this.runOnce(() -> groundIntakeIO.stop())
-        .andThen(new InstantCommand(() -> groundIntakeIO.setBrakeMode(false)));
+    return this.run(() -> clampedPID(angleRads));
   }
 
   public Command setVoltageState(double voltage) {

@@ -7,17 +7,28 @@ import choreo.auto.AutoTrajectory;
 import choreo.trajectory.SwerveSample;
 import choreo.trajectory.Trajectory;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Transform2d;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.ParallelDeadlineGroup;
 import edu.wpi.first.wpilibj2.command.RepeatCommand;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
+import frc.robot.FieldConstants.CoralStation;
+import frc.robot.FieldConstants.StagingPositions;
 import frc.robot.SuperStructure;
+import frc.robot.SuperStructure.BranchSelection;
 import frc.robot.SuperStructure.SuperStructureState;
+import frc.robot.commands.DriveCommands;
+import frc.robot.commands.DriveToPose;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.util.AllianceFlipUtil;
+import frc.robot.util.EqualsUtil;
 import java.util.Optional;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
@@ -29,7 +40,74 @@ public class AutoPathHelper {
   private static boolean intakeRequest;
   private static boolean prepCoralRequest;
   private static boolean scoreCoralRequest;
-  private static int scoringLevel = 4;
+  private static ScoringLevel scoringLevel = ScoringLevel.L4;
+
+  public record CoralCycle(BranchLocation branch, ScoringLevel level, IntakeLocation intakeLoc) {}
+
+  public static enum ScoringLevel {
+    L1(1),
+    L2(2),
+    L3(3),
+    L4(4);
+
+    private final int value;
+
+    ScoringLevel(int value) {
+      this.value = value;
+    }
+
+    public int getValue() {
+      return value;
+    }
+  }
+
+  public static enum BranchLocation {
+    A(1),
+    B(0),
+    C(11),
+    D(10),
+    E(9),
+    F(8),
+    G(7),
+    H(6),
+    I(5),
+    J(4),
+    K(3),
+    L(2);
+
+    private final int value;
+
+    BranchLocation(int value) {
+      this.value = value;
+    }
+
+    public int getValue() {
+      return value;
+    }
+  }
+
+  public static enum IntakeLocation {
+    ICE_CREAM_LEFT(
+        StagingPositions.leftIceCream.transformBy(new Transform2d(0, 0, new Rotation2d(Math.PI)))),
+    ICE_CREAM_MIDDLE(
+        StagingPositions.middleIceCream.transformBy(
+            new Transform2d(0, 0, new Rotation2d(Math.PI)))),
+    ICE_CREAM_RIGHT(
+        StagingPositions.rightIceCream.transformBy(new Transform2d(0, 0, new Rotation2d(Math.PI)))),
+    CORAL_STATION_LEFT(CoralStation.leftStationScoringPosition),
+    CORAL_STATION_RIGHT(CoralStation.rightStationScoringPosition),
+    PRELOAD(new Pose2d());
+
+    private final Pose2d position;
+
+    IntakeLocation(Pose2d position) {
+      this.position = position;
+    }
+
+    public Pose2d getPosition() {
+      return position;
+    }
+  }
 
   public static void createFactory(Drive swerve, SuperStructure ss) {
     if (autoFactory == null) {
@@ -48,9 +126,9 @@ public class AutoPathHelper {
 
   public static Command intake() {
     return new SequentialCommandGroup(
-        new RepeatCommand(new InstantCommand(() -> intakeRequest = true))
-            .until(() -> ss.getState() == SuperStructureState.INTAKE_GROUND_CORAL_STOP)
-            .withTimeout(3),
+        new InstantCommand(() -> intakeRequest = true),
+        Commands.waitUntil(() -> ss.getState() == SuperStructureState.INTAKE_CORAL_STOP)
+            .withTimeout(5),
         new InstantCommand(() -> intakeRequest = false));
   }
 
@@ -70,7 +148,7 @@ public class AutoPathHelper {
         new InstantCommand(() -> scoreCoralRequest = false));
   }
 
-  public static Command setScoringLevel(int newScoringLevel) {
+  public static Command setScoringLevel(ScoringLevel newScoringLevel) {
     return new InstantCommand(() -> scoringLevel = newScoringLevel);
   }
 
@@ -88,7 +166,7 @@ public class AutoPathHelper {
   }
 
   public static int getScoringLevel() {
-    return scoringLevel;
+    return scoringLevel.getValue();
   }
 
   public static Command choreoCommand(Drive swerve, String trajName) { //
@@ -164,5 +242,93 @@ public class AutoPathHelper {
     // Start first trajectory
     loop.active().onTrue(trajectories[0].cmd());
     return loop;
+  }
+
+  private static Pose2d getIntakingPosition(IntakeLocation intakeLocation) {
+    return AllianceFlipUtil.applyRotational(intakeLocation.getPosition());
+  }
+
+  public static Pose2d getBranchScoringPosition(AutoPathHelper.BranchLocation branch) {
+    return AllianceFlipUtil.applyRotational(Drive.getBranchScoreLocations().get(branch.getValue()));
+  }
+
+  public static Pose2d getRepulsorIntermediatePosition(AutoPathHelper.BranchLocation branch) {
+    return AllianceFlipUtil.applyRotational(
+        Drive.getRepulsorIntermediateLocations().get(branch.getValue()));
+  }
+
+  public static Command repulsorAutoDriveOnly(Drive drive, CoralCycle... cycles) {
+    int i = 0;
+    SequentialCommandGroup out = new SequentialCommandGroup();
+    for (CoralCycle cycle : cycles) {
+      Logger.recordOutput(
+          "RepulsorAutos/Auto Branch " + i, getBranchScoringPosition(cycle.branch()));
+      Logger.recordOutput(
+          "RepulsorAutos/Auto Intake Location " + i, getIntakingPosition(cycle.intakeLoc()));
+      if (cycle.intakeLoc() != IntakeLocation.PRELOAD) {
+        out.addCommands(
+            new InstantCommand(() -> setScoringLevel(cycle.level())),
+            new InstantCommand(
+                () ->
+                    ss.setBranchPosition(
+                        cycle.branch().getValue() % 2 == 0
+                            ? BranchSelection.RIGHT
+                            : BranchSelection.LEFT)),
+            new DriveToPose(drive, () -> getIntakingPosition(cycle.intakeLoc()), () -> true));
+      }
+      out.addCommands(
+          new DriveToPose(drive, () -> getBranchScoringPosition(cycle.branch()), () -> false));
+      i++;
+    }
+    return out;
+  }
+
+  public static Command repulsorAuto(Drive drive, CoralCycle... cycles) {
+    int i = 0;
+    SequentialCommandGroup out = new SequentialCommandGroup();
+    out.addCommands(Commands.runOnce(() -> intakeRequest = false));
+    for (CoralCycle cycle : cycles) {
+      Logger.recordOutput(
+          "RepulsorAutos/Auto Branch " + i, getBranchScoringPosition(cycle.branch()));
+      Logger.recordOutput(
+          "RepulsorAutos/Auto Intake Location " + i, getIntakingPosition(cycle.intakeLoc()));
+      if (cycle.intakeLoc() != IntakeLocation.PRELOAD) {
+        out.addCommands(intakeAndDrive(drive, cycle));
+      }
+      out.addCommands(driveAndScore(drive, cycle));
+      i++;
+    }
+    return out;
+  }
+
+  private static Command intakeAndDrive(Drive drive, CoralCycle cycle) {
+    return new ParallelDeadlineGroup(
+        Commands.waitUntil(
+                () ->
+                    EqualsUtil.GeomExtensions.epsilonEquals(
+                        drive.getPose(),
+                        getIntakingPosition(cycle.intakeLoc()),
+                        0.8,
+                        Units.degreesToRadians(10)))
+            .andThen(intake()),
+        new DriveToPose(drive, () -> getIntakingPosition(cycle.intakeLoc()), () -> true));
+  }
+
+  private static Command driveAndScore(Drive drive, CoralCycle cycle) {
+    return DriveCommands.scoreAtArbitraryPose(
+            drive, () -> getBranchScoringPosition(cycle.branch()), 2)
+        .andThen(
+            Commands.waitUntil(() -> ss.getState() == SuperStructureState.INTERMEDIATE_SCORE_CORAL)
+                .withTimeout(2))
+        .andThen(
+            new SequentialCommandGroup(
+                    DriveCommands.robotRelativeDrive(drive, () -> 0, () -> 0.5, () -> 0)
+                        .withTimeout(0.5),
+                    DriveCommands.robotRelativeDrive(drive, () -> 0, () -> -0.5, () -> 0)
+                        .withTimeout(0.2))
+                .repeatedly()
+                .until(() -> ss.getState() == SuperStructureState.SCORE_CORAL))
+        .andThen(
+            drive.run(() -> drive.stop()).until(() -> ss.getState() == SuperStructureState.IDLE));
   }
 }

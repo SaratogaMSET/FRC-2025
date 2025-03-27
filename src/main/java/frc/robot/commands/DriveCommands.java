@@ -28,13 +28,17 @@ import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
+import frc.robot.RobotState;
+import frc.robot.SuperStructure.BranchSelection;
 import frc.robot.subsystems.drive.Drive;
+import frc.robot.util.EqualsUtil;
 import frc.robot.util.RepulsorFieldPlanner;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
@@ -66,16 +70,16 @@ public class DriveCommands {
         .getTranslation();
   }
 
-  public static Command autoAlignToPose(
-      Drive drive,
-      Supplier<Pose2d> targetPoseSupplier,
-      Supplier<Translation2d> feedforwardSupplier,
-      boolean slowMode) {
-    AutoAlignController autoAlignController =
-        new AutoAlignController(targetPoseSupplier, feedforwardSupplier, slowMode);
-    return Commands.run(() -> drive.runVelocity(autoAlignController.update()), drive)
-        .until(() -> autoAlignController.atGoal());
-  }
+  // public static Command autoAlignToPose(
+  //     Drive drive,
+  //     Supplier<Pose2d> targetPoseSupplier,
+  //     Supplier<Translation2d> feedforwardSupplier,
+  //     boolean slowMode) {
+  //   AutoAlignController autoAlignController =
+  //       new AutoAlignController(targetPoseSupplier, feedforwardSupplier, slowMode);
+  //   return Commands.run(() -> drive.runVelocity(autoAlignController.update()), drive)
+  //       .until(() -> autoAlignController.atGoal());
+  // }
 
   /**
    * Field relative drive command using two joysticks (controlling linear and angular velocities).
@@ -145,87 +149,59 @@ public class DriveCommands {
         drive);
   }
 
-  public static Command goToBranchWithObstacles(Drive drive, BooleanSupplier branch) {
+  // supplier branch true = left, supplier branch false = right
+  public static Command goToBranchWithObstaclesRepulsor(
+      Drive drive, Supplier<BranchSelection> leftOrRightBranch) {
     RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
     return Commands.run(
         () -> {
-          Pose2d targetPose = drive.getLeftorRightBranch(branch.getAsBoolean());
+          Pose2d targetPose = currentBranchPose(leftOrRightBranch);
           obstacles.setGoal(targetPose.getTranslation());
           drive.choreoController(
               obstacles.getCmd(
-                  drive.getPose(), drive.getChassisSpeeds(), 4, true, targetPose.getRotation()));
+                  drive.getPose(), drive.getChassisSpeeds(), 2, true, targetPose.getRotation()));
         },
         drive);
   }
 
-  public static Command alignToFieldPoseWithObstacles(Drive drive, Pose2d targetPose) {
-    RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
-    AutoAlignController autoAlignController =
-        new AutoAlignController(() -> targetPose, () -> new Translation2d(), false);
-    return Commands.run(
-        () -> {
-          double a =
-              -((targetPose.getY() - drive.getPose().getY())
-                  / (targetPose.getX() - drive.getPose().getX()));
-          double b = 1;
-          double c =
-              +((targetPose.getX() * drive.getPose().getY()
-                      - drive.getPose().getX() * targetPose.getY())
-                  / (targetPose.getX() - drive.getPose().getX()));
-          obstacles.setGoal(targetPose.getTranslation());
-          drive.choreoController(
-              obstacles.getCmd(
-                  drive.getPose(), drive.getChassisSpeeds(), 4, true, targetPose.getRotation()));
-          // if (RepulsorFieldPlanner.checkCollision(a, b, c)) {
-          //   obstacles.setGoal(targetPose.getTranslation());
-          //   drive.choreoController(
-          //       obstacles.getCmd(
-          //           drive.getPose(), drive.getChassisSpeeds(), 4, true, new Rotation2d()));
-          // } else {
-          //   drive.runVelocity(autoAlignController.update());
-          // }
-        },
-        drive);
+  public static Command goToBranch(Drive drive, Supplier<BranchSelection> leftOrRightBranch) {
+    return new DriveToPose(drive, () -> currentBranchPose(leftOrRightBranch), () -> false)
+        .beforeStarting(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true)));
+
+    // Disable auto scoring. 3-26-2025
+    // After finishing the drive command
+    // .andThen(
+    //     new InstantCommand(
+    //         () -> {
+    //           RobotState.getInstance()
+    //               .setReadyToAutoScore(RobotState.getInstance().isAtBranchPose());
+    //           RobotState.getInstance().setAtBranchPose(false);
+    //         })); // set the branch selected
   }
 
-  public static Command alignToFieldPose(Drive drive, Pose2d targetPose) {
-    // Create PID Controllers for X, Y, and Theta
-    ProfiledPIDController xController =
-        new ProfiledPIDController(2.0, 0.0, 0.0, new TrapezoidProfile.Constraints(3.0, 2.0));
-    ProfiledPIDController yController =
-        new ProfiledPIDController(2.0, 0.0, 0.0, new TrapezoidProfile.Constraints(3.0, 2.0));
-    ProfiledPIDController thetaController =
-        new ProfiledPIDController(
-            2.5, 0.0, 0.0, new TrapezoidProfile.Constraints(Math.PI, Math.PI / 2.0));
+  public static Command scoreAtArbitraryPose(
+      Drive drive, Supplier<Pose2d> targetPose, double prepTolerance) {
+    return new ParallelCommandGroup(
+        new DriveToPose(drive, targetPose, () -> true)
+            .withName("DriveToPose")
+            .andThen(
+                new InstantCommand(
+                    () -> {
+                      RobotState.getInstance()
+                          .setReadyToAutoScore(RobotState.getInstance().isAtBranchPose());
+                      RobotState.getInstance().setAtBranchPose(false);
+                    })),
+        Commands.waitUntil(
+                () ->
+                    EqualsUtil.GeomExtensions.epsilonEquals(
+                        drive.getPose(), targetPose.get(), prepTolerance, 0.1))
+            .andThen(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true))));
+  }
 
-    thetaController.enableContinuousInput(-Math.PI, Math.PI);
-
-    return Commands.run(
-            () -> {
-              Pose2d currentPose = drive.getPose();
-
-              // Calculate speeds
-              double xSpeed = xController.calculate(currentPose.getX(), targetPose.getX());
-              double ySpeed = yController.calculate(currentPose.getY(), targetPose.getY());
-              double thetaSpeed =
-                  thetaController.calculate(
-                      currentPose.getRotation().getRadians(),
-                      targetPose.getRotation().getRadians());
-
-              // Command the drivetrain
-              drive.runVelocity(
-                  ChassisSpeeds.fromFieldRelativeSpeeds(
-                      xSpeed, ySpeed, thetaSpeed, currentPose.getRotation()));
-            },
-            drive)
-        .beforeStarting(
-            () -> {
-              Pose2d currentPose = drive.getPose();
-              xController.reset(currentPose.getX());
-              yController.reset(currentPose.getY());
-              thetaController.reset(currentPose.getRotation().getRadians());
-            })
-        .finallyDo((interrupted) -> drive.stop());
+  public static Pose2d currentBranchPose(Supplier<BranchSelection> branch) {
+    return branch.get() == BranchSelection.LEFT
+        ? RobotState.getInstance().getLeftBranchPose()
+        : RobotState.getInstance().getRightBranchPose();
   }
 
   /**

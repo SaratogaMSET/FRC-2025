@@ -17,6 +17,7 @@ import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
 import frc.robot.SuperStructure.ScoringPosition;
+import frc.robot.commands.SuperStructure.HoldElevator;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
 import java.util.Set;
@@ -26,31 +27,30 @@ import org.littletonrobotics.junction.Logger;
 public class Elevator extends SubsystemBase {
   // Device number and CAN ID can only be entered later
 
-  private static final String TAG = "Elevator";
-
   public static double elevatorSetpointGoal;
 
   ElevatorIO io;
   public static final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
 
-  public static final double IDLE = 0.085446104 + Units.inchesToMeters(0.125); // TBD
-  public static final double TRANSFER = 0.0858; // TBD
+  public static final double TRANSFER = 0.0619513; // TBD
+
   public static final double HAND_OFF_CLAW = 0.3053149 + Units.inchesToMeters(0.125); // TBD
+  public static final double IDLE = TRANSFER;
   public static final double INTAKE_CLAW_GRAB = 0.414137 + Units.inchesToMeters(0.125);
   public static final double SLAM_CORAL = 0.265533;
   public static final double STICK_OUT = HAND_OFF_CLAW + Units.inchesToMeters(0.125); // TODO fix
 
-  public static final double NO_COLLISION = INTAKE_CLAW_GRAB;
-  public static final double NO_COLLISION_WITH_LOW_ARM = 0.65;
+  public static final double NO_COLLISION_FEEDER = TRANSFER;
+  public static final double NO_COLLISION_MICKY = 0.486;
 
   // Arm is angled wrong in svr.
-  public static final double PREPL4 = ElevatorConstants.HARD_LIMIT_HEIGHT; // 0.6768477;
-  public static final double PREPL3 = 0.0374; // 0.0
-  public static final double PREPL2 = ElevatorConstants.HARD_LIMIT_HEIGHT;
+  public static final double PREPL4 = 0.6774906 - Units.inchesToMeters(0.125 / 2); // 0.6768477;
+  public static final double PREPL3 = 0.0; // 0.0
+  public static final double PREPL2 = 0.6774906;
 
   public static final double SCOREL4 = IDLE;
-  public static final double SCOREL3 = 0.26674146;
-  public static final double SCOREL2 = 0.403648099;
+  public static final double SCOREL3 = 0.24079203;
+  public static final double SCOREL2 = 0.40461244;
 
   private static final LoggedTunableNumber ELEVATOR_KP_SIM =
       new LoggedTunableNumber("Elevator/ElevatorKP", ElevatorConstants.Sim.kP);
@@ -115,15 +115,13 @@ public class Elevator extends SubsystemBase {
     Logger.processInputs(getName(), inputs);
 
     RobotState.getInstance().setElevatorHeightMeters(getAverageExtension());
+
+    // Interpolate between possible CG's
     RobotState.getInstance()
         .setCenterGravityHeightMeters(
             Units.inchesToMeters(
                 MathUtil.interpolate(
-                    13,
-                    18,
-                    getAverageExtension()
-                        / ElevatorConstants
-                            .HARD_LIMIT_HEIGHT))); // TODO: Change this to the correct formula
+                    13, 18, getAverageExtension() / ElevatorConstants.HARD_LIMIT_HEIGHT)));
 
     updateControllers();
     visualizer.update(getAverageExtension());
@@ -267,9 +265,6 @@ public class Elevator extends SubsystemBase {
     goal = MathUtil.clamp(goal, 0, ElevatorConstants.HARD_LIMIT_HEIGHT);
     boolean atGoal = EqualsUtil.epsilonEquals(getAverageExtension(), goal, 0.02);
     Logger.recordOutput("SubsystemGoals/ElevatorAtGoal?", atGoal);
-    Logger.recordOutput(
-        "SubsystemGoals/Elevator Tolerance",
-        RobotState.rotationsToMetersElevator(0.05, ElevatorConstants.drumRadiusMeters));
     return atGoal;
   }
 
@@ -337,6 +332,12 @@ public class Elevator extends SubsystemBase {
   }
 
   public Command holdPosition() {
-    return setElevatorState(() -> RobotState.roundToNearestThouandths(getElevatorHeight()));
+    return new HoldElevator(this);
   }
+
+  // public Command holdPosition() {
+  //   // double elevatorHeight = getAverageExtension();
+  //   // return setElevatorState(() -> elevatorHeight);
+  //   return setElevatorState(() -> RobotState.roundToNearest(getElevatorHeight(), 0.04));
+  // }
 }

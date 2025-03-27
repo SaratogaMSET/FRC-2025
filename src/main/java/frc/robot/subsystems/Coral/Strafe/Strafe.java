@@ -3,6 +3,9 @@ package frc.robot.subsystems.Coral.Strafe;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ElevatorFeedforward;
 import edu.wpi.first.math.controller.ProfiledPIDController;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
@@ -16,27 +19,30 @@ import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
 import frc.robot.RobotState.ArmStrafeState;
+import frc.robot.SuperStructure.BranchSelection;
 import frc.robot.SuperStructure.ScoringPosition;
 import frc.robot.subsystems.Coral.StrafeVisualizer;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
+import java.util.Set;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 
 public class Strafe extends SubsystemBase {
-  private static final String TAG = "Strafe";
   private final StrafeIO io;
   private final StrafeIOInputsAutoLogged inputs = new StrafeIOInputsAutoLogged();
 
   public boolean atGoal;
 
-  public static final double TRANSFER = 0.04101218;
+  public static final double TRANSFER = 0.04401218;
   public static final double IDLE = TRANSFER;
   public static final double SLAM_CORAL = IDLE + 0.03;
   public static final double AVOIDING_COLLISIONS = TRANSFER;
   public static final double PREPL4 = TRANSFER; // TODO change
   public static final double PREPL3 = PREPL4; // TODO change
-  public static final double PREPL2 = PREPL4; // TODO change\
+  public static final double PREPL2 = PREPL4; // TODO change
+
+  public static final double HOME = IDLE;
 
   public static double strafeSetpoint;
   /* These should not be run this competition, only for post vision robot */
@@ -47,18 +53,18 @@ public class Strafe extends SubsystemBase {
 
   public static final double FLIP_OUT = 0.0762;
 
-  private static final double MAX_HEIGHT_L2 = 0.180; // Still hits igus sometimes
+  private static final double MAX_HEIGHT_L2 = 0.229; // Still hits igus sometimes
 
   private static final LoggedTunableNumber STRAFE_KP_SIM =
-      new LoggedTunableNumber(TAG + "Strafe/strafeKP", CoralStrafeConstants.Sim.kP);
+      new LoggedTunableNumber("Strafe/strafeKP", CoralStrafeConstants.Sim.kP);
   private static final LoggedTunableNumber STRAFE_KD_SIM =
-      new LoggedTunableNumber(TAG + "Strafe/strafeKD", CoralStrafeConstants.Sim.kD);
+      new LoggedTunableNumber("Strafe/strafeKD", CoralStrafeConstants.Sim.kD);
   private static final LoggedTunableNumber STRAFE_KV_SIM =
-      new LoggedTunableNumber(TAG + "Strafe/strafeKV", CoralStrafeConstants.Sim.kV);
+      new LoggedTunableNumber("Strafe/strafeKV", CoralStrafeConstants.Sim.kV);
   private static final LoggedTunableNumber STRAFE_ALIGN_TOLERANCE_AMPS =
-      new LoggedTunableNumber(TAG + "Strafe/strafeAlignAmps", 15);
+      new LoggedTunableNumber("Strafe/strafeAlignAmps", 15);
   private static final LoggedTunableNumber STRAFE_CLOSEDLOOPTOLERANCE =
-      new LoggedTunableNumber(TAG + "Strafe/strafeClosedLoopTolerance", 0.05);
+      new LoggedTunableNumber("Strafe/strafeClosedLoopTolerance", 0.05);
 
   private ProfiledPIDController strafePID;
   private ElevatorFeedforward strafeFF;
@@ -116,8 +122,11 @@ public class Strafe extends SubsystemBase {
   }
 
   public void clampedPID(double strafeDistance) {
-    MathUtil.clamp(
-        strafeDistance, CoralStrafeConstants.MIN_HEIGHT, CoralStrafeConstants.MAX_HEIGHT);
+    double strafeMax = CoralStrafeConstants.MAX_HEIGHT;
+    if (RobotState.getInstance().getArmAngleRads() < 0) {
+      strafeMax = MAX_HEIGHT_L2;
+    }
+    strafeDistance = MathUtil.clamp(strafeDistance, CoralStrafeConstants.MIN_HEIGHT, strafeMax);
 
     if (Robot.isReal()) {
       io.setMotionMagicVoltage(strafeDistance, 0);
@@ -253,4 +262,67 @@ public class Strafe extends SubsystemBase {
         .until(() -> atPosition(strafeDistance.get()))
         .andThen(stopCommand());
   }
+
+  public Command alignToBranch(Supplier<Boolean> left) {
+    return Commands.run(
+        () -> {
+          double strafeTargetRobotRelative = strafeAlignTargetRobotRelative(left);
+          Pose2d currentPose = RobotState.getInstance().getEstimatedPose();
+          Logger.recordOutput(
+              "Strafe/StrafeTargetFieldRelative",
+              currentPose.transformBy(
+                  new Transform2d(strafeTargetRobotRelative, 0, new Rotation2d(Math.PI / 2))));
+          Logger.recordOutput(
+              "Strafe/StrafeSetpointBranch",
+              RobotState.strafeMetersToRobotRelative(strafeTargetRobotRelative));
+          clampedPID(RobotState.strafeMetersToRobotRelative(strafeTargetRobotRelative));
+        },
+        this);
+  }
+
+  // Why does this exist?
+  public double strafeAlignGoal(Supplier<Boolean> left) {
+    return RobotState.strafeMetersToRobotRelative(strafeAlignTargetRobotRelative(left));
+  }
+
+  public double strafeAlignTargetRobotRelative(Supplier<Boolean> left) {
+    Pose2d targetPose =
+        left.get()
+            ? RobotState.getInstance().getLeftBranchPose()
+            : RobotState.getInstance().getRightBranchPose();
+    Pose2d currentPose = RobotState.getInstance().getEstimatedPose();
+    double strafeTargetRobotRelative = targetPose.minus(currentPose).getX();
+    return strafeTargetRobotRelative;
+  }
+
+  public Command alignToBranchSelection(Supplier<BranchSelection> branch) {
+    return Commands.defer(
+        () -> {
+          if (branch.get() == BranchSelection.NONE) {
+            return Commands.none(); // No branch selected, do nothing
+          }
+          return alignToBranch(branch.get() == BranchSelection.LEFT ? () -> true : () -> false);
+        },
+        Set.of(this));
+  }
+
+  // Just get rid of the booleans totally
+  public boolean branchToBoolean(BranchSelection branch) {
+    if (branch == BranchSelection.LEFT) {
+      return true;
+    } else if (branch == BranchSelection.RIGHT) {
+      return false;
+    }
+    return false; // Default to false for NONE or any other unexpected value
+  }
+
+  // public Command alignStrafeToBranchPosition(Supplier<Pose2d> poseSupplier, Supplier<Pose2d>
+  // branchSupplier) {
+  //   return this.run(() -> {
+  //         Pose2d pose = poseSupplier.get();
+  //         Pose2d branch = branchSupplier.get();
+  //         double strafeDistance;
+  //         clampedPID(strafeDistance);
+  //       });
+  // }
 }

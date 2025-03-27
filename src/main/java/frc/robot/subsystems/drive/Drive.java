@@ -58,11 +58,11 @@ import frc.robot.generated.TunerConstants;
 // import frc.robot.subsystems.Vision.VisionIOSim;
 import frc.robot.util.TippingUtil;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
+import lombok.Getter;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
@@ -83,8 +83,8 @@ public class Drive extends SubsystemBase {
   public static final double DRIVE_WIDTH = TunerConstants.FrontLeft.LocationX * 2;
   public static final double DRIVE_HEIGHT = TunerConstants.FrontLeft.LocationY * 2;
 
-  private static final double ROBOT_MASS_KG = Units.lbsToKilograms(135); // TODO: UPDATE
-  private static final double ROBOT_MOI = 17.42; // TODO: 21 inch square of 135 pounds
+  private static final double ROBOT_MASS_KG = Units.lbsToKilograms(135);
+  private static final double ROBOT_MOI = 17.42; // 21 inch square of 135 pounds
 
   private static final double WHEEL_COF = 1.542; // Black nitrile
   private static final RobotConfig PP_CONFIG =
@@ -132,7 +132,9 @@ public class Drive extends SubsystemBase {
   private PIDController autoYController = new PIDController(1.2, 0, 0);
   private PIDController autoThetaController = new PIDController(1.2, 0, 0);
 
-  private List<Pose2d> branchScoreLocations;
+  // In terms of where the drivetrain needs to be to score in these positions.
+  @Getter private static List<Pose2d> branchScoreLocations;
+  @Getter private static List<Pose2d> repulsorIntermediateLocations;
   private List<Pose2d> faceScoreLocations = new ArrayList<>(FieldConstants.Reef.faceLocations);
 
   /* For vision solves. Do we want this in robotState instead? */
@@ -155,12 +157,20 @@ public class Drive extends SubsystemBase {
       ModuleIO brModuleIO) {
 
     branchScoreLocations = new ArrayList<>(FieldConstants.Reef.branchLocations);
+    repulsorIntermediateLocations = new ArrayList<>(FieldConstants.Reef.branchLocations);
     for (int i = 0, length = branchScoreLocations.size(); i < length; i++) {
       Pose2d pose = branchScoreLocations.get(i);
       branchScoreLocations.set(
           i,
           pose.transformBy(
-              new Transform2d(DRIVE_BASE_RADIUS * 1.1, 0, new Rotation2d(Math.PI / 2))));
+              new Transform2d(
+                  (DRIVE_BASE_RADIUS * 1.25) - Units.inchesToMeters(1.25),
+                  0,
+                  new Rotation2d(Math.PI / 2))));
+      repulsorIntermediateLocations.set(
+          i,
+          pose.transformBy(
+              new Transform2d(DRIVE_BASE_RADIUS * 2.5, 0, new Rotation2d(Math.PI / 2))));
     }
 
     autoThetaController.enableContinuousInput(-Math.PI, Math.PI);
@@ -195,8 +205,8 @@ public class Drive extends SubsystemBase {
         new SwerveSetpoint(
             currentSpeeds, currentStates, DriveFeedforwards.zeros(PP_CONFIG.numModules));
 
-    Logger.recordOutput("RobotMOI", ROBOT_MOI);
-    Logger.recordOutput("Robot_DRIVE_BASE_RADIUS", DRIVE_BASE_RADIUS);
+    // Logger.recordOutput("RobotMOI", ROBOT_MOI);
+    // Logger.recordOutput("Robot_DRIVE_BASE_RADIUS", DRIVE_BASE_RADIUS);
 
     // Configure SysId
     sysId =
@@ -213,9 +223,11 @@ public class Drive extends SubsystemBase {
   @Override
   public void periodic() {
     if (FieldConstants.Reef.branchLocations != null) {
-      Logger.recordOutput("Branches", branchScoreLocations.toArray(new Pose2d[0]));
-      Logger.recordOutput("PoseShenanigans/currentBranchLeft", getLeftorRightBranch(true));
-      Logger.recordOutput("PoseShenanigans/currentBranchRight", getLeftorRightBranch(false));
+      Logger.recordOutput("Autos/Branches", branchScoreLocations.toArray(new Pose2d[0]));
+      Logger.recordOutput(
+          "Autos/Repulsor Intermediate", repulsorIntermediateLocations.toArray(new Pose2d[0]));
+      Logger.recordOutput("Autos/currentBranchLeft", getLeftorRightBranch(true));
+      Logger.recordOutput("Autos/currentBranchRight", getLeftorRightBranch(false));
     }
 
     odometryLock.lock(); // Prevents odometry updates while reading data
@@ -276,6 +288,8 @@ public class Drive extends SubsystemBase {
     /* Update odometry objects */
     RobotState.getInstance().setEstimatedPose(getPose());
     RobotState.getInstance().setBlindOdometryPose(odometryBlind.getPoseMeters());
+    RobotState.getInstance().setLeftBranchPose(getLeftorRightBranch(true));
+    RobotState.getInstance().setRightBranchPose(getLeftorRightBranch(false));
 
     ChassisSpeeds robotRelativeVelocity = getChassisSpeeds();
     robotRelativeVelocity.omegaRadiansPerSecond =
@@ -285,10 +299,6 @@ public class Drive extends SubsystemBase {
 
     RobotState.getInstance().setRobotVelocity(robotRelativeVelocity.toTwist2d(0.02));
 
-    Logger.recordOutput("Measured Field Relative Speeds", getFieldRelativeSpeeds());
-    Logger.recordOutput("Raw Gyro Rotation", rawGyroRotation);
-
-    Logger.recordOutput("Debug/Nearest 60 degrees", getNearestReefRotation().getDegrees());
     // Update gyro alert
     gyroDisconnectedAlert.set(!gyroInputs.connected && Constants.currentMode != Mode.SIM);
   }
@@ -447,7 +457,6 @@ public class Drive extends SubsystemBase {
   }
 
   /** Returns the module states (turn angles and drive velocities) for all of the modules. */
-  @AutoLogOutput(key = "SwerveStates/Measured")
   private SwerveModuleState[] getModuleStates() {
     SwerveModuleState[] states = new SwerveModuleState[4];
     for (int i = 0; i < 4; i++) {
@@ -513,19 +522,6 @@ public class Drive extends SubsystemBase {
   /** Returns the current odometry rotation. */
   public Rotation2d getRotation() {
     return getPose().getRotation();
-  }
-
-  /**
-   * Nearest = whatever rotation is closest to the current rotation Nearest != rotation of closest
-   * reef face by pose.
-   */
-  public Rotation2d getNearestReefRotation() {
-    double num = getRotation().getDegrees();
-    return Rotation2d.fromDegrees(
-        Arrays.stream(new int[] {30, 90, 150, -30, -90, -150})
-            .boxed()
-            .min((a, b) -> Double.compare(Math.abs(a - num), Math.abs(b - num)))
-            .orElse(30)); // Default case (shouldn't occur)
   }
 
   public Pose2d getNearestReefLocation() {
