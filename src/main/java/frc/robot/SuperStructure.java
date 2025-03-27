@@ -85,9 +85,8 @@ public class SuperStructure {
   @AutoLogOutput(key = "SuperStructure/Requests/DunkRequest")
   Trigger dunkRequest;
 
-  boolean stepOverride; // TODO TEST ONLY
+  boolean stepOverride;
 
-  // Should align to left branch?
   public BranchSelection branch;
 
   @AutoLogOutput(key = "SuperStructure/Requests/LeftBranchRequest")
@@ -119,6 +118,7 @@ public class SuperStructure {
       new Trigger(
           () -> AutoPathHelper.getScoreCoralRequest() && DriverStation.isAutonomousEnabled());
 
+  @AutoLogOutput(key = "SuperStructure/AutoRequests/TeleopAutoAllScoreRequest")
   Trigger teleopAutoAllScoreRequest =
       new Trigger(() -> RobotState.getInstance().isReadyToAutoScore());
 
@@ -202,6 +202,7 @@ public class SuperStructure {
             .leftBumper()
             .or(autoPrepCoralRequest)
             .or(() -> RobotState.getInstance().isReadyToPrep());
+
     extakeRequest = robot.controller.leftTrigger();
 
     algaeReefRequest = robot.gunner.pov(2);
@@ -249,7 +250,9 @@ public class SuperStructure {
           .onTrue(setStateCommand(SuperStructureState.IDLE));
     }
 
-    new Trigger(() -> DriverStation.isEnabled()).onTrue(setStateCommand(SuperStructureState.IDLE));
+    new Trigger(() -> DriverStation.isEnabled())
+        .onTrue(groundIntake.resetController())
+        .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     stateTriggers
         .get(SuperStructureState.HOME_EVERYTHING)
@@ -368,7 +371,9 @@ public class SuperStructure {
         .and(extakeRequest.negate())
         .onTrue(setStateCommand(previousState));
 
-    // INTAKE_CORAL_STOP. Moves Arm + Elevator to handoff position.
+    // INTAKE_CORAL_STOP.
+    // Moves Arm + Elevator to handoff position. Clasps the coral whilst it's inside MICKY
+    // Uses static voltage output near end of the path to ensure a proper grasp on coral.
     stateTriggers
         .get(SuperStructureState.INTAKE_CORAL_STOP)
         .onTrue(roller.setFeederCurrent(40))
@@ -391,7 +396,7 @@ public class SuperStructure {
         .onTrue(setStateCommand(SuperStructureState.INTAKE_SPIN_BACKWARDS));
 
     // INTAKE_SPIN_BACKWARDS
-    // Intially starts spinning backwards.
+    // Elevator up and micky spins backwards to grasp the coral above where micky is.
     stateTriggers
         .get(SuperStructureState.INTAKE_SPIN_BACKWARDS)
         .onTrue(roller.setVoltage(0, Roller.HAND_OFF_CLAW)) // Moves Mickey Mouse Backwards + Extake
@@ -407,7 +412,7 @@ public class SuperStructure {
         .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
 
     // INTAKE_CLAW_GRAB
-    // Elevator up, Arm moves more to slam against feeder plate to fully intake.
+    // Naive reset back to IDLE, avoids collision avoidance for speed.
     stateTriggers
         .get(SuperStructureState.INTAKE_CLAW_GRAB)
         .onTrue(roller.setVoltage(0, Roller.INTAKE_CLAW_GRAB))
@@ -423,10 +428,13 @@ public class SuperStructure {
             //     .andThen(strafe.naiveUntilPosition(() -> Strafe.SLAM_CORAL))
             //     .andThen(elevator.stateUntilPosition(() -> Elevator.SLAM_CORAL))
             //     .andThen(arm.naiveUntilPosition(() -> Arm.SLAM_CORAL, true).withTimeout(0.5))
-            (arm.setStateNaive(() -> Arm.IDLE, false)))
+            Commands.parallel(
+                arm.setStateNaive(() -> Arm.IDLE, true),
+                Commands.waitUntil(() -> arm.getPosRads() > Arm.ARM_COLLISION_MICKY)
+                    .andThen(elevator.setElevatorState(() -> Elevator.IDLE))))
 
         // State Transition
-        .and(() -> stepOverride || (arm.atPosition(Arm.IDLE) || stateTimer.hasElapsed(5)))
+        .and(() -> stepOverride || (arm.atPosition(Arm.IDLE)))
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // PREP_SCORE
@@ -435,6 +443,7 @@ public class SuperStructure {
             .alignToBranchSelection(() -> branch)
             .alongWith(arm.setNaiveToPrep(() -> currentScoringPosition, true))
             .alongWith(elevator.setPrepElevatorState(() -> currentScoringPosition));
+
     // These two commands are needed in order for the state to loop into itself
     Command prepScore =
         CoralCommands.moveAllWithoutCollisionPrep(
@@ -474,11 +483,8 @@ public class SuperStructure {
         .get(SuperStructureState.INTERMEDIATE_SCORE_CORAL)
         .onTrue(new InstantCommand(() -> RobotState.getInstance().setReadyToAutoScore(false)))
         .onTrue(intermediateArm.alongWith(strafe.holdCommand()).withName("Intermediate Score"))
-        // State Transition)
-        // .and(
-        //     () ->
-        //         CoralCommands.atIntermediatePosition(arm, currentScoringPosition)
-        //             || stateTimer.hasElapsed(2))
+
+        // State Transition
         .and(() -> (CoralCommands.atIntermediatePosition(arm, currentScoringPosition)))
         //             || stateTimer.hasElapsed(2)))
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));

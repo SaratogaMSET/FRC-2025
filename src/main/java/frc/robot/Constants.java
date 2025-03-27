@@ -207,10 +207,10 @@ public final class Constants {
 
     // real
     public class Real {
-      public static final double kP = 4;
-      public static final double kD = 0.00;
+      public static final double kP = 8;
+      public static final double kD = 0.2;
       public static final double kV = 0.0;
-      public static final double kG = 0.6;
+      public static final double kG = 0.65;
       public static final double kA = 0.0;
     }
   }

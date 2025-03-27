@@ -18,7 +18,6 @@ import java.util.Optional;
 import java.util.TreeMap;
 import lombok.Getter;
 import lombok.Setter;
-import org.littletonrobotics.junction.Logger;
 
 public class RobotState {
 
@@ -29,7 +28,6 @@ public class RobotState {
 
   /* Yes vision odometry */
   @Getter @Setter private Pose2d estimatedPose = new Pose2d();
-  // private Rotation2d lastGyroAngle = new Rotation2d();
   @Getter @Setter private Twist2d robotVelocity = new Twist2d();
 
   // Superstructure
@@ -40,7 +38,6 @@ public class RobotState {
 
   @Getter @Setter private double centerGravityHeightMeters;
 
-  /** Dependent on Arm Subsystem Piston (Closed --> Coral, Open --> No Coral) */
   @Getter @Setter private boolean coralAvailable = false;
 
   @Getter @Setter private boolean algaeAvailable = false;
@@ -171,7 +168,8 @@ public class RobotState {
     return Optional.of(new double[] {elevatorZ, angle});
   }
 
-  // Pose3d Relative to the robotCenter
+  // Pose3d Relative to the robotCenter. Strafe pose(the x coordinate) still needs to be applied
+  // with a transform.
   public static Pose3d coralForwardKinematics(double elevatorHeight, double armAngle) {
     double y = -CoralArmConstants.ARM_LENGTH * Math.cos(armAngle);
     double z = CoralArmConstants.ARM_LENGTH * Math.sin(armAngle);
@@ -194,7 +192,8 @@ public class RobotState {
     double dy = end.getY() - start.getY();
     double dz = end.getZ() - start.getZ();
     // map timestamp to translation3d's.
-    // total time: 0.3s -> 20ms per step
+
+    // splits total time into steps -> 20ms per step
     double time_per_step = 0.02;
     double steps = total_time / time_per_step; // number of steps
     TreeMap<Double, Translation3d> path = new TreeMap<>();
@@ -220,12 +219,12 @@ public class RobotState {
       }
       i++;
     }
-    Logger.recordOutput("Coral Inverse Kinematics/Robot Setpoints", startAngles);
-    Logger.recordOutput(
-        "Coral Inverse Kinematics/Calculated Setpoints",
-        path.values().stream()
-            .map(x -> new Translation2d(x.getY(), x.getZ()))
-            .toArray(Translation2d[]::new));
+    // Logger.recordOutput("Coral Inverse Kinematics/Robot Setpoints", startAngles);
+    // Logger.recordOutput(
+    //     "Coral Inverse Kinematics/Calculated Setpoints",
+    //     path.values().stream()
+    //         .map(x -> new Translation2d(x.getY(), x.getZ()))
+    //         .toArray(Translation2d[]::new));
     return pose;
   }
 

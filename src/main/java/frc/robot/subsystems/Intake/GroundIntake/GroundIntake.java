@@ -2,7 +2,9 @@ package frc.robot.subsystems.Intake.GroundIntake;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ArmFeedforward;
-import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.controller.ProfiledPIDController;
+import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import edu.wpi.first.math.trajectory.TrapezoidProfile.State;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
@@ -48,11 +50,11 @@ public class GroundIntake extends SubsystemBase {
       new LoggedTunableNumber("GroundIntake/groundIntakeKVREAL", GroundIntakeConstants.Real.kV);
 
   public static final double STOW = GroundIntakeConstants.MAX_ANGLE;
-  public static final double INTAKING = GroundIntakeConstants.MIN_ANGLE; // TBD
+  public static final double INTAKING = 0.25;
 
   public static double groundIntakeSetpointGoal;
 
-  PIDController groundIntakePID;
+  ProfiledPIDController groundIntakePID;
   ArmFeedforward groundIntakeFF;
 
   double setpointRads = 0;
@@ -66,12 +68,20 @@ public class GroundIntake extends SubsystemBase {
     this.groundIntakeIO = groundIntakeIO;
     if (Robot.isSimulation()) {
       groundIntakePID =
-          new PIDController(GROUND_INTAKE_KP_SIM.get(), 0, GROUND_INTAKE_KD_SIM.get());
+          new ProfiledPIDController(
+              GROUND_INTAKE_KP_SIM.get(),
+              0,
+              GROUND_INTAKE_KD_SIM.get(),
+              new TrapezoidProfile.Constraints(1, 2));
       groundIntakeFF =
           new ArmFeedforward(0, GROUND_INTAKE_KG_SIM.get(), GROUND_INTAKE_KV_SIM.get());
     } else if (Robot.isReal()) {
       groundIntakePID =
-          new PIDController(GROUND_INTAKE_KP_REAL.get(), 0, GROUND_INTAKE_KD_REAL.get());
+          new ProfiledPIDController(
+              GROUND_INTAKE_KP_REAL.get(),
+              0,
+              GROUND_INTAKE_KD_REAL.get(),
+              new TrapezoidProfile.Constraints(12, 24));
       groundIntakeFF =
           new ArmFeedforward(0, GROUND_INTAKE_KG_REAL.get(), GROUND_INTAKE_KV_REAL.get());
     }
@@ -155,10 +165,15 @@ public class GroundIntake extends SubsystemBase {
   }
 
   private void runPID(double angleRads) {
-    // groundIntakeIO.setVoltage(0); // TODO TEMPORARY
+    Logger.recordOutput("Debug/GroundIntakeSetpoint", groundIntakePID.getSetpoint().position);
+
     groundIntakeIO.setVoltage(
         groundIntakePID.calculate(groundIntakeInputs.groundIntakeRad, angleRads)
             + groundIntakeFF.calculate(getAngleRads(), 0));
+  }
+
+  public Command resetController() {
+    return this.runOnce(() -> groundIntakePID.reset(new State(getAngleRads(), 0)));
   }
 
   public boolean atPosition(double angleRads) {
