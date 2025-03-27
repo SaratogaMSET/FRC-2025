@@ -80,7 +80,7 @@ public class RobotContainer {
   public final Roller roller;
   public final Elevator elevator;
   public final Vision vision;
-  public static LEDs led = new LEDs();
+  public final LEDs led;
 
   // Dashboard inputs
   private final AutoChooser autoChooser;
@@ -98,6 +98,7 @@ public class RobotContainer {
         groundIntake = new GroundIntake(new GroundIntakeIOReal());
         roller = new Roller(new RollerIOReal());
         elevator = new Elevator(new ElevatorIOReal());
+        led= new LEDs();
         drive =
             new Drive(
                 new GyroIOPigeon2(),
@@ -126,6 +127,7 @@ public class RobotContainer {
         groundIntake = new GroundIntake(new GroundIntakeIOSim());
         roller = new Roller(new RollerIOSim());
         elevator = new Elevator(new ElevatorIOSim());
+        led = new LEDs();
         drive =
             new Drive(
                 new GyroIO() {},
@@ -153,6 +155,7 @@ public class RobotContainer {
         groundIntake = null;
         roller = null;
         elevator = null;
+        led=null;
         drive =
             new Drive(
                 new GyroIO() {},
@@ -306,6 +309,8 @@ public class RobotContainer {
 
     /* Positive votlage deploys downwards(inverts inside command) */
     gunner.povUp().whileTrue(new GroundIntakeDeploy(groundIntake, 1, 4, 1.5));
+
+    
 
     controller
         .povLeft()
