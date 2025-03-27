@@ -23,9 +23,9 @@ public class LEDs extends SubsystemBase {
 
   public enum State {
     HAS_CORAL,
-    NORMAL,
+    INTAKING,
     L4,
-    L3
+    IDLE
   }
 
   private State state = State.NORMAL;
@@ -34,13 +34,7 @@ public class LEDs extends SubsystemBase {
 
   private final FireAnimation fireAnimation =
       new FireAnimation(
-          1.0,
-          0.75,
-          CandlesConstants.LED_COUNT,
-          1.0,
-          0.3,
-          false,
-          CandlesConstants.LED_OFFSET);
+          1.0, 0.75, CandlesConstants.LED_COUNT, 1.0, 0.3, false, CandlesConstants.LED_OFFSET);
 
   private final SingleFadeAnimation powderBlueAnimation =
       new SingleFadeAnimation(
@@ -50,11 +44,10 @@ public class LEDs extends SubsystemBase {
           0,
           0.03,
           CandlesConstants.LED_COUNT,
-          CandlesConstants.LED_OFFSET); // Powder blue
+          CandlesConstants.LED_OFFSET); 
 
   private final RainbowAnimation rainbowAnimation =
-      new RainbowAnimation(
-          1, 1, CandlesConstants.LED_COUNT, false, CandlesConstants.LED_OFFSET);
+      new RainbowAnimation(1, 1, CandlesConstants.LED_COUNT, false, CandlesConstants.LED_OFFSET);
 
   private final SingleFadeAnimation greenAnimation = createSingleFadeAnimation(0, 255, 0, 0);
 
@@ -63,7 +56,6 @@ public class LEDs extends SubsystemBase {
   private final LarsonAnimation blueAllianceAnimation = createLarsonAnimation(4, 2, 155, 0);
 
   private final LarsonAnimation redAllianceAnimation = createLarsonAnimation(199, 21, 133, 0);
-
 
   public LEDs() {
     CANdleConfiguration candleConfiguration = new CANdleConfiguration();
@@ -80,12 +72,12 @@ public class LEDs extends SubsystemBase {
     double startTime = Timer.getFPGATimestamp();
 
     switch (state) {
-      case NORMAL:
+      case IDLE:
         if (DriverStation.isDSAttached()) {
           if (DriverStation.isAutonomousEnabled()) {
             animate(fireAnimation);
           } else {
-            animate(redAnimation);
+            animate(rainbowAnimation);
           }
         } else {
           allianceAnim();
@@ -95,10 +87,10 @@ public class LEDs extends SubsystemBase {
         animate(greenAnimation);
         break;
       case L4:
-        animate(rainbowAnimation);
-        break;
-      case L3:
         animate(powderBlueAnimation);
+        break;
+      case INTAKING:
+        animate(redAnimation);
         break;
     }
 

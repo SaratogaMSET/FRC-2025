@@ -17,9 +17,9 @@ import frc.robot.subsystems.Coral.Arm.Arm;
 import frc.robot.subsystems.Coral.CoralVisualizer;
 import frc.robot.subsystems.Coral.Strafe.Strafe;
 import frc.robot.subsystems.Elevator.Elevator;
-import frc.robot.subsystems.LEDs.LEDs;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.Roller.Roller;
+import frc.robot.subsystems.LEDs.LEDs;
 import frc.robot.subsystems.SuperstructureVisualizer;
 import java.util.HashMap;
 import org.littletonrobotics.junction.AutoLogOutput;
@@ -272,6 +272,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.IDLE)
         .and(() -> DriverStation.isEnabled())
+        .onTrue(led.setStateCommand(LEDs.State.IDLE))
         .onTrue(roller.setIntakeMode(false))
         .onTrue(roller.setVoltage(0))
         .onTrue(
@@ -362,7 +363,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.INTAKE_GROUND_CORAL)
         .onTrue(elevator.setElevatorState(() -> Elevator.IDLE))
-        .onTrue(led.setStateCommand(LEDs.State.HAS_CORAL)) //TODO: ADD FOR OTHER STATES
+        .onTrue(led.setStateCommand(LEDs.State.INTAKING)) 
         .onTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE))
         // .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING)) // Scoring position
@@ -371,7 +372,9 @@ public class SuperStructure {
 
         // State Transition
         .and(() -> RobotState.getInstance().isMickeyLimitSwitch() || stepOverride)
+        .onTrue(led.setStateCommand(LEDs.State.HAS_CORAL)) 
         .onTrue(roller.setVoltage(0, Roller.MICKEY_MOUSE_VOLTAGE))
+        //Maybe rumble here???
         .onTrue(
             setStateCommand(SuperStructureState.INTAKE_CORAL_STOP)
                 .beforeStarting(Commands.waitSeconds(0.4)));
@@ -531,6 +534,7 @@ public class SuperStructure {
     // SCORE_CORAL
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
+        .onTrue(led.setStateCommand(LEDs.State.L4))
         .whileTrue(
             // Anti Arm Collision For L4
             Commands.either(
@@ -542,6 +546,7 @@ public class SuperStructure {
                 .andThen(
                     CoralCommands.setScoreFollowCommand(
                         arm, elevator, () -> currentScoringPosition, true))
+                        
                 .withName("Score Follow Command"))
         // State Transition
         .and(
@@ -695,5 +700,3 @@ public class SuperStructure {
     return new InstantCommand(() -> this.branch = branch);
   }
 }
-
-    

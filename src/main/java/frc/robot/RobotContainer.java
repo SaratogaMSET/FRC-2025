@@ -98,7 +98,7 @@ public class RobotContainer {
         groundIntake = new GroundIntake(new GroundIntakeIOReal());
         roller = new Roller(new RollerIOReal());
         elevator = new Elevator(new ElevatorIOReal());
-        led= new LEDs();
+        led = new LEDs();
         drive =
             new Drive(
                 new GyroIOPigeon2(),
@@ -155,7 +155,7 @@ public class RobotContainer {
         groundIntake = null;
         roller = null;
         elevator = null;
-        led=null;
+        led = null;
         drive =
             new Drive(
                 new GyroIO() {},
@@ -309,8 +309,6 @@ public class RobotContainer {
 
     /* Positive votlage deploys downwards(inverts inside command) */
     gunner.povUp().whileTrue(new GroundIntakeDeploy(groundIntake, 1, 4, 1.5));
-
-    
 
     controller
         .povLeft()
