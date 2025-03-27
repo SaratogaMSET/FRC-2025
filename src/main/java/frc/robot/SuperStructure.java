@@ -53,8 +53,6 @@ public class SuperStructure {
   @AutoLogOutput(key = "SuperStructure/Requests/CoralScoreRequest")
   Trigger scoreCoralRequest;
 
-  Trigger allScoreRequest;
-
   @AutoLogOutput(key = "SuperStructure/Requests/AlgaeReefPickupRequest")
   Trigger algaeReefRequest;
 
@@ -196,9 +194,8 @@ public class SuperStructure {
 
   public void configureRequests() {
 
-    allScoreRequest = robot.controller.rightBumper().or(teleopAutoAllScoreRequest);
     intakeRequest = robot.controller.rightTrigger().or(autoIntakeRequest);
-    scoreCoralRequest = robot.controller.b().or(autoScoreCoralRequest).or(allScoreRequest);
+    scoreCoralRequest = robot.controller.b().or(autoScoreCoralRequest).or(teleopAutoAllScoreRequest);
 
     prepScoreCoralRequest =
         robot

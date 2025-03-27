@@ -166,15 +166,17 @@ public class DriveCommands {
 
   public static Command goToBranch(Drive drive, Supplier<BranchSelection> leftOrRightBranch) {
     return new DriveToPose(drive, () -> currentBranchPose(leftOrRightBranch), () -> false)
-        .beforeStarting(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true)))
+        .beforeStarting(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true)));
+
+        // Disable auto scoring. 3-26-2025
         // After finishing the drive command
-        .andThen(
-            new InstantCommand(
-                () -> {
-                  RobotState.getInstance()
-                      .setReadyToAutoScore(RobotState.getInstance().isAtBranchPose());
-                  RobotState.getInstance().setAtBranchPose(false);
-                })); // set the branch selected
+        // .andThen(
+        //     new InstantCommand(
+        //         () -> {
+        //           RobotState.getInstance()
+        //               .setReadyToAutoScore(RobotState.getInstance().isAtBranchPose());
+        //           RobotState.getInstance().setAtBranchPose(false);
+        //         })); // set the branch selected
   }
 
   public static Command scoreAtArbitraryPose(
