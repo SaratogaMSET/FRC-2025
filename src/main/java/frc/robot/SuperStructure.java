@@ -363,7 +363,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.INTAKE_GROUND_CORAL)
         .onTrue(elevator.setElevatorState(() -> Elevator.IDLE))
-        .onTrue(led.setStateCommand(LEDs.State.INTAKING)) 
+        .onTrue(led.setStateCommand(LEDs.State.INTAKING))
         .onTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE))
         // .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING)) // Scoring position
@@ -372,9 +372,9 @@ public class SuperStructure {
 
         // State Transition
         .and(() -> RobotState.getInstance().isMickeyLimitSwitch() || stepOverride)
-        .onTrue(led.setStateCommand(LEDs.State.HAS_CORAL)) 
+        .onTrue(led.setStateCommand(LEDs.State.HAS_CORAL))
         .onTrue(roller.setVoltage(0, Roller.MICKEY_MOUSE_VOLTAGE))
-        //Maybe rumble here???
+        // Maybe rumble here???
         .onTrue(
             setStateCommand(SuperStructureState.INTAKE_CORAL_STOP)
                 .beforeStarting(Commands.waitSeconds(0.4)));
@@ -546,7 +546,6 @@ public class SuperStructure {
                 .andThen(
                     CoralCommands.setScoreFollowCommand(
                         arm, elevator, () -> currentScoringPosition, true))
-                        
                 .withName("Score Follow Command"))
         // State Transition
         .and(

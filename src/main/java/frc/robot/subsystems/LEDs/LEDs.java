@@ -28,7 +28,7 @@ public class LEDs extends SubsystemBase {
     IDLE
   }
 
-  private State state = State.NORMAL;
+  private State state = State.IDLE;
 
   public CANdle led = new CANdle(CandlesConstants.led, Constants.CAN_BUS);
 
@@ -38,13 +38,7 @@ public class LEDs extends SubsystemBase {
 
   private final SingleFadeAnimation powderBlueAnimation =
       new SingleFadeAnimation(
-          176,
-          224,
-          230,
-          0,
-          0.03,
-          CandlesConstants.LED_COUNT,
-          CandlesConstants.LED_OFFSET); 
+          176, 224, 230, 0, 0.03, CandlesConstants.LED_COUNT, CandlesConstants.LED_OFFSET);
 
   private final RainbowAnimation rainbowAnimation =
       new RainbowAnimation(1, 1, CandlesConstants.LED_COUNT, false, CandlesConstants.LED_OFFSET);
