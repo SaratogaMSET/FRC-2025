@@ -60,7 +60,7 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
     talonConfig.Feedback.SensorToMechanismRatio = GroundIntakeConstants.K_SENSOR_TO_MECHANISM;
     talonConfig.Feedback.RotorToSensorRatio = GroundIntakeConstants.K_ROTOR_TO_SENSOR;
 
-    talonConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast; // TODO: brake for comp
+    talonConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake; // TODO: brake for comp
     talonConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
     talonConfig.CurrentLimits.StatorCurrentLimit = 50.0;
     talonConfig.CurrentLimits.StatorCurrentLimitEnable = true;

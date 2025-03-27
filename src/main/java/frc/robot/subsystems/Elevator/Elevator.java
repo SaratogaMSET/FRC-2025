@@ -44,7 +44,7 @@ public class Elevator extends SubsystemBase {
   public static final double NO_COLLISION_MICKY = 0.486;
 
   // Arm is angled wrong in svr.
-  public static final double PREPL4 = 0.6490280 + Units.inchesToMeters(0.25); // 0.6768477;
+  public static final double PREPL4 = 0.6774906 - Units.inchesToMeters(0.125 / 2); // 0.6768477;
   public static final double PREPL3 = 0.0; // 0.0
   public static final double PREPL2 = 0.6774906;
 

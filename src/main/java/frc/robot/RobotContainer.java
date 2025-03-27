@@ -320,9 +320,12 @@ public class RobotContainer {
 
     AutoChooser out = new AutoChooser();
 
+    CoralCycle onePiececycle =
+        new CoralCycle(BranchLocation.A, ScoringLevel.L4, IntakeLocation.PRELOAD);
+
     CoralCycle cycle1 = new CoralCycle(BranchLocation.A, ScoringLevel.L4, IntakeLocation.PRELOAD);
     CoralCycle cycle2 =
-        new CoralCycle(BranchLocation.F, ScoringLevel.L4, IntakeLocation.CORAL_STATION_LEFT);
+        new CoralCycle(BranchLocation.B, ScoringLevel.L4, IntakeLocation.CORAL_STATION_RIGHT);
 
     Command repulsorAutoTest = AutoPathHelper.repulsorAuto(drive, cycle1, cycle2);
 
@@ -348,6 +351,7 @@ public class RobotContainer {
     out.addRoutine("Mid 1 Coral", () -> AutoPathHelper.BasicAutoTriggers(drive, "Mid Coral", 1));
     out.addCmd("Leave 1 Coral", () -> AutoPathHelper.choreoCommand(drive, "Leave 1 Coral"));
     out.addCmd("Repulsor Auto Test", () -> repulsorAutoTest);
+    out.addCmd("Once Piece Cycle", () -> AutoPathHelper.repulsorAuto(drive, onePiececycle));
 
     return out;
   }

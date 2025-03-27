@@ -128,8 +128,6 @@ public class SuperStructure {
     IDLE,
     INTAKE_GROUND_CORAL,
     EXTAKE_GROUND_CORAL,
-    INTAKE_GROUND_CORAL_STOP,
-    MICKEY_MOUSE_CORAL,
     INTAKE_CORAL_STOP,
     INTAKE_SPIN_BACKWARDS,
     INTAKE_CLAW_GRAB,
@@ -195,7 +193,8 @@ public class SuperStructure {
   public void configureRequests() {
 
     intakeRequest = robot.controller.rightTrigger().or(autoIntakeRequest);
-    scoreCoralRequest = robot.controller.b().or(autoScoreCoralRequest).or(teleopAutoAllScoreRequest);
+    scoreCoralRequest =
+        robot.controller.b().or(autoScoreCoralRequest).or(teleopAutoAllScoreRequest);
 
     prepScoreCoralRequest =
         robot
@@ -424,7 +423,7 @@ public class SuperStructure {
             //     .andThen(strafe.naiveUntilPosition(() -> Strafe.SLAM_CORAL))
             //     .andThen(elevator.stateUntilPosition(() -> Elevator.SLAM_CORAL))
             //     .andThen(arm.naiveUntilPosition(() -> Arm.SLAM_CORAL, true).withTimeout(0.5))
-            (arm.setStateNaive(() -> Arm.IDLE, true)))
+            (arm.setStateNaive(() -> Arm.IDLE, false)))
 
         // State Transition
         .and(() -> stepOverride || (arm.atPosition(Arm.IDLE) || stateTimer.hasElapsed(5)))

@@ -168,21 +168,22 @@ public class DriveCommands {
     return new DriveToPose(drive, () -> currentBranchPose(leftOrRightBranch), () -> false)
         .beforeStarting(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true)));
 
-        // Disable auto scoring. 3-26-2025
-        // After finishing the drive command
-        // .andThen(
-        //     new InstantCommand(
-        //         () -> {
-        //           RobotState.getInstance()
-        //               .setReadyToAutoScore(RobotState.getInstance().isAtBranchPose());
-        //           RobotState.getInstance().setAtBranchPose(false);
-        //         })); // set the branch selected
+    // Disable auto scoring. 3-26-2025
+    // After finishing the drive command
+    // .andThen(
+    //     new InstantCommand(
+    //         () -> {
+    //           RobotState.getInstance()
+    //               .setReadyToAutoScore(RobotState.getInstance().isAtBranchPose());
+    //           RobotState.getInstance().setAtBranchPose(false);
+    //         })); // set the branch selected
   }
 
   public static Command scoreAtArbitraryPose(
       Drive drive, Supplier<Pose2d> targetPose, double prepTolerance) {
     return new ParallelCommandGroup(
         new DriveToPose(drive, targetPose, () -> true)
+            .withName("DriveToPose")
             .andThen(
                 new InstantCommand(
                     () -> {

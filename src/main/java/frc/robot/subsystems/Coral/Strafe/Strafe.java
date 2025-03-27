@@ -53,7 +53,7 @@ public class Strafe extends SubsystemBase {
 
   public static final double FLIP_OUT = 0.0762;
 
-  private static final double MAX_HEIGHT_L2 = 0.180; // Still hits igus sometimes
+  private static final double MAX_HEIGHT_L2 = 0.229; // Still hits igus sometimes
 
   private static final LoggedTunableNumber STRAFE_KP_SIM =
       new LoggedTunableNumber("Strafe/strafeKP", CoralStrafeConstants.Sim.kP);
