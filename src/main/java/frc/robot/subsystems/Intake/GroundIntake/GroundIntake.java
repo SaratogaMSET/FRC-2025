@@ -185,12 +185,10 @@ public class GroundIntake extends SubsystemBase {
   }
 
   public Command setGroundIntakeState(double angleRads) {
-    // return this.run(() -> clampedPID(angleRads));
-    return this.run(() -> groundIntakeIO.setVoltage(0));
+    return this.run(() -> clampedPID(angleRads));
   }
 
   public Command setVoltageState(double voltage) {
-    // return this.run(() -> groundIntakeIO.setVoltage(voltage));
-    return this.run(() -> groundIntakeIO.setVoltage(0));
+    return this.run(() -> groundIntakeIO.setVoltage(voltage));
   }
 }
