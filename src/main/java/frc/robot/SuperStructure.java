@@ -53,6 +53,9 @@ public class SuperStructure {
   @AutoLogOutput(key = "SuperStructure/Requests/CoralScoreRequest")
   Trigger scoreCoralRequest;
 
+  @AutoLogOutput(key = "SuperStructure/Requests/HalfGroundIntakeRequest")
+  Trigger halfGroundIntakeRequest;
+
   @AutoLogOutput(key = "SuperStructure/Requests/AlgaeReefPickupRequest")
   Trigger algaeReefRequest;
 
@@ -78,12 +81,6 @@ public class SuperStructure {
 
   @AutoLogOutput(key = "SuperStructure/Requests/HomeRequest")
   Trigger homeRequest;
-
-  @AutoLogOutput(key = "SuperStructure/Requests/BailOutRequest")
-  Trigger bailOutRequest;
-
-  @AutoLogOutput(key = "SuperStructure/Requests/DunkRequest")
-  Trigger dunkRequest;
 
   boolean stepOverride;
 
@@ -133,6 +130,7 @@ public class SuperStructure {
   public enum SuperStructureState {
     IDLE,
     INTAKE_GROUND_CORAL,
+    INTAKE_GROUND_CORAL_HALF,
     EXTAKE_GROUND_CORAL,
     INTAKE_CORAL_STOP,
     INTAKE_SPIN_BACKWARDS,
@@ -214,6 +212,7 @@ public class SuperStructure {
             .or(() -> RobotState.getInstance().isReadyToPrep());
 
     extakeRequest = robot.controller.leftTrigger();
+    halfGroundIntakeRequest = robot.controller.rightBumper();
 
     algaeReefRequest = robot.gunner.pov(2);
     algaeGroundRequest = robot.gunner.pov(3);
@@ -230,9 +229,6 @@ public class SuperStructure {
     robot.gunner.leftTrigger().onTrue(new InstantCommand(() -> stepOverride = true));
 
     overrideIdleRequest = robot.controller.povDown().or(robot.gunner.rightTrigger());
-
-    bailOutRequest = robot.gunner.leftBumper();
-    dunkRequest = robot.controller.a();
 
     setL2ScoringPosition = robot.gunner.a();
     setL3ScoringPosition = robot.gunner.x();
@@ -353,8 +349,13 @@ public class SuperStructure {
 
     stateTriggers
         .get(SuperStructureState.IDLE)
-        .and(() -> prepScoreCoralRequest.getAsBoolean())
+        .and(prepScoreCoralRequest)
         .onTrue(setStateCommand(SuperStructureState.PREP_SCORE_CORAL));
+
+    stateTriggers
+        .get(SuperStructureState.IDLE)
+        .and(halfGroundIntakeRequest)
+        .onTrue(setStateCommand(SuperStructureState.INTAKE_GROUND_CORAL_HALF));
 
     // INTAKE_GROUND_CORAL
     stateTriggers
@@ -385,10 +386,25 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.EXTAKE_GROUND_CORAL)
         .onTrue(roller.setVoltage(-Roller.INTAKE_VOLTAGE, -Roller.INTAKE_VOLTAGE))
-        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.EXTAKING))
+        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.HALF_POSITION))
         // State Transition
         .and(extakeRequest.negate())
         .onTrue(setStateCommand(previousState));
+
+    stateTriggers
+        .get(SuperStructureState.INTAKE_GROUND_CORAL_HALF)
+        .onTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE, Roller.INTAKE_FEEDER_VOLTAGE))
+        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.HALF_POSITION))
+
+        // State Transition to Ground Intake(IS THIS PHYSICALLY POSSIBLE?)
+        .and(intakeRequest)
+        .onTrue(setStateCommand(SuperStructureState.INTAKE_GROUND_CORAL));
+
+    // Transition Half Intake to IDLE.
+    stateTriggers
+        .get(SuperStructureState.INTAKE_GROUND_CORAL_HALF)
+        .and(halfGroundIntakeRequest.negate())
+        .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // INTAKE_CORAL_STOP.
     // Moves Arm + Elevator to handoff position. Clasps the coral whilst it's inside MICKY
@@ -477,6 +493,8 @@ public class SuperStructure {
 
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
+
+        // Maybe condense this into the other command.
         .onTrue(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(false)))
         .onTrue(new InstantCommand(() -> prepScore.schedule()))
 
@@ -514,30 +532,6 @@ public class SuperStructure {
                     || stepOverride)
         //             || stateTimer.hasElapsed(2)))
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
-
-    Command holdElevatorAndTrackBranch =
-        Commands.parallel(elevator.holdPosition(), strafe.alignToBranch(() -> branch));
-
-    stateTriggers
-        .get(SuperStructureState.BAIL_SCORE_CORAL)
-        .onTrue(CoralCommands.setArmBailState(arm, () -> currentScoringPosition, true))
-        // .onTrue(holdElevatorAndTrackBranch)
-        .onTrue(strafe.holdCommand())
-        .onTrue(elevator.setPrepElevatorState(() -> currentScoringPosition))
-        .and(scoreCoralRequest)
-        .onTrue(setStateCommand(SuperStructureState.INTERMEDIATE_SCORE_CORAL));
-
-    stateTriggers
-        .get(SuperStructureState.BAIL_SCORE_CORAL)
-        // State Transition
-        .and(() -> currentScoringPosition != prevLoopScoringPosition)
-        .or(prepScoreCoralRequest)
-        .onTrue(setStateCommand(SuperStructureState.PREP_SCORE_CORAL));
-
-    stateTriggers
-        .get(SuperStructureState.INTERMEDIATE_SCORE_CORAL)
-        .and(bailOutRequest)
-        .onTrue(setStateCommand(SuperStructureState.BAIL_SCORE_CORAL));
 
     // SCORE_CORAL
     stateTriggers

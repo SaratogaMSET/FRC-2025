@@ -51,7 +51,7 @@ public class GroundIntake extends SubsystemBase {
 
   public static final double STOW = GroundIntakeConstants.MAX_ANGLE;
   public static final double INTAKING = 0.25;
-  public static final double EXTAKING = 0.81;
+  public static final double HALF_POSITION = 0.81;
 
   public static double groundIntakeSetpointGoal;
 

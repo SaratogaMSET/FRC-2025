@@ -57,10 +57,6 @@ public class Strafe extends SubsystemBase {
       new LoggedTunableNumber("Strafe/strafeKD", CoralStrafeConstants.Sim.kD);
   private static final LoggedTunableNumber STRAFE_KV_SIM =
       new LoggedTunableNumber("Strafe/strafeKV", CoralStrafeConstants.Sim.kV);
-  private static final LoggedTunableNumber STRAFE_ALIGN_TOLERANCE_AMPS =
-      new LoggedTunableNumber("Strafe/strafeAlignAmps", 15);
-  private static final LoggedTunableNumber STRAFE_CLOSEDLOOPTOLERANCE =
-      new LoggedTunableNumber("Strafe/strafeClosedLoopTolerance", 0.05);
 
   private ProfiledPIDController strafePID;
   private ElevatorFeedforward strafeFF;

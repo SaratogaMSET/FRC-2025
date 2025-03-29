@@ -328,13 +328,9 @@ public class RobotContainer {
 
     AutoChooser out = new AutoChooser();
 
-    CoralCycle onePiececycle =
-        new CoralCycle(BranchLocation.A, ScoringLevel.L4, IntakeLocation.PRELOAD);
-
     CoralCycle rightE = new CoralCycle(BranchLocation.E, ScoringLevel.L4, IntakeLocation.PRELOAD);
     CoralCycle leftI = new CoralCycle(BranchLocation.I, ScoringLevel.L4, IntakeLocation.PRELOAD);
     CoralCycle middleH = new CoralCycle(BranchLocation.H, ScoringLevel.L4, IntakeLocation.PRELOAD);
-
     CoralCycle rightC =
         new CoralCycle(BranchLocation.C, ScoringLevel.L4, IntakeLocation.ICE_CREAM_RIGHT);
     CoralCycle leftL =

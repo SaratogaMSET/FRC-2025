@@ -249,7 +249,7 @@ public class FieldConstants {
       Logger.recordOutput("Loaded in the custom AprilTag map", true);
     } catch (Exception e) {
       Logger.recordOutput("Failed to load custom tag map, loading the normal version", false);
-      aprilTags = AprilTagFieldLayout.loadField(AprilTagFields.k2025ReefscapeAndyMark);
+      aprilTags = AprilTagFieldLayout.loadField(AprilTagFields.k2025ReefscapeWelded);
     }
   }
 }
