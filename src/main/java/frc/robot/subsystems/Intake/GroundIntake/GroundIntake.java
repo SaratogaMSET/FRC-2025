@@ -16,6 +16,7 @@ import frc.robot.RobotState;
 import frc.robot.subsystems.Intake.GroundIntakeVisualizer;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
+import java.util.function.DoubleSupplier;
 import lombok.Getter;
 import lombok.Setter;
 import org.littletonrobotics.junction.Logger;
@@ -51,7 +52,7 @@ public class GroundIntake extends SubsystemBase {
 
   public static final double STOW = GroundIntakeConstants.MAX_ANGLE;
   public static final double INTAKING = 0.25;
-  public static final double HALF_POSITION = 0.81;
+  public static final double HALF_POSITION = 0.835;
 
   public static double groundIntakeSetpointGoal;
 
@@ -155,7 +156,8 @@ public class GroundIntake extends SubsystemBase {
   }
 
   public void clampedPID(double angleRads) {
-    MathUtil.clamp(angleRads, GroundIntakeConstants.MIN_ANGLE, GroundIntakeConstants.MAX_ANGLE);
+    angleRads =
+        MathUtil.clamp(angleRads, GroundIntakeConstants.MIN_ANGLE, GroundIntakeConstants.MAX_ANGLE);
     this.setpointRads = angleRads;
     runPID(angleRads);
 
@@ -186,10 +188,16 @@ public class GroundIntake extends SubsystemBase {
   }
 
   public Command setGroundIntakeState(double angleRads) {
-    return this.run(() -> clampedPID(angleRads));
+    return this.run(() -> clampedPID(angleRads))
+        .beforeStarting(resetController())
+        .withName("Set Ground Intake State");
   }
 
-  public Command setVoltageState(double voltage) {
-    return this.run(() -> groundIntakeIO.setVoltage(voltage));
+  public Command setVoltageState(DoubleSupplier voltage) {
+    return this.run(() -> groundIntakeIO.setVoltage(voltage.getAsDouble()))
+        // .alongWith(
+        //     Commands.run(
+        //         () -> System.out.println("Voltage: " + String.valueOf(voltage.getAsDouble()))))
+        .withName("Ground Intake Voltage");
   }
 }

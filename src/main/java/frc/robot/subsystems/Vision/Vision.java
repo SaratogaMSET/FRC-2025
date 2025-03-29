@@ -176,6 +176,13 @@ public class Vision extends SubsystemBase {
       allRobotPosesRejected.addAll(robotPosesRejected);
     }
 
+    if (allRobotPosesAccepted.size() > 0)
+      frc.robot.RobotState.getInstance().setVisionTargetSeen(true);
+    else frc.robot.RobotState.getInstance().setVisionTargetSeen(false);
+
+    Logger.recordOutput(
+        "Vision/TargetSeen", frc.robot.RobotState.getInstance().isVisionTargetSeen());
+
     // Log summary data
     Logger.recordOutput(
         "Vision/Summary/TagPoses", allTagPoses.toArray(new Pose3d[allTagPoses.size()]));

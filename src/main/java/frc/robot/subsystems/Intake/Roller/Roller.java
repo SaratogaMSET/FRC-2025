@@ -3,7 +3,6 @@ package frc.robot.subsystems.Intake.Roller;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Robot;
 import frc.robot.RobotState;
@@ -17,7 +16,7 @@ public class Roller extends SubsystemBase {
 
   public static final double INTAKE_VOLTAGE = 4;
   public static final double INTAKE_FEEDER_VOLTAGE = 4;
-  public static final double MICKEY_MOUSE_VOLTAGE = 3;
+  public static final double MICKEY_MOUSE_VOLTAGE = 4.3;
   public static final double MICKY_MOUSE_HOLD_CURRENT = 10;
   public static final double INTAKE_BLIPS = -3.5;
   public static final double HAND_OFF_CLAW = -4.5;
@@ -97,13 +96,5 @@ public class Roller extends SubsystemBase {
               setFeederVoltage(voltageFeeder);
             })
         .withName("Set Voltage Command");
-  }
-
-  public Command groundIntakeLoop() {
-    return new SequentialCommandGroup(
-            setVoltage(INTAKE_VOLTAGE).until(() -> groundCurrentSpike()),
-            setVoltage(INTAKE_BLIPS, INTAKE_VOLTAGE))
-        .withTimeout(0.1)
-        .repeatedly();
   }
 }

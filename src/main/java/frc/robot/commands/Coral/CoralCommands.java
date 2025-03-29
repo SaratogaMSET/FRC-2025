@@ -321,8 +321,8 @@ public class CoralCommands {
       case L2 -> arm.atPosition(CoralPositions.SCOREL2);
       case L3 -> arm.atPosition(CoralPositions.SCOREL3);
       case L4 -> arm.atPosition(CoralPositions.SCOREL4);
-      case ALGAE_REMOVAL_HIGH -> arm.atPosition(CoralPositions.INTERMEDIATE_ALGAE_REMOVAL_HIGH);
-      case ALGAE_REMOVAL_LOW -> arm.atPosition(CoralPositions.INTERMEDIATE_ALGAE_REMOVAL_LOW);
+      case ALGAE_REMOVAL_HIGH -> arm.atPosition(Arm.AVOIDING_REEF);
+      case ALGAE_REMOVAL_LOW -> arm.atPosition(Arm.AVOIDING_REEF);
       default -> false;
     };
     // if (state == ScoringPosition.L2) return arm.atPosition(CoralPositions.SCOREL2);
@@ -375,6 +375,9 @@ public class CoralCommands {
                     RobotState.coralScorePoses(
                         Arm.AVOIDING_REEF, Elevator.PREPL4, Arm.SCOREL4, Elevator.SCOREL4),
                     slow);
+              if (state.get() == ScoringPosition.ALGAE_REMOVAL_HIGH
+                  || state.get() == ScoringPosition.ALGAE_REMOVAL_LOW)
+                return Commands.waitSeconds(0.3);
               return new InstantCommand();
             },
             Set.of(arm, elevator))

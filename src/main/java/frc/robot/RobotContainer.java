@@ -24,7 +24,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.SuperStructure.SuperStructureState;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Autos.AutoPathHelper.BranchLocation;
@@ -246,7 +245,7 @@ public class RobotContainer {
             DriveCommands.robotRelativeDrive(
                 drive, () -> -gunner.getLeftY() / 3, () -> 0, () -> 0));
 
-    groundIntake.setDefaultCommand(groundIntake.setVoltageState(0));
+    groundIntake.setDefaultCommand(groundIntake.setGroundIntakeState(GroundIntake.STOW));
 
     // groundIntake
     //     .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
@@ -258,13 +257,12 @@ public class RobotContainer {
     roller.setDefaultCommand(roller.setVoltage(0));
 
     /* Positive votlage deploys downwards(inverts inside command) */
-    // gunner.povUp().whileTrue(new GroundIntakeDeploy(groundIntake, 1, 4, 1.5));
+    gunner.leftBumper().whileTrue(groundIntake.setVoltageState(() -> -2.5));
 
-    controller
-        .povLeft()
-        .whileTrue(strafe.setStateNaive(() -> CoralStrafeConstants.MAX_HEIGHT)); // Align to reef
+    SmartDashboard.putData("Ground Intake/yar", groundIntake.setVoltageState(() -> -2.5));
 
-    controller.povRight().whileTrue(strafe.setStateNaive(() -> 0.0)); // Align to ground
+    SmartDashboard.putData(
+        "Ground Intake/yar2", groundIntake.setGroundIntakeState(GroundIntake.INTAKING));
 
     // arm.setDefaultCommand(
     //     CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE)

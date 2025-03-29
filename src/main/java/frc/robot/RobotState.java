@@ -23,6 +23,8 @@ public class RobotState {
 
   public record ArmStrafeState(double armAngleRad, double strafeDistanceMeters) {}
 
+  @Getter @Setter private boolean visionTargetSeen = false;
+
   /* No vision odometry */
   @Getter @Setter private Pose2d blindOdometryPose = new Pose2d();
 

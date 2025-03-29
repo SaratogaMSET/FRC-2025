@@ -107,16 +107,16 @@ public class SuperStructure {
   private SuperstructureVisualizer realVisualizer =
       new SuperstructureVisualizer("SuperStructureReal", null);
 
-  @AutoLogOutput(key = "SuperStructure/AutoRequests/IntakeRequest")
+  @AutoLogOutput(key = "SuperStructure/AutoRequests/AutoIntakeRequest")
   Trigger autoIntakeRequest =
       new Trigger(() -> AutoPathHelper.getIntakeRequest() && DriverStation.isAutonomousEnabled());
 
-  @AutoLogOutput(key = "SuperStructure/AutoRequests/PrepCoralRequest")
+  @AutoLogOutput(key = "SuperStructure/AutoRequests/AutoPrepCoralRequest")
   Trigger autoPrepCoralRequest =
       new Trigger(
           () -> AutoPathHelper.getPrepCoralRequest() && DriverStation.isAutonomousEnabled());
 
-  @AutoLogOutput(key = "SuperStructure/AutoRequests/ScoreCoralRequest")
+  @AutoLogOutput(key = "SuperStructure/AutoRequests/AutoScoreCoralRequest")
   Trigger autoScoreCoralRequest =
       new Trigger(
           () -> AutoPathHelper.getScoreCoralRequest() && DriverStation.isAutonomousEnabled());
@@ -264,9 +264,7 @@ public class SuperStructure {
           .onTrue(setStateCommand(SuperStructureState.IDLE));
     }
 
-    new Trigger(() -> DriverStation.isEnabled())
-        .onTrue(groundIntake.resetController())
-        .onTrue(setStateCommand(SuperStructureState.IDLE));
+    new Trigger(() -> DriverStation.isEnabled()).onTrue(setStateCommand(SuperStructureState.IDLE));
 
     stateTriggers
         .get(SuperStructureState.HOME_EVERYTHING)
@@ -297,7 +295,7 @@ public class SuperStructure {
         .onTrue(
             Commands.either(
                 CoralCommands.moveAllWithoutCollision(
-                    elevator, strafe, arm, CoralPositions.IDLE, Elevator.IDLE, false),
+                    elevator, strafe, arm, CoralPositions.IDLE, Elevator.IDLE, true),
                 CoralCommands.moveAllWithoutCollision(
                     elevator, strafe, arm, CoralPositions.IDLE, Elevator.IDLE, true),
                 () -> DriverStation.isAutonomousEnabled()))
@@ -481,21 +479,22 @@ public class SuperStructure {
 
     // These two commands are needed in order for the state to loop into itself
     Command prepScore =
-        updateBranchPositionWithAlgae()
-            .andThen(
-                CoralCommands.moveAllWithoutCollisionPrep(
-                        elevator, strafe, arm, () -> currentScoringPosition, true, () -> branch)
-                    .until(
-                        () ->
-                            CoralCommands.atPrepPosition(arm, currentScoringPosition)
-                                && elevator.atPrepPosition(currentScoringPosition)))
-            .andThen(strafeTrackBranch);
+        Commands.parallel(
+            updateBranchPositionWithAlgae()
+                .andThen(
+                    CoralCommands.moveAllWithoutCollisionPrep(
+                            elevator, strafe, arm, () -> currentScoringPosition, true, () -> branch)
+                        .until(
+                            () ->
+                                CoralCommands.atPrepPosition(arm, currentScoringPosition)
+                                    && elevator.atPrepPosition(currentScoringPosition)))
+                .andThen(strafeTrackBranch),
+            Commands.run(
+                () -> RobotState.getInstance().setReadyToPrep(false))); // Lowkey a hacky workaround
 
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
-
         // Maybe condense this into the other command.
-        .onTrue(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(false)))
         .onTrue(new InstantCommand(() -> prepScore.schedule()))
 
         // State Transition
@@ -524,13 +523,13 @@ public class SuperStructure {
         .onTrue(intermediateArm.alongWith(strafe.holdCommand()).withName("Intermediate Score"))
 
         // State Transition
+        // Gunner must manually step override into the scoring action here.
         .and(
             () ->
                 ((CoralCommands.atIntermediatePosition(arm, currentScoringPosition))
                         && !(currentScoringPosition == ScoringPosition.ALGAE_REMOVAL_HIGH
                             || currentScoringPosition == ScoringPosition.ALGAE_REMOVAL_LOW))
                     || stepOverride)
-        //             || stateTimer.hasElapsed(2)))
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
 
     // SCORE_CORAL
@@ -543,9 +542,9 @@ public class SuperStructure {
                         .until(() -> arm.atPosition(Arm.AVOIDING_REEF)),
                     Commands.none(),
                     () ->
-                        currentScoringPosition == ScoringPosition.L4
+                        (currentScoringPosition == ScoringPosition.L4
                             || currentScoringPosition == ScoringPosition.ALGAE_REMOVAL_HIGH
-                            || currentScoringPosition == ScoringPosition.ALGAE_REMOVAL_LOW)
+                            || currentScoringPosition == ScoringPosition.ALGAE_REMOVAL_LOW))
                 // Actually runs scoring path
                 .andThen(
                     CoralCommands.setScoreFollowCommand(
