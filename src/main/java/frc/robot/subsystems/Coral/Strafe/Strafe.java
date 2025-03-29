@@ -20,11 +20,9 @@ import frc.robot.Robot;
 import frc.robot.RobotState;
 import frc.robot.RobotState.ArmStrafeState;
 import frc.robot.SuperStructure.BranchSelection;
-import frc.robot.SuperStructure.ScoringPosition;
 import frc.robot.subsystems.Coral.StrafeVisualizer;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
-import java.util.Set;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 
@@ -34,9 +32,9 @@ public class Strafe extends SubsystemBase {
 
   public boolean atGoal;
 
-  public static final double TRANSFER = 0.04401218;
+  public static final double TRANSFER = 0.03506;
   public static final double IDLE = TRANSFER;
-  public static final double SLAM_CORAL = IDLE + 0.03;
+  // public static final double SLAM_CORAL = IDLE + 0.03;
   public static final double AVOIDING_COLLISIONS = TRANSFER;
   public static final double PREPL4 = TRANSFER; // TODO change
   public static final double PREPL3 = PREPL4; // TODO change
@@ -50,8 +48,6 @@ public class Strafe extends SubsystemBase {
   // TODO these shouldn't ever be run this comp.
   public static final double SCOREL3 = PREPL4; // TODO change
   public static final double SCOREL2 = PREPL4; // TODO change
-
-  public static final double FLIP_OUT = 0.0762;
 
   private static final double MAX_HEIGHT_L2 = 0.229; // Still hits igus sometimes
 
@@ -181,7 +177,6 @@ public class Strafe extends SubsystemBase {
   public void resetEncoder() {
     io.setEncoder(
         RobotState.metersToRotationsElevator(TRANSFER, ElevatorConstants.drumRadiusMeters));
-    // io.resetEncoder();
   }
 
   public Command home() {
@@ -194,7 +189,6 @@ public class Strafe extends SubsystemBase {
                 io.setEncoder(
                     RobotState.metersToRotationsElevator(
                         TRANSFER, ElevatorConstants.drumRadiusMeters));
-                // io.resetEncoder();
                 setHomed(true);
               }
             });
@@ -202,35 +196,6 @@ public class Strafe extends SubsystemBase {
 
   public boolean didStrafeHitReef() {
     return inputs.inductionSensor || inputs.torqueCurrent > 30;
-    // return Math.abs(
-    //         RobotState.rotationsToMetersElevator(
-    //                 inputs.closedLoopReference, CoralStrafeConstants.DRUM_RADIUS_METERS)
-    //             - inputs.meters)
-    //     > STRAFE_CLOSEDLOOPTOLERANCE.get();
-    // return Math.abs(inputs.torqueCurrent) > STRAFE_ALIGN_TOLERANCE_AMPS.get();
-  }
-
-  public Command alignWithReef(Supplier<ScoringPosition> state) {
-    if (state.get() == ScoringPosition.L2) {
-      return alignWithReef(MAX_HEIGHT_L2);
-    }
-    return alignWithReef();
-  }
-
-  public Command alignWithReef() {
-    return alignWithReef(CoralStrafeConstants.MAX_HEIGHT);
-  }
-
-  public Command alignWithReef(double maxDistance) {
-    return Commands.sequence(
-        setStateNaive(() -> Strafe.FLIP_OUT).withDeadline(Commands.waitSeconds(2)),
-        this.run(() -> setVoltage(1))
-            .until(
-                () ->
-                    didStrafeHitReef()
-                        || inputs.meters >= (CoralStrafeConstants.MAX_HEIGHT - 0.01)
-                        || inputs.meters >= maxDistance),
-        this.runOnce(() -> setVoltage(0)).withName("Align Strafe with Reef"));
   }
 
   public Command setStateNaive(Supplier<Double> strafeDistance) {
@@ -263,10 +228,10 @@ public class Strafe extends SubsystemBase {
         .andThen(stopCommand());
   }
 
-  public Command alignToBranch(Supplier<Boolean> left) {
+  public Command alignToBranch(Supplier<BranchSelection> branch) {
     return Commands.run(
         () -> {
-          double strafeTargetRobotRelative = strafeAlignTargetRobotRelative(left);
+          double strafeTargetRobotRelative = strafeAlignTargetRobotRelative(branch);
           Pose2d currentPose = RobotState.getInstance().getEstimatedPose();
           Logger.recordOutput(
               "Strafe/StrafeTargetFieldRelative",
@@ -280,49 +245,19 @@ public class Strafe extends SubsystemBase {
         this);
   }
 
-  // Why does this exist?
-  public double strafeAlignGoal(Supplier<Boolean> left) {
-    return RobotState.strafeMetersToRobotRelative(strafeAlignTargetRobotRelative(left));
+  public double strafeAlignGoal(Supplier<BranchSelection> branch) {
+    return RobotState.strafeMetersToRobotRelative(strafeAlignTargetRobotRelative(branch));
   }
 
-  public double strafeAlignTargetRobotRelative(Supplier<Boolean> left) {
+  public double strafeAlignTargetRobotRelative(Supplier<BranchSelection> branch) {
     Pose2d targetPose =
-        left.get()
-            ? RobotState.getInstance().getLeftBranchPose()
-            : RobotState.getInstance().getRightBranchPose();
+        switch (branch.get()) {
+          case LEFT -> RobotState.getInstance().getLeftBranchPose();
+          case RIGHT -> RobotState.getInstance().getRightBranchPose();
+          default -> RobotState.getInstance().getFacePose();
+        };
     Pose2d currentPose = RobotState.getInstance().getEstimatedPose();
     double strafeTargetRobotRelative = targetPose.minus(currentPose).getX();
     return strafeTargetRobotRelative;
   }
-
-  public Command alignToBranchSelection(Supplier<BranchSelection> branch) {
-    return Commands.defer(
-        () -> {
-          if (branch.get() == BranchSelection.NONE) {
-            return Commands.none(); // No branch selected, do nothing
-          }
-          return alignToBranch(branch.get() == BranchSelection.LEFT ? () -> true : () -> false);
-        },
-        Set.of(this));
-  }
-
-  // Just get rid of the booleans totally
-  public boolean branchToBoolean(BranchSelection branch) {
-    if (branch == BranchSelection.LEFT) {
-      return true;
-    } else if (branch == BranchSelection.RIGHT) {
-      return false;
-    }
-    return false; // Default to false for NONE or any other unexpected value
-  }
-
-  // public Command alignStrafeToBranchPosition(Supplier<Pose2d> poseSupplier, Supplier<Pose2d>
-  // branchSupplier) {
-  //   return this.run(() -> {
-  //         Pose2d pose = poseSupplier.get();
-  //         Pose2d branch = branchSupplier.get();
-  //         double strafeDistance;
-  //         clampedPID(strafeDistance);
-  //       });
-  // }
 }

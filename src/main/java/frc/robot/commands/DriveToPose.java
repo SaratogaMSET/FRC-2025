@@ -271,7 +271,7 @@ public class DriveToPose extends Command {
     if (useObstacles.get()) {
       drive.choreoController(
           obstacles.getCmd(
-              drive.getPose(), drive.getChassisSpeeds(), 2, true, targetPose.getRotation()));
+              drive.getPose(), drive.getChassisSpeeds(), 3, true, targetPose.getRotation()));
     } else {
       drive.runVelocity(
           ChassisSpeeds.fromFieldRelativeSpeeds(
@@ -316,7 +316,7 @@ public class DriveToPose extends Command {
 
   @Override
   public boolean isFinished() {
-    return withinTolerance(0.05, new Rotation2d(0.1));
+    return withinTolerance(0.03, Rotation2d.fromDegrees(3));
   }
 
   /** Checks if the robot pose is within the allowed drive and theta tolerances. */

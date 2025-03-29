@@ -25,6 +25,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
+import frc.robot.SuperStructure.SuperStructureState;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Autos.AutoPathHelper.BranchLocation;
 import frc.robot.commands.Autos.AutoPathHelper.CoralCycle;
@@ -316,6 +317,13 @@ public class RobotContainer {
     // controller.rightBumper().whileTrue(DriveCommands.goToBranch(drive, () -> false));
   }
 
+  public boolean isRobotHomed() {
+    return (superstructure.getState() == SuperStructureState.IDLE
+            && elevator.isHomed()
+            && strafe.isHomed())
+        || Robot.isSimulation();
+  }
+
   public AutoChooser buildAutoChooser() {
 
     AutoChooser out = new AutoChooser();
@@ -323,11 +331,14 @@ public class RobotContainer {
     CoralCycle onePiececycle =
         new CoralCycle(BranchLocation.A, ScoringLevel.L4, IntakeLocation.PRELOAD);
 
-    CoralCycle cycle1 = new CoralCycle(BranchLocation.A, ScoringLevel.L4, IntakeLocation.PRELOAD);
-    CoralCycle cycle2 =
-        new CoralCycle(BranchLocation.B, ScoringLevel.L4, IntakeLocation.CORAL_STATION_RIGHT);
+    CoralCycle rightE = new CoralCycle(BranchLocation.E, ScoringLevel.L4, IntakeLocation.PRELOAD);
+    CoralCycle leftI = new CoralCycle(BranchLocation.I, ScoringLevel.L4, IntakeLocation.PRELOAD);
+    CoralCycle middleH = new CoralCycle(BranchLocation.H, ScoringLevel.L4, IntakeLocation.PRELOAD);
 
-    Command repulsorAutoTest = AutoPathHelper.repulsorAuto(drive, cycle1, cycle2);
+    CoralCycle rightC =
+        new CoralCycle(BranchLocation.C, ScoringLevel.L4, IntakeLocation.ICE_CREAM_RIGHT);
+    CoralCycle leftL =
+        new CoralCycle(BranchLocation.L, ScoringLevel.L4, IntakeLocation.ICE_CREAM_LEFT);
 
     // Set up SysId routines
     out.addCmd(
@@ -345,13 +356,39 @@ public class RobotContainer {
         "Drive SysId (Dynamic Forward)", () -> drive.sysIdDynamic(SysIdRoutine.Direction.kForward));
     out.addCmd(
         "Drive SysId (Dynamic Reverse)", () -> drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
-    out.addCmd("Basic Auto", () -> AutoPathHelper.choreoCommand(drive, "Right 1 Coral"));
-    out.addRoutine(
-        "Basic Path Merger", () -> AutoPathHelper.BasicAutoTriggers(drive, "Right Coral", 2));
-    out.addRoutine("Mid 1 Coral", () -> AutoPathHelper.BasicAutoTriggers(drive, "Mid Coral", 1));
+    // out.addCmd("Basic Auto", () -> AutoPathHelper.choreoCommand(drive, "Right 1 Coral"));
+    // out.addRoutine(
+    //     "Basic Path Merger", () -> AutoPathHelper.BasicAutoTriggers(drive, "Right Coral", 2));
+    // out.addRoutine("Mid 1 Coral", () -> AutoPathHelper.BasicAutoTriggers(drive, "Mid Coral", 1));
     out.addCmd("Leave 1 Coral", () -> AutoPathHelper.choreoCommand(drive, "Leave 1 Coral"));
-    out.addCmd("Repulsor Auto Test", () -> repulsorAutoTest);
-    out.addCmd("Once Piece Cycle", () -> AutoPathHelper.repulsorAuto(drive, onePiececycle));
+    out.addCmd(
+        "Right 1 Coral",
+        () ->
+            Commands.waitUntil(this::isRobotHomed)
+                .andThen(AutoPathHelper.repulsorAuto(drive, rightE)));
+    out.addCmd(
+        "Right 2 Coral",
+        () ->
+            Commands.waitUntil(this::isRobotHomed)
+                .andThen(AutoPathHelper.repulsorAuto(drive, rightE, rightC)));
+
+    out.addCmd(
+        "Left 1 Coral",
+        () ->
+            Commands.waitUntil(this::isRobotHomed)
+                .andThen(AutoPathHelper.repulsorAuto(drive, leftI)));
+
+    out.addCmd(
+        "Left 2 Coral",
+        () ->
+            Commands.waitUntil(this::isRobotHomed)
+                .andThen(AutoPathHelper.repulsorAuto(drive, leftI, leftL)));
+
+    out.addCmd(
+        "Middle 1 Coral",
+        () ->
+            Commands.waitUntil(this::isRobotHomed)
+                .andThen(AutoPathHelper.repulsorAuto(drive, middleH)));
 
     return out;
   }

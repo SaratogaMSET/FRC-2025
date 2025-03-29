@@ -48,6 +48,12 @@ public class Elevator extends SubsystemBase {
   public static final double PREPL3 = 0.0; // 0.0
   public static final double PREPL2 = 0.6774906;
 
+  public static final double PREP_ALGAE_REMOVAL_HIGH = 0.4345;
+  public static final double PREP_ALGAE_REMOVAL_LOW = 0.06317;
+
+  public static final double INTERMEDIATE_ALGAE_REMOVAL_HIGH = 0.34814;
+  public static final double INTERMEDIATE_ALGAE_REMOVAL_LOW = 0;
+
   public static final double SCOREL4 = IDLE;
   public static final double SCOREL3 = 0.24079203;
   public static final double SCOREL2 = 0.40461244;
@@ -214,28 +220,86 @@ public class Elevator extends SubsystemBase {
   public Command setPrepElevatorState(Supplier<ScoringPosition> state) {
     return Commands.defer(
         () -> {
-          if (state.get() == ScoringPosition.L2) return setElevatorState(() -> PREPL2);
-          if (state.get() == ScoringPosition.L3) return setElevatorState(() -> PREPL3);
-          if (state.get() == ScoringPosition.L4) return setElevatorState(() -> PREPL4);
-          return new InstantCommand();
+          return switch (state.get()) {
+            case L2 -> setElevatorState(() -> PREPL2);
+            case L3 -> setElevatorState(() -> PREPL3);
+            case L4 -> setElevatorState(() -> PREPL4);
+            case ALGAE_REMOVAL_HIGH -> setElevatorState(() -> PREP_ALGAE_REMOVAL_HIGH);
+            case ALGAE_REMOVAL_LOW -> setElevatorState(() -> PREP_ALGAE_REMOVAL_LOW);
+            default -> new InstantCommand();
+          };
+          // if (state.get() == ScoringPosition.L2) return setElevatorState(() -> PREPL2);
+          // if (state.get() == ScoringPosition.L3) return setElevatorState(() -> PREPL3);
+          // if (state.get() == ScoringPosition.L4) return setElevatorState(() -> PREPL4);
+          // return new InstantCommand();
         },
         Set.of(this));
   }
 
   public double scorePositionToPrepMeters(ScoringPosition state) {
-    if (state == ScoringPosition.L2) return PREPL2;
-    if (state == ScoringPosition.L3) return PREPL3;
-    if (state == ScoringPosition.L4) return PREPL4;
-    return 0.0; // Default case
+    return switch (state) {
+      case L2 -> PREPL2;
+      case L3 -> PREPL3;
+      case L4 -> PREPL4;
+      case ALGAE_REMOVAL_HIGH -> PREP_ALGAE_REMOVAL_HIGH;
+      case ALGAE_REMOVAL_LOW -> PREP_ALGAE_REMOVAL_LOW;
+      default -> 0.0;
+    };
+    // if (state == ScoringPosition.L2) return PREPL2;
+    // if (state == ScoringPosition.L3) return PREPL3;
+    // if (state == ScoringPosition.L4) return PREPL4;
+    // return 0.0; // Default case
+  }
+
+  public double scorePositionToIntermediateMeters(ScoringPosition state) {
+    return switch (state) {
+      case L2 -> PREPL2;
+      case L3 -> PREPL3;
+      case L4 -> PREPL4;
+      case ALGAE_REMOVAL_HIGH -> INTERMEDIATE_ALGAE_REMOVAL_HIGH;
+      case ALGAE_REMOVAL_LOW -> INTERMEDIATE_ALGAE_REMOVAL_LOW;
+      default -> 0.0;
+    };
+    // if (state == ScoringPosition.L2) return INTERMEDIATE_SCOREL2;
+    // if (state == ScoringPosition.L3) return INTERMEDIATE_SCOREL3;
+    // if (state == ScoringPosition.L4) return INTERMEDIATE_SCOREL4;
+    // return 0.0; // Default case
+  }
+
+  public double scorePositionToScoreMeters(ScoringPosition state) {
+    return switch (state) {
+      case L2 -> SCOREL2;
+      case L3 -> SCOREL3;
+      case L4 -> SCOREL4;
+      case ALGAE_REMOVAL_HIGH -> INTERMEDIATE_ALGAE_REMOVAL_HIGH;
+      case ALGAE_REMOVAL_LOW -> INTERMEDIATE_ALGAE_REMOVAL_LOW;
+      default -> 0.0;
+    };
+    // if (state == ScoringPosition.L2) return SCOREL2;
+    // if (state == ScoringPosition.L3) return SCOREL3;
+    // if (state == ScoringPosition.L4) return SCOREL4;
+    // return 0.0; // Default case
   }
 
   public Command setScoreElevatorState(Supplier<ScoringPosition> state) {
     return Commands.defer(
         () -> {
-          if (state.get() == ScoringPosition.L2) return setElevatorState(() -> SCOREL2);
-          if (state.get() == ScoringPosition.L3) return setElevatorState(() -> SCOREL3);
-          if (state.get() == ScoringPosition.L4) return setElevatorState(() -> SCOREL4);
-          return new InstantCommand();
+          return switch (state.get()) {
+            case L2 -> setElevatorState(() -> SCOREL2);
+            case L3 -> setElevatorState(() -> SCOREL3);
+            case L4 -> setElevatorState(() -> SCOREL4);
+            case ALGAE_REMOVAL_HIGH -> setElevatorState(() -> INTERMEDIATE_ALGAE_REMOVAL_HIGH);
+            case ALGAE_REMOVAL_LOW -> setElevatorState(() -> INTERMEDIATE_ALGAE_REMOVAL_LOW);
+            default -> new InstantCommand();
+          };
+          // if (state.get() == ScoringPosition.L2) return setElevatorState(() -> SCOREL2);
+          // if (state.get() == ScoringPosition.L3) return setElevatorState(() -> SCOREL3);
+          // if (state.get() == ScoringPosition.L4) return setElevatorState(() -> SCOREL4);
+          // if (state.get() == ScoringPosition.ALGAE_REMOVAL_HIGH) return setElevatorState(() ->
+          // INTERMEDIATE_ALGAE_REMOVAL_HIGH);
+          // if (state.get() == ScoringPosition.ALGAE_REMOVAL_LOW) return setElevatorState(() ->
+          // INTERMEDIATE_ALGAE_REMOVAL_LOW);
+          // return new InstantCommand();
         },
         Set.of(this));
   }
@@ -269,17 +333,35 @@ public class Elevator extends SubsystemBase {
   }
 
   public boolean atPrepPosition(ScoringPosition state) {
-    if (state == ScoringPosition.L2) return atPosition(PREPL2);
-    if (state == ScoringPosition.L3) return atPosition(PREPL3);
-    if (state == ScoringPosition.L4) return atPosition(PREPL4);
-    return false;
+    return atPosition(scorePositionToPrepMeters(state));
+    // return switch(state) {
+    //   case L2 -> atPosition(PREPL2);
+    //   case L3 -> atPosition(PREPL3);
+    //   case L4 -> atPosition(PREPL4);
+    //   case ALGAE_REMOVAL_HIGH -> atPosition(PREP_ALGAE_REMOVAL_HIGH);
+    //   case ALGAE_REMOVAL_LOW -> atPosition(PREP_ALGAE_REMOVAL_LOW);
+    //   default -> false;
+    // };
+    // if (state == ScoringPosition.L2) return atPosition(PREPL2);
+    // if (state == ScoringPosition.L3) return atPosition(PREPL3);
+    // if (state == ScoringPosition.L4) return atPosition(PREPL4);
+    // return false;
   }
 
   public boolean atScorePosition(ScoringPosition state) {
-    if (state == ScoringPosition.L2) return atPosition(SCOREL2);
-    if (state == ScoringPosition.L3) return atPosition(SCOREL3);
-    if (state == ScoringPosition.L4) return atPosition(SCOREL4);
-    return false;
+    return atPosition(scorePositionToScoreMeters(state));
+    // if (state == ScoringPosition.L2) return atPosition(SCOREL2);
+    // if (state == ScoringPosition.L3) return atPosition(SCOREL3);
+    // if (state == ScoringPosition.L4) return atPosition(SCOREL4);
+    // return false;
+  }
+
+  public boolean atIntermediatePosition(ScoringPosition state) {
+    return atPosition(scorePositionToIntermediateMeters(state));
+    // if (state == ScoringPosition.L2) return atPosition(INTERMEDIATE_SCOREL2);
+    // if (state == ScoringPosition.L3) return atPosition(INTERMEDIATE_SCOREL3);
+    // if (state == ScoringPosition.L4) return atPosition(INTERMEDIATE_SCOREL4);
+    // return false;
   }
 
   // Doesnt do anything for real robot

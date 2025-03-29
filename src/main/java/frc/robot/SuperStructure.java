@@ -95,6 +95,12 @@ public class SuperStructure {
   @AutoLogOutput(key = "SuperStructure/Requests/RightBranchRequest")
   Trigger rightBranchRequest;
 
+  @AutoLogOutput(key = "SuperStructure/Requests/AlgaeDescoreHighRequest")
+  Trigger algaeDescoreHighRequest;
+
+  @AutoLogOutput(key = "SuperStructure/Requests/AlgaeDescoreLowRequest")
+  Trigger algaeDescoreLowRequest;
+
   Trigger setL2ScoringPosition;
   Trigger setL3ScoringPosition;
   Trigger setL4ScoringPosition;
@@ -156,6 +162,8 @@ public class SuperStructure {
     L2,
     L3,
     L4,
+    ALGAE_REMOVAL_HIGH,
+    ALGAE_REMOVAL_LOW,
     ALGAE_PROCESSER,
     ALGAE_BARGE,
     CORAL
@@ -164,6 +172,8 @@ public class SuperStructure {
   public enum BranchSelection {
     LEFT,
     RIGHT,
+
+    // None Aligns to the Center of the reef face
     NONE
   }
 
@@ -214,10 +224,12 @@ public class SuperStructure {
 
     leftBranchRequest = robot.gunner.povLeft();
     rightBranchRequest = robot.gunner.povRight();
+    algaeDescoreHighRequest = robot.gunner.povUp();
+    algaeDescoreLowRequest = robot.gunner.povDown();
 
-    robot.gunner.povUp().onTrue(new InstantCommand(() -> stepOverride = true));
+    robot.gunner.leftTrigger().onTrue(new InstantCommand(() -> stepOverride = true));
 
-    overrideIdleRequest = robot.gunner.povDown().or(robot.controller.povDown());
+    overrideIdleRequest = robot.controller.povDown().or(robot.gunner.rightTrigger());
 
     bailOutRequest = robot.gunner.leftBumper();
     dunkRequest = robot.controller.a();
@@ -239,6 +251,12 @@ public class SuperStructure {
   public void configureBranchBindings() {
     leftBranchRequest.onTrue(setBranchPosition(BranchSelection.LEFT));
     rightBranchRequest.onTrue(setBranchPosition(BranchSelection.RIGHT));
+    algaeDescoreHighRequest
+        .onTrue(setScoringPositionCommand(ScoringPosition.ALGAE_REMOVAL_HIGH))
+        .onTrue(setBranchPosition(BranchSelection.NONE));
+    algaeDescoreLowRequest
+        .onTrue(setScoringPositionCommand(ScoringPosition.ALGAE_REMOVAL_LOW))
+        .onTrue(setBranchPosition(BranchSelection.NONE));
   }
 
   public void configureStateBindings() {
@@ -367,6 +385,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.EXTAKE_GROUND_CORAL)
         .onTrue(roller.setVoltage(-Roller.INTAKE_VOLTAGE, -Roller.INTAKE_VOLTAGE))
+        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.EXTAKING))
         // State Transition
         .and(extakeRequest.negate())
         .onTrue(setStateCommand(previousState));
@@ -440,31 +459,33 @@ public class SuperStructure {
     // PREP_SCORE
     Command strafeTrackBranch =
         strafe
-            .alignToBranchSelection(() -> branch)
+            .alignToBranch(() -> branch)
             .alongWith(arm.setNaiveToPrep(() -> currentScoringPosition, true))
             .alongWith(elevator.setPrepElevatorState(() -> currentScoringPosition));
 
     // These two commands are needed in order for the state to loop into itself
     Command prepScore =
-        CoralCommands.moveAllWithoutCollisionPrep(
-                elevator, strafe, arm, () -> currentScoringPosition, true, () -> branch)
-            .until(
-                () ->
-                    CoralCommands.atPrepPosition(arm, currentScoringPosition)
-                        && elevator.atPrepPosition(currentScoringPosition))
+        updateBranchPositionWithAlgae()
+            .andThen(
+                CoralCommands.moveAllWithoutCollisionPrep(
+                        elevator, strafe, arm, () -> currentScoringPosition, true, () -> branch)
+                    .until(
+                        () ->
+                            CoralCommands.atPrepPosition(arm, currentScoringPosition)
+                                && elevator.atPrepPosition(currentScoringPosition)))
             .andThen(strafeTrackBranch);
 
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
         .onTrue(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(false)))
         .onTrue(new InstantCommand(() -> prepScore.schedule()))
+
         // State Transition
         .and(
             () ->
                 (CoralCommands.atPrepPosition(arm, currentScoringPosition)
                     && elevator.atPrepPosition(currentScoringPosition)
-                    && strafe.atPosition(
-                        strafe.strafeAlignGoal(() -> strafe.branchToBoolean(branch)))
+                    && strafe.atPosition(strafe.strafeAlignGoal(() -> branch))
                     && scoreCoralRequest.getAsBoolean())) // at goal + score request
         .onTrue(setStateCommand(SuperStructureState.INTERMEDIATE_SCORE_CORAL));
 
@@ -485,12 +506,17 @@ public class SuperStructure {
         .onTrue(intermediateArm.alongWith(strafe.holdCommand()).withName("Intermediate Score"))
 
         // State Transition
-        .and(() -> (CoralCommands.atIntermediatePosition(arm, currentScoringPosition)))
+        .and(
+            () ->
+                ((CoralCommands.atIntermediatePosition(arm, currentScoringPosition))
+                        && !(currentScoringPosition == ScoringPosition.ALGAE_REMOVAL_HIGH
+                            || currentScoringPosition == ScoringPosition.ALGAE_REMOVAL_LOW))
+                    || stepOverride)
         //             || stateTimer.hasElapsed(2)))
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
 
     Command holdElevatorAndTrackBranch =
-        Commands.parallel(elevator.holdPosition(), strafe.alignToBranchSelection(() -> branch));
+        Commands.parallel(elevator.holdPosition(), strafe.alignToBranch(() -> branch));
 
     stateTriggers
         .get(SuperStructureState.BAIL_SCORE_CORAL)
@@ -522,7 +548,10 @@ public class SuperStructure {
                     arm.setStateNaive(() -> Arm.AVOIDING_REEF)
                         .until(() -> arm.atPosition(Arm.AVOIDING_REEF)),
                     Commands.none(),
-                    () -> currentScoringPosition == ScoringPosition.L4)
+                    () ->
+                        currentScoringPosition == ScoringPosition.L4
+                            || currentScoringPosition == ScoringPosition.ALGAE_REMOVAL_HIGH
+                            || currentScoringPosition == ScoringPosition.ALGAE_REMOVAL_LOW)
                 // Actually runs scoring path
                 .andThen(
                     CoralCommands.setScoreFollowCommand(
@@ -678,5 +707,14 @@ public class SuperStructure {
 
   public Command setBranchPosition(BranchSelection branch) {
     return new InstantCommand(() -> this.branch = branch);
+  }
+
+  public Command updateBranchPositionWithAlgae() {
+    return Commands.either(
+        setBranchPosition(BranchSelection.NONE),
+        Commands.none(),
+        () ->
+            (currentScoringPosition == ScoringPosition.ALGAE_REMOVAL_LOW
+                || currentScoringPosition == ScoringPosition.ALGAE_REMOVAL_HIGH));
   }
 }

@@ -55,6 +55,12 @@ public class Arm extends SubsystemBase {
   public static final double INTERMEDIATE_SCOREL3 = 1.99110706;
   public static final double INTERMEDIATE_SCOREL2 = -2.0279226;
 
+  public static final double PREP_ALGAE_REMOVAL_LOW = PREPL3;
+  public static final double PREP_ALGAE_REMOVAL_HIGH = PREPL3;
+
+  public static final double INTERMEDIATE_ALGAE_REMOVAL_LOW = CoralArmConstants.MAX_ANGLE;
+  public static final double INTERMEDIATE_ALGAE_REMOVAL_HIGH = CoralArmConstants.MAX_ANGLE;
+
   public static final double HOME = 1.3222914;
 
   public static final double AVOIDING_REEF = PREPL4;
@@ -257,15 +263,25 @@ public class Arm extends SubsystemBase {
 
   public Command setNaiveToPrep(Supplier<ScoringPosition> state, boolean slow) {
     return Commands.defer(
-            () -> {
-              if (state.get() == ScoringPosition.L2)
-                return this.setStateNaive(() -> Arm.PREPL2, slow);
-              if (state.get() == ScoringPosition.L3)
-                return this.setStateNaive(() -> Arm.PREPL3, slow);
-              if (state.get() == ScoringPosition.L4)
-                return this.setStateNaive(() -> Arm.PREPL4, slow);
-              return new InstantCommand();
-            },
+            () ->
+                switch (state.get()) {
+                  case L2 -> this.setStateNaive(() -> Arm.PREPL2, slow);
+                  case L3 -> this.setStateNaive(() -> Arm.PREPL3, slow);
+                  case L4 -> this.setStateNaive(() -> Arm.PREPL4, slow);
+                  case ALGAE_REMOVAL_HIGH -> this.setStateNaive(
+                      () -> Arm.PREP_ALGAE_REMOVAL_HIGH, slow);
+                  case ALGAE_REMOVAL_LOW -> this.setStateNaive(
+                      () -> Arm.PREP_ALGAE_REMOVAL_LOW, slow);
+                  default -> new InstantCommand();
+                },
+            // () -> {
+            //   if (state.get() == ScoringPosition.L2)
+            //     return this.setStateNaive(() -> Arm.PREPL2, slow);
+            //   if (state.get() == ScoringPosition.L3)
+            //     return this.setStateNaive(() -> Arm.PREPL3, slow);
+            //   if (state.get() == ScoringPosition.L4)
+            //     return this.setStateNaive(() -> Arm.PREPL4, slow);
+            //   return new InstantCommand();
             Set.of(this))
         .withName("Intermediate Score");
   }

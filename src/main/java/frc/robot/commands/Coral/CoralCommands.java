@@ -31,6 +31,16 @@ public class CoralCommands {
 
     public static final ArmStrafeState HOME = new ArmStrafeState(Arm.HOME, Strafe.HOME);
 
+    public static final ArmStrafeState PREP_ALGAE_REMOVAL_LOW =
+        new ArmStrafeState(Arm.PREP_ALGAE_REMOVAL_LOW, Strafe.IDLE);
+    public static final ArmStrafeState PREP_ALGAE_REMOVAL_HIGH =
+        new ArmStrafeState(Arm.PREP_ALGAE_REMOVAL_HIGH, Strafe.IDLE);
+
+    public static final ArmStrafeState INTERMEDIATE_ALGAE_REMOVAL_LOW =
+        new ArmStrafeState(Arm.INTERMEDIATE_ALGAE_REMOVAL_LOW, Strafe.IDLE);
+    public static final ArmStrafeState INTERMEDIATE_ALGAE_REMOVAL_HIGH =
+        new ArmStrafeState(Arm.INTERMEDIATE_ALGAE_REMOVAL_HIGH, Strafe.IDLE);
+
     /* DO NOT RUN TS */
     public static final ArmStrafeState SCOREL4 = new ArmStrafeState(Arm.SCOREL4, 0);
     public static final ArmStrafeState SCOREL3 = new ArmStrafeState(Arm.SCOREL3, 0);
@@ -204,44 +214,52 @@ public class CoralCommands {
   }
 
   public static ArmStrafeState scoringPositionToPrep(Supplier<ScoringPosition> state) {
-    if (state.get() == ScoringPosition.L2) return CoralPositions.PREPL2;
-    if (state.get() == ScoringPosition.L3) return CoralPositions.PREPL3;
-    if (state.get() == ScoringPosition.L4) return CoralPositions.PREPL4;
-    return null;
+    return switch (state.get()) {
+      case L2 -> CoralPositions.PREPL2;
+      case L3 -> CoralPositions.PREPL3;
+      case L4 -> CoralPositions.PREPL4;
+      case ALGAE_REMOVAL_HIGH -> CoralPositions.PREP_ALGAE_REMOVAL_HIGH;
+      case ALGAE_REMOVAL_LOW -> CoralPositions.PREP_ALGAE_REMOVAL_LOW;
+      default -> CoralPositions.PREPL3;
+    };
+    // if (state.get() == ScoringPosition.L2) return CoralPositions.PREPL2;
+    // if (state.get() == ScoringPosition.L3) return CoralPositions.PREPL3;
+    // if (state.get() == ScoringPosition.L4) return CoralPositions.PREPL4;
+    // return null;
   }
 
-  public static Command setPrepArmState(
-      Arm arm, Strafe strafe, Supplier<ScoringPosition> state, boolean slow) {
-    return Commands.defer(
-        () -> {
-          if (state.get() == ScoringPosition.L2)
-            return CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                strafe,
-                arm,
-                CoralPositions.PREPL2.armAngleRad(),
-                CoralPositions.PREPL2.strafeDistanceMeters(),
-                slow);
-          // return arm.setStateNaive(CoralPositions.PREPL2.armAngleRad(), slow);
-          if (state.get() == ScoringPosition.L3)
-            return CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                strafe,
-                arm,
-                CoralPositions.PREPL3.armAngleRad(),
-                CoralPositions.PREPL3.strafeDistanceMeters(),
-                slow);
-          // return arm.setStateNaive(CoralPositions.PREPL3.armAngleRad(), slow);
-          if (state.get() == ScoringPosition.L4)
-            return CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                strafe,
-                arm,
-                CoralPositions.PREPL4.armAngleRad(),
-                CoralPositions.PREPL4.strafeDistanceMeters(),
-                slow);
-          // return arm.setStateNaive(CoralPositions.PREPL4.armAngleRad(), slow);
-          return new InstantCommand();
-        },
-        Set.of(arm, strafe));
-  }
+  // public static Command setPrepArmState(
+  //     Arm arm, Strafe strafe, Supplier<ScoringPosition> state, boolean slow) {
+  //   return Commands.defer(
+  //       () -> {
+  //         if (state.get() == ScoringPosition.L2)
+  //           return CoralCommands.setArmAndStrafeStateAvoidingCollision(
+  //               strafe,
+  //               arm,
+  //               CoralPositions.PREPL2.armAngleRad(),
+  //               CoralPositions.PREPL2.strafeDistanceMeters(),
+  //               slow);
+  //         // return arm.setStateNaive(CoralPositions.PREPL2.armAngleRad(), slow);
+  //         if (state.get() == ScoringPosition.L3)
+  //           return CoralCommands.setArmAndStrafeStateAvoidingCollision(
+  //               strafe,
+  //               arm,
+  //               CoralPositions.PREPL3.armAngleRad(),
+  //               CoralPositions.PREPL3.strafeDistanceMeters(),
+  //               slow);
+  //         // return arm.setStateNaive(CoralPositions.PREPL3.armAngleRad(), slow);
+  //         if (state.get() == ScoringPosition.L4)
+  //           return CoralCommands.setArmAndStrafeStateAvoidingCollision(
+  //               strafe,
+  //               arm,
+  //               CoralPositions.PREPL4.armAngleRad(),
+  //               CoralPositions.PREPL4.strafeDistanceMeters(),
+  //               slow);
+  //         // return arm.setStateNaive(CoralPositions.PREPL4.armAngleRad(), slow);
+  //         return new InstantCommand();
+  //       },
+  //       Set.of(arm, strafe));
+  // }
 
   public static Command setArmBailState(Arm arm, Supplier<ScoringPosition> state, boolean slow) {
     return Commands.defer(
@@ -284,24 +302,48 @@ public class CoralCommands {
    * @return
    */
   public static boolean atPrepPosition(Arm arm, ScoringPosition state) {
-    if (state == ScoringPosition.L2) return arm.atPosition(CoralPositions.PREPL2);
-    if (state == ScoringPosition.L3) return arm.atPosition(CoralPositions.PREPL3);
-    if (state == ScoringPosition.L4) return arm.atPosition(CoralPositions.PREPL4);
-    return false;
+    return switch (state) {
+      case L2 -> arm.atPosition(CoralPositions.PREPL2);
+      case L3 -> arm.atPosition(CoralPositions.PREPL3);
+      case L4 -> arm.atPosition(CoralPositions.PREPL4);
+      case ALGAE_REMOVAL_HIGH -> arm.atPosition(CoralPositions.PREP_ALGAE_REMOVAL_HIGH);
+      case ALGAE_REMOVAL_LOW -> arm.atPosition(CoralPositions.PREP_ALGAE_REMOVAL_LOW);
+      default -> false;
+    };
+    // if (state == ScoringPosition.L2) return arm.atPosition(CoralPositions.PREPL2);
+    // if (state == ScoringPosition.L3) return arm.atPosition(CoralPositions.PREPL3);
+    // if (state == ScoringPosition.L4) return arm.atPosition(CoralPositions.PREPL4);
+    // return false;
   }
 
   public static boolean atScorePosition(Arm arm, ScoringPosition state) {
-    if (state == ScoringPosition.L2) return arm.atPosition(CoralPositions.SCOREL2);
-    if (state == ScoringPosition.L3) return arm.atPosition(CoralPositions.SCOREL3);
-    if (state == ScoringPosition.L4) return arm.atPosition(CoralPositions.SCOREL4);
-    return false;
+    return switch (state) {
+      case L2 -> arm.atPosition(CoralPositions.SCOREL2);
+      case L3 -> arm.atPosition(CoralPositions.SCOREL3);
+      case L4 -> arm.atPosition(CoralPositions.SCOREL4);
+      case ALGAE_REMOVAL_HIGH -> arm.atPosition(CoralPositions.INTERMEDIATE_ALGAE_REMOVAL_HIGH);
+      case ALGAE_REMOVAL_LOW -> arm.atPosition(CoralPositions.INTERMEDIATE_ALGAE_REMOVAL_LOW);
+      default -> false;
+    };
+    // if (state == ScoringPosition.L2) return arm.atPosition(CoralPositions.SCOREL2);
+    // if (state == ScoringPosition.L3) return arm.atPosition(CoralPositions.SCOREL3);
+    // if (state == ScoringPosition.L4) return arm.atPosition(CoralPositions.SCOREL4);
+    // return false;
   }
 
   public static boolean atIntermediatePosition(Arm arm, ScoringPosition state) {
-    if (state == ScoringPosition.L2) return arm.atPosition(Arm.INTERMEDIATE_SCOREL2);
-    if (state == ScoringPosition.L3) return arm.atPosition(Arm.INTERMEDIATE_SCOREL3);
-    if (state == ScoringPosition.L4) return arm.atPosition(Arm.INTERMEDIATE_SCOREL4);
-    return false;
+    // if (state == ScoringPosition.L2) return arm.atPosition(Arm.INTERMEDIATE_SCOREL2);
+    // if (state == ScoringPosition.L3) return arm.atPosition(Arm.INTERMEDIATE_SCOREL3);
+    // if (state == ScoringPosition.L4) return arm.atPosition(Arm.INTERMEDIATE_SCOREL4);
+    // return false;
+    return switch (state) {
+      case L2 -> arm.atPosition(Arm.INTERMEDIATE_SCOREL2);
+      case L3 -> arm.atPosition(Arm.INTERMEDIATE_SCOREL3);
+      case L4 -> arm.atPosition(Arm.INTERMEDIATE_SCOREL4);
+      case ALGAE_REMOVAL_HIGH -> arm.atPosition(Arm.INTERMEDIATE_ALGAE_REMOVAL_HIGH);
+      case ALGAE_REMOVAL_LOW -> arm.atPosition(Arm.INTERMEDIATE_ALGAE_REMOVAL_LOW);
+      default -> false;
+    };
   }
 
   public static boolean atPosition(Strafe strafe, Arm arm, ArmStrafeState state) {
@@ -352,6 +394,14 @@ public class CoralCommands {
               if (state.get() == ScoringPosition.L4)
                 return arm.setStateNaive(() -> Arm.INTERMEDIATE_SCOREL4, slow)
                     .alongWith(elevator.setElevatorState(() -> Elevator.PREPL4));
+              if (state.get() == ScoringPosition.ALGAE_REMOVAL_HIGH)
+                return arm.setStateNaive(() -> Arm.INTERMEDIATE_ALGAE_REMOVAL_HIGH, slow)
+                    .alongWith(
+                        elevator.setElevatorState(() -> Elevator.INTERMEDIATE_ALGAE_REMOVAL_HIGH));
+              if (state.get() == ScoringPosition.ALGAE_REMOVAL_LOW)
+                return arm.setStateNaive(() -> Arm.INTERMEDIATE_ALGAE_REMOVAL_LOW, slow)
+                    .alongWith(
+                        elevator.setElevatorState(() -> Elevator.INTERMEDIATE_ALGAE_REMOVAL_LOW));
               return new InstantCommand();
             },
             Set.of(arm, elevator))
@@ -754,9 +804,8 @@ public class CoralCommands {
     return Commands.defer(
         () -> {
           ArmStrafeState armState = scoringPositionToPrep(position);
-          Supplier<Boolean> branchBool = () -> strafe.branchToBoolean(branch.get());
           ArmStrafeState newStrafePos =
-              new ArmStrafeState(armState.armAngleRad(), strafe.strafeAlignGoal(branchBool));
+              new ArmStrafeState(armState.armAngleRad(), strafe.strafeAlignGoal(branch));
           double elevMeters = elevator.scorePositionToPrepMeters(position.get());
           return moveAllWithoutCollision(elevator, strafe, arm, newStrafePos, elevMeters, slow);
         },

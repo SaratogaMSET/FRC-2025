@@ -322,10 +322,10 @@ public class AutoPathHelper {
                 .withTimeout(2))
         .andThen(
             new SequentialCommandGroup(
-                    DriveCommands.robotRelativeDrive(drive, () -> 0, () -> 0.5, () -> 0)
-                        .withTimeout(0.5),
-                    DriveCommands.robotRelativeDrive(drive, () -> 0, () -> -0.5, () -> 0)
-                        .withTimeout(0.2))
+                    DriveCommands.robotRelativeDrive(drive, () -> 0, () -> 0.4, () -> 0)
+                        .withTimeout(0.4),
+                    DriveCommands.robotRelativeDrive(drive, () -> 0, () -> -0.2, () -> 0)
+                        .withTimeout(0.1))
                 .repeatedly()
                 .until(() -> ss.getState() == SuperStructureState.SCORE_CORAL))
         .andThen(

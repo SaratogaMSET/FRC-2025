@@ -59,6 +59,7 @@ public class RobotState {
   // Drive Setpoints
   @Getter @Setter private Pose2d leftBranchPose = new Pose2d();
   @Getter @Setter private Pose2d rightBranchPose = new Pose2d();
+  @Getter @Setter private Pose2d facePose = new Pose2d();
 
   @Getter @Setter private boolean atBranchPose = false;
   @Getter @Setter private boolean readyToAutoScore = false;

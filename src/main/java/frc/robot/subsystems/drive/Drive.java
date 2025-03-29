@@ -14,6 +14,7 @@
 package frc.robot.subsystems.drive;
 
 import static edu.wpi.first.units.Units.*;
+import static frc.robot.FieldConstants.Reef.*;
 
 import choreo.trajectory.SwerveSample;
 import com.ctre.phoenix6.CANBus;
@@ -135,7 +136,8 @@ public class Drive extends SubsystemBase {
   // In terms of where the drivetrain needs to be to score in these positions.
   @Getter private static List<Pose2d> branchScoreLocations;
   @Getter private static List<Pose2d> repulsorIntermediateLocations;
-  private List<Pose2d> faceScoreLocations = new ArrayList<>(FieldConstants.Reef.faceLocations);
+
+  @Getter private static List<Pose2d> reefFaceCenterRobotPoseLocations;
 
   /* For vision solves. Do we want this in robotState instead? */
   private final TimeInterpolatableBuffer<Rotation2d> headingBuffer =
@@ -158,6 +160,8 @@ public class Drive extends SubsystemBase {
 
     branchScoreLocations = new ArrayList<>(FieldConstants.Reef.branchLocations);
     repulsorIntermediateLocations = new ArrayList<>(FieldConstants.Reef.branchLocations);
+    reefFaceCenterRobotPoseLocations = new ArrayList<>(FieldConstants.Reef.faceLocations);
+
     for (int i = 0, length = branchScoreLocations.size(); i < length; i++) {
       Pose2d pose = branchScoreLocations.get(i);
       branchScoreLocations.set(
@@ -167,10 +171,22 @@ public class Drive extends SubsystemBase {
                   (DRIVE_BASE_RADIUS * 1.25) - Units.inchesToMeters(1.25),
                   0,
                   new Rotation2d(Math.PI / 2))));
+
       repulsorIntermediateLocations.set(
           i,
           pose.transformBy(
               new Transform2d(DRIVE_BASE_RADIUS * 2.5, 0, new Rotation2d(Math.PI / 2))));
+    }
+
+    for (int i = 0, length = reefFaceCenterRobotPoseLocations.size(); i < length; i++) {
+      Pose2d pose = reefFaceCenterRobotPoseLocations.get(i);
+      reefFaceCenterRobotPoseLocations.set(
+          i,
+          pose.transformBy(
+              new Transform2d(
+                  (DRIVE_BASE_RADIUS * 1.25) - Units.inchesToMeters(1.25),
+                  0,
+                  new Rotation2d(Math.PI / 2))));
     }
 
     autoThetaController.enableContinuousInput(-Math.PI, Math.PI);
@@ -222,8 +238,10 @@ public class Drive extends SubsystemBase {
 
   @Override
   public void periodic() {
-    if (FieldConstants.Reef.branchLocations != null) {
+    if (FieldConstants.Reef.branchLocations != null || FieldConstants.Reef.faceLocations != null) {
       Logger.recordOutput("Autos/Branches", branchScoreLocations.toArray(new Pose2d[0]));
+      Logger.recordOutput(
+          "Autos/Face Locations", reefFaceCenterRobotPoseLocations.toArray(new Pose2d[0]));
       Logger.recordOutput(
           "Autos/Repulsor Intermediate", repulsorIntermediateLocations.toArray(new Pose2d[0]));
       Logger.recordOutput("Autos/currentBranchLeft", getLeftorRightBranch(true));
@@ -290,6 +308,7 @@ public class Drive extends SubsystemBase {
     RobotState.getInstance().setBlindOdometryPose(odometryBlind.getPoseMeters());
     RobotState.getInstance().setLeftBranchPose(getLeftorRightBranch(true));
     RobotState.getInstance().setRightBranchPose(getLeftorRightBranch(false));
+    RobotState.getInstance().setFacePose(getNearestReefLocation());
 
     ChassisSpeeds robotRelativeVelocity = getChassisSpeeds();
     robotRelativeVelocity.omegaRadiansPerSecond =
@@ -526,7 +545,7 @@ public class Drive extends SubsystemBase {
 
   public Pose2d getNearestReefLocation() {
     Pose2d currentPose = getPose();
-    return faceScoreLocations.stream()
+    return reefFaceCenterRobotPoseLocations.stream()
         .min(
             (loc1, loc2) ->
                 Double.compare(
@@ -538,7 +557,7 @@ public class Drive extends SubsystemBase {
   public Pose2d getLeftorRightBranch(boolean left) {
     Pose2d nearestReef = getNearestReefLocation();
     if (nearestReef.equals(new Pose2d())) return new Pose2d(); // Never gonna happen lol
-    int index = faceScoreLocations.indexOf(nearestReef);
+    int index = reefFaceCenterRobotPoseLocations.indexOf(nearestReef);
     int branchIndex = index * 2 + (left ? 1 : 0);
     return branchScoreLocations.get(branchIndex);
   }

@@ -162,7 +162,6 @@ public class FieldConstants {
                         .getY()),
                 new Rotation2d(poseDirection.getRotation().getRadians())));
         for (var level : ReefHeight.values()) {
-
           fillRight.put(
               level,
               new Pose3d(

@@ -101,7 +101,7 @@ public final class Constants {
     // transform relative to robot center
     public static Transform3d LATERATOR_TO_CENTER_OF_ROBOT =
         new Transform3d(
-            Units.inchesToMeters(4),
+            Units.inchesToMeters(4.65),
             Units.inchesToMeters(6.75),
             Units.inchesToMeters(30.5),
             new Rotation3d());

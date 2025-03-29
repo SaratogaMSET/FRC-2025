@@ -151,11 +151,11 @@ public class DriveCommands {
 
   // supplier branch true = left, supplier branch false = right
   public static Command goToBranchWithObstaclesRepulsor(
-      Drive drive, Supplier<BranchSelection> leftOrRightBranch) {
+      Drive drive, Supplier<BranchSelection> branchSelection) {
     RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
     return Commands.run(
         () -> {
-          Pose2d targetPose = currentBranchPose(leftOrRightBranch);
+          Pose2d targetPose = currentAlignPose(branchSelection);
           obstacles.setGoal(targetPose.getTranslation());
           drive.choreoController(
               obstacles.getCmd(
@@ -164,8 +164,8 @@ public class DriveCommands {
         drive);
   }
 
-  public static Command goToBranch(Drive drive, Supplier<BranchSelection> leftOrRightBranch) {
-    return new DriveToPose(drive, () -> currentBranchPose(leftOrRightBranch), () -> false)
+  public static Command goToBranch(Drive drive, Supplier<BranchSelection> branchSelection) {
+    return new DriveToPose(drive, () -> currentAlignPose(branchSelection), () -> false)
         .beforeStarting(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true)));
 
     // Disable auto scoring. 3-26-2025
@@ -198,10 +198,12 @@ public class DriveCommands {
             .andThen(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true))));
   }
 
-  public static Pose2d currentBranchPose(Supplier<BranchSelection> branch) {
-    return branch.get() == BranchSelection.LEFT
-        ? RobotState.getInstance().getLeftBranchPose()
-        : RobotState.getInstance().getRightBranchPose();
+  public static Pose2d currentAlignPose(Supplier<BranchSelection> branch) {
+    return switch (branch.get()) {
+      case LEFT -> RobotState.getInstance().getLeftBranchPose();
+      case RIGHT -> RobotState.getInstance().getRightBranchPose();
+      default -> RobotState.getInstance().getFacePose();
+    };
   }
 
   /**
