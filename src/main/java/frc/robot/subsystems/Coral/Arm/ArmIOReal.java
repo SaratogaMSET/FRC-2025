@@ -49,7 +49,7 @@ public class ArmIOReal implements ArmIO {
       new MotionMagicVoltage(0).withSlot(0).withUpdateFreqHz(0).withEnableFOC(true);
 
   DynamicMotionMagicVoltage armDynamicMotionMagicVoltage =
-      new DynamicMotionMagicVoltage(0, 1.9, 2.5, 6)
+      new DynamicMotionMagicVoltage(0, 0.7, 1.4, 2.8)
           .withSlot(0)
           .withUpdateFreqHz(0)
           .withEnableFOC(true);

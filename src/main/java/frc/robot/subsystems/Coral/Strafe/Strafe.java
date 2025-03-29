@@ -32,7 +32,7 @@ public class Strafe extends SubsystemBase {
 
   public boolean atGoal;
 
-  public static final double TRANSFER = 0.03506;
+  public static final double TRANSFER = 0.03768;
   public static final double IDLE = TRANSFER;
   // public static final double SLAM_CORAL = IDLE + 0.03;
   public static final double AVOIDING_COLLISIONS = TRANSFER;
@@ -184,7 +184,7 @@ public class Strafe extends SubsystemBase {
               if (!interrupted) {
                 io.setEncoder(
                     RobotState.metersToRotationsElevator(
-                        TRANSFER, ElevatorConstants.drumRadiusMeters));
+                        TRANSFER, CoralStrafeConstants.DRUM_RADIUS_METERS));
                 setHomed(true);
               }
             });

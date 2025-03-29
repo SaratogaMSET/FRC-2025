@@ -174,7 +174,8 @@ public class RobotContainer {
     autoChooser = buildAutoChooser();
     SmartDashboard.putData("AutoChooser", autoChooser);
 
-    SmartDashboard.putData(rumbleCommandTime(3).withName("Rumble Command Time"));
+    SmartDashboard.putData(
+        rumbleCommandStartEnd().withTimeout(3).withName("Rumble Command 3 Seconds"));
     SmartDashboard.putData(rumbleCommandStart().withName("Rumble Command Start"));
     SmartDashboard.putData(rumbleCommandEnd().withName("Rumble Command End"));
 
@@ -264,11 +265,6 @@ public class RobotContainer {
     /* Positive votlage deploys downwards(inverts inside command) */
     gunner.leftBumper().whileTrue(groundIntake.setVoltageState(() -> -2.5));
 
-    SmartDashboard.putData("Ground Intake/yar", groundIntake.setVoltageState(() -> -2.5));
-
-    SmartDashboard.putData(
-        "Ground Intake/yar2", groundIntake.setGroundIntakeState(GroundIntake.INTAKING));
-
     // arm.setDefaultCommand(
     //     CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE)
     //         .withName("Arm Default"));
@@ -276,6 +272,10 @@ public class RobotContainer {
     arm.setDefaultCommand(arm.holdPosition());
     elevator.setDefaultCommand(elevator.holdPosition());
     strafe.setDefaultCommand(strafe.holdCommand());
+
+    // new Trigger(() -> RobotState.getInstance().isVisionTargetSeen())
+    //     .onTrue(rumbleCommandStart())
+    //     .onFalse(rumbleCommandEnd());
 
     // Lock to 0° when A button is held
     // controller
@@ -327,6 +327,10 @@ public class RobotContainer {
         || Robot.isSimulation();
   }
 
+  public Command waitUntilHomed() {
+    return Commands.waitUntil(this::isRobotHomed);
+  }
+
   public AutoChooser buildAutoChooser() {
 
     AutoChooser out = new AutoChooser();
@@ -362,32 +366,21 @@ public class RobotContainer {
     out.addCmd("Leave 1 Coral", () -> AutoPathHelper.choreoCommand(drive, "Leave 1 Coral"));
     out.addCmd(
         "Right 1 Coral",
-        () ->
-            Commands.waitUntil(this::isRobotHomed)
-                .andThen(AutoPathHelper.repulsorAuto(drive, rightE)));
+        () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, rightE)));
     out.addCmd(
         "Right 2 Coral",
-        () ->
-            Commands.waitUntil(this::isRobotHomed)
-                .andThen(AutoPathHelper.repulsorAuto(drive, rightE, rightC)));
+        () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, rightE, rightC)));
 
     out.addCmd(
-        "Left 1 Coral",
-        () ->
-            Commands.waitUntil(this::isRobotHomed)
-                .andThen(AutoPathHelper.repulsorAuto(drive, leftI)));
+        "Left 1 Coral", () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, leftI)));
 
     out.addCmd(
         "Left 2 Coral",
-        () ->
-            Commands.waitUntil(this::isRobotHomed)
-                .andThen(AutoPathHelper.repulsorAuto(drive, leftI, leftL)));
+        () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, leftI, leftL)));
 
     out.addCmd(
         "Middle 1 Coral",
-        () ->
-            Commands.waitUntil(this::isRobotHomed)
-                .andThen(AutoPathHelper.repulsorAuto(drive, middleH)));
+        () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, middleH)));
 
     return out;
   }
@@ -415,8 +408,8 @@ public class RobotContainer {
     gunner.setRumble(RumbleType.kRightRumble, 0.0);
   }
 
-  public Command rumbleCommandTime(double time) {
-    return Commands.startEnd(this::rumbleOn, this::rumbleOff).withTimeout(time);
+  public Command rumbleCommandStartEnd() {
+    return Commands.startEnd(this::rumbleOn, this::rumbleOff);
   }
 
   public Command rumbleCommandStart() {

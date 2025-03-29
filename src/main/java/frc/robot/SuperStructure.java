@@ -410,6 +410,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.INTAKE_CORAL_STOP)
         .onTrue(roller.setFeederCurrent(40))
+        .onTrue(robot.rumbleCommandStartEnd().withTimeout(1))
         // .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
         .onTrue(elevator.setElevatorState(() -> Elevator.TRANSFER))
         .onTrue(
