@@ -18,6 +18,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.GenericHID;
+import edu.wpi.first.wpilibj.GenericHID.RumbleType;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -172,6 +173,10 @@ public class RobotContainer {
     AutoPathHelper.createFactory(drive, superstructure);
     autoChooser = buildAutoChooser();
     SmartDashboard.putData("AutoChooser", autoChooser);
+
+    SmartDashboard.putData(rumbleCommandTime(3).withName("Rumble Command Time"));
+    SmartDashboard.putData(rumbleCommandStart().withName("Rumble Command Start"));
+    SmartDashboard.putData(rumbleCommandEnd().withName("Rumble Command End"));
 
     SmartDashboard.putData(
         groundIntake.setGroundIntakeState(GroundIntake.INTAKING).withName("Ground Intake Down"));
@@ -394,5 +399,31 @@ public class RobotContainer {
    */
   public Command getAutonomousCommand() {
     return autoChooser.selectedCommand();
+  }
+
+  private void rumbleOn() {
+    controller.setRumble(RumbleType.kLeftRumble, 1.0);
+    controller.setRumble(RumbleType.kRightRumble, 1.0);
+    gunner.setRumble(RumbleType.kLeftRumble, 1.0);
+    gunner.setRumble(RumbleType.kRightRumble, 1.0);
+  }
+
+  private void rumbleOff() {
+    controller.setRumble(RumbleType.kLeftRumble, 0.0);
+    controller.setRumble(RumbleType.kRightRumble, 0.0);
+    gunner.setRumble(RumbleType.kLeftRumble, 0.0);
+    gunner.setRumble(RumbleType.kRightRumble, 0.0);
+  }
+
+  public Command rumbleCommandTime(double time) {
+    return Commands.startEnd(this::rumbleOn, this::rumbleOff).withTimeout(time);
+  }
+
+  public Command rumbleCommandStart() {
+    return Commands.runOnce(this::rumbleOn);
+  }
+
+  public Command rumbleCommandEnd() {
+    return Commands.runOnce(this::rumbleOff);
   }
 }
