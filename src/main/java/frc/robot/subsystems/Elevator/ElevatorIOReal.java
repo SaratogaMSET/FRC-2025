@@ -63,11 +63,11 @@ public class ElevatorIOReal implements ElevatorIO {
     config.MotorOutput.NeutralMode = NeutralModeValue.Brake; // change to brake for comp.
     config.Slot0 =
         new Slot0Configs()
-            .withKP(0.7)
+            .withKP(1.8)
             .withKI(0)
             .withKD(0.33)
             .withKS(0.2)
-            .withKV(1.46)
+            .withKV(1.41)
             .withKA(0.00)
             .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
 

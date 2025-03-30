@@ -308,8 +308,8 @@ public class AutoPathHelper {
                     EqualsUtil.GeomExtensions.epsilonEquals(
                         drive.getPose(),
                         getIntakingPosition(cycle.intakeLoc()),
-                        0.8,
-                        Units.degreesToRadians(10)))
+                        2.5,
+                        Units.degreesToRadians(90)))
             .andThen(intake()),
         new DriveToPose(drive, () -> getIntakingPosition(cycle.intakeLoc()), () -> true));
   }

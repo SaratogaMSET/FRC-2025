@@ -61,10 +61,10 @@ public class ArmIOReal implements ArmIO {
 
     armConfig.Slot0 =
         new Slot0Configs()
-            .withKP(40)
+            .withKP(50)
             .withKD(0)
             .withKS(0)
-            .withKV(4.4)
+            .withKV(4)
             .withKG(0.4)
             .withKA(0)
             .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign)

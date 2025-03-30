@@ -424,7 +424,8 @@ public class SuperStructure {
             () ->
                 CoralCommands.atPosition(strafe, arm, CoralPositions.TRANSFER)
                         && elevator.atPosition(Elevator.TRANSFER)
-                    || stepOverride)
+                    || stepOverride
+                    || stateTimer.hasElapsed(2))
         .onTrue(arm.setVoltageState(0))
         .onTrue(Commands.runOnce(arm::stopArm, arm))
         .onTrue(setStateCommand(SuperStructureState.INTAKE_SPIN_BACKWARDS));
@@ -468,7 +469,7 @@ public class SuperStructure {
                     .andThen(elevator.setElevatorState(() -> Elevator.IDLE))))
 
         // State Transition
-        .and(() -> stepOverride || (arm.atPosition(Arm.IDLE)))
+        .and(() -> stepOverride || (arm.atPosition(Arm.IDLE)) || stateTimer.hasElapsed(2))
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // PREP_SCORE

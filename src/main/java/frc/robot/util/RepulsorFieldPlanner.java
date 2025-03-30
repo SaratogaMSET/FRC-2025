@@ -210,9 +210,9 @@ public class RepulsorFieldPlanner {
             DataLogManager.getLog(), "SmartDashboard/Alerts", "SmartDashboard/Alerts");
   }
 
-  @NotLogged private boolean useGoalInArrows = false;
+  @NotLogged private boolean useGoalInArrows = true;
   @NotLogged private boolean useObstaclesInArrows = true;
-  @NotLogged private boolean useWallsInArrows = true;
+  @NotLogged private boolean useWallsInArrows = false;
   private Pose2d arrowBackstage = new Pose2d(-10, -10, Rotation2d.kZero);
 
   // A grid of arrows drawn in AScope
@@ -295,7 +295,7 @@ public class RepulsorFieldPlanner {
   public void setGoal(Translation2d goal) {
     this.goalOpt = Optional.of(goal);
     updateArrows();
-    // Logger.recordOutput("Debug/Arrows", arrows.toArray(new Pose2d[0]));
+    Logger.recordOutput("Debug/Arrows", arrows.toArray(new Pose2d[0]));
   }
 
   public SwerveSample getCmd(
