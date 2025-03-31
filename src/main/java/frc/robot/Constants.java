@@ -114,7 +114,7 @@ public final class Constants {
       public static final int K_ENCODER_PORT = 52;
 
       public static final double K_SENSOR_TO_MECHANISM = 1.0;
-      public static final double K_ROTOR_TO_SENSOR = 45.0;
+      public static final double K_ROTOR_TO_SENSOR = 35.52;
       public static final double K_MOTOR_GEARING = K_SENSOR_TO_MECHANISM * K_ROTOR_TO_SENSOR;
 
       public static final double ARM_LENGTH = Units.inchesToMeters(21); // This is in meters

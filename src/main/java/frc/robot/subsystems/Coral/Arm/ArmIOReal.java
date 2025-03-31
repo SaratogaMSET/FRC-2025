@@ -61,7 +61,7 @@ public class ArmIOReal implements ArmIO {
 
     armConfig.Slot0 =
         new Slot0Configs()
-            .withKP(50)
+            .withKP(40)
             .withKD(0)
             .withKS(0)
             .withKV(4)
@@ -80,7 +80,7 @@ public class ArmIOReal implements ArmIO {
     CANcoderConfiguration armEncoderConfig = new CANcoderConfiguration();
     armEncoderConfig.MagnetSensor.AbsoluteSensorDiscontinuityPoint = 0.5;
     armEncoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.Clockwise_Positive;
-    armEncoderConfig.MagnetSensor.MagnetOffset = 0.8823057;
+    armEncoderConfig.MagnetSensor.MagnetOffset = -0.9523925;
     PhoenixUtil.tryUntilOk(5, () -> armEncoder.getConfigurator().apply(armEncoderConfig));
 
     armConfig.Feedback.FeedbackRemoteSensorID = armEncoder.getDeviceID();
