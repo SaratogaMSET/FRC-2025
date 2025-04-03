@@ -10,6 +10,7 @@ import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.CANcoder;
+import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.GravityTypeValue;
@@ -60,10 +61,10 @@ public class ArmIOReal implements ArmIO {
 
     armConfig.Slot0 =
         new Slot0Configs()
-            .withKP(40)
+            .withKP(50)
             .withKD(0)
-            .withKS(0)
-            .withKV(4)
+            .withKS(0.2)
+            .withKV(2.5)
             .withKG(0.4)
             .withKA(0)
             .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign)
@@ -74,7 +75,7 @@ public class ArmIOReal implements ArmIO {
         2.14; // 2.14; // Target cruise velocity of 2.14 rps
     armMotionMagicConfigs.MotionMagicAcceleration =
         4.15; // 8.56; // Target acceleration of 8.56 rps/s
-    armMotionMagicConfigs.MotionMagicJerk = 12; // 34; // Target jerk of 34 rps/s/s
+    armMotionMagicConfigs.MotionMagicJerk = 9.8; // 34; // Target jerk of 34 rps/s/s
 
     CANcoderConfiguration armEncoderConfig = new CANcoderConfiguration();
     armEncoderConfig.MagnetSensor.AbsoluteSensorDiscontinuityPoint = 0.5;
@@ -112,7 +113,7 @@ public class ArmIOReal implements ArmIO {
         armTorqueCurrent,
         armTemp);
 
-    // ParentDevice.optimizeBusUtilizationForAll(armTalon);
+    ParentDevice.optimizeBusUtilizationForAll(armTalon);
   }
 
   @Override
