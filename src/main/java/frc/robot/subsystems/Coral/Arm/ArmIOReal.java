@@ -10,7 +10,6 @@ import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.CANcoder;
-import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.GravityTypeValue;
@@ -49,7 +48,7 @@ public class ArmIOReal implements ArmIO {
       new MotionMagicVoltage(0).withSlot(0).withUpdateFreqHz(0).withEnableFOC(true);
 
   DynamicMotionMagicVoltage armDynamicMotionMagicVoltage =
-      new DynamicMotionMagicVoltage(0, 0.7, 1.4, 2.8)
+      new DynamicMotionMagicVoltage(0, 0.5, 1.4, 2.8)
           .withSlot(0)
           .withUpdateFreqHz(0)
           .withEnableFOC(true);
@@ -113,7 +112,7 @@ public class ArmIOReal implements ArmIO {
         armTorqueCurrent,
         armTemp);
 
-    ParentDevice.optimizeBusUtilizationForAll(armTalon);
+    // ParentDevice.optimizeBusUtilizationForAll(armTalon);
   }
 
   @Override

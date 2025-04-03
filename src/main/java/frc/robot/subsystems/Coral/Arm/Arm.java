@@ -274,14 +274,6 @@ public class Arm extends SubsystemBase {
                       () -> Arm.PREP_ALGAE_REMOVAL_LOW, slow);
                   default -> new InstantCommand();
                 },
-            // () -> {
-            //   if (state.get() == ScoringPosition.L2)
-            //     return this.setStateNaive(() -> Arm.PREPL2, slow);
-            //   if (state.get() == ScoringPosition.L3)
-            //     return this.setStateNaive(() -> Arm.PREPL3, slow);
-            //   if (state.get() == ScoringPosition.L4)
-            //     return this.setStateNaive(() -> Arm.PREPL4, slow);
-            //   return new InstantCommand();
             Set.of(this))
         .withName("Intermediate Score");
   }
