@@ -675,6 +675,7 @@ public class SuperStructure {
     Logger.recordOutput("SuperStructure/AtBranchPose", RobotState.getInstance().isAtBranchPose());
     Logger.recordOutput(
         "SuperStructure/ReadyToAutoScore", RobotState.getInstance().isReadyToAutoScore());
+    RobotState.getInstance().setSuperStructureState(currentState);
   }
 
   private void setState(SuperStructureState state) {

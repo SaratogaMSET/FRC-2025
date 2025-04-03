@@ -95,6 +95,7 @@ public class DriveToPose extends Command {
   @Getter private boolean running = false;
   private Supplier<Boolean> useObstacles = () -> false;
   private Supplier<Pose2d> robot = RobotState.getInstance()::getEstimatedPose;
+  private Supplier<Double> maxSpeedPercent = () -> 1.0;
 
   private Supplier<Translation2d> linearFF = () -> Translation2d.kZero;
   private DoubleSupplier omegaFF = () -> 0.0;
@@ -117,6 +118,15 @@ public class DriveToPose extends Command {
   public DriveToPose(Drive drive, Supplier<Pose2d> target, Supplier<Boolean> useObstacles) {
     this(drive, target);
     this.useObstacles = useObstacles;
+  }
+
+  public DriveToPose(
+      Drive drive,
+      Supplier<Pose2d> target,
+      Supplier<Boolean> useObstacles,
+      Supplier<Double> maxSpeedPercent) {
+    this(drive, target);
+    this.maxSpeedPercent = maxSpeedPercent;
   }
 
   public DriveToPose(
@@ -191,7 +201,9 @@ public class DriveToPose extends Command {
     // Update constraints
     driveController.setConstraints(
         new TrapezoidProfile.Constraints(
-            DriverStation.isAutonomous() ? driveMaxVelocityAuto.get() : driveMaxVelocity.get(),
+            DriverStation.isAutonomous()
+                ? driveMaxVelocityAuto.get()
+                : driveMaxVelocity.get() * maxSpeedPercent.get(),
             DriverStation.isAutonomous()
                 ? driveMaxAccelerationAuto.get()
                 : driveMaxAcceleration.get()));

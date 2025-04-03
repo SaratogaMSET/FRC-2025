@@ -168,7 +168,7 @@ public class Drive extends SubsystemBase {
           i,
           pose.transformBy(
               new Transform2d(
-                  (DRIVE_BASE_RADIUS * 1.25) - Units.inchesToMeters(1.25),
+                  (DRIVE_BASE_RADIUS * 1.25),
                   0,
                   new Rotation2d(Math.PI / 2))));
 
@@ -184,7 +184,7 @@ public class Drive extends SubsystemBase {
           i,
           pose.transformBy(
               new Transform2d(
-                  (DRIVE_BASE_RADIUS * 1.25) - Units.inchesToMeters(1.25),
+                  (DRIVE_BASE_RADIUS * 1.25),
                   0,
                   new Rotation2d(Math.PI / 2))));
     }

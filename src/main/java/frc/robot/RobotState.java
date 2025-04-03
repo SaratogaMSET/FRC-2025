@@ -12,6 +12,7 @@ import edu.wpi.first.wpilibj.Alert.AlertType;
 import frc.robot.Constants.CoralConstants;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
 import frc.robot.Constants.ElevatorConstants;
+import frc.robot.SuperStructure.SuperStructureState;
 import frc.robot.subsystems.Coral.Strafe.Strafe;
 import java.util.Map;
 import java.util.Optional;
@@ -57,6 +58,7 @@ public class RobotState {
   @Getter @Setter private double strafeSetpointMeters = 0;
   @Getter @Setter private double armSetpointRadians = 0;
   @Getter @Setter private double groundIntakeSetpointRadians = 0;
+  @Getter @Setter private SuperStructureState superStructureState = SuperStructureState.IDLE;
 
   // Drive Setpoints
   @Getter @Setter private Pose2d leftBranchPose = new Pose2d();

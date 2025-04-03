@@ -32,6 +32,7 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 import frc.robot.RobotState;
 import frc.robot.SuperStructure.BranchSelection;
+import frc.robot.SuperStructure.SuperStructureState;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.RepulsorFieldPlanner;
@@ -165,7 +166,11 @@ public class DriveCommands {
   }
 
   public static Command goToBranch(Drive drive, Supplier<BranchSelection> branchSelection) {
-    return new DriveToPose(drive, () -> currentAlignPose(branchSelection), () -> false)
+    return new DriveToPose(
+            drive,
+            () -> currentAlignPose(branchSelection),
+            () -> false,
+            () -> 1.0)
         .beforeStarting(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true)));
 
     // Disable auto scoring. 3-26-2025
