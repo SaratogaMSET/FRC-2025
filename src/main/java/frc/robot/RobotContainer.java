@@ -23,6 +23,7 @@ import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.SuperStructure.SuperStructureState;
@@ -264,6 +265,7 @@ public class RobotContainer {
 
     /* Positive votlage deploys downwards(inverts inside command) */
     gunner.leftBumper().whileTrue(groundIntake.setVoltageState(() -> -2.5));
+    gunner.leftTrigger().whileTrue(unJam());
 
     // arm.setDefaultCommand(
     //     CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE)
@@ -418,5 +420,13 @@ public class RobotContainer {
 
   public Command rumbleCommandEnd() {
     return Commands.runOnce(this::rumbleOff);
+  }
+
+  public Command unJam() {
+    return new SequentialCommandGroup(
+        groundIntake.setStateUntilAtPosition(GroundIntake.STOW),
+        roller.setVoltageUntilInterrupt(0, -Roller.INTAKE_FEEDER_VOLTAGE).withTimeout(0.5),
+        groundIntake.setStateUntilAtPosition(GroundIntake.INTAKING),
+        roller.setVoltageUntilInterrupt(0, Roller.INTAKE_FEEDER_VOLTAGE).withTimeout(0.5)).repeatedly();
   }
 }

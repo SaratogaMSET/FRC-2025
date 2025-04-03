@@ -193,6 +193,12 @@ public class GroundIntake extends SubsystemBase {
         .withName("Set Ground Intake State");
   }
 
+  public Command setStateUntilAtPosition(double angleRads) {
+    return setGroundIntakeState(angleRads)
+        .until(() -> atPosition(angleRads))
+        .withName("Set Ground Intake State Until At Position");
+  }
+
   public Command setVoltageState(DoubleSupplier voltage) {
     return this.run(() -> groundIntakeIO.setVoltage(voltage.getAsDouble()))
         // .alongWith(

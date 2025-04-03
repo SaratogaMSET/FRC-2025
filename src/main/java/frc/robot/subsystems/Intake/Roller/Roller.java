@@ -82,4 +82,14 @@ public class Roller extends SubsystemBase {
             })
         .withName("Set Voltage Command");
   }
+
+  public Command setVoltageUntilInterrupt(double voltageIntake, double voltageFeeder) {
+    return setVoltage(voltageIntake, voltageFeeder)
+        .finallyDo(
+            () -> {
+              setIntakeVoltage(0);
+              setFeederVoltage(0);
+            })
+        .withName("Set Voltage Until Interrupt Command");
+  }
 }

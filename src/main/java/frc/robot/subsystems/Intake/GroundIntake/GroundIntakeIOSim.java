@@ -10,7 +10,7 @@ public class GroundIntakeIOSim implements GroundIntakeIO {
       new SingleJointedArmSim(
           DCMotor.getFalcon500(1),
           GroundIntakeConstants.K_MOTOR_GEARING,
-          GroundIntakeConstants.JKG_METERS_SQUARED,
+          GroundIntakeConstants.JKG_METERS_SQUARED * 2,
           GroundIntakeConstants.ARM_LENGTH,
           GroundIntakeConstants.MIN_ANGLE,
           GroundIntakeConstants.MAX_ANGLE,
