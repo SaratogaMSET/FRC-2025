@@ -466,10 +466,14 @@ public class SuperStructure {
             //     .andThen(elevator.stateUntilPosition(() -> Elevator.SLAM_CORAL))
             //     .andThen(arm.naiveUntilPosition(() -> Arm.SLAM_CORAL, true).withTimeout(0.5))
 
-                arm.setStateNaive(() -> Arm.IDLE, true))
+            arm.setStateNaive(() -> Arm.IDLE, true))
 
         // State Transition
-        .and(() -> stepOverride || (arm.abovePosition(Arm.ARM_COLLISION_MICKY)) || stateTimer.hasElapsed(2))
+        .and(
+            () ->
+                stepOverride
+                    || (arm.abovePosition(Arm.ARM_COLLISION_MICKY))
+                    || stateTimer.hasElapsed(2))
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // PREP_SCORE

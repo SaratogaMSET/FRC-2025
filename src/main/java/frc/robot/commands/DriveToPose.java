@@ -328,7 +328,7 @@ public class DriveToPose extends Command {
 
   @Override
   public boolean isFinished() {
-    return withinTolerance(0.03, Rotation2d.fromDegrees(3));
+    return withinTolerance(0.0254, Rotation2d.fromDegrees(1.25));
   }
 
   /** Checks if the robot pose is within the allowed drive and theta tolerances. */
