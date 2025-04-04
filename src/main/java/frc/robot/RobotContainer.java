@@ -342,8 +342,12 @@ public class RobotContainer {
     CoralCycle middleH = new CoralCycle(BranchLocation.H, ScoringLevel.L4, IntakeLocation.PRELOAD);
     CoralCycle rightC =
         new CoralCycle(BranchLocation.C, ScoringLevel.L4, IntakeLocation.ICE_CREAM_RIGHT);
+    CoralCycle rightCStation =
+        new CoralCycle(BranchLocation.C, ScoringLevel.L4, IntakeLocation.CORAL_STATION_RIGHT);
     CoralCycle leftL =
         new CoralCycle(BranchLocation.L, ScoringLevel.L4, IntakeLocation.ICE_CREAM_LEFT);
+    CoralCycle leftLStation =
+        new CoralCycle(BranchLocation.L, ScoringLevel.L4, IntakeLocation.CORAL_STATION_LEFT);
 
     // Set up SysId routines
     out.addCmd(
@@ -370,15 +374,23 @@ public class RobotContainer {
         "Right 1 Coral",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, rightE)));
     out.addCmd(
-        "Right 2 Coral",
+        "Right 2 Coral IceCream",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, rightE, rightC)));
+
+    out.addCmd(
+        "Right 2 Coral Station",
+        () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, rightE, rightCStation)));
 
     out.addCmd(
         "Left 1 Coral", () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, leftI)));
 
     out.addCmd(
-        "Left 2 Coral",
+        "Left 2 Coral IceCream",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, leftI, leftL)));
+
+    out.addCmd(
+        "Left 2 Coral Station",
+        () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, leftI, leftLStation)));
 
     out.addCmd(
         "Middle 1 Coral",
@@ -424,9 +436,10 @@ public class RobotContainer {
 
   public Command unJam() {
     return new SequentialCommandGroup(
-        groundIntake.setStateUntilAtPosition(GroundIntake.STOW),
-        roller.setVoltageUntilInterrupt(0, -Roller.INTAKE_FEEDER_VOLTAGE).withTimeout(0.5),
-        groundIntake.setStateUntilAtPosition(GroundIntake.INTAKING),
-        roller.setVoltageUntilInterrupt(0, Roller.INTAKE_FEEDER_VOLTAGE).withTimeout(0.5)).repeatedly();
+            groundIntake.setStateUntilAtPosition(GroundIntake.STOW),
+            roller.setVoltageUntilInterrupt(0, -Roller.INTAKE_FEEDER_VOLTAGE).withTimeout(0.5),
+            groundIntake.setStateUntilAtPosition(GroundIntake.INTAKING),
+            roller.setVoltageUntilInterrupt(0, Roller.INTAKE_FEEDER_VOLTAGE).withTimeout(0.5))
+        .repeatedly();
   }
 }

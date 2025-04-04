@@ -45,7 +45,7 @@ public class Elevator extends SubsystemBase {
 
   // Arm is angled wrong in svr.
   public static final double PREPL4 = 0.681;
-  public static final double PREPL3 = 0.0; // 0.0
+  public static final double PREPL3 = Units.inchesToMeters(0.5); // 0.0
   public static final double PREPL2 = 0.681;
 
   public static final double PREP_ALGAE_REMOVAL_HIGH = 0.4345;
@@ -54,7 +54,7 @@ public class Elevator extends SubsystemBase {
   public static final double INTERMEDIATE_ALGAE_REMOVAL_HIGH = 0.34814;
   public static final double INTERMEDIATE_ALGAE_REMOVAL_LOW = 0;
 
-  public static final double SCOREL4 = IDLE;
+  public static final double SCOREL4 = PREPL4;
   public static final double SCOREL3 = 0.24079203;
   public static final double SCOREL2 = 0.40461244;
 

@@ -202,7 +202,7 @@ public class RobotState {
     double time_per_step = 0.02;
     double steps = total_time / time_per_step; // number of steps
     TreeMap<Double, Translation3d> path = new TreeMap<>();
-    for (int i = 0; i < steps; i++) {
+    for (int i = 0; i <= steps; i++) {
       double current_time = i * time_per_step;
       double t = i / steps; // percentage of the way through the path
       path.put(current_time, new Translation3d(0, start.getY() + dy * t, start.getZ() + dz * t));

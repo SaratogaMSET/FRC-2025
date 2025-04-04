@@ -23,6 +23,7 @@ import frc.robot.SuperStructure.BranchSelection;
 import frc.robot.subsystems.Coral.StrafeVisualizer;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
+import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 
@@ -194,8 +195,9 @@ public class Strafe extends SubsystemBase {
     return inputs.inductionSensor || inputs.torqueCurrent > 30;
   }
 
-  public Command setStateNaive(Supplier<Double> strafeDistance) {
-    return this.run(() -> clampedPID(strafeDistance.get())).withName("Set Strafe State Naive");
+  public Command setStateNaive(DoubleSupplier strafeDistance) {
+    return this.run(() -> clampedPID(strafeDistance.getAsDouble()))
+        .withName("Set Strafe State Naive");
   }
 
   public Command stopCommand() {
@@ -218,9 +220,9 @@ public class Strafe extends SubsystemBase {
     RobotState.getInstance().setStrafeHasHomed(b);
   }
 
-  public Command naiveUntilPosition(Supplier<Double> strafeDistance) {
+  public Command naiveUntilPosition(DoubleSupplier strafeDistance) {
     return setStateNaive(strafeDistance)
-        .until(() -> atPosition(strafeDistance.get()))
+        .until(() -> atPosition(strafeDistance.getAsDouble()))
         .andThen(stopCommand());
   }
 

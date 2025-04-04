@@ -32,6 +32,8 @@ public class SuperStructure {
   public SuperStructureState previousState = SuperStructureState.IDLE;
   public ScoringPosition currentScoringPosition = ScoringPosition.L4;
   public ScoringPosition prevLoopScoringPosition = ScoringPosition.L4;
+  private ScoringPosition lockedScoringPosition =
+      ScoringPosition.L4; // When Ishir gets trigger happy :P
 
   private RobotContainer robot;
 
@@ -272,7 +274,7 @@ public class SuperStructure {
         .onTrue(
             Commands.sequence(
                 CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                        strafe, arm, Arm.PREPL4, Strafe.IDLE)
+                        strafe, arm, () -> Arm.PREPL4, () -> Strafe.IDLE)
                     .alongWith(elevator.setElevatorState(() -> Elevator.IDLE))
                     .until(
                         () ->
@@ -409,7 +411,7 @@ public class SuperStructure {
     // Uses static voltage output near end of the path to ensure a proper grasp on coral.
     stateTriggers
         .get(SuperStructureState.INTAKE_CORAL_STOP)
-        .onTrue(roller.setFeederCurrent(40))
+        .onTrue(roller.setVoltage(0, Roller.MICKEY_MOUSE_VOLTAGE))
         .onTrue(robot.rumbleCommandStartEnd().withTimeout(1))
         // .onTrue(groundIntake.setGroundIntakeState(GroundIntake.IDLE))
         .onTrue(elevator.setElevatorState(() -> Elevator.TRANSFER))
@@ -473,11 +475,11 @@ public class SuperStructure {
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // PREP_SCORE
-    Command strafeTrackBranch =
-        strafe
-            .alignToBranch(() -> branch)
-            .alongWith(arm.setNaiveToPrep(() -> currentScoringPosition, true))
-            .alongWith(elevator.setPrepElevatorState(() -> currentScoringPosition));
+    // Command strafeTrackBranch =
+    //     strafe
+    //         .alignToBranch(() -> branch)
+    //         .alongWith(arm.setNaiveToPrep(() -> currentScoringPosition, true))
+    //         .alongWith(elevator.setPrepElevatorState(() -> currentScoringPosition));
 
     // These two commands are needed in order for the state to loop into itself
     Command prepScore =
@@ -485,12 +487,12 @@ public class SuperStructure {
             updateBranchPositionWithAlgae()
                 .andThen(
                     CoralCommands.moveAllWithoutCollisionPrep(
-                            elevator, strafe, arm, () -> currentScoringPosition, true, () -> branch)
-                        .until(
-                            () ->
-                                CoralCommands.atPrepPosition(arm, currentScoringPosition)
-                                    && elevator.atPrepPosition(currentScoringPosition)))
-                .andThen(strafeTrackBranch),
+                        elevator, strafe, arm, () -> currentScoringPosition, true, () -> branch)),
+            //         .until(
+            //             () ->
+            //                 CoralCommands.atPrepPosition(arm, currentScoringPosition)
+            //                     && elevator.atPrepPosition(currentScoringPosition)))
+            // .andThen(strafeTrackBranch),
             Commands.run(
                 () -> RobotState.getInstance().setReadyToPrep(false))); // Lowkey a hacky workaround
 
@@ -534,9 +536,12 @@ public class SuperStructure {
                     || stepOverride)
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
 
+    Command scoreFollowCommand =
+        CoralCommands.setScoreFollowCommand(arm, elevator, () -> currentScoringPosition, true);
     // SCORE_CORAL
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
+        .onTrue(Commands.runOnce(() -> lockedScoringPosition = currentScoringPosition))
         .whileTrue(
             // Anti Arm Collision For L4
             Commands.either(
@@ -544,20 +549,19 @@ public class SuperStructure {
                         .until(() -> arm.atPosition(Arm.AVOIDING_REEF)),
                     Commands.none(),
                     () ->
-                        (currentScoringPosition == ScoringPosition.L4
-                            || currentScoringPosition == ScoringPosition.ALGAE_REMOVAL_HIGH
-                            || currentScoringPosition == ScoringPosition.ALGAE_REMOVAL_LOW))
+                        (lockedScoringPosition == ScoringPosition.L4
+                            || lockedScoringPosition == ScoringPosition.ALGAE_REMOVAL_HIGH
+                            || lockedScoringPosition == ScoringPosition.ALGAE_REMOVAL_LOW))
                 // Actually runs scoring path
                 .andThen(
                     CoralCommands.setScoreFollowCommand(
-                        arm, elevator, () -> currentScoringPosition, true))
+                        arm, elevator, () -> lockedScoringPosition, true))
                 .withName("Score Follow Command"))
         // State Transition
         .and(
             () ->
-                (CoralCommands.atScorePosition(arm, currentScoringPosition)
-                        && elevator.atScorePosition(currentScoringPosition))
-                    || stateTimer.hasElapsed(2)) // at goal + score request
+                (CoralCommands.atScorePosition(arm, lockedScoringPosition)
+                    & elevator.atScorePosition(lockedScoringPosition))) // at goal + score request
         .onTrue(Commands.run(() -> CoralVisualizer.dropCoral()))
         // .onTrue(new InstantCommand(() -> elevator.setHomed(false)))
         // .onTrue(new InstantCommand(() -> strafe.setHomed(false)))
@@ -672,6 +676,7 @@ public class SuperStructure {
     Logger.recordOutput("SuperStructure/CurrentState", currentState);
     Logger.recordOutput("SuperStructure/PreviousState", previousState);
     Logger.recordOutput("SuperStructure/CurrentScoringPosition", currentScoringPosition);
+    Logger.recordOutput("SuperStructure/LockedScoringPosition", lockedScoringPosition);
     Logger.recordOutput("SuperStructure/AtBranchPose", RobotState.getInstance().isAtBranchPose());
     Logger.recordOutput(
         "SuperStructure/ReadyToAutoScore", RobotState.getInstance().isReadyToAutoScore());

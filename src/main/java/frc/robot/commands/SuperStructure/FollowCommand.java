@@ -56,6 +56,12 @@ public class FollowCommand extends Command {
   @Override
   public void execute() {
     Double time = Math.round(timer.get() / 0.02) * 0.02;
+    Logger.recordOutput(
+        "Follow Command/Condition to Add Setpoint",
+        path.containsKey(time) && path.get(time).isPresent());
+    Logger.recordOutput(
+        "Follow Command/TimePoints", path.keySet().stream().mapToDouble(x -> x).toArray());
+    Logger.recordOutput("Follow Command/currentTime", time);
     if (path.containsKey(time) && path.get(time).isPresent()) {
       currentSetpoint = path.get(time).get();
       endEffector.add(
@@ -68,6 +74,9 @@ public class FollowCommand extends Command {
     }
     arm.clampedPID(currentSetpoint[1], slow);
     elevator.clampedPID(currentSetpoint[0]);
+
+    Logger.recordOutput("Follow Command/CurrentElevatorSetpoint", currentSetpoint[0]);
+    Logger.recordOutput("Follow Command/CurrentArmSetpoint", currentSetpoint[1]);
     Logger.recordOutput("Follow Command/EndEffector", endEffector.toArray(Translation2d[]::new));
     Logger.recordOutput(
         "Follow Command/EndEffectorSetpoints", endEffectorSetpoints.toArray(Translation2d[]::new));

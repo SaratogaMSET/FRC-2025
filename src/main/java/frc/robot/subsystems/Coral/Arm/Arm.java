@@ -51,7 +51,7 @@ public class Arm extends SubsystemBase {
   public static final double PREPL3 = 1.3437672;
   public static final double PREPL2 = -1.4695536;
 
-  public static final double INTERMEDIATE_SCOREL4 = 1.87145656;
+  public static final double INTERMEDIATE_SCOREL4 = 1.87145656 + Units.degreesToRadians(6);
   public static final double INTERMEDIATE_SCOREL3 = 1.99110706;
   public static final double INTERMEDIATE_SCOREL2 = -2.0279226;
 
@@ -65,7 +65,7 @@ public class Arm extends SubsystemBase {
 
   public static final double AVOIDING_REEF = PREPL4;
 
-  public static final double SCOREL4 = Units.degreesToRadians(90);
+  public static final double SCOREL4 = AVOIDING_REEF;
   public static final double SCOREL3 = 1.98803910;
   public static final double SCOREL2 = -1.8837284;
 
