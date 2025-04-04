@@ -219,6 +219,10 @@ public class Arm extends SubsystemBase {
     return armAtGoal;
   }
 
+  public boolean abovePosition(double armAngle) {
+    return getPosRads() > armAngle;
+  }
+
   public boolean atPosition(ArmStrafeState state) {
     return atPosition(state.armAngleRad());
   }
