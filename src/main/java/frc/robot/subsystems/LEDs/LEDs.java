@@ -10,27 +10,21 @@ import com.ctre.phoenix.led.FireAnimation;
 import com.ctre.phoenix.led.LarsonAnimation;
 import com.ctre.phoenix.led.RainbowAnimation;
 import com.ctre.phoenix.led.SingleFadeAnimation;
+import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Constants;
 import frc.robot.Constants.CandlesConstants;
+import frc.robot.RobotState;
 import org.littletonrobotics.junction.Logger;
 
 public class LEDs extends SubsystemBase {
 
-  public enum State {
-    HAS_CORAL,
-    INTAKING,
-    L4,
-    IDLE
-  }
+  private CANdle led1 = new CANdle(CandlesConstants.led1);
+  private CANdle led2 = new CANdle(CandlesConstants.led2);
 
-  private State state = State.IDLE;
-
-  public CANdle led = new CANdle(CandlesConstants.led, Constants.CAN_BUS);
+  private Debouncer visionDebounce = new Debouncer(0.2, Debouncer.DebounceType.kFalling);
 
   private final FireAnimation fireAnimation =
       new FireAnimation(
@@ -58,47 +52,39 @@ public class LEDs extends SubsystemBase {
     candleConfiguration.stripType = LEDStripType.RGB;
     candleConfiguration.brightnessScalar = 1.0;
     candleConfiguration.vBatOutputMode = VBatOutputMode.Modulated;
-    led.configAllSettings(candleConfiguration);
+    led1.configAllSettings(candleConfiguration);
   }
 
   @Override
   public void periodic() {
     double startTime = Timer.getFPGATimestamp();
 
-    switch (state) {
-      case IDLE:
-        if (DriverStation.isDSAttached()) {
-          if (DriverStation.isAutonomousEnabled()) {
-            animate(fireAnimation);
-          } else {
-            animate(rainbowAnimation);
-          }
+    switch (RobotState.getInstance().getSuperStructureState()) {
+      case INTAKE_CORAL_STOP:
+      case INTAKE_SPIN_BACKWARDS:
+        animate(greenAnimation);
+        break;
+      default:
+        if (visionDebounce.calculate(RobotState.getInstance().isVisionTargetSeen())) {
+          animate(rainbowAnimation);
         } else {
           allianceAnim();
         }
-        break;
-      case HAS_CORAL:
-        animate(greenAnimation);
-        break;
-      case L4:
-        animate(powderBlueAnimation);
-        break;
-      case INTAKING:
-        animate(redAnimation);
         break;
     }
 
     double runtimeMS = (Timer.getFPGATimestamp() - startTime) * 1000;
     Logger.recordOutput("LED Periodic Runtime", runtimeMS);
-    Logger.recordOutput("LED State", state.toString());
   }
 
   public void clearAnimation() {
-    led.clearAnimation(0);
+    led1.clearAnimation(0);
+    led2.clearAnimation(0);
   }
 
   public void animate(Animation animation) {
-    led.animate(animation, 0);
+    led1.animate(animation, 0);
+    led2.animate(animation, 0);
   }
 
   public LarsonAnimation createLarsonAnimation(int r, int g, int b, int w) {
@@ -138,17 +124,5 @@ public class LEDs extends SubsystemBase {
     } else {
       animate(blueAllianceAnimation);
     }
-  }
-
-  public void setState(State state) {
-    this.state = state;
-  }
-
-  public State getState() {
-    return state;
-  }
-
-  public Command setStateCommand(State state) {
-    return runOnce(() -> setState(state)).ignoringDisable(true);
   }
 }

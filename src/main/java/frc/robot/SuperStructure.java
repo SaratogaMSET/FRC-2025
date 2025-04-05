@@ -300,7 +300,6 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.IDLE)
         .and(() -> DriverStation.isEnabled())
-        .onTrue(led.setStateCommand(LEDs.State.IDLE))
         .onTrue(roller.setIntakeMode(false))
         .onTrue(roller.setVoltage(0))
         .onTrue(
@@ -371,7 +370,6 @@ public class SuperStructure {
         .get(SuperStructureState.INTAKE_GROUND_CORAL)
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING))
         .onTrue(elevator.setElevatorState(() -> Elevator.IDLE))
-        .onTrue(led.setStateCommand(LEDs.State.INTAKING))
         .onTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE))
         .onTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE, Roller.INTAKE_FEEDER_VOLTAGE))
