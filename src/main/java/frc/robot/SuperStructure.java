@@ -555,7 +555,7 @@ public class SuperStructure {
     // SCORE_CORAL
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
-        .onTrue(Commands.runOnce(() -> lockedScoringPosition = currentScoringPosition))
+        .onTrue(Commands.runOnce(() -> lockedScoringPosition = currentScoringPosition)) // I believe we should lock in prep instead of score. 
         .whileTrue(
             Commands.either(
                     arm.setStateNaive(() -> Arm.AVOIDING_REEF)
@@ -574,7 +574,7 @@ public class SuperStructure {
         .and(
             () ->
                 (CoralCommands.atScorePosition(arm, lockedScoringPosition)
-                    & elevator.atScorePosition(lockedScoringPosition))) // at goal + score request
+                    & elevator.atScorePosition(lockedScoringPosition)) || stateTimer.hasElapsed(2)) // at goal + score request
         .onTrue(Commands.run(() -> CoralVisualizer.dropCoral()))
         // .onTrue(new InstantCommand(() -> elevator.setHomed(false)))
         // .onTrue(new InstantCommand(() -> strafe.setHomed(false)))
