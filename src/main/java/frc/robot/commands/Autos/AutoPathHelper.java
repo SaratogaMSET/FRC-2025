@@ -21,6 +21,7 @@ import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
 import frc.robot.FieldConstants.CoralStation;
 import frc.robot.FieldConstants.StagingPositions;
+import frc.robot.RobotState;
 import frc.robot.SuperStructure;
 import frc.robot.SuperStructure.BranchSelection;
 import frc.robot.SuperStructure.SuperStructureState;
@@ -29,6 +30,7 @@ import frc.robot.commands.DriveToPose;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.util.AllianceFlipUtil;
 import frc.robot.util.EqualsUtil;
+import java.util.List;
 import java.util.Optional;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
@@ -40,6 +42,7 @@ public class AutoPathHelper {
   private static boolean intakeRequest;
   private static boolean prepCoralRequest;
   private static boolean scoreCoralRequest;
+  private static boolean finishAlgaeDescoreRequest;
   private static ScoringLevel scoringLevel = ScoringLevel.L4;
 
   public record CoralCycle(BranchLocation branch, ScoringLevel level, IntakeLocation intakeLoc) {}
@@ -48,7 +51,10 @@ public class AutoPathHelper {
     L1(1),
     L2(2),
     L3(3),
-    L4(4);
+    L4(4),
+    DESCORE_ALGAE(5),
+    DESCORE_ALG_HIGH(-1),
+    DESCORE_ALG_LOW(-2);
 
     private final int value;
 
@@ -88,15 +94,18 @@ public class AutoPathHelper {
 
   public static enum IntakeLocation {
     ICE_CREAM_LEFT(
-        StagingPositions.leftIceCream.transformBy(new Transform2d(0, 0, new Rotation2d(Math.PI)))),
+        StagingPositions.leftIceCream.transformBy(
+            new Transform2d(0, -0.3, new Rotation2d(Math.PI)))),
     ICE_CREAM_MIDDLE(
         StagingPositions.middleIceCream.transformBy(
             new Transform2d(0, 0, new Rotation2d(Math.PI)))),
     ICE_CREAM_RIGHT(
-        StagingPositions.rightIceCream.transformBy(new Transform2d(0, 0, new Rotation2d(Math.PI)))),
+        StagingPositions.rightIceCream.transformBy(
+            new Transform2d(0, 0.3, new Rotation2d(Math.PI)))),
     CORAL_STATION_LEFT(CoralStation.leftStationScoringPosition),
     CORAL_STATION_RIGHT(CoralStation.rightStationScoringPosition),
-    PRELOAD(new Pose2d());
+    PRELOAD(new Pose2d()),
+    NONE(new Pose2d());
 
     private final Pose2d position;
 
@@ -118,6 +127,11 @@ public class AutoPathHelper {
       autoFactory.bind("ScoreCoral", scoreCoral());
     }
     AutoPathHelper.ss = ss;
+    Logger.recordOutput(
+        "AutoPathHelper/IntakeLocations",
+        List.of(IntakeLocation.values()).stream()
+            .map(IntakeLocation::getPosition)
+            .toArray(Pose2d[]::new));
   }
 
   public static AutoFactory getFactory() {
@@ -148,6 +162,13 @@ public class AutoPathHelper {
         new InstantCommand(() -> scoreCoralRequest = false));
   }
 
+  public static Command finishDescore() {
+    return Commands.run(() -> finishAlgaeDescoreRequest = true)
+        .until(() -> ss.getState() == SuperStructureState.IDLE)
+        .withTimeout(3)
+        .andThen(new InstantCommand(() -> finishAlgaeDescoreRequest = false));
+  }
+
   public static Command setScoringLevel(ScoringLevel newScoringLevel) {
     return new InstantCommand(() -> scoringLevel = newScoringLevel);
   }
@@ -163,6 +184,10 @@ public class AutoPathHelper {
 
   public static boolean getScoreCoralRequest() {
     return scoreCoralRequest;
+  }
+
+  public static boolean getFinishAlgaeDescoreRequest() {
+    return finishAlgaeDescoreRequest;
   }
 
   public static int getScoringLevel() {
@@ -252,6 +277,11 @@ public class AutoPathHelper {
     return AllianceFlipUtil.applyRotational(Drive.getBranchScoreLocations().get(branch.getValue()));
   }
 
+  public static Pose2d getFaceDescorePosition(BranchLocation branch) {
+    return AllianceFlipUtil.applyRotational(
+        Drive.getReefFaceCenterRobotPoseLocations().get(branch.getValue() / 2));
+  }
+
   public static Pose2d getRepulsorIntermediatePosition(AutoPathHelper.BranchLocation branch) {
     return AllianceFlipUtil.applyRotational(
         Drive.getRepulsorIntermediateLocations().get(branch.getValue()));
@@ -288,14 +318,22 @@ public class AutoPathHelper {
     SequentialCommandGroup out = new SequentialCommandGroup();
     out.addCommands(Commands.runOnce(() -> intakeRequest = false));
     for (CoralCycle cycle : cycles) {
+      if (cycle.level == ScoringLevel.DESCORE_ALG_HIGH
+          || cycle.level == ScoringLevel.DESCORE_ALG_LOW) continue;
       Logger.recordOutput(
           "RepulsorAutos/Auto Branch " + i, getBranchScoringPosition(cycle.branch()));
       Logger.recordOutput(
           "RepulsorAutos/Auto Intake Location " + i, getIntakingPosition(cycle.intakeLoc()));
-      if (cycle.intakeLoc() != IntakeLocation.PRELOAD) {
+      if (cycle.intakeLoc() != IntakeLocation.PRELOAD && cycle.intakeLoc != IntakeLocation.NONE) {
         out.addCommands(intakeAndDrive(drive, cycle));
       }
-      out.addCommands(driveAndScore(drive, cycle));
+      if (cycle.level == ScoringLevel.DESCORE_ALGAE) {
+        out.addCommands(setScoringLevel(descoreLocation(cycle)));
+        out.addCommands(descoreAlgae(drive, cycle));
+      } else {
+        out.addCommands(setScoringLevel(cycle.level));
+        out.addCommands(driveAndScore(drive, cycle));
+      }
       i++;
     }
     return out;
@@ -330,5 +368,26 @@ public class AutoPathHelper {
                 .until(() -> ss.getState() == SuperStructureState.SCORE_CORAL))
         .andThen(
             drive.run(() -> drive.stop()).until(() -> ss.getState() == SuperStructureState.IDLE));
+  }
+
+  private static Command descoreAlgae(Drive drive, CoralCycle cycle) {
+    return DriveCommands.scoreAtArbitraryPose(
+            drive, () -> getFaceDescorePosition(cycle.branch()), 2)
+        .andThen(
+            Commands.waitUntil(
+                    () ->
+                        RobotState.getInstance().getSuperStructureState()
+                            == SuperStructureState.INTERMEDIATE_SCORE_CORAL)
+                .andThen(
+                    new WaitCommand(0.3),
+                    DriveCommands.robotRelativeDrive(drive, () -> 0, () -> -0.6, () -> 0)
+                        .withTimeout(1)
+                        .andThen(finishDescore())));
+  }
+
+  private static ScoringLevel descoreLocation(CoralCycle cycle) {
+    return (cycle.level.getValue() / 2) % 2 == 0
+        ? ScoringLevel.DESCORE_ALG_HIGH
+        : ScoringLevel.DESCORE_ALG_LOW;
   }
 }

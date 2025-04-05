@@ -338,6 +338,8 @@ public class RobotContainer {
     AutoChooser out = new AutoChooser();
 
     CoralCycle rightE = new CoralCycle(BranchLocation.E, ScoringLevel.L4, IntakeLocation.PRELOAD);
+    CoralCycle EDescore =
+        new CoralCycle(BranchLocation.E, ScoringLevel.DESCORE_ALGAE, IntakeLocation.NONE);
     CoralCycle leftI = new CoralCycle(BranchLocation.I, ScoringLevel.L4, IntakeLocation.PRELOAD);
     CoralCycle middleH = new CoralCycle(BranchLocation.H, ScoringLevel.L4, IntakeLocation.PRELOAD);
     CoralCycle rightC =
@@ -373,6 +375,9 @@ public class RobotContainer {
     out.addCmd(
         "Right 1 Coral",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, rightE)));
+    out.addCmd(
+        "Descore Center Algae",
+        () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, EDescore)));
     out.addCmd(
         "Right 2 Coral IceCream",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, rightE, rightC)));

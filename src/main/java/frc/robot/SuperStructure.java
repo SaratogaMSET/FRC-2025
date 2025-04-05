@@ -127,6 +127,11 @@ public class SuperStructure {
   Trigger teleopAutoAllScoreRequest =
       new Trigger(() -> RobotState.getInstance().isReadyToAutoScore());
 
+  Trigger finishDescoreRequest =
+      new Trigger(
+          () ->
+              AutoPathHelper.getFinishAlgaeDescoreRequest() && DriverStation.isAutonomousEnabled());
+
   private Timer stateTimer = new Timer();
 
   public enum SuperStructureState {
@@ -535,7 +540,8 @@ public class SuperStructure {
                 ((CoralCommands.atIntermediatePosition(arm, currentScoringPosition))
                         && !(currentScoringPosition == ScoringPosition.ALGAE_REMOVAL_HIGH
                             || currentScoringPosition == ScoringPosition.ALGAE_REMOVAL_LOW))
-                    || stepOverride)
+                    || stepOverride
+                    || finishDescoreRequest.getAsBoolean())
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
 
     Command scoreFollowCommand =
@@ -648,6 +654,7 @@ public class SuperStructure {
         RobotState.getInstance().getArmAngleRads());
 
     if (DriverStation.isAutonomousEnabled()) {
+      Logger.recordOutput("AutoPathHelper/ScoringLevel", AutoPathHelper.getScoringLevel());
       switch (AutoPathHelper.getScoringLevel()) {
         case 2:
           currentScoringPosition = ScoringPosition.L2;
@@ -657,6 +664,12 @@ public class SuperStructure {
           break;
         case 4:
           currentScoringPosition = ScoringPosition.L4;
+          break;
+        case -1:
+          currentScoringPosition = ScoringPosition.ALGAE_REMOVAL_HIGH;
+          break;
+        case -2:
+          currentScoringPosition = ScoringPosition.ALGAE_REMOVAL_LOW;
           break;
         default:
           break;
