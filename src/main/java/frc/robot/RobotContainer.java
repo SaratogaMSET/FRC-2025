@@ -52,6 +52,7 @@ import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
 import frc.robot.subsystems.Intake.Roller.Roller;
 import frc.robot.subsystems.Intake.Roller.RollerIOReal;
 import frc.robot.subsystems.Intake.Roller.RollerIOSim;
+import frc.robot.subsystems.LEDs.LEDs;
 import frc.robot.subsystems.Vision.Vision;
 import frc.robot.subsystems.Vision.VisionConstants;
 import frc.robot.subsystems.Vision.VisionIOLimelight;
@@ -82,6 +83,7 @@ public class RobotContainer {
   public final Roller roller;
   public final Elevator elevator;
   public final Vision vision;
+  public final LEDs led;
 
   // Dashboard inputs
   private final AutoChooser autoChooser;
@@ -97,6 +99,7 @@ public class RobotContainer {
         groundIntake = new GroundIntake(new GroundIntakeIOReal());
         roller = new Roller(new RollerIOReal());
         elevator = new Elevator(new ElevatorIOReal());
+        led = new LEDs();
         drive =
             new Drive(
                 new GyroIOPigeon2(),
@@ -125,6 +128,7 @@ public class RobotContainer {
         groundIntake = new GroundIntake(new GroundIntakeIOSim());
         roller = new Roller(new RollerIOSim());
         elevator = new Elevator(new ElevatorIOSim());
+        led = new LEDs();
         drive =
             new Drive(
                 new GyroIO() {},
@@ -152,6 +156,7 @@ public class RobotContainer {
         groundIntake = null;
         roller = null;
         elevator = null;
+        led = null;
         drive =
             new Drive(
                 new GyroIO() {},

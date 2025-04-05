@@ -19,6 +19,7 @@ import frc.robot.subsystems.Coral.Strafe.Strafe;
 import frc.robot.subsystems.Elevator.Elevator;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.Roller.Roller;
+import frc.robot.subsystems.LEDs.LEDs;
 import frc.robot.subsystems.SuperstructureVisualizer;
 import java.util.HashMap;
 import org.littletonrobotics.junction.AutoLogOutput;
@@ -39,6 +40,7 @@ public class SuperStructure {
 
   public final Strafe strafe;
   public final Arm arm;
+  public final LEDs led;
   public final GroundIntake groundIntake;
   public final Roller roller;
   public final Elevator elevator;
@@ -189,6 +191,7 @@ public class SuperStructure {
     this.elevator = robot.elevator;
     this.groundIntake = robot.groundIntake;
     this.roller = robot.roller;
+    this.led = robot.led;
     this.strafe = robot.strafe;
 
     for (SuperStructureState state : SuperStructureState.values()) {
@@ -297,6 +300,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.IDLE)
         .and(() -> DriverStation.isEnabled())
+        .onTrue(led.setStateCommand(LEDs.State.IDLE))
         .onTrue(roller.setIntakeMode(false))
         .onTrue(roller.setVoltage(0))
         .onTrue(
@@ -367,6 +371,7 @@ public class SuperStructure {
         .get(SuperStructureState.INTAKE_GROUND_CORAL)
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING))
         .onTrue(elevator.setElevatorState(() -> Elevator.IDLE))
+        .onTrue(led.setStateCommand(LEDs.State.INTAKING))
         .onTrue(
             CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE))
         .onTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE, Roller.INTAKE_FEEDER_VOLTAGE))
@@ -376,6 +381,7 @@ public class SuperStructure {
         .and(() -> RobotState.getInstance().isMickeyLimitSwitch() || stepOverride)
         .debounce(0.1)
         .onTrue(roller.setVoltage(0, Roller.MICKEY_MOUSE_VOLTAGE))
+        // Maybe rumble here???
         .onTrue(
             setStateCommand(SuperStructureState.INTAKE_CORAL_STOP)
                 .beforeStarting(Commands.waitSeconds(0.1)));
@@ -551,7 +557,6 @@ public class SuperStructure {
         .get(SuperStructureState.SCORE_CORAL)
         .onTrue(Commands.runOnce(() -> lockedScoringPosition = currentScoringPosition))
         .whileTrue(
-            // Anti Arm Collision For L4
             Commands.either(
                     arm.setStateNaive(() -> Arm.AVOIDING_REEF)
                         .until(() -> arm.atPosition(Arm.AVOIDING_REEF)),
