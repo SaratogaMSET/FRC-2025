@@ -25,7 +25,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.SuperStructure.SuperStructureState;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Autos.AutoPathHelper.BranchLocation;
@@ -350,23 +349,34 @@ public class RobotContainer {
         new CoralCycle(BranchLocation.L, ScoringLevel.L4, IntakeLocation.ICE_CREAM_LEFT);
     CoralCycle leftLStation =
         new CoralCycle(BranchLocation.L, ScoringLevel.L4, IntakeLocation.CORAL_STATION_LEFT);
+    CoralCycle leftK =
+        new CoralCycle(BranchLocation.K, ScoringLevel.L4, IntakeLocation.ICE_CREAM_MIDDLE);
+    CoralCycle leftKStation =
+        new CoralCycle(BranchLocation.K, ScoringLevel.L4, IntakeLocation.CORAL_STATION_LEFT);
+    CoralCycle rightD =
+        new CoralCycle(BranchLocation.D, ScoringLevel.L4, IntakeLocation.ICE_CREAM_MIDDLE);
+    CoralCycle rightDStation =
+        new CoralCycle(BranchLocation.D, ScoringLevel.L4, IntakeLocation.CORAL_STATION_RIGHT);
 
-    // Set up SysId routines
-    out.addCmd(
-        "Drive Wheel Radius Characterization",
-        () -> DriveCommands.wheelRadiusCharacterization(drive));
-    out.addCmd(
-        "Drive Simple FF Characterization", () -> DriveCommands.feedforwardCharacterization(drive));
-    out.addCmd(
-        "Drive SysId (Quasistatic Forward)",
-        () -> drive.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
-    out.addCmd(
-        "Drive SysId (Quasistatic Reverse)",
-        () -> drive.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
-    out.addCmd(
-        "Drive SysId (Dynamic Forward)", () -> drive.sysIdDynamic(SysIdRoutine.Direction.kForward));
-    out.addCmd(
-        "Drive SysId (Dynamic Reverse)", () -> drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
+    // Set up SysId routines.
+    // out.addCmd(
+    //     "Drive Wheel Radius Characterization",
+    //     () -> DriveCommands.wheelRadiusCharacterization(drive));
+    // out.addCmd(
+    //     "Drive Simple FF Characterization", () ->
+    // DriveCommands.feedforwardCharacterization(drive));
+    // out.addCmd(
+    //     "Drive SysId (Quasistatic Forward)",
+    //     () -> drive.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
+    // out.addCmd(
+    //     "Drive SysId (Quasistatic Reverse)",
+    //     () -> drive.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
+    // out.addCmd(
+    //     "Drive SysId (Dynamic Forward)", () ->
+    // drive.sysIdDynamic(SysIdRoutine.Direction.kForward));
+    // out.addCmd(
+    //     "Drive SysId (Dynamic Reverse)", () ->
+    // drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
     // out.addCmd("Basic Auto", () -> AutoPathHelper.choreoCommand(drive, "Right 1 Coral"));
     // out.addRoutine(
     //     "Basic Path Merger", () -> AutoPathHelper.BasicAutoTriggers(drive, "Right Coral", 2));
@@ -387,6 +397,12 @@ public class RobotContainer {
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, rightE, rightCStation)));
 
     out.addCmd(
+        "Right 3 Coral Station",
+        () ->
+            waitUntilHomed()
+                .andThen(AutoPathHelper.repulsorAuto(drive, rightE, rightCStation, rightDStation)));
+
+    out.addCmd(
         "Left 1 Coral", () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, leftI)));
 
     out.addCmd(
@@ -396,6 +412,12 @@ public class RobotContainer {
     out.addCmd(
         "Left 2 Coral Station",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, leftI, leftLStation)));
+
+    out.addCmd(
+        "Left 3 Coral Station",
+        () ->
+            waitUntilHomed()
+                .andThen(AutoPathHelper.repulsorAuto(drive, leftI, leftLStation, leftKStation)));
 
     out.addCmd(
         "Middle 1 Coral",
