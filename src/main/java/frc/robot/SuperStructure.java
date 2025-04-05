@@ -549,7 +549,12 @@ public class SuperStructure {
     // SCORE_CORAL
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
-        .onTrue(Commands.runOnce(() -> lockedScoringPosition = currentScoringPosition)) // I believe we should lock in prep instead of score. 
+        .onTrue(
+            Commands.runOnce(
+                () ->
+                    lockedScoringPosition =
+                        currentScoringPosition)) // I believe we should lock in prep instead of
+        // score.
         .whileTrue(
             // Anti Arm Collision For L4
             Commands.either(
@@ -569,7 +574,8 @@ public class SuperStructure {
         .and(
             () ->
                 (CoralCommands.atScorePosition(arm, lockedScoringPosition)
-                    & elevator.atScorePosition(lockedScoringPosition)) || stateTimer.hasElapsed(2)) // at goal + score request
+                        & elevator.atScorePosition(lockedScoringPosition))
+                    || stateTimer.hasElapsed(2)) // at goal + score request
         .onTrue(Commands.run(() -> CoralVisualizer.dropCoral()))
         // .onTrue(new InstantCommand(() -> elevator.setHomed(false)))
         // .onTrue(new InstantCommand(() -> strafe.setHomed(false)))
