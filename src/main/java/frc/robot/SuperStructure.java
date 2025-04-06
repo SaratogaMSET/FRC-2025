@@ -19,6 +19,7 @@ import frc.robot.subsystems.Coral.Strafe.Strafe;
 import frc.robot.subsystems.Elevator.Elevator;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.Roller.Roller;
+import frc.robot.subsystems.LEDs.LEDs;
 import frc.robot.subsystems.SuperstructureVisualizer;
 import java.util.HashMap;
 import org.littletonrobotics.junction.AutoLogOutput;
@@ -39,6 +40,7 @@ public class SuperStructure {
 
   public final Strafe strafe;
   public final Arm arm;
+  public final LEDs led;
   public final GroundIntake groundIntake;
   public final Roller roller;
   public final Elevator elevator;
@@ -189,6 +191,7 @@ public class SuperStructure {
     this.elevator = robot.elevator;
     this.groundIntake = robot.groundIntake;
     this.roller = robot.roller;
+    this.led = robot.led;
     this.strafe = robot.strafe;
 
     for (SuperStructureState state : SuperStructureState.values()) {
@@ -504,6 +507,12 @@ public class SuperStructure {
 
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
+        .onTrue(
+            Commands.runOnce(
+                () ->
+                    lockedScoringPosition =
+                        currentScoringPosition)) // I believe we should lock in prep instead of
+        // score.
         // Maybe condense this into the other command.
         .onTrue(new InstantCommand(() -> prepScore.schedule()))
 
@@ -520,6 +529,12 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
         .and(() -> currentScoringPosition != prevLoopScoringPosition)
+        .onTrue(
+            Commands.runOnce(
+                () ->
+                    lockedScoringPosition =
+                        currentScoringPosition)) // I believe we should lock in prep instead of
+        // score.
         .onTrue(
             new InstantCommand(() -> prepScore.cancel())
                 .andThen(new InstantCommand(() -> prepScore.schedule())));
@@ -548,14 +563,7 @@ public class SuperStructure {
     // SCORE_CORAL
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
-        .onTrue(
-            Commands.runOnce(
-                () ->
-                    lockedScoringPosition =
-                        currentScoringPosition)) // I believe we should lock in prep instead of
-        // score.
         .whileTrue(
-            // Anti Arm Collision For L4
             Commands.either(
                     arm.setStateNaive(() -> Arm.AVOIDING_REEF)
                         .until(() -> arm.atPosition(Arm.AVOIDING_REEF)),

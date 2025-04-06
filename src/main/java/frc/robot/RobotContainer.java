@@ -52,6 +52,7 @@ import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
 import frc.robot.subsystems.Intake.Roller.Roller;
 import frc.robot.subsystems.Intake.Roller.RollerIOReal;
 import frc.robot.subsystems.Intake.Roller.RollerIOSim;
+import frc.robot.subsystems.LEDs.LEDs;
 import frc.robot.subsystems.Vision.Vision;
 import frc.robot.subsystems.Vision.VisionConstants;
 import frc.robot.subsystems.Vision.VisionIOLimelight;
@@ -82,6 +83,7 @@ public class RobotContainer {
   public final Roller roller;
   public final Elevator elevator;
   public final Vision vision;
+  public final LEDs led;
 
   // Dashboard inputs
   private final AutoChooser autoChooser;
@@ -97,6 +99,7 @@ public class RobotContainer {
         groundIntake = new GroundIntake(new GroundIntakeIOReal());
         roller = new Roller(new RollerIOReal());
         elevator = new Elevator(new ElevatorIOReal());
+        led = new LEDs();
         drive =
             new Drive(
                 new GyroIOPigeon2(),
@@ -125,6 +128,7 @@ public class RobotContainer {
         groundIntake = new GroundIntake(new GroundIntakeIOSim());
         roller = new Roller(new RollerIOSim());
         elevator = new Elevator(new ElevatorIOSim());
+        led = new LEDs();
         drive =
             new Drive(
                 new GyroIO() {},
@@ -152,6 +156,7 @@ public class RobotContainer {
         groundIntake = null;
         roller = null;
         elevator = null;
+        led = null;
         drive =
             new Drive(
                 new GyroIO() {},
@@ -248,9 +253,11 @@ public class RobotContainer {
     gunner
         .axisGreaterThan(1, 0.1)
         .or(gunner.axisLessThan(1, -0.1))
+        .or(gunner.axisGreaterThan(0, 0.1))
+        .or(gunner.axisLessThan(0, -0.1))
         .whileTrue(
             DriveCommands.robotRelativeDrive(
-                drive, () -> -gunner.getLeftY() / 3, () -> 0, () -> 0));
+                drive, () -> -gunner.getLeftY() / 3, () -> -gunner.getLeftX() / 2, () -> 0));
 
     groundIntake.setDefaultCommand(groundIntake.setGroundIntakeState(GroundIntake.STOW));
 
@@ -340,7 +347,10 @@ public class RobotContainer {
     CoralCycle rightE = new CoralCycle(BranchLocation.E, ScoringLevel.L4, IntakeLocation.PRELOAD);
     CoralCycle EDescore =
         new CoralCycle(BranchLocation.E, ScoringLevel.DESCORE_ALGAE, IntakeLocation.NONE);
+    CoralCycle IDescore =
+        new CoralCycle(BranchLocation.I, ScoringLevel.DESCORE_ALGAE, IntakeLocation.NONE);
     CoralCycle leftI = new CoralCycle(BranchLocation.I, ScoringLevel.L4, IntakeLocation.PRELOAD);
+    CoralCycle leftJ = new CoralCycle(BranchLocation.J, ScoringLevel.L4, IntakeLocation.PRELOAD);
     CoralCycle middleH = new CoralCycle(BranchLocation.H, ScoringLevel.L4, IntakeLocation.PRELOAD);
     CoralCycle rightC =
         new CoralCycle(BranchLocation.C, ScoringLevel.L4, IntakeLocation.ICE_CREAM_RIGHT);
@@ -385,8 +395,11 @@ public class RobotContainer {
         "Right 1 Coral",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, rightE)));
     out.addCmd(
-        "Descore Center Algae",
-        () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, EDescore)));
+        "Right 1 Coral + Descore",
+        () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, rightE, EDescore)));
+    out.addCmd(
+        "Left 1 Coral + Descore",
+        () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, leftI, IDescore)));
     out.addCmd(
         "Right 2 Coral IceCream",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, rightE, rightC)));
@@ -407,6 +420,9 @@ public class RobotContainer {
     out.addCmd(
         "Left 2 Coral IceCream",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, leftI, leftL)));
+    out.addCmd(
+        "Left 2 Coral Alternate IceCream",
+        () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, leftJ, leftL)));
 
     out.addCmd(
         "Left 2 Coral Station",

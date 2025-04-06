@@ -227,4 +227,12 @@ public final class Constants {
 
     public static final int MICKEY_MOUSE_DIO = 2;
   }
+
+  public static class CandlesConstants {
+    // TODO: Change
+    public static final int led1 = 60;
+    public static final int led2 = 62;
+    public static final int LED_COUNT = 30;
+    public static final int LED_OFFSET = 8;
+  }
 }

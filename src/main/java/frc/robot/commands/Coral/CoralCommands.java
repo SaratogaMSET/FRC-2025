@@ -339,8 +339,8 @@ public class CoralCommands {
                 return arm.setStateNaive(() -> Arm.INTERMEDIATE_SCOREL4, slow)
                     .alongWith(elevator.setElevatorState(() -> Elevator.PREPL4));
               if (state.get() == ScoringPosition.ALGAE_REMOVAL_HIGH)
-                return arm.setStateNaive(() -> Arm.INTERMEDIATE_ALGAE_REMOVAL_HIGH, slow)
-                    .alongWith(
+                return arm.naiveUntilPosition(() -> Arm.INTERMEDIATE_ALGAE_REMOVAL_HIGH, slow)
+                    .andThen(
                         elevator.setElevatorState(() -> Elevator.INTERMEDIATE_ALGAE_REMOVAL_HIGH));
               if (state.get() == ScoringPosition.ALGAE_REMOVAL_LOW)
                 return arm.setStateNaive(() -> Arm.INTERMEDIATE_ALGAE_REMOVAL_LOW, slow)

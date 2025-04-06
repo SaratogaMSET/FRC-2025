@@ -51,7 +51,7 @@ public class Elevator extends SubsystemBase {
   public static final double PREP_ALGAE_REMOVAL_HIGH = 0.4345;
   public static final double PREP_ALGAE_REMOVAL_LOW = 0.06317;
 
-  public static final double INTERMEDIATE_ALGAE_REMOVAL_HIGH = 0.34814;
+  public static final double INTERMEDIATE_ALGAE_REMOVAL_HIGH = 0.34814 - Units.inchesToMeters(0.5);
   public static final double INTERMEDIATE_ALGAE_REMOVAL_LOW = 0;
 
   public static final double SCOREL4 = PREPL4;
