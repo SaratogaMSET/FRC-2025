@@ -422,4 +422,8 @@ public class Elevator extends SubsystemBase {
   //   // return setElevatorState(() -> elevatorHeight);
   //   return setElevatorState(() -> RobotState.roundToNearest(getElevatorHeight(), 0.04));
   // }
+
+  public boolean abovePosition(double meters) {
+    return getAverageExtension() > meters;
+  }
 }

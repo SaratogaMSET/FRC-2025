@@ -325,10 +325,13 @@ public class RepulsorFieldPlanner {
         return sample(goal, goalRotation, 0, 0, 0);
       } else {
         var obstacleForce = getObstacleForce(curTrans, goal).plus(getWallForce(curTrans, goal));
+        if (obstacleForce.getNorm() > 1)
+          obstacleForce = obstacleForce.times(1.0 / obstacleForce.getNorm()).times(1);
         var netForce = obstacleForce;
         if (useGoal) {
           netForce = getGoalForce(curTrans, goal).plus(netForce);
-          Logger.recordOutput("Force Logged", netForce.getNorm());
+
+          Logger.recordOutput("Force Logged", obstacleForce.getNorm());
           // Calculate how quickly to move in this direction
           var closeToGoalMax = maxSpeed * Math.min(err.getNorm() / 2, 1);
 

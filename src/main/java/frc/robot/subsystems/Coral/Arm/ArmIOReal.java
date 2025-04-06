@@ -75,7 +75,7 @@ public class ArmIOReal implements ArmIO {
         2.14; // 2.14; // Target cruise velocity of 2.14 rps
     armMotionMagicConfigs.MotionMagicAcceleration =
         4.15; // 8.56; // Target acceleration of 8.56 rps/s
-    armMotionMagicConfigs.MotionMagicJerk = 9.8; // 34; // Target jerk of 34 rps/s/s
+    armMotionMagicConfigs.MotionMagicJerk = 12.14; // 34; // Target jerk of 34 rps/s/s
 
     CANcoderConfiguration armEncoderConfig = new CANcoderConfiguration();
     armEncoderConfig.MagnetSensor.AbsoluteSensorDiscontinuityPoint = 0.5;

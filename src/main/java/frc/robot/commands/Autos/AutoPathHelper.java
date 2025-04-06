@@ -329,14 +329,17 @@ public class AutoPathHelper {
       AutoTrajectory trajectory = trajectories[i];
       if (locationList.get(i + 1).length() == 1) { // CoralLocation
         Command scoreAndNextTraj =
-        setScoringLevel(cycles[currentCyclePointer].level).andThen(driveAndScore(swerve, BranchLocation.convertFromString(locationList.get(i + 1))));
+            setScoringLevel(cycles[currentCyclePointer].level)
+                .andThen(
+                    driveAndScore(
+                        swerve, BranchLocation.convertFromString(locationList.get(i + 1)), true));
         if (i != trajectories.length - 1)
           scoreAndNextTraj = scoreAndNextTraj.andThen(trajectories[i + 1].cmd());
         trajectory.atTimeBeforeEnd(0.5).onTrue(scoreAndNextTraj);
         currentCyclePointer--;
       } else {
         if (i != trajectories.length - 1) {
-          trajectory.done().onTrue(new WaitCommand(2).andThen(trajectories[i + 1].cmd()));
+          trajectory.done().onTrue(new WaitCommand(0).andThen(trajectories[i + 1].cmd()));
         }
       }
     }
@@ -434,7 +437,26 @@ public class AutoPathHelper {
   }
 
   private static Command driveAndScore(Drive drive, BranchLocation branch) {
-    return DriveCommands.scoreAtArbitraryPose(drive, () -> getBranchScoringPosition(branch), 2)
+    return DriveCommands.scoreAtArbitraryPose(
+            drive, () -> getBranchScoringPosition(branch), 2, true)
+        .andThen(
+            Commands.waitUntil(() -> ss.getState() == SuperStructureState.INTERMEDIATE_SCORE_CORAL)
+                .withTimeout(2))
+        .andThen(
+            new SequentialCommandGroup(
+                    DriveCommands.robotRelativeDrive(drive, () -> 0, () -> 0.4, () -> 0)
+                        .withTimeout(0.4),
+                    DriveCommands.robotRelativeDrive(drive, () -> 0, () -> -0.2, () -> 0)
+                        .withTimeout(0.1))
+                .repeatedly()
+                .until(() -> ss.getState() == SuperStructureState.SCORE_CORAL))
+        .andThen(
+            drive.run(() -> drive.stop()).until(() -> ss.getState() == SuperStructureState.IDLE));
+  }
+
+  private static Command driveAndScore(Drive drive, BranchLocation branch, boolean repulsor) {
+    return DriveCommands.scoreAtArbitraryPose(
+            drive, () -> getBranchScoringPosition(branch), 2, repulsor)
         .andThen(
             Commands.waitUntil(() -> ss.getState() == SuperStructureState.INTERMEDIATE_SCORE_CORAL)
                 .withTimeout(2))
@@ -452,7 +474,7 @@ public class AutoPathHelper {
 
   private static Command descoreAlgae(Drive drive, CoralCycle cycle) {
     return DriveCommands.scoreAtArbitraryPose(
-            drive, () -> getFaceDescorePosition(cycle.branch()), 2)
+            drive, () -> getFaceDescorePosition(cycle.branch()), 2, true)
         .andThen(
             Commands.waitUntil(
                     () ->

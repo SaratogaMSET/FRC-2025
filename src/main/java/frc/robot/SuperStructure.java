@@ -304,7 +304,7 @@ public class SuperStructure {
                 CoralCommands.moveAllWithoutCollision(
                     elevator, strafe, arm, CoralPositions.IDLE, Elevator.IDLE, true),
                 CoralCommands.moveAllWithoutCollision(
-                    elevator, strafe, arm, CoralPositions.IDLE, Elevator.IDLE, true),
+                    elevator, strafe, arm, CoralPositions.IDLE, Elevator.IDLE, false),
                 () -> DriverStation.isAutonomousEnabled()))
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.STOW))
 
@@ -368,17 +368,16 @@ public class SuperStructure {
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING))
         .onTrue(elevator.setElevatorState(() -> Elevator.IDLE))
         .onTrue(
-            CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE))
+            CoralCommands.setArmAndStrafeStateAvoidingCollision(
+                strafe, arm, CoralPositions.GROUND_INTAKE))
         .onTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE, Roller.INTAKE_FEEDER_VOLTAGE))
         .whileTrue(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
 
         // State Transition
         .and(() -> RobotState.getInstance().isMickeyLimitSwitch() || stepOverride)
-        .debounce(0.1)
+        .debounce(0.06)
         .onTrue(roller.setVoltage(0, Roller.MICKEY_MOUSE_VOLTAGE))
-        .onTrue(
-            setStateCommand(SuperStructureState.INTAKE_CORAL_STOP)
-                .beforeStarting(Commands.waitSeconds(0.1)));
+        .onTrue(setStateCommand(SuperStructureState.INTAKE_CORAL_STOP));
 
     // GROUND INTAKE NEGATE CONDITION
     stateTriggers

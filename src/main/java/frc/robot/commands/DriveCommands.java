@@ -180,9 +180,9 @@ public class DriveCommands {
   }
 
   public static Command scoreAtArbitraryPose(
-      Drive drive, Supplier<Pose2d> targetPose, double prepTolerance) {
+      Drive drive, Supplier<Pose2d> targetPose, double prepTolerance, boolean repulsor) {
     return new ParallelCommandGroup(
-        new DriveToPose(drive, targetPose, () -> true)
+        new DriveToPose(drive, targetPose, () -> repulsor)
             .withName("DriveToPose")
             .andThen(
                 new InstantCommand(

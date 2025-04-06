@@ -24,6 +24,7 @@ public class CoralCommands {
 
   public static class CoralPositions {
     public static final ArmStrafeState IDLE = new ArmStrafeState(Arm.IDLE, Strafe.IDLE);
+    public static final ArmStrafeState GROUND_INTAKE = new ArmStrafeState(Arm.INTAKE, Strafe.IDLE);
     public static final ArmStrafeState TRANSFER = new ArmStrafeState(Arm.TRANSFER, Strafe.TRANSFER);
     public static final ArmStrafeState PREPL4 = new ArmStrafeState(Arm.PREPL4, Strafe.PREPL4);
     public static final ArmStrafeState PREPL3 = new ArmStrafeState(Arm.PREPL3, Strafe.PREPL3);
@@ -302,7 +303,11 @@ public class CoralCommands {
                     arm,
                     elevator,
                     RobotState.coralScorePoses(
-                        Arm.INTERMEDIATE_SCOREL3, Elevator.PREPL3, Arm.SCOREL3, Elevator.SCOREL3),
+                        Arm.INTERMEDIATE_SCOREL3,
+                        Elevator.PREPL3,
+                        Arm.SCOREL3,
+                        Elevator.SCOREL3,
+                        0.4),
                     slow);
               if (state.get() == ScoringPosition.L4)
                 return new FollowCommand(
@@ -605,15 +610,17 @@ public class CoralCommands {
         .deadlineFor(arm.holdPosition())
         .unless(
             () -> RobotState.getInstance().getElevatorHeightMeters() > Elevator.NO_COLLISION_FEEDER)
-        .andThen(
-            Commands.either(
-                arm.naiveUntilPosition(() -> Arm.ARM_COLLISION_FEEDER_UPPER, slow)
-                    .deadlineFor(elevator.holdPosition()),
-                Commands.none(),
-                () -> targetElevMeters < Elevator.NO_COLLISION_FEEDER))
+        // .andThen(
+
+        // Commands.either(
+        //     arm.naiveUntilPosition(() -> Arm.ARM_COLLISION_FEEDER_UPPER, slow)
+        //         .deadlineFor(elevator.holdPosition()),
+        //     Commands.none(),
+        //     () -> targetElevMeters < Elevator.NO_COLLISION_FEEDER))
         .andThen(
             Commands.parallel(
-                elevator.setElevatorState(() -> targetElevMeters),
+                Commands.waitUntil(() -> arm.abovePosition(Arm.ARM_COLLISION_FEEDER_UPPER))
+                    .andThen(elevator.setElevatorState(() -> targetElevMeters)),
                 setArmAndStrafeStateNaive(strafe, arm, armRads, strafeMeters, slow)));
   }
 

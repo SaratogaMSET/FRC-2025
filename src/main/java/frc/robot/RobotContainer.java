@@ -348,6 +348,8 @@ public class RobotContainer {
         new CoralCycle(BranchLocation.C, ScoringLevel.L4, IntakeLocation.CORAL_STATION_RIGHT);
     CoralCycle leftL =
         new CoralCycle(BranchLocation.L, ScoringLevel.L4, IntakeLocation.ICE_CREAM_LEFT);
+    CoralCycle leftAStation =
+        new CoralCycle(BranchLocation.A, ScoringLevel.L4, IntakeLocation.CORAL_STATION_LEFT);
     CoralCycle leftLStation =
         new CoralCycle(BranchLocation.L, ScoringLevel.L4, IntakeLocation.CORAL_STATION_LEFT);
     CoralCycle leftK =
@@ -422,7 +424,7 @@ public class RobotContainer {
 
     out.addRoutine(
         "Test Choreo Autos",
-        () -> AutoPathHelper.fullChoreoAuto(drive, StartLocation.LEFT_START, leftI, leftLStation));
+        () -> AutoPathHelper.fullChoreoAuto(drive, StartLocation.LEFT_START, leftI, leftAStation));
 
     // out.addRoutine(
     //     "Test Choreo Autos",

@@ -42,6 +42,7 @@ public class Arm extends SubsystemBase {
   private static final double MAX_CURRENT_THRESHOLD = 100;
 
   public static final double IDLE = -0.5205; // Units.degreesToRadians(90);
+  public static final double INTAKE = -0.8;
   public static final double TRANSFER = -1.2333206;
   public static final double HAND_OFF_CLAW = -1.371378;
   public static final double INTAKE_CLAW_GRAB = -1.043;
