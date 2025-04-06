@@ -30,6 +30,7 @@ import frc.robot.commands.DriveToPose;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.util.AllianceFlipUtil;
 import frc.robot.util.EqualsUtil;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.littletonrobotics.junction.AutoLogOutput;
@@ -116,6 +117,15 @@ public class AutoPathHelper {
     public Pose2d getPosition() {
       return position;
     }
+
+    public boolean emptyPose() {
+      return this == NONE || this == PRELOAD;
+    }
+  }
+
+  public static enum StartLocation {
+    LEFT_START,
+    RIGHT_START
   }
 
   public static void createFactory(Drive swerve, SuperStructure ss) {
@@ -239,6 +249,31 @@ public class AutoPathHelper {
     return list;
   }
 
+  private static AutoTrajectory[] generateTrajectoryList(
+      AutoRoutine routine, StartLocation startLoc, CoralCycle... cycles) {
+    ArrayList<String> trajNames = new ArrayList<>();
+
+    trajNames.add(startLoc.toString());
+    System.out.println(startLoc.toString());
+
+    for (CoralCycle cycle : cycles) {
+      if (cycle.intakeLoc().emptyPose() == false) {
+        trajNames.add(cycle.intakeLoc().toString());
+      }
+
+      trajNames.add(cycle.branch().toString());
+      System.out.println(cycle.branch().toString());
+    }
+
+    ArrayList<AutoTrajectory> list = new ArrayList<>();
+    for (int i = 0; i < trajNames.size() - 1; i++) {
+      list.add(routine.trajectory(trajNames.get(i) + " to " + trajNames.get(i + 1)));
+      System.out.println(trajNames.get(i) + " to " + trajNames.get(i + 1));
+    }
+
+    return list.toArray(new AutoTrajectory[0]);
+  }
+
   public static Command BasicAuto(Drive swerve, String pathName, int coralCount) {
     Command mergedPath = new WaitCommand(0);
     for (int i = 1; i <= coralCount; i++) {
@@ -268,6 +303,22 @@ public class AutoPathHelper {
     loop.active().onTrue(trajectories[0].cmd());
     return loop;
   }
+
+  public static AutoRoutine fullChoreoAuto(
+      Drive swerve, StartLocation startLoc, CoralCycle... cycles) {
+    final AutoRoutine loop = autoFactory.newRoutine("worldsAuto");
+    AutoTrajectory[] trajectories = generateTrajectoryList(loop, startLoc, cycles);
+    for (int i = trajectories.length - 1; i >= 0; i--) { // Loop through splits backwards
+      AutoTrajectory trajectory = trajectories[i];
+      if (i != trajectories.length - 1) {
+        trajectory.done().onTrue(new WaitCommand(2).andThen(trajectories[i + 1].cmd()));
+      }
+    }
+    loop.active()
+        .onTrue(new InstantCommand(() -> swerve.setPose(trajectories[0].getInitialPose().get())));
+    loop.active().onTrue(trajectories[0].cmd());
+    return loop;
+  }                         
 
   private static Pose2d getIntakingPosition(IntakeLocation intakeLocation) {
     return AllianceFlipUtil.applyRotational(intakeLocation.getPosition());

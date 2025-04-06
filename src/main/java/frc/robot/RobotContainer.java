@@ -31,6 +31,7 @@ import frc.robot.commands.Autos.AutoPathHelper.BranchLocation;
 import frc.robot.commands.Autos.AutoPathHelper.CoralCycle;
 import frc.robot.commands.Autos.AutoPathHelper.IntakeLocation;
 import frc.robot.commands.Autos.AutoPathHelper.ScoringLevel;
+import frc.robot.commands.Autos.AutoPathHelper.StartLocation;
 import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.SuperStructure.FollowCommand;
@@ -377,10 +378,6 @@ public class RobotContainer {
     // out.addCmd(
     //     "Drive SysId (Dynamic Reverse)", () ->
     // drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
-    // out.addCmd("Basic Auto", () -> AutoPathHelper.choreoCommand(drive, "Right 1 Coral"));
-    // out.addRoutine(
-    //     "Basic Path Merger", () -> AutoPathHelper.BasicAutoTriggers(drive, "Right Coral", 2));
-    // out.addRoutine("Mid 1 Coral", () -> AutoPathHelper.BasicAutoTriggers(drive, "Mid Coral", 1));
     out.addCmd("Leave 1 Coral", () -> AutoPathHelper.choreoCommand(drive, "Leave 1 Coral"));
     out.addCmd(
         "Right 1 Coral",
@@ -422,6 +419,14 @@ public class RobotContainer {
     out.addCmd(
         "Middle 1 Coral",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, middleH)));
+
+    out.addRoutine(
+        "Test Choreo Autos",
+        () -> AutoPathHelper.fullChoreoAuto(drive, StartLocation.LEFT_START, leftI, leftLStation));
+    
+    out.addRoutine(
+        "Test Choreo Autos",
+        () -> AutoPathHelper.fullChoreoAuto(drive, StartLocation.LEFT_START, leftI, leftL));
 
     return out;
   }
