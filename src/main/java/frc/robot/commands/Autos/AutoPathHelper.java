@@ -91,6 +91,15 @@ public class AutoPathHelper {
     public int getValue() {
       return value;
     }
+
+    public static BranchLocation convertFromString(String string) {
+      for (BranchLocation branch : values()) {
+        if (branch.toString().equals(string)) {
+          return branch;
+        }
+      }
+      return A;
+    }
   }
 
   public static enum IntakeLocation {
@@ -249,8 +258,8 @@ public class AutoPathHelper {
     return list;
   }
 
-  private static AutoTrajectory[] generateTrajectoryList(
-      AutoRoutine routine, StartLocation startLoc, CoralCycle... cycles) {
+  private static ArrayList<String> generateLocationList(
+      StartLocation startLoc, CoralCycle... cycles) {
     ArrayList<String> trajNames = new ArrayList<>();
 
     trajNames.add(startLoc.toString());
@@ -264,6 +273,12 @@ public class AutoPathHelper {
       trajNames.add(cycle.branch().toString());
       System.out.println(cycle.branch().toString());
     }
+    return trajNames;
+  }
+
+  private static AutoTrajectory[] generateTrajectoryList(
+      AutoRoutine routine, StartLocation startLoc, CoralCycle... cycles) {
+    ArrayList<String> trajNames = generateLocationList(startLoc, cycles);
 
     ArrayList<AutoTrajectory> list = new ArrayList<>();
     for (int i = 0; i < trajNames.size() - 1; i++) {
@@ -308,17 +323,28 @@ public class AutoPathHelper {
       Drive swerve, StartLocation startLoc, CoralCycle... cycles) {
     final AutoRoutine loop = autoFactory.newRoutine("worldsAuto");
     AutoTrajectory[] trajectories = generateTrajectoryList(loop, startLoc, cycles);
+    ArrayList<String> locationList = generateLocationList(startLoc, cycles);
+    int currentCyclePointer = cycles.length - 1;
     for (int i = trajectories.length - 1; i >= 0; i--) { // Loop through splits backwards
       AutoTrajectory trajectory = trajectories[i];
-      if (i != trajectories.length - 1) {
-        trajectory.done().onTrue(new WaitCommand(2).andThen(trajectories[i + 1].cmd()));
+      if (locationList.get(i + 1).length() == 1) { // CoralLocation
+        Command scoreAndNextTraj =
+        setScoringLevel(cycles[currentCyclePointer].level).andThen(driveAndScore(swerve, BranchLocation.convertFromString(locationList.get(i + 1))));
+        if (i != trajectories.length - 1)
+          scoreAndNextTraj = scoreAndNextTraj.andThen(trajectories[i + 1].cmd());
+        trajectory.atTimeBeforeEnd(0.5).onTrue(scoreAndNextTraj);
+        currentCyclePointer--;
+      } else {
+        if (i != trajectories.length - 1) {
+          trajectory.done().onTrue(new WaitCommand(2).andThen(trajectories[i + 1].cmd()));
+        }
       }
     }
     loop.active()
         .onTrue(new InstantCommand(() -> swerve.setPose(trajectories[0].getInitialPose().get())));
     loop.active().onTrue(trajectories[0].cmd());
     return loop;
-  }                         
+  }
 
   private static Pose2d getIntakingPosition(IntakeLocation intakeLocation) {
     return AllianceFlipUtil.applyRotational(intakeLocation.getPosition());
@@ -404,8 +430,11 @@ public class AutoPathHelper {
   }
 
   private static Command driveAndScore(Drive drive, CoralCycle cycle) {
-    return DriveCommands.scoreAtArbitraryPose(
-            drive, () -> getBranchScoringPosition(cycle.branch()), 2)
+    return driveAndScore(drive, cycle.branch());
+  }
+
+  private static Command driveAndScore(Drive drive, BranchLocation branch) {
+    return DriveCommands.scoreAtArbitraryPose(drive, () -> getBranchScoringPosition(branch), 2)
         .andThen(
             Commands.waitUntil(() -> ss.getState() == SuperStructureState.INTERMEDIATE_SCORE_CORAL)
                 .withTimeout(2))

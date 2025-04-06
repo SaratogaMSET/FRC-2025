@@ -423,10 +423,10 @@ public class RobotContainer {
     out.addRoutine(
         "Test Choreo Autos",
         () -> AutoPathHelper.fullChoreoAuto(drive, StartLocation.LEFT_START, leftI, leftLStation));
-    
-    out.addRoutine(
-        "Test Choreo Autos",
-        () -> AutoPathHelper.fullChoreoAuto(drive, StartLocation.LEFT_START, leftI, leftL));
+
+    // out.addRoutine(
+    //     "Test Choreo Autos",
+    //     () -> AutoPathHelper.fullChoreoAuto(drive, StartLocation.LEFT_START, leftI, leftL));
 
     return out;
   }
