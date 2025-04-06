@@ -28,7 +28,7 @@ public class LEDs extends SubsystemBase {
 
   private final FireAnimation fireAnimation =
       new FireAnimation(
-          1.0, 0.75, CandlesConstants.LED_COUNT, 1.0, 0.3, false, CandlesConstants.LED_OFFSET);
+          1.0, 0.25, CandlesConstants.LED_COUNT, 1.0, 0.3, false, CandlesConstants.LED_OFFSET);
 
   private final SingleFadeAnimation powderBlueAnimation =
       new SingleFadeAnimation(
@@ -66,7 +66,7 @@ public class LEDs extends SubsystemBase {
         break;
       default:
         if (visionDebounce.calculate(RobotState.getInstance().isVisionTargetSeen())) {
-          animate(rainbowAnimation);
+          animate(fireAnimation);
         } else {
           allianceAnim();
         }

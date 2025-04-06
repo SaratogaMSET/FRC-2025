@@ -509,6 +509,12 @@ public class SuperStructure {
 
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
+        .onTrue(
+            Commands.runOnce(
+                () ->
+                    lockedScoringPosition =
+                        currentScoringPosition)) // I believe we should lock in prep instead of
+        // score.
         // Maybe condense this into the other command.
         .onTrue(new InstantCommand(() -> prepScore.schedule()))
 
@@ -525,6 +531,12 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
         .and(() -> currentScoringPosition != prevLoopScoringPosition)
+        .onTrue(
+            Commands.runOnce(
+                () ->
+                    lockedScoringPosition =
+                        currentScoringPosition)) // I believe we should lock in prep instead of
+        // score.
         .onTrue(
             new InstantCommand(() -> prepScore.cancel())
                 .andThen(new InstantCommand(() -> prepScore.schedule())));
@@ -553,12 +565,6 @@ public class SuperStructure {
     // SCORE_CORAL
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
-        .onTrue(
-            Commands.runOnce(
-                () ->
-                    lockedScoringPosition =
-                        currentScoringPosition)) // I believe we should lock in prep instead of
-        // score.
         .whileTrue(
             Commands.either(
                     arm.setStateNaive(() -> Arm.AVOIDING_REEF)

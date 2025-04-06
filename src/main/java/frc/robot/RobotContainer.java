@@ -252,9 +252,11 @@ public class RobotContainer {
     gunner
         .axisGreaterThan(1, 0.1)
         .or(gunner.axisLessThan(1, -0.1))
+        .or(gunner.axisGreaterThan(0, 0.1))
+        .or(gunner.axisLessThan(0, -0.1))
         .whileTrue(
             DriveCommands.robotRelativeDrive(
-                drive, () -> -gunner.getLeftY() / 3, () -> 0, () -> 0));
+                drive, () -> -gunner.getLeftY() / 3, () -> -gunner.getLeftX() / 2, () -> 0));
 
     groundIntake.setDefaultCommand(groundIntake.setGroundIntakeState(GroundIntake.STOW));
 
@@ -344,6 +346,8 @@ public class RobotContainer {
     CoralCycle rightE = new CoralCycle(BranchLocation.E, ScoringLevel.L4, IntakeLocation.PRELOAD);
     CoralCycle EDescore =
         new CoralCycle(BranchLocation.E, ScoringLevel.DESCORE_ALGAE, IntakeLocation.NONE);
+    CoralCycle IDescore =
+        new CoralCycle(BranchLocation.I, ScoringLevel.DESCORE_ALGAE, IntakeLocation.NONE);
     CoralCycle leftI = new CoralCycle(BranchLocation.I, ScoringLevel.L4, IntakeLocation.PRELOAD);
     CoralCycle middleH = new CoralCycle(BranchLocation.H, ScoringLevel.L4, IntakeLocation.PRELOAD);
     CoralCycle rightC =
@@ -391,8 +395,11 @@ public class RobotContainer {
         "Right 1 Coral",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, rightE)));
     out.addCmd(
-        "Descore Center Algae",
-        () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, EDescore)));
+        "Right 1 Coral + Descore",
+        () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, rightE, EDescore)));
+    out.addCmd(
+        "Left 1 Coral + Descore",
+        () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, leftI, IDescore)));
     out.addCmd(
         "Right 2 Coral IceCream",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, rightE, rightC)));

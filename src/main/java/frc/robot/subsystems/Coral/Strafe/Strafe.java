@@ -100,6 +100,14 @@ public class Strafe extends SubsystemBase {
       Logger.recordOutput("CurrentCommands/StrafeCommand", this.getCurrentCommand().getName());
 
     RobotState.getInstance().setStrafeSetpointMeters(strafeSetpoint);
+    Pose2d currentPose = RobotState.getInstance().getEstimatedPose();
+    Logger.recordOutput(
+        "Strafe/StrafeCurrentFieldRelative",
+        currentPose.transformBy(
+            new Transform2d(
+                RobotState.strafeMetersToRobotRelative(inputs.meters),
+                0,
+                new Rotation2d(Math.PI / 2))));
   }
 
   private void updateControllers() {
