@@ -53,11 +53,11 @@ public class VisionConstants {
           -Units.inchesToMeters(12.5),
           Units.inchesToMeters(13.75),
           Units.inchesToMeters(8),
-          new Rotation3d(Math.PI, -Units.degreesToRadians(10), Units.degreesToRadians(54)));
+          new Rotation3d(Math.PI, -Units.degreesToRadians(7.5), Units.degreesToRadians(52)));
 
   // Basic filtering thresholds
-  public static double maxAmbiguity = 0.4;
-  public static double maxZError = 0.25;
+  public static double maxAmbiguity = 0.3;
+  public static double maxZError = 0.225;
 
   // For reference, odom baselines are 0.1 meters and 0.1 radians.
   // Standard deviation baselines for vision, for 1 meter distance and 1 tag(before being scaled for

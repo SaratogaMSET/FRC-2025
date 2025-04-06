@@ -349,6 +349,7 @@ public class RobotContainer {
     CoralCycle IDescore =
         new CoralCycle(BranchLocation.I, ScoringLevel.DESCORE_ALGAE, IntakeLocation.NONE);
     CoralCycle leftI = new CoralCycle(BranchLocation.I, ScoringLevel.L4, IntakeLocation.PRELOAD);
+    CoralCycle leftJ = new CoralCycle(BranchLocation.J, ScoringLevel.L4, IntakeLocation.PRELOAD);
     CoralCycle middleH = new CoralCycle(BranchLocation.H, ScoringLevel.L4, IntakeLocation.PRELOAD);
     CoralCycle rightC =
         new CoralCycle(BranchLocation.C, ScoringLevel.L4, IntakeLocation.ICE_CREAM_RIGHT);
@@ -420,6 +421,9 @@ public class RobotContainer {
     out.addCmd(
         "Left 2 Coral IceCream",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, leftI, leftL)));
+    out.addCmd(
+        "Left 2 Coral Alternate IceCream",
+        () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, leftJ, leftL)));
 
     out.addCmd(
         "Left 2 Coral Station",
