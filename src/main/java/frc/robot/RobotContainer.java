@@ -273,7 +273,7 @@ public class RobotContainer {
     roller.setDefaultCommand(roller.setVoltage(0));
 
     /* Positive votlage deploys downwards(inverts inside command) */
-    //gunner.leftBumper().whileTrue(groundIntake.setVoltageState(() -> -2.5)); Removed to avoid conflict with leftBumper extaking
+    // gunner.leftBumper().whileTrue(groundIntake.setVoltageState(() -> -2.5)); Removed to avoid conflict with leftBumper extaking
     gunner.leftTrigger().whileTrue(unJam());
 
     // arm.setDefaultCommand(
