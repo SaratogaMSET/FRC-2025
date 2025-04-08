@@ -210,7 +210,8 @@ public class SuperStructure {
 
   public void configureRequests() {
 
-    intakeRequest = robot.controller.rightTrigger().or(autoIntakeRequest);
+    intakeRequest =
+        robot.controller.rightTrigger().or(robot.gunner.rightBumper()).or(autoIntakeRequest);
     scoreCoralRequest =
         robot.controller.b().or(autoScoreCoralRequest).or(teleopAutoAllScoreRequest);
 
@@ -221,7 +222,7 @@ public class SuperStructure {
             .or(autoPrepCoralRequest)
             .or(() -> RobotState.getInstance().isReadyToPrep());
 
-    extakeRequest = robot.controller.leftTrigger();
+    extakeRequest = robot.controller.leftTrigger().or(robot.gunner.leftBumper());
     halfGroundIntakeRequest = robot.controller.rightBumper();
 
     algaeReefRequest = robot.gunner.pov(2);

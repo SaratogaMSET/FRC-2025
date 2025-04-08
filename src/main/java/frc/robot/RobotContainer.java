@@ -274,7 +274,6 @@ public class RobotContainer {
 
     /* Positive votlage deploys downwards(inverts inside command) */
     gunner.leftBumper().whileTrue(groundIntake.setVoltageState(() -> -2.5));
-    gunner.rightBumper().whileTrue(groundIntake.setVoltageState(() -> 2.5));
     gunner.leftTrigger().whileTrue(unJam());
 
     // arm.setDefaultCommand(
