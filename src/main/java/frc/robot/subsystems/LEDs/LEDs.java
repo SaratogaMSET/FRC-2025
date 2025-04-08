@@ -28,7 +28,7 @@ public class LEDs extends SubsystemBase {
 
   private final FireAnimation fireAnimation =
       new FireAnimation(
-          1.0, 0.25, CandlesConstants.LED_COUNT, 1.0, 0.3, false, CandlesConstants.LED_OFFSET);
+          1.0, 0.166, CandlesConstants.LED_COUNT, 1.0, 0.3, false, CandlesConstants.LED_OFFSET);
 
   private final SingleFadeAnimation powderBlueAnimation =
       new SingleFadeAnimation(
@@ -93,10 +93,10 @@ public class LEDs extends SubsystemBase {
         g,
         b,
         w,
-        0.03,
+        0.2,
         CandlesConstants.LED_COUNT,
         LarsonAnimation.BounceMode.Center,
-        7,
+        14,
         CandlesConstants.LED_OFFSET);
   }
 

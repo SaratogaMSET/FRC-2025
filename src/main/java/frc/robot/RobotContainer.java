@@ -243,6 +243,8 @@ public class RobotContainer {
    */
   private void configureButtonBindings() {
     // Default command, normal field-relative drive
+    SmartDashboard.putData("Diag/Elevator move 0.5 meters", elevator.setElevatorState(() -> 0.5));
+    SmartDashboard.putData("Diag/Elevator move 0.1 meters", elevator.setElevatorState(() -> 0.1));
     drive.setDefaultCommand(
         DriveCommands.joystickDrive(
             drive,

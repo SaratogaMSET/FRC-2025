@@ -221,7 +221,7 @@ public class Arm extends SubsystemBase {
   }
 
   public boolean abovePosition(double armAngle) {
-    return getPosRads() > armAngle;
+    return getPosRads() >= armAngle - Units.degreesToRadians(3);
   }
 
   public boolean atPosition(ArmStrafeState state) {

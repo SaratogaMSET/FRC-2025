@@ -66,12 +66,12 @@ public class ElevatorIOReal implements ElevatorIO {
             .withKP(1.8)
             .withKI(0)
             .withKD(0.33)
-            .withKS(0.2)
-            .withKV(1.41)
+            .withKS(0.24023)
+            .withKV(0.79)
             .withKA(0.00)
             .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
 
-    config.Feedback.SensorToMechanismRatio = 12.0;
+    config.Feedback.SensorToMechanismRatio = ElevatorConstants.kMotorGearing;
     config.TorqueCurrent.PeakForwardTorqueCurrent = 120.0;
     config.TorqueCurrent.PeakReverseTorqueCurrent = -120.0;
     config.CurrentLimits.StatorCurrentLimit = 100.0;
@@ -80,7 +80,7 @@ public class ElevatorIOReal implements ElevatorIO {
     config.CurrentLimits.SupplyCurrentLimitEnable = true;
     config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
 
-    double max_vel = RobotState.metersToRotationsElevator(0.9, ElevatorConstants.drumRadiusMeters);
+    double max_vel = 12;
     double max_acc =
         RobotState.metersToRotationsElevator(42.19, ElevatorConstants.drumRadiusMeters);
 

@@ -253,8 +253,8 @@ public class CoralCommands {
   public static boolean atPrepPosition(Arm arm, ScoringPosition state) {
     return switch (state) {
       case L2 -> arm.atPosition(CoralPositions.PREPL2);
-      case L3 -> arm.atPosition(CoralPositions.PREPL3);
-      case L4 -> arm.atPosition(CoralPositions.PREPL4);
+      case L3 -> arm.abovePosition(CoralPositions.PREPL3.armAngleRad());
+      case L4 -> arm.abovePosition(CoralPositions.PREPL4.armAngleRad());
       case ALGAE_REMOVAL_HIGH -> arm.atPosition(CoralPositions.PREP_ALGAE_REMOVAL_HIGH);
       case ALGAE_REMOVAL_LOW -> arm.atPosition(CoralPositions.PREP_ALGAE_REMOVAL_LOW);
       default -> false;
@@ -275,7 +275,7 @@ public class CoralCommands {
   public static boolean atIntermediatePosition(Arm arm, ScoringPosition state) {
     return switch (state) {
       case L2 -> arm.atPosition(Arm.INTERMEDIATE_SCOREL2);
-      case L3 -> arm.atPosition(Arm.INTERMEDIATE_SCOREL3);
+      case L3 -> arm.abovePosition(Arm.INTERMEDIATE_SCOREL3);
       case L4 -> arm.atPosition(Arm.INTERMEDIATE_SCOREL4);
       case ALGAE_REMOVAL_HIGH -> arm.atPosition(Arm.INTERMEDIATE_ALGAE_REMOVAL_HIGH);
       case ALGAE_REMOVAL_LOW -> arm.atPosition(Arm.INTERMEDIATE_ALGAE_REMOVAL_LOW);
@@ -307,7 +307,7 @@ public class CoralCommands {
                         Elevator.PREPL3,
                         Arm.SCOREL3,
                         Elevator.SCOREL3,
-                        0.4),
+                        0.2),
                     slow);
               if (state.get() == ScoringPosition.L4)
                 return new FollowCommand(

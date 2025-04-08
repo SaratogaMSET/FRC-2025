@@ -81,7 +81,7 @@ public final class Constants {
 
     public static final double carriageMassKg = Units.lbsToKilograms(2);
     public static final double drumRadiusMeters = Units.inchesToMeters(0.75);
-    public static final double kMotorGearing = 12.0;
+    public static final double kMotorGearing = 20.0 / 3;
     public static final double SOFT_LIMIT_HEIGHT = 0.6976438;
     public static final double HARD_LIMIT_HEIGHT = 0.6976438;
 
