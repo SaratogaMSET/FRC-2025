@@ -32,7 +32,7 @@ public class Elevator extends SubsystemBase {
   ElevatorIO io;
   public static final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
 
-  public static final double TRANSFER = 0.0619513; // TBD
+  public static final double TRANSFER = 0.0714193843; // TBD
 
   public static final double HAND_OFF_CLAW = 0.3053149 + Units.inchesToMeters(0.125); // TBD
   public static final double IDLE = TRANSFER;
@@ -44,9 +44,9 @@ public class Elevator extends SubsystemBase {
   public static final double NO_COLLISION_MICKY = 0.486;
 
   // Arm is angled wrong in svr.
-  public static final double PREPL4 = 0.681;
-  public static final double PREPL3 = Units.inchesToMeters(0.5); // 0.0
-  public static final double PREPL2 = 0.681;
+  public static final double PREPL4 = 0.65975;
+  public static final double PREPL3 = 0.0018994517; // 0.0
+  public static final double PREPL2 = 0.6915173120;
 
   public static final double PREP_ALGAE_REMOVAL_HIGH = 0.4345;
   public static final double PREP_ALGAE_REMOVAL_LOW = 0.06317;
@@ -55,8 +55,8 @@ public class Elevator extends SubsystemBase {
   public static final double INTERMEDIATE_ALGAE_REMOVAL_LOW = 0;
 
   public static final double SCOREL4 = PREPL4;
-  public static final double SCOREL3 = 0.24079203;
-  public static final double SCOREL2 = 0.40461244;
+  public static final double SCOREL3 = 0.23100255;
+  public static final double SCOREL2 = 0.420129496;
 
   private static final LoggedTunableNumber ELEVATOR_KP_SIM =
       new LoggedTunableNumber("Elevator/ElevatorKP", ElevatorConstants.Sim.kP);

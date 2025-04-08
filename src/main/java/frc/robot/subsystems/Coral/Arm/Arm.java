@@ -43,18 +43,18 @@ public class Arm extends SubsystemBase {
 
   public static final double IDLE = -0.5205; // Units.degreesToRadians(90);
   public static final double INTAKE = -0.8;
-  public static final double TRANSFER = -1.2333206;
+  public static final double TRANSFER = -1.193437;
   public static final double HAND_OFF_CLAW = -1.371378;
   public static final double INTAKE_CLAW_GRAB = -1.043;
   public static final double SLAM_CORAL = -1.2517 - Units.degreesToRadians(8);
 
-  public static final double PREPL4 = 1.3222914; // TODO
-  public static final double PREPL3 = 1.3437672;
+  public static final double PREPL4 = 1.4419419; // TODO
+  public static final double PREPL3 = 1.3867186;
   public static final double PREPL2 = -1.4695536;
 
-  public static final double INTERMEDIATE_SCOREL4 = 1.87145656 + Units.degreesToRadians(6);
-  public static final double INTERMEDIATE_SCOREL3 = 1.99110706;
-  public static final double INTERMEDIATE_SCOREL2 = -2.0279226;
+  public static final double INTERMEDIATE_SCOREL4 = 1.89906821 + Units.degreesToRadians(6);
+  public static final double INTERMEDIATE_SCOREL3 = 1.95735948;
+  public static final double INTERMEDIATE_SCOREL2 = -1.935883754;
 
   public static final double PREP_ALGAE_REMOVAL_LOW = PREPL3;
   public static final double PREP_ALGAE_REMOVAL_HIGH = PREPL3;
@@ -67,8 +67,8 @@ public class Arm extends SubsystemBase {
   public static final double AVOIDING_REEF = PREPL4;
 
   public static final double SCOREL4 = AVOIDING_REEF;
-  public static final double SCOREL3 = 1.98803910;
-  public static final double SCOREL2 = -1.8837284;
+  public static final double SCOREL3 = 1.9450876;
+  public static final double SCOREL2 = -1.935883754;
 
   public static final double ARM_COLLISION_FEEDER_UPPER = -0.34;
   public static final double ARM_COLLISION_FEEDER_LOWER =
