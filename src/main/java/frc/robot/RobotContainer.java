@@ -272,7 +272,7 @@ public class RobotContainer {
 
     roller.setDefaultCommand(roller.setVoltage(0));
 
-    // TODO: put this inside the state machine please. 
+    // TODO: put this inside the state machine please.
     gunner.leftTrigger().whileTrue(unJam());
 
     arm.setDefaultCommand(arm.holdPosition());
