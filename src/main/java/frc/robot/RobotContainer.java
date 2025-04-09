@@ -272,22 +272,12 @@ public class RobotContainer {
 
     roller.setDefaultCommand(roller.setVoltage(0));
 
-    /* Positive votlage deploys downwards(inverts inside command) */
-    // gunner.leftBumper().whileTrue(groundIntake.setVoltageState(() -> -2.5)); Removed to avoid
-    // conflict with leftBumper extaking
+    // TODO: put this inside the state machine please. 
     gunner.leftTrigger().whileTrue(unJam());
-
-    // arm.setDefaultCommand(
-    //     CoralCommands.setArmAndStrafeStateAvoidingCollision(strafe, arm, CoralPositions.IDLE)
-    //         .withName("Arm Default"));
 
     arm.setDefaultCommand(arm.holdPosition());
     elevator.setDefaultCommand(elevator.holdPosition());
     strafe.setDefaultCommand(strafe.holdCommand());
-
-    // new Trigger(() -> RobotState.getInstance().isVisionTargetSeen())
-    //     .onTrue(rumbleCommandStart())
-    //     .onFalse(rumbleCommandEnd());
 
     // Lock to 0° when A button is held
     // controller
@@ -328,8 +318,6 @@ public class RobotContainer {
                 .ignoringDisable(true));
 
     controller.x().whileTrue(DriveCommands.goToBranch(drive, () -> superstructure.branch));
-    // controller.x().whileTrue(DriveCommands.goToBranchWithObstaclesRepulsor(drive, () -> true));
-    // controller.rightBumper().whileTrue(DriveCommands.goToBranch(drive, () -> false));
   }
 
   public boolean isRobotHomed() {
