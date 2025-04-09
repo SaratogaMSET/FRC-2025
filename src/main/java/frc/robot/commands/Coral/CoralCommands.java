@@ -296,7 +296,11 @@ public class CoralCommands {
                     arm,
                     elevator,
                     RobotState.coralScorePoses(
-                        Arm.INTERMEDIATE_SCOREL2, Elevator.PREPL2, Arm.SCOREL2, Elevator.SCOREL2),
+                        Arm.INTERMEDIATE_SCOREL2,
+                        Elevator.PREPL2,
+                        Arm.SCOREL2,
+                        Elevator.SCOREL2,
+                        0.2),
                     slow);
               if (state.get() == ScoringPosition.L3)
                 return new FollowCommand(
@@ -586,9 +590,9 @@ public class CoralCommands {
       boolean slow) {
 
     return elevator
-        .stateUntilPosition(() -> Elevator.NO_COLLISION_MICKY)
-        .deadlineFor(arm.holdPosition())
-        .unless(
+        .stateUntilPosition(() -> targetElevMeters)
+        .alongWith(arm.holdPosition())
+        .until(
             () -> RobotState.getInstance().getElevatorHeightMeters() > Elevator.NO_COLLISION_MICKY)
         .andThen(
             Commands.parallel(
