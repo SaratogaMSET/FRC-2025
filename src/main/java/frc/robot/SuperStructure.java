@@ -102,6 +102,8 @@ public class SuperStructure {
   @AutoLogOutput(key = "SuperStructure/Requests/AlgaeDescoreLowRequest")
   Trigger algaeDescoreLowRequest;
 
+  Trigger unJamRequest;
+
   Trigger setL2ScoringPosition;
   Trigger setL3ScoringPosition;
   Trigger setL4ScoringPosition;
@@ -140,6 +142,7 @@ public class SuperStructure {
     IDLE,
     INTAKE_GROUND_CORAL,
     INTAKE_GROUND_CORAL_HALF,
+    INTAKE_UNJAM,
     EXTAKE_GROUND_CORAL,
     INTAKE_CORAL_STOP,
     INTAKE_SPIN_BACKWARDS,
@@ -223,7 +226,10 @@ public class SuperStructure {
             .or(() -> RobotState.getInstance().isReadyToPrep());
 
     extakeRequest = robot.controller.leftTrigger().or(robot.gunner.leftBumper());
+
     halfGroundIntakeRequest = robot.controller.rightBumper();
+
+    unJamRequest = robot.gunner.leftTrigger();
 
     algaeReefRequest = robot.gunner.pov(2);
     algaeGroundRequest = robot.gunner.pov(3);
@@ -390,6 +396,18 @@ public class SuperStructure {
         .and(intakeRequest.negate())
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
+    // UNJAM
+    stateTriggers
+        .get(SuperStructureState.INTAKE_GROUND_CORAL)
+        .and(unJamRequest)
+        .onTrue(setStateCommand(SuperStructureState.INTAKE_UNJAM));
+
+    stateTriggers.get(SuperStructureState.INTAKE_UNJAM).onTrue(robot.unJam());
+
+    stateTriggers
+        .get(SuperStructureState.INTAKE_UNJAM)
+        .and(unJamRequest.negate())
+        .onTrue(setStateCommand(SuperStructureState.IDLE));
     // EXTAKE_GROUND_CORAL
     stateTriggers
         .get(SuperStructureState.EXTAKE_GROUND_CORAL)
