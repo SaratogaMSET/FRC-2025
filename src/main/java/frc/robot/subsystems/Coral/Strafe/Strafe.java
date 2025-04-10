@@ -35,6 +35,7 @@ public class Strafe extends SubsystemBase {
 
   public static final double TRANSFER = 0.03506;
   public static final double IDLE = TRANSFER;
+  public static final double HANG = CoralStrafeConstants.MAX_HEIGHT;
   // public static final double SLAM_CORAL = IDLE + 0.03;
   public static final double AVOIDING_COLLISIONS = TRANSFER;
   public static final double PREPL4 = TRANSFER; // TODO change

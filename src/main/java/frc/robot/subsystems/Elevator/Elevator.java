@@ -58,6 +58,8 @@ public class Elevator extends SubsystemBase {
   public static final double SCOREL3 = 0.23100255;
   public static final double SCOREL2 = 0.420129496;
 
+  public static final double HANG = 0.0;
+
   private static final LoggedTunableNumber ELEVATOR_KP_SIM =
       new LoggedTunableNumber("Elevator/ElevatorKP", ElevatorConstants.Sim.kP);
   private static final LoggedTunableNumber ELEVATOR_KD_SIM =

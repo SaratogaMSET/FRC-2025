@@ -24,6 +24,7 @@ public class CoralCommands {
 
   public static class CoralPositions {
     public static final ArmStrafeState IDLE = new ArmStrafeState(Arm.IDLE, Strafe.IDLE);
+    public static final ArmStrafeState HANG = new ArmStrafeState(Arm.HANG, Strafe.HANG);
     public static final ArmStrafeState GROUND_INTAKE = new ArmStrafeState(Arm.INTAKE, Strafe.IDLE);
     public static final ArmStrafeState TRANSFER = new ArmStrafeState(Arm.TRANSFER, Strafe.TRANSFER);
     public static final ArmStrafeState PREPL4 = new ArmStrafeState(Arm.PREPL4, Strafe.PREPL4);

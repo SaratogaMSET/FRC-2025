@@ -159,6 +159,8 @@ public class SuperStructure {
     ALGAE_PROCESSER_PREP,
     ALGAE_SCORE,
 
+    HANG_TEST,
+
     HOME_EVERYTHING,
 
     TEST_STATE
@@ -653,6 +655,11 @@ public class SuperStructure {
         // .whileTrue(algae.pushLaunchPiston())
         .and(() -> !RobotState.getInstance().isAlgaeAvailable())
         .onTrue(setStateCommand(SuperStructureState.IDLE));
+    stateTriggers
+        .get(SuperStructureState.HANG_TEST)
+        .onTrue(
+            CoralCommands.moveAllWithoutCollision(
+                elevator, strafe, arm, CoralPositions.HANG, Elevator.HANG, false));
   }
 
   public void periodic() {
@@ -722,7 +729,7 @@ public class SuperStructure {
     this.currentScoringPosition = position;
   }
 
-  private Command setStateCommand(SuperStructureState state) {
+  public Command setStateCommand(SuperStructureState state) {
     return new InstantCommand(() -> setState(state));
   }
 

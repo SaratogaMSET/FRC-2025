@@ -198,6 +198,9 @@ public class RobotContainer {
                 RobotState.coralScorePoses(
                     Units.degreesToRadians(80), 0.2, Units.degreesToRadians(100), 0.2))
             .withName("Follow Command Horizontal"));
+    SmartDashboard.putData(
+        "TestingCommands/Hang Test",
+        superstructure.setStateCommand(SuperStructureState.HANG_TEST).withName("Hang Test"));
 
     SmartDashboard.putData(
         new FollowCommand(
