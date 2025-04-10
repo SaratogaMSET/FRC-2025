@@ -401,6 +401,16 @@ public class SuperStructure {
         .and(unJamRequest)
         .onTrue(setStateCommand(SuperStructureState.INTAKE_UNJAM));
 
+    stateTriggers
+        .get(SuperStructureState.INTAKE_GROUND_CORAL_HALF)
+        .and(unJamRequest)
+        .onTrue(setStateCommand(SuperStructureState.INTAKE_UNJAM));
+
+    stateTriggers
+        .get(SuperStructureState.IDLE)
+        .and(unJamRequest)
+        .onTrue(setStateCommand(SuperStructureState.INTAKE_UNJAM));
+
     stateTriggers.get(SuperStructureState.INTAKE_UNJAM).onTrue(robot.unJam());
 
     stateTriggers
