@@ -32,10 +32,10 @@ public class Elevator extends SubsystemBase {
   ElevatorIO io;
   public static final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
 
-  public static final double TRANSFER = 0.06718214588; // TBD
+  public static final double TRANSFER = 0.06227279; // TBD
 
   public static final double HAND_OFF_CLAW = 0.3053149 + Units.inchesToMeters(0.125); // TBD
-  public static final double IDLE = TRANSFER;
+  public static final double IDLE = 0.14806957;
   public static final double INTAKE_CLAW_GRAB = 0.414137 + Units.inchesToMeters(0.125);
   public static final double SLAM_CORAL = 0.265533;
   public static final double STICK_OUT = HAND_OFF_CLAW + Units.inchesToMeters(0.125); // TODO fix
@@ -44,7 +44,7 @@ public class Elevator extends SubsystemBase {
   public static final double NO_COLLISION_MICKY = 0.486;
 
   // Arm is angled wrong in svr.
-  public static final double PREPL4 = 0.649261817;
+  public static final double PREPL4 = 0.656547992;
   public static final double PREPL3 = 0.0018994517; // 0.0
   public static final double PREPL2 = ElevatorConstants.HARD_LIMIT_HEIGHT;
 

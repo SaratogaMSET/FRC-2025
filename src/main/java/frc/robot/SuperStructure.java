@@ -370,10 +370,9 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.INTAKE_GROUND_CORAL)
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.INTAKING))
-        .onTrue(elevator.setElevatorState(() -> Elevator.IDLE))
         .onTrue(
-            CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                strafe, arm, CoralPositions.GROUND_INTAKE))
+            CoralCommands.moveAllWithoutCollision(
+                elevator, strafe, arm, CoralPositions.GROUND_INTAKE, Elevator.IDLE, false))
         .onTrue(roller.setVoltage(Roller.INTAKE_VOLTAGE, Roller.INTAKE_FEEDER_VOLTAGE))
         .whileTrue(Commands.run(() -> CoralVisualizer.takeAutoCoral()))
 
