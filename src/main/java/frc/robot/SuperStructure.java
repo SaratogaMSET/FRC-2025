@@ -644,7 +644,8 @@ public class SuperStructure {
         .get(SuperStructureState.HANG_TEST)
         .onTrue(
             CoralCommands.moveAllWithoutCollision(
-                elevator, strafe, arm, CoralPositions.HANG, Elevator.HANG, false));
+                elevator, strafe, arm, CoralPositions.HANG, Elevator.HANG, false))
+        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.HANG));
   }
 
   public void periodic() {

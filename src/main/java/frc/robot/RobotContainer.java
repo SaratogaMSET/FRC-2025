@@ -190,7 +190,6 @@ public class RobotContainer {
         "TestingCommands/Hang Test",
         superstructure.setStateCommand(SuperStructureState.HANG_TEST).withName("Hang Test"));
 
-
     SmartDashboard.putData(
         Commands.runOnce(() -> elevator.resetEncoders(), elevator)
             .withName("Reset Elevator")
