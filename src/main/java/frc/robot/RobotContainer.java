@@ -187,6 +187,11 @@ public class RobotContainer {
         groundIntake.setGroundIntakeState(GroundIntake.STOW).withName("Ground Intake Up"));
 
     SmartDashboard.putData(
+        "TestingCommands/Hang Test",
+        superstructure.setStateCommand(SuperStructureState.HANG_TEST).withName("Hang Test"));
+
+
+    SmartDashboard.putData(
         Commands.runOnce(() -> elevator.resetEncoders(), elevator)
             .withName("Reset Elevator")
             .ignoringDisable(true));
