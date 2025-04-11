@@ -46,6 +46,9 @@ import frc.robot.subsystems.Coral.Strafe.StrafeIOSim;
 import frc.robot.subsystems.Elevator.Elevator;
 import frc.robot.subsystems.Elevator.ElevatorIOReal;
 import frc.robot.subsystems.Elevator.ElevatorIOSim;
+import frc.robot.subsystems.Hang.Hang;
+import frc.robot.subsystems.Hang.HangIOReal;
+import frc.robot.subsystems.Hang.HangIOSim;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOReal;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
@@ -83,6 +86,7 @@ public class RobotContainer {
   public final Roller roller;
   public final Elevator elevator;
   public final Vision vision;
+  public final Hang hang;
   public final LEDs led;
 
   // Dashboard inputs
@@ -99,6 +103,7 @@ public class RobotContainer {
         groundIntake = new GroundIntake(new GroundIntakeIOReal());
         roller = new Roller(new RollerIOReal());
         elevator = new Elevator(new ElevatorIOReal());
+        hang = new Hang(new HangIOReal());
         led = new LEDs();
         drive =
             new Drive(
@@ -128,6 +133,7 @@ public class RobotContainer {
         groundIntake = new GroundIntake(new GroundIntakeIOSim());
         roller = new Roller(new RollerIOSim());
         elevator = new Elevator(new ElevatorIOSim());
+        hang = new Hang(new HangIOSim());
         led = new LEDs();
         drive =
             new Drive(
@@ -156,6 +162,7 @@ public class RobotContainer {
         groundIntake = null;
         roller = null;
         elevator = null;
+        hang = null;
         led = null;
         drive =
             new Drive(

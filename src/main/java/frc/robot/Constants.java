@@ -235,4 +235,8 @@ public final class Constants {
     public static final int LED_COUNT = 30;
     public static final int LED_OFFSET = 8;
   }
+
+  public static class HangConstants {
+    public static final int K_MOTOR_PORT = 70;
+  }
 }
