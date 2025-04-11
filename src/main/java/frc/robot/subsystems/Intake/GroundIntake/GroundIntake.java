@@ -50,9 +50,10 @@ public class GroundIntake extends SubsystemBase {
   private static final LoggedTunableNumber GROUND_INTAKE_KV_REAL =
       new LoggedTunableNumber("GroundIntake/groundIntakeKVREAL", GroundIntakeConstants.Real.kV);
 
-  public static final double STOW = GroundIntakeConstants.MAX_ANGLE;
+  public static final double STOW = 1.4;
   public static final double INTAKING = 0.25;
   public static final double HALF_POSITION = 0.835;
+  public static final double HANG = GroundIntakeConstants.MAX_ANGLE;
 
   public static double groundIntakeSetpointGoal;
 

@@ -33,10 +33,11 @@ public class Strafe extends SubsystemBase {
 
   public boolean atGoal;
 
+  // these 3 are the same
   public static final double TRANSFER = 0.03506;
   public static final double IDLE = TRANSFER;
-  // public static final double SLAM_CORAL = IDLE + 0.03;
   public static final double AVOIDING_COLLISIONS = TRANSFER;
+
   public static final double PREPL4 = TRANSFER; // TODO change
   public static final double PREPL3 = PREPL4; // TODO change
   public static final double PREPL2 = PREPL4; // TODO change

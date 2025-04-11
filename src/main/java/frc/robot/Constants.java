@@ -189,7 +189,7 @@ public final class Constants {
     public static final int K_ENCODER_DIO = 0;
 
     public static final double MIN_ANGLE = 0;
-    public static final double MAX_ANGLE = 1.40;
+    public static final double MAX_ANGLE = 2.25;
     public static final double TIME_TO_GOAL = 0.339;
 
     public static final double K_SENSOR_TO_MECHANISM = 50;

@@ -484,36 +484,21 @@ public class SuperStructure {
         .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     // PREP_SCORE
-    // Command strafeTrackBranch =
-    //     strafe
-    //         .alignToBranch(() -> branch)
-    //         .alongWith(arm.setNaiveToPrep(() -> currentScoringPosition, true))
-    //         .alongWith(elevator.setPrepElevatorState(() -> currentScoringPosition));
 
-    // These two commands are needed in order for the state to loop into itself
+    // Command Scheduler Funkiness
     Command prepScore =
         Commands.parallel(
             updateBranchPositionWithAlgae()
                 .andThen(
                     CoralCommands.moveAllWithoutCollisionPrep(
                         elevator, strafe, arm, () -> currentScoringPosition, true, () -> branch)),
-            //         .until(
-            //             () ->
-            //                 CoralCommands.atPrepPosition(arm, currentScoringPosition)
-            //                     && elevator.atPrepPosition(currentScoringPosition)))
-            // .andThen(strafeTrackBranch),
             Commands.run(
                 () -> RobotState.getInstance().setReadyToPrep(false))); // Lowkey a hacky workaround
 
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
-        .onTrue(
-            Commands.runOnce(
-                () ->
-                    lockedScoringPosition =
-                        currentScoringPosition)) // I believe we should lock in prep instead of
-        // score.
-        // Maybe condense this into the other command.
+        .onTrue(Commands.runOnce(() -> lockedScoringPosition = currentScoringPosition))
+        // TODO: annotate to front of prep
         .onTrue(new InstantCommand(() -> prepScore.schedule()))
 
         // State Transition

@@ -65,6 +65,7 @@ public class Arm extends SubsystemBase {
   public static final double HOME = 1.3222914;
 
   public static final double AVOIDING_REEF = PREPL4;
+  public static final double AVOIDING_CLIMB = 0;
 
   public static final double SCOREL4 = AVOIDING_REEF;
   public static final double SCOREL3 = 1.9450876;

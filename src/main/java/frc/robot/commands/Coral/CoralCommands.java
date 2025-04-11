@@ -168,7 +168,13 @@ public class CoralCommands {
                 armRads,
                 () -> Strafe.AVOIDING_COLLISIONS,
                 slow)) // Arm to Goal with laterator avoiding collision
-        .until(() -> arm.atPosition(armRads.getAsDouble())) // Arm at Goal
+        .until(
+            () ->
+                arm.atPosition(armRads.getAsDouble())
+                // we're not colliding with the climb on the way up. 
+                    || (armRads.getAsDouble() > Arm.AVOIDING_CLIMB
+                        && RobotState.getInstance().getArmAngleRads()
+                            > Arm.AVOIDING_CLIMB)) // Arm at Goal
         .andThen(
             setArmAndStrafeStateNaive(
                 strafe, arm, armRads, strafeMeters)) // Move laterator to Goal. Never ends
@@ -524,20 +530,6 @@ public class CoralCommands {
         .withName("Move All Without Collision");
   }
 
-  // NFEASABLE_SETPOINT_FEEDER, // this position would collide with feedeR
-  // UNFEASABLE_SETPOINT_MICKY, // This position would collide with micky mouse
-
-  // MICKY_TO_POCKET,
-  // MICKY_TO_ANTICOLLISION,
-
-  // POCKET_TO_MICKY,
-  // POCKET_TO_ANTICOLLISION,
-
-  // ANTICOLLISION_TO_POCKET,
-  // ANTICOLLISION_TO_MICKY,
-
-  // NO_COLLISION
-
   public static Command mickyToPocket(
       Elevator elevator,
       Strafe strafe,
@@ -614,18 +606,11 @@ public class CoralCommands {
         .deadlineFor(arm.holdPosition())
         .unless(
             () -> RobotState.getInstance().getElevatorHeightMeters() > Elevator.NO_COLLISION_FEEDER)
-        // .andThen(
-
-        // Commands.either(
-        //     arm.naiveUntilPosition(() -> Arm.ARM_COLLISION_FEEDER_UPPER, slow)
-        //         .deadlineFor(elevator.holdPosition()),
-        //     Commands.none(),
-        //     () -> targetElevMeters < Elevator.NO_COLLISION_FEEDER))
         .andThen(
             Commands.parallel(
                 Commands.waitUntil(() -> arm.abovePosition(Arm.ARM_COLLISION_FEEDER_UPPER))
                     .andThen(elevator.setElevatorState(() -> targetElevMeters)),
-                setArmAndStrafeStateNaive(strafe, arm, armRads, strafeMeters, slow)));
+                setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow)));
   }
 
   public static Command antiCollisionToPocket(
@@ -638,6 +623,7 @@ public class CoralCommands {
       boolean slow) {
     return Commands.deadline(
             elevator.stateUntilPosition(() -> Elevator.NO_COLLISION_FEEDER),
+            // setArmAndStrafeStateNaive(
             setArmAndStrafeStateAvoidingCollision(
                 strafe, arm, () -> Arm.ARM_COLLISION_FEEDER_UPPER, strafeMeters, slow))
         .unless(
@@ -646,6 +632,7 @@ public class CoralCommands {
             Commands.parallel(
                 elevator.setElevatorState(() -> targetElevMeters),
                 setArmAndStrafeStateNaive(strafe, arm, armRads, strafeMeters, slow)));
+                // setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow)));
   }
 
   public static Command antiCollisionToMicky(
@@ -677,93 +664,6 @@ public class CoralCommands {
             elevator.setElevatorState(() -> targetElevMeters),
             setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow)));
   }
-
-  // /**
-  //  * ARM IS CURRENTLY BELOW THE COLLISION POINT AND WANTS TO MOVE UP ABOVE THE COLLISION POINT.
-  //  *
-  //  * <p>ELEVATOR MOVES UP UNTIL IT'S CLEAR OF THE COLLISION POINT, THEN WE MOVE THE ARM AND
-  // ELEVATOR
-  //  * IN PARALLEL TO THE ANTI-COLLISION POINT.
-  //  *
-  //  * <p>THE FINAL MOVEMENT WAITS TILL ARM IS PAST THE ANTICOLLISION THRESHOLD BEFORE MOVING.
-  //  *
-  //  * @param elevator
-  //  * @param strafe
-  //  * @param arm
-  //  * @param position
-  //  * @param elevMeters
-  //  * @param slow
-  //  * @return
-  //  */
-  // public static Command moveAllNoCollisionArmTooLowMicky(
-  //     Elevator elevator,
-  //     Strafe strafe,
-  //     Arm arm,
-  //     ArmStrafeState position, // TARGET POSITION
-  //     double elevMeters,
-  //     boolean slow) {
-  //   double armRads = position.armAngleRad();
-  //   double strafeMeters = position.strafeDistanceMeters();
-  //   return elevator
-  //       .stateUntilPosition(() -> Elevator.NO_COLLISION_MICKY)
-  //       .unless(
-  //           () -> RobotState.getInstance().getElevatorHeightMeters() >
-  // Elevator.NO_COLLISION_MICKY)
-  //       .andThen(
-  //           new ParallelCommandGroup(
-  //               Commands.waitUntil(
-  //                       () ->
-  //                           RobotState.getInstance().getArmAngleRads()
-  //                               >= Arm.ARM_COLLISION_FEEDER_UPPER)
-  //                   .andThen(elevator.setElevatorState(() -> elevMeters)),
-  //               setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters,
-  // slow)));
-  // }
-
-  // /**
-  //  * THIS CASE OCCURS WHEN THE ARM IS CURRENTLY ABOVE THE COLLISION POINT AND WANTS TO MOVE INTO
-  // THE
-  //  * COLLISION POINT
-  //  *
-  //  * <p>HERE, WE'LL MOVE ELEVATOR TO A NON COLLIDING STATE IN PARALLEL WITH MOVING THE ARM TO THE
-  //  * THRESHOLD OF THE NON-COLLIDING STATE.
-  //  *
-  //  * <p>THEN WE'LL, MOVE THE ARM AND ELEVATOR TO THEIR FINAL DESIRED STATES.
-  //  *
-  //  * <p>THIS MEANS IF THE ARM AND ELEVATOR FINAL DESIRED STATES IS A COLLISION(E.G ARM IS
-  // SMASHING
-  //  * INTO MICKY AND FEEDER, it WILL crush the arm) This case is handled in the collisionCase
-  // method
-  //  * above, instead throwing the request as COMMANDS.NONE() + a warning alert.
-  //  *
-  //  * @param elevator
-  //  * @param strafe
-  //  * @param arm
-  //  * @param position
-  //  * @param elevMeters
-  //  * @param slow
-  //  * @return
-  //  */
-  // public static Command moveAllNoCollisionArmSetpointTooLowMicky(
-  //     Elevator elevator,
-  //     Strafe strafe,
-  //     Arm arm,
-  //     ArmStrafeState position,
-  //     double elevMeters,
-  //     boolean slow) {
-  //   double armRads = position.armAngleRad();
-  //   double strafeMeters = position.strafeDistanceMeters();
-  //   return Commands.deadline(
-  //           elevator.stateUntilPosition(() -> Elevator.NO_COLLISION_MICKY),
-  //           setArmAndStrafeStateAvoidingCollision(
-  //               strafe, arm, Arm.ARM_COLLISION_FEEDER_UPPER, strafeMeters, slow))
-  //       .unless(
-  //           () -> RobotState.getInstance().getElevatorHeightMeters() >
-  // Elevator.NO_COLLISION_MICKY)
-  //       .andThen(
-  //           setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow)
-  //               .alongWith(elevator.setElevatorState(() -> elevMeters)));
-  // }
 
   // Converts the scoring position supplier to positions
   public static Command moveAllWithoutCollisionPrep(
