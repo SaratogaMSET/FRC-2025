@@ -171,7 +171,7 @@ public class CoralCommands {
         .until(
             () ->
                 arm.atPosition(armRads.getAsDouble())
-                // we're not colliding with the climb on the way up. 
+                    // we're not colliding with the climb on the way up.
                     || (armRads.getAsDouble() > Arm.AVOIDING_CLIMB
                         && RobotState.getInstance().getArmAngleRads()
                             > Arm.AVOIDING_CLIMB)) // Arm at Goal
@@ -632,7 +632,7 @@ public class CoralCommands {
             Commands.parallel(
                 elevator.setElevatorState(() -> targetElevMeters),
                 setArmAndStrafeStateNaive(strafe, arm, armRads, strafeMeters, slow)));
-                // setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow)));
+    // setArmAndStrafeStateAvoidingCollision(strafe, arm, armRads, strafeMeters, slow)));
   }
 
   public static Command antiCollisionToMicky(
