@@ -238,7 +238,7 @@ public final class Constants {
 
   public static class HangConstants {
     public static final int K_MOTOR_PORT = 55;
-    public static final double K_MOTOR_GEARING = 25.0;
+    public static final double K_MOTOR_GEARING = 20.0 / 3.0;
     public static final double SIM_LENGTH = Units.inchesToMeters(10);
     public static final double JKG_METERS_SQUARED =
         SIM_LENGTH * SIM_LENGTH * Units.lbsToKilograms(7) / 3;

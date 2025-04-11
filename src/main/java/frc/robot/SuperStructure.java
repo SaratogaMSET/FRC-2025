@@ -17,6 +17,7 @@ import frc.robot.subsystems.Coral.Arm.Arm;
 import frc.robot.subsystems.Coral.CoralVisualizer;
 import frc.robot.subsystems.Coral.Strafe.Strafe;
 import frc.robot.subsystems.Elevator.Elevator;
+import frc.robot.subsystems.Hang.Hang;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.Roller.Roller;
 import frc.robot.subsystems.LEDs.LEDs;
@@ -44,6 +45,7 @@ public class SuperStructure {
   public final GroundIntake groundIntake;
   public final Roller roller;
   public final Elevator elevator;
+  public final Hang hang;
 
   @AutoLogOutput(key = "SuperStructure/Requests/IntakeRequest")
   Trigger intakeRequest;
@@ -163,6 +165,7 @@ public class SuperStructure {
     ALGAE_SCORE,
 
     HANG_TEST,
+    HANG_FINAL,
 
     HOME_EVERYTHING,
 
@@ -198,6 +201,7 @@ public class SuperStructure {
     this.roller = robot.roller;
     this.led = robot.led;
     this.strafe = robot.strafe;
+    this.hang = robot.hang;
 
     for (SuperStructureState state : SuperStructureState.values()) {
       stateTriggers.put(state, new Trigger(() -> getState() == state));
@@ -310,6 +314,7 @@ public class SuperStructure {
         .and(() -> DriverStation.isEnabled())
         .onTrue(roller.setIntakeMode(false))
         .onTrue(roller.setVoltage(0))
+        .onTrue(hang.stop())
         .onTrue(
             Commands.either(
                 CoralCommands.moveAllWithoutCollision(
@@ -650,12 +655,19 @@ public class SuperStructure {
         // .whileTrue(algae.pushLaunchPiston())
         .and(() -> !RobotState.getInstance().isAlgaeAvailable())
         .onTrue(setStateCommand(SuperStructureState.IDLE));
+
     stateTriggers
         .get(SuperStructureState.HANG_TEST)
         .onTrue(
             CoralCommands.moveAllWithoutCollision(
                 elevator, strafe, arm, CoralPositions.HANG, Elevator.HANG, false))
-        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.HANG));
+        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.HANG))
+        .and(() -> hangRequest.getAsBoolean() && stateTimer.hasElapsed(1))
+        .onTrue(setStateCommand(SuperStructureState.HANG_FINAL));
+    
+    stateTriggers.get(SuperStructureState.HANG_FINAL)
+        .onTrue(hang.setVoltage(Hang.HANG_VOLTAGE));
+
   }
 
   public void periodic() {
