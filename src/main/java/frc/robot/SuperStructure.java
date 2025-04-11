@@ -664,10 +664,8 @@ public class SuperStructure {
         .onTrue(groundIntake.setGroundIntakeState(GroundIntake.HANG))
         .and(() -> hangRequest.getAsBoolean() && stateTimer.hasElapsed(1))
         .onTrue(setStateCommand(SuperStructureState.HANG_FINAL));
-    
-    stateTriggers.get(SuperStructureState.HANG_FINAL)
-        .onTrue(hang.setVoltage(Hang.HANG_VOLTAGE));
 
+    stateTriggers.get(SuperStructureState.HANG_FINAL).onTrue(hang.setVoltage(Hang.HANG_VOLTAGE));
   }
 
   public void periodic() {
