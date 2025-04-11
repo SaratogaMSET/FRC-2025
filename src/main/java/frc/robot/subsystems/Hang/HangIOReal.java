@@ -10,6 +10,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.filter.Debouncer;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -86,8 +87,8 @@ public class HangIOReal implements HangIO {
     inputs.supplyCurrent = supplyCurrentAmps.getValueAsDouble();
     inputs.torqueCurrent = torqueCurrentAmps.getValueAsDouble();
     inputs.temp = temperature.getValueAsDouble();
-    inputs.rotations = positionRotations.getValueAsDouble();
-    inputs.rotationsVelocity = angVelocity.getValueAsDouble();
+    inputs.radians = Units.rotationsToRadians(positionRotations.getValueAsDouble());
+    inputs.radiansVelocity = Units.rotationsToRadians(angVelocity.getValueAsDouble());
     inputs.connected = connectedDebouncer.calculate(status.isOK());
 
     double exitTime = Timer.getFPGATimestamp();
@@ -117,7 +118,7 @@ public class HangIOReal implements HangIO {
   }
 
   @Override
-  public void resetEncoders() {
+  public void resetEncoder() {
     hang.setPosition(0.0);
   }
 }

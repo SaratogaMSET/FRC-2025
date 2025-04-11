@@ -32,12 +32,18 @@ public class Hang extends SubsystemBase {
     io.setBrakeMode(enabled);
   }
 
-  public void resetEncoders() {
-    io.resetEncoders();
+  public Command resetEncoder() {
+    return this.runOnce(io::resetEncoder);
   }
 
   public Command setVoltage(double voltage) {
-    return this.run(() -> io.setVoltage(voltage));
+    return this.run(() -> io.setVoltage(voltage)).withName("Set Voltage");
+  }
+
+  public Command setVoltageUntilInterrupt(double voltage) {
+    return setVoltage(voltage)
+        .finallyDo(() -> io.setVoltage(0))
+        .withName("Set Voltage Until Interrupt");
   }
 
   public Command setAmps(double amps) {

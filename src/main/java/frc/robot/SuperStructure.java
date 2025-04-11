@@ -60,6 +60,9 @@ public class SuperStructure {
   @AutoLogOutput(key = "SuperStructure/Requests/HalfGroundIntakeRequest")
   Trigger halfGroundIntakeRequest;
 
+  @AutoLogOutput(key = "SuperStructure/Requests/HangRequest")
+  Trigger hangRequest;
+
   @AutoLogOutput(key = "SuperStructure/Requests/AlgaeReefPickupRequest")
   Trigger algaeReefRequest;
 
@@ -248,6 +251,8 @@ public class SuperStructure {
     setL4ScoringPosition = robot.gunner.y();
     homeRequest = robot.gunner.b();
 
+    hangRequest = robot.controller.povUp();
+
     branch = BranchSelection.LEFT;
   }
 
@@ -367,6 +372,11 @@ public class SuperStructure {
         .get(SuperStructureState.IDLE)
         .and(halfGroundIntakeRequest)
         .onTrue(setStateCommand(SuperStructureState.INTAKE_GROUND_CORAL_HALF));
+
+    stateTriggers
+        .get(SuperStructureState.IDLE)
+        .and(hangRequest)
+        .onTrue(setStateCommand(SuperStructureState.HANG_TEST));
 
     // INTAKE_GROUND_CORAL
     stateTriggers

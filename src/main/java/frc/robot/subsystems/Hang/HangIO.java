@@ -11,10 +11,11 @@ public interface HangIO {
     public double torqueCurrent = 0.0;
     public double supplyCurrent = 0.0;
 
-    public double rotations = 0.0;
-    public double rotationsVelocity = 0.0;
+    public double radians = 0.0;
+    public double radsVelocity = 0.0;
 
     public boolean connected;
+    public double radiansVelocity;
   }
 
   public default void updateInputs(HangIOInputs inputs) {}
@@ -27,5 +28,5 @@ public interface HangIO {
 
   public default void stop() {}
 
-  public default void resetEncoders() {}
+  public default void resetEncoder() {}
 }

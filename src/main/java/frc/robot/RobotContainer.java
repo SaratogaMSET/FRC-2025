@@ -187,6 +187,10 @@ public class RobotContainer {
     autoChooser = buildAutoChooser();
     SmartDashboard.putData("AutoChooser", autoChooser);
 
+    SmartDashboard.putData("TestingCommands/Hand Subsystem Test 2V", hang.setVoltage(2));
+    SmartDashboard.putData("TestingCommands/Hand Subsystem Test Stop", hang.stop());
+    SmartDashboard.putData("TestingCommands/Hand Subsystem Test -1V", hang.setVoltage(-1));
+
     SmartDashboard.putData(
         rumbleCommandStartEnd().withTimeout(3).withName("Rumble Command 3 Seconds"));
     SmartDashboard.putData(rumbleCommandStart().withName("Rumble Command Start"));
@@ -288,6 +292,7 @@ public class RobotContainer {
     arm.setDefaultCommand(arm.holdPosition());
     elevator.setDefaultCommand(elevator.holdPosition());
     strafe.setDefaultCommand(strafe.holdCommand());
+    hang.setDefaultCommand(hang.stop());
 
     // Lock to 0° when A button is held
     // controller
