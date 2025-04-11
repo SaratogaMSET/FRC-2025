@@ -88,11 +88,11 @@ public class HangIOReal implements HangIO {
     inputs.torqueCurrent = torqueCurrentAmps.getValueAsDouble();
     inputs.temp = temperature.getValueAsDouble();
     inputs.radians = Units.rotationsToRadians(positionRotations.getValueAsDouble());
-    inputs.radiansVelocity = Units.rotationsToRadians(angVelocity.getValueAsDouble());
+    inputs.radsVelocity = Units.rotationsToRadians(angVelocity.getValueAsDouble());
     inputs.connected = connectedDebouncer.calculate(status.isOK());
 
     double exitTime = Timer.getFPGATimestamp();
-    Logger.recordOutput("Input Time/Roller", exitTime - entryTime);
+    Logger.recordOutput("Input Time/Hang", exitTime - entryTime);
   }
 
   @Override

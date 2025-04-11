@@ -15,7 +15,6 @@ public interface HangIO {
     public double radsVelocity = 0.0;
 
     public boolean connected;
-    public double radiansVelocity;
   }
 
   public default void updateInputs(HangIOInputs inputs) {}

@@ -26,7 +26,7 @@ public class HangIOSim implements HangIO {
     inputs.torqueCurrent = hangSim.getCurrentDrawAmps();
     inputs.supplyCurrent = hangSim.getCurrentDrawAmps();
     inputs.radians = hangSim.getAngleRads();
-    inputs.radiansVelocity = hangSim.getVelocityRadPerSec();
+    inputs.radsVelocity = hangSim.getVelocityRadPerSec();
   }
 
   public void setVoltage(double voltage) {
