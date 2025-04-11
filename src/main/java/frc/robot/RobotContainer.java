@@ -16,7 +16,6 @@ package frc.robot;
 import choreo.auto.AutoChooser;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.GenericHID.RumbleType;
 import edu.wpi.first.wpilibj.XboxController;
@@ -25,6 +24,8 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.Constants.CoralConstants.CoralArmConstants;
+import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.SuperStructure.SuperStructureState;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Autos.AutoPathHelper.BranchLocation;
@@ -34,7 +35,6 @@ import frc.robot.commands.Autos.AutoPathHelper.ScoringLevel;
 import frc.robot.commands.Autos.AutoPathHelper.StartLocation;
 import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.DriveCommands;
-import frc.robot.commands.SuperStructure.FollowCommand;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Coral.Arm.Arm;
 import frc.robot.subsystems.Coral.Arm.ArmIOReal;
@@ -192,34 +192,14 @@ public class RobotContainer {
     SmartDashboard.putData("TestingCommands/Hand Subsystem Test -1V", hang.setVoltage(-1));
 
     SmartDashboard.putData(
-        rumbleCommandStartEnd().withTimeout(3).withName("Rumble Command 3 Seconds"));
-    SmartDashboard.putData(rumbleCommandStart().withName("Rumble Command Start"));
-    SmartDashboard.putData(rumbleCommandEnd().withName("Rumble Command End"));
-
-    SmartDashboard.putData(
         groundIntake.setGroundIntakeState(GroundIntake.INTAKING).withName("Ground Intake Down"));
 
     SmartDashboard.putData(
         groundIntake.setGroundIntakeState(GroundIntake.STOW).withName("Ground Intake Up"));
 
     SmartDashboard.putData(
-        new FollowCommand(
-                arm,
-                elevator,
-                RobotState.coralScorePoses(
-                    Units.degreesToRadians(80), 0.2, Units.degreesToRadians(100), 0.2))
-            .withName("Follow Command Horizontal"));
-    SmartDashboard.putData(
         "TestingCommands/Hang Test",
         superstructure.setStateCommand(SuperStructureState.HANG_TEST).withName("Hang Test"));
-
-    SmartDashboard.putData(
-        new FollowCommand(
-                arm,
-                elevator,
-                RobotState.coralScorePoses(
-                    Units.degreesToRadians(80), 0.2, Units.degreesToRadians(80), 0.5))
-            .withName("Follow Command Vertical"));
 
     SmartDashboard.putData(
         Commands.runOnce(() -> elevator.resetEncoders(), elevator)
@@ -235,6 +215,18 @@ public class RobotContainer {
         Commands.runOnce(() -> elevator.setBrakeMode(false), elevator)
             .withName("Elevator Coast")
             .ignoringDisable(true));
+
+    SmartDashboard.putData(
+        "Hang Test",
+        CoralCommands.moveAllWithoutCollision(
+                elevator,
+                strafe,
+                arm,
+                () -> CoralArmConstants.MAX_ANGLE,
+                () -> CoralStrafeConstants.MAX_HEIGHT,
+                0,
+                isRobotHomed())
+            .alongWith(groundIntake.setGroundIntakeState(GroundIntake.HANG)));
 
     SmartDashboard.putData(CoralCommands.homeStrafe(arm, strafe).withName("Home Arm"));
 
