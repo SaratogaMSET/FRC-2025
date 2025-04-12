@@ -42,7 +42,7 @@ public class HangIOReal implements HangIO {
 
   public HangIOReal() {
     hangConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-    hangConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+    hangConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
     hangConfig.CurrentLimits.StatorCurrentLimitEnable = false;
     hangConfig.CurrentLimits.SupplyCurrentLimitEnable = false;
 
