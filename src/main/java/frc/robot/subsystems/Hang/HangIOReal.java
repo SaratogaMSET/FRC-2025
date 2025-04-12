@@ -17,6 +17,7 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.Timer;
+import frc.robot.Constants;
 import frc.robot.Constants.HangConstants;
 import org.littletonrobotics.junction.Logger;
 
@@ -30,7 +31,7 @@ public class HangIOReal implements HangIO {
   private final StatusSignal<AngularVelocity> angVelocity;
   private final StatusSignal<Angle> positionRotations;
 
-  TalonFX hang = new TalonFX(HangConstants.K_MOTOR_PORT, "rio");
+  TalonFX hang = new TalonFX(HangConstants.K_MOTOR_PORT, Constants.CAN_BUS);
 
   TalonFXConfiguration hangConfig = new TalonFXConfiguration();
 
@@ -42,12 +43,8 @@ public class HangIOReal implements HangIO {
   public HangIOReal() {
     hangConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
     hangConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
-    hangConfig.TorqueCurrent.PeakForwardTorqueCurrent = 160.0;
-    hangConfig.TorqueCurrent.PeakReverseTorqueCurrent = -160.0;
-    hangConfig.CurrentLimits.StatorCurrentLimit = 160.0;
-    hangConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-    hangConfig.CurrentLimits.SupplyCurrentLimit = 30;
-    hangConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
+    hangConfig.CurrentLimits.StatorCurrentLimitEnable = false;
+    hangConfig.CurrentLimits.SupplyCurrentLimitEnable = false;
 
     hang.getConfigurator().apply(hangConfig);
 
@@ -88,7 +85,7 @@ public class HangIOReal implements HangIO {
     inputs.torqueCurrent = torqueCurrentAmps.getValueAsDouble();
     inputs.temp = temperature.getValueAsDouble();
     inputs.radians = Units.rotationsToRadians(positionRotations.getValueAsDouble());
-    inputs.radsVelocity = Units.rotationsToRadians(angVelocity.getValueAsDouble());
+    inputs.radsPerSecond = Units.rotationsToRadians(angVelocity.getValueAsDouble());
     inputs.connected = connectedDebouncer.calculate(status.isOK());
 
     double exitTime = Timer.getFPGATimestamp();

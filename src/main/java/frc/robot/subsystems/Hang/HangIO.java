@@ -12,7 +12,7 @@ public interface HangIO {
     public double supplyCurrent = 0.0;
 
     public double radians = 0.0;
-    public double radsVelocity = 0.0;
+    public double radsPerSecond = 0.0;
 
     public boolean connected;
   }
