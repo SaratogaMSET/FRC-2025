@@ -187,19 +187,15 @@ public class RobotContainer {
     autoChooser = buildAutoChooser();
     SmartDashboard.putData("AutoChooser", autoChooser);
 
-    SmartDashboard.putData("TestingCommands/Hand Subsystem Test 2V", hang.setVoltage(2));
-    SmartDashboard.putData("TestingCommands/Hand Subsystem Test Stop", hang.stop());
-    SmartDashboard.putData("TestingCommands/Hand Subsystem Test -1V", hang.setVoltage(-1));
+    SmartDashboard.putData("TestingCommands/Hang Subsystem Test 2V", hang.setVoltage(2));
+    SmartDashboard.putData("TestingCommands/Hang Subsystem Test Stop", hang.stop());
+    SmartDashboard.putData("TestingCommands/Hang Subsystem Test -1V", hang.setVoltage(-1));
 
     SmartDashboard.putData(
         groundIntake.setGroundIntakeState(GroundIntake.INTAKING).withName("Ground Intake Down"));
 
     SmartDashboard.putData(
         groundIntake.setGroundIntakeState(GroundIntake.STOW).withName("Ground Intake Up"));
-
-    SmartDashboard.putData(
-        "TestingCommands/Hang Test",
-        superstructure.setStateCommand(SuperStructureState.HANG_TEST).withName("Hang Test"));
 
     SmartDashboard.putData(
         Commands.runOnce(() -> elevator.resetEncoders(), elevator)
