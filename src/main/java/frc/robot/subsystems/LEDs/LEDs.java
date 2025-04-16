@@ -66,7 +66,11 @@ public class LEDs extends SubsystemBase {
         break;
       default:
         if (visionDebounce.calculate(RobotState.getInstance().isVisionTargetSeen())) {
-          animate(fireAnimation);
+          if (Timer.getFPGATimestamp() % 0.2 < 0.05) {
+            clearAnimation();
+          } else {
+            allianceAnimFade();
+          }
         } else {
           allianceAnim();
         }
@@ -114,7 +118,7 @@ public class LEDs extends SubsystemBase {
 
   public SingleFadeAnimation createSingleFadeAnimation(int r, int g, int b, int w) {
     return new SingleFadeAnimation(
-        r, g, b, w, 0.03, CandlesConstants.LED_COUNT, CandlesConstants.LED_OFFSET);
+        r, g, b, w, 1, CandlesConstants.LED_COUNT, CandlesConstants.LED_OFFSET);
   }
 
   private void allianceAnim() {
@@ -123,6 +127,15 @@ public class LEDs extends SubsystemBase {
       animate(redAllianceAnimation);
     } else {
       animate(blueAllianceAnimation);
+    }
+  }
+
+  private void allianceAnimFade() {
+    if (DriverStation.getAlliance().isPresent()
+        && DriverStation.getAlliance().get() == Alliance.Red) {
+      animate(createSingleFadeAnimation(255, 0, 0, 0));
+    } else {
+      animate(createSingleFadeAnimation(0, 0, 255, 0));
     }
   }
 }

@@ -7,6 +7,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.util.Color;
@@ -34,7 +35,7 @@ public class Strafe extends SubsystemBase {
   public boolean atGoal;
 
   // these 3 are the same
-  public static final double TRANSFER = 0.03506;
+  public static final double TRANSFER = 0.03506 + Units.inchesToMeters(1.0 / 4.0);
   public static final double IDLE = TRANSFER;
   public static final double AVOIDING_COLLISIONS = TRANSFER;
   public static final double HANG = CoralStrafeConstants.MAX_HEIGHT;
