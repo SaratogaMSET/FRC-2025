@@ -12,8 +12,8 @@ import edu.wpi.first.wpilibj.Alert.AlertType;
 import frc.robot.Constants.CoralConstants;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
 import frc.robot.Constants.ElevatorConstants;
+import frc.robot.SuperStructure.ScoringPosition;
 import frc.robot.SuperStructure.SuperStructureState;
-import frc.robot.subsystems.Coral.Strafe.Strafe;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -23,6 +23,8 @@ import lombok.Setter;
 public class RobotState {
 
   public record ArmStrafeState(double armAngleRad, double strafeDistanceMeters) {}
+
+  @Getter @Setter private ScoringPosition lockedScoringPosition;
 
   @Getter @Setter private boolean visionTargetSeen = false;
   @Getter @Setter private boolean alignedForAutonomous = false;
@@ -99,17 +101,15 @@ public class RobotState {
   }
 
   /*
-   * Converts from robot coordinate system setoint to a strafe setpoint in meters
+   * Converts from WPILIB robot coordinate system setpoint to a strafe setpoint in meters
    * Ex. having the strafe be centered relative to robot center requires it to be
-   * at Strafe.IDLE + LATERATOR_TO_CENTER_OF_ROBOT.getX() in meters
+   * at LATERATOR_TO_CENTER_OF_ROBOT.getX() in meters
    *
    * @return Converts a robot relative x position(where x+ goess to the intake and x- goes towards the elevator) into position of strafe inside strafe's coordinate system
-   * (where strafe's internal coordinate system increases as the x position decreaeses)
+   * (where strafe's internal coordinate system increases as the x position decreases)
    */
   public static double robotRelativeToStrafeMeters(double robotRelativeMeters) {
-    return -robotRelativeMeters
-        + Strafe.IDLE
-        + Constants.CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX();
+    return -robotRelativeMeters + Constants.CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX();
   }
 
   /*
@@ -119,9 +119,7 @@ public class RobotState {
    * @return Robot relative coordinate of the strafe in meters
    */
   public static double strafeMetersToRobotRelative(double strafeMeters) {
-    return -(strafeMeters
-        - Strafe.IDLE
-        - Constants.CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX());
+    return -(strafeMeters - Constants.CoralConstants.LATERATOR_TO_CENTER_OF_ROBOT.getX());
   }
 
   /**

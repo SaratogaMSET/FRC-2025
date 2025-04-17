@@ -338,10 +338,10 @@ public class RepulsorFieldPlanner {
           stepSize_m = Math.min(maxSpeed, closeToGoalMax) * 0.02;
         }
         var step = new Translation2d(stepSize_m, netForce.getAngle());
-        Logger.recordOutput("Debug/RepulsorAngle", netForce.getAngle().getDegrees());
+        // Logger.recordOutput("Debug/RepulsorAngle", netForce.getAngle().getDegrees());
         var intermediateGoal = curTrans.plus(step);
         var endTime = System.nanoTime();
-        Logger.recordOutput("Repulsor Time Seconds", (endTime - startTime) / 1e9);
+        // Logger.recordOutput("Repulsor Time Seconds", (endTime - startTime) / 1e9);
         return sample(intermediateGoal, goalRotation, step.getX() / 0.02, step.getY() / 0.02, 0);
       }
     }

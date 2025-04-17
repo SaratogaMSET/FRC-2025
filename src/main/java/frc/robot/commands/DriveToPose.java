@@ -328,6 +328,7 @@ public class DriveToPose extends Command {
 
   @Override
   public boolean isFinished() {
+    if (DriverStation.isAutonomous()) return withinTolerance(0.04, Rotation2d.fromDegrees(1.25));
     return withinTolerance(0.0254, Rotation2d.fromDegrees(1.25));
   }
 

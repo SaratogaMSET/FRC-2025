@@ -14,12 +14,12 @@ public class Hang extends SubsystemBase {
 
   private final Alert hangDisconnectedAlert;
 
-  public static final double HANG_VOLTAGE = 6.0;
+  public static final double HANG_VOLTAGE = 3;
   public static final double HANG_HOLD_VOLTAGE = 0.67;
   public static final double HANG_RESET_VOLTAGE = -1.0;
 
   private static final LoggedTunableNumber HANG_RADIAN_OFFSET =
-      new LoggedTunableNumber("Hang/Hang Movement Radians", 28);
+      new LoggedTunableNumber("Hang/Hang Movement Radians", 26.4);
 
   public Hang(HangIO io) {
     this.io = io;

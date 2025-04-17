@@ -25,20 +25,18 @@ import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 
 public class Elevator extends SubsystemBase {
-  // Device number and CAN ID can only be entered later
-
   public static double elevatorSetpointGoal;
 
   ElevatorIO io;
   public static final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
 
-  public static final double TRANSFER = 0.06227279; // TBD
+  public static final double TRANSFER = 0.06227279;
 
-  public static final double HAND_OFF_CLAW = 0.3053149 + Units.inchesToMeters(0.125); // TBD
+  public static final double HAND_OFF_CLAW = 0.3053149 + Units.inchesToMeters(0.125);
   public static final double IDLE = 0.14806957;
   public static final double INTAKE_CLAW_GRAB = 0.414137 + Units.inchesToMeters(0.125);
   public static final double SLAM_CORAL = 0.265533;
-  public static final double STICK_OUT = HAND_OFF_CLAW + Units.inchesToMeters(0.125); // TODO fix
+  public static final double STICK_OUT = HAND_OFF_CLAW + Units.inchesToMeters(0.125);
 
   public static final double NO_COLLISION_FEEDER = TRANSFER;
   public static final double NO_COLLISION_MICKY = 0.486;
@@ -53,7 +51,7 @@ public class Elevator extends SubsystemBase {
   public static final double INTERMEDIATE_ALGAE_REMOVAL_HIGH = 0.34814 - Units.inchesToMeters(0.5);
   public static final double INTERMEDIATE_ALGAE_REMOVAL_LOW = 0;
 
-  public static final double SCOREL4 = PREPL4;
+  public static final double SCOREL4 = ElevatorConstants.HARD_LIMIT_HEIGHT;
   public static final double SCOREL3 = 0.23100255;
   public static final double SCOREL2 = 0.420129496;
 
@@ -87,8 +85,6 @@ public class Elevator extends SubsystemBase {
   private ElevatorFeedforward feedforward;
   public static double step = 0.0;
   public static double speed = 1.0;
-
-  public boolean atGoal;
 
   private ExponentialProfile profile;
   private PIDController pid;
@@ -134,8 +130,6 @@ public class Elevator extends SubsystemBase {
     visualizer.update(getAverageExtension());
 
     RobotState.getInstance().setElevatorSetpointMeters(elevatorSetpointGoal);
-
-    Logger.recordOutput("Debug/COG", RobotState.getInstance().getCenterGravityHeightMeters());
 
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/Elevator", this.getCurrentCommand().getName());
@@ -197,7 +191,6 @@ public class Elevator extends SubsystemBase {
 
       // With the setpoint value we run PID control like normal
       double pidOutput1 = pid.calculate(getAverageExtension(), next.position) / speed;
-      // double pidOutput2 = pid.calculate(inputs.carriagePositionMeters[1], next.position) / speed;
 
       double ff = feedforward.calculate(next.velocity);
 
@@ -206,7 +199,6 @@ public class Elevator extends SubsystemBase {
       setVoltage(pidOutput1 + ff);
     }
 
-    atGoal = atPosition(goal);
     elevatorSetpointGoal = goal;
   }
 
@@ -229,10 +221,6 @@ public class Elevator extends SubsystemBase {
             case ALGAE_REMOVAL_LOW -> setElevatorState(() -> PREP_ALGAE_REMOVAL_LOW);
             default -> new InstantCommand();
           };
-          // if (state.get() == ScoringPosition.L2) return setElevatorState(() -> PREPL2);
-          // if (state.get() == ScoringPosition.L3) return setElevatorState(() -> PREPL3);
-          // if (state.get() == ScoringPosition.L4) return setElevatorState(() -> PREPL4);
-          // return new InstantCommand();
         },
         Set.of(this));
   }
@@ -246,10 +234,6 @@ public class Elevator extends SubsystemBase {
       case ALGAE_REMOVAL_LOW -> PREP_ALGAE_REMOVAL_LOW;
       default -> 0.0;
     };
-    // if (state == ScoringPosition.L2) return PREPL2;
-    // if (state == ScoringPosition.L3) return PREPL3;
-    // if (state == ScoringPosition.L4) return PREPL4;
-    // return 0.0; // Default case
   }
 
   public double scorePositionToIntermediateMeters(ScoringPosition state) {
@@ -261,10 +245,6 @@ public class Elevator extends SubsystemBase {
       case ALGAE_REMOVAL_LOW -> INTERMEDIATE_ALGAE_REMOVAL_LOW;
       default -> 0.0;
     };
-    // if (state == ScoringPosition.L2) return INTERMEDIATE_SCOREL2;
-    // if (state == ScoringPosition.L3) return INTERMEDIATE_SCOREL3;
-    // if (state == ScoringPosition.L4) return INTERMEDIATE_SCOREL4;
-    // return 0.0; // Default case
   }
 
   public double scorePositionToScoreMeters(ScoringPosition state) {
@@ -276,10 +256,6 @@ public class Elevator extends SubsystemBase {
       case ALGAE_REMOVAL_LOW -> INTERMEDIATE_ALGAE_REMOVAL_LOW;
       default -> 0.0;
     };
-    // if (state == ScoringPosition.L2) return SCOREL2;
-    // if (state == ScoringPosition.L3) return SCOREL3;
-    // if (state == ScoringPosition.L4) return SCOREL4;
-    // return 0.0; // Default case
   }
 
   public Command setScoreElevatorState(Supplier<ScoringPosition> state) {
@@ -293,14 +269,6 @@ public class Elevator extends SubsystemBase {
             case ALGAE_REMOVAL_LOW -> setElevatorState(() -> INTERMEDIATE_ALGAE_REMOVAL_LOW);
             default -> new InstantCommand();
           };
-          // if (state.get() == ScoringPosition.L2) return setElevatorState(() -> SCOREL2);
-          // if (state.get() == ScoringPosition.L3) return setElevatorState(() -> SCOREL3);
-          // if (state.get() == ScoringPosition.L4) return setElevatorState(() -> SCOREL4);
-          // if (state.get() == ScoringPosition.ALGAE_REMOVAL_HIGH) return setElevatorState(() ->
-          // INTERMEDIATE_ALGAE_REMOVAL_HIGH);
-          // if (state.get() == ScoringPosition.ALGAE_REMOVAL_LOW) return setElevatorState(() ->
-          // INTERMEDIATE_ALGAE_REMOVAL_LOW);
-          // return new InstantCommand();
         },
         Set.of(this));
   }
@@ -335,34 +303,14 @@ public class Elevator extends SubsystemBase {
 
   public boolean atPrepPosition(ScoringPosition state) {
     return atPosition(scorePositionToPrepMeters(state));
-    // return switch(state) {
-    //   case L2 -> atPosition(PREPL2);
-    //   case L3 -> atPosition(PREPL3);
-    //   case L4 -> atPosition(PREPL4);
-    //   case ALGAE_REMOVAL_HIGH -> atPosition(PREP_ALGAE_REMOVAL_HIGH);
-    //   case ALGAE_REMOVAL_LOW -> atPosition(PREP_ALGAE_REMOVAL_LOW);
-    //   default -> false;
-    // };
-    // if (state == ScoringPosition.L2) return atPosition(PREPL2);
-    // if (state == ScoringPosition.L3) return atPosition(PREPL3);
-    // if (state == ScoringPosition.L4) return atPosition(PREPL4);
-    // return false;
   }
 
   public boolean atScorePosition(ScoringPosition state) {
     return atPosition(scorePositionToScoreMeters(state));
-    // if (state == ScoringPosition.L2) return atPosition(SCOREL2);
-    // if (state == ScoringPosition.L3) return atPosition(SCOREL3);
-    // if (state == ScoringPosition.L4) return atPosition(SCOREL4);
-    // return false;
   }
 
   public boolean atIntermediatePosition(ScoringPosition state) {
     return atPosition(scorePositionToIntermediateMeters(state));
-    // if (state == ScoringPosition.L2) return atPosition(INTERMEDIATE_SCOREL2);
-    // if (state == ScoringPosition.L3) return atPosition(INTERMEDIATE_SCOREL3);
-    // if (state == ScoringPosition.L4) return atPosition(INTERMEDIATE_SCOREL4);
-    // return false;
   }
 
   // Doesnt do anything for real robot
@@ -417,12 +365,6 @@ public class Elevator extends SubsystemBase {
   public Command holdPosition() {
     return new HoldElevator(this);
   }
-
-  // public Command holdPosition() {
-  //   // double elevatorHeight = getAverageExtension();
-  //   // return setElevatorState(() -> elevatorHeight);
-  //   return setElevatorState(() -> RobotState.roundToNearest(getElevatorHeight(), 0.04));
-  // }
 
   public boolean abovePosition(double meters) {
     return getAverageExtension() > meters;

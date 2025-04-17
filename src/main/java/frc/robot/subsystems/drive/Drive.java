@@ -48,6 +48,8 @@ import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -86,6 +88,7 @@ public class Drive extends SubsystemBase {
 
   private static final double ROBOT_MASS_KG = Units.lbsToKilograms(135);
   private static final double ROBOT_MOI = 17.42; // 21 inch square of 135 pounds
+  private Field2d field = new Field2d();
 
   private static final double WHEEL_COF = 1.542; // Black nitrile
   private static final RobotConfig PP_CONFIG =
@@ -314,6 +317,8 @@ public class Drive extends SubsystemBase {
             : robotRelativeVelocity.omegaRadiansPerSecond;
 
     RobotState.getInstance().setRobotVelocity(robotRelativeVelocity.toTwist2d(0.02));
+    field.setRobotPose(getPose());
+    SmartDashboard.putData("Debug/Field", field);
 
     // Update gyro alert
     gyroDisconnectedAlert.set(!gyroInputs.connected && Constants.currentMode != Mode.SIM);

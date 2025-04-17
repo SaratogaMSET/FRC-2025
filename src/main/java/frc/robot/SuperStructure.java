@@ -451,7 +451,6 @@ public class SuperStructure {
         // State Transition
         .and(
             () ->
-                // CoralCommands.atPosition(strafe, arm, CoralPositions.TRANSFER)
                 (strafe.atPosition(Strafe.TRANSFER)
                         && arm.belowPosition(Arm.TRANSFER)
                         && elevator.atPosition(Elevator.TRANSFER))
@@ -462,6 +461,7 @@ public class SuperStructure {
 
     // INTAKE_SPIN_BACKWARDS
     // Elevator up and micky spins backwards to grasp the coral above where micky is.
+    // Taps arm against the poly plate on intake
     stateTriggers
         .get(SuperStructureState.INTAKE_SPIN_BACKWARDS)
         .onTrue(roller.setVoltage(0, Roller.HAND_OFF_CLAW)) // Moves Mickey Mouse Backwards + Extake
@@ -472,8 +472,8 @@ public class SuperStructure {
             () ->
                 stepOverride
                     || stateTimer.hasElapsed(1)
-                    || (arm.atPosition(Arm.HAND_OFF_CLAW)
-                        && elevator.atPosition(Elevator.HAND_OFF_CLAW)))
+                    || ((arm.atPosition(Arm.HAND_OFF_CLAW)
+                        && elevator.atPosition(Elevator.HAND_OFF_CLAW))))
         .onTrue(setStateCommand(SuperStructureState.INTAKE_CLAW_GRAB));
 
     // INTAKE_CLAW_GRAB
@@ -482,20 +482,7 @@ public class SuperStructure {
         .get(SuperStructureState.INTAKE_CLAW_GRAB)
         .onTrue(roller.setVoltage(0, Roller.INTAKE_CLAW_GRAB))
         .whileTrue(Commands.run(() -> CoralVisualizer.moveToArm()))
-        .onTrue(
-            // CoralCommands.elevAndArmUntilPosition(
-            //         elevator,
-            //         arm,
-            //         () -> Elevator.INTAKE_CLAW_GRAB,
-            //         () -> Arm.INTAKE_CLAW_GRAB,
-            //         true)
-            //     .withTimeout(2)
-            //     .andThen(strafe.naiveUntilPosition(() -> Strafe.SLAM_CORAL))
-            //     .andThen(elevator.stateUntilPosition(() -> Elevator.SLAM_CORAL))
-            //     .andThen(arm.naiveUntilPosition(() -> Arm.SLAM_CORAL, true).withTimeout(0.5))
-
-            arm.setStateNaive(() -> Arm.IDLE, true))
-
+        .onTrue(arm.setStateNaive(() -> Arm.IDLE, true))
         // State Transition
         .and(
             () ->
@@ -535,12 +522,7 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.PREP_SCORE_CORAL)
         .and(() -> currentScoringPosition != prevLoopScoringPosition)
-        .onTrue(
-            Commands.runOnce(
-                () ->
-                    lockedScoringPosition =
-                        currentScoringPosition)) // I believe we should lock in prep instead of
-        // score.
+        .onTrue(Commands.runOnce(() -> lockedScoringPosition = currentScoringPosition))
         .onTrue(
             new InstantCommand(() -> prepScore.cancel())
                 .andThen(new InstantCommand(() -> prepScore.schedule())));
@@ -568,6 +550,15 @@ public class SuperStructure {
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
         .whileTrue(
+            CoralCommands.setScoreFollowCommand(arm, elevator, () -> lockedScoringPosition, true)
+                .withName("Score Follow Command"))
+        // State Transition
+        .and(
+            () ->
+                (CoralCommands.atScorePosition(arm, lockedScoringPosition)
+                        & elevator.atScorePosition(lockedScoringPosition))
+                    || stateTimer.hasElapsed(2)) // at goal + score request
+        .onTrue(
             Commands.either(
                     arm.setStateNaive(() -> Arm.AVOIDING_REEF)
                         .until(() -> arm.atPosition(Arm.AVOIDING_REEF)),
@@ -576,21 +567,9 @@ public class SuperStructure {
                         (lockedScoringPosition == ScoringPosition.L4
                             || lockedScoringPosition == ScoringPosition.ALGAE_REMOVAL_HIGH
                             || lockedScoringPosition == ScoringPosition.ALGAE_REMOVAL_LOW))
-                // Actually runs scoring path
-                .andThen(
-                    CoralCommands.setScoreFollowCommand(
-                        arm, elevator, () -> lockedScoringPosition, true))
-                .withName("Score Follow Command"))
-        // State Transition
-        .and(
-            () ->
-                (CoralCommands.atScorePosition(arm, lockedScoringPosition)
-                        & elevator.atScorePosition(lockedScoringPosition))
-                    || stateTimer.hasElapsed(2)) // at goal + score request
-        .onTrue(Commands.run(() -> CoralVisualizer.dropCoral()))
-        // .onTrue(new InstantCommand(() -> elevator.setHomed(false)))
-        // .onTrue(new InstantCommand(() -> strafe.setHomed(false)))
-        .onTrue(setStateCommand(SuperStructureState.IDLE));
+                .withTimeout(0.5)
+                .andThen(setStateCommand(SuperStructureState.IDLE)))
+        .onTrue(Commands.run(() -> CoralVisualizer.dropCoral()));
 
     // All ALGAE_INTAKE states (grouped to reduce redundancy)
     for (SuperStructureState algaeIntakeState :
@@ -725,6 +704,7 @@ public class SuperStructure {
     Logger.recordOutput(
         "SuperStructure/ReadyToAutoScore", RobotState.getInstance().isReadyToAutoScore());
     RobotState.getInstance().setSuperStructureState(currentState);
+    RobotState.getInstance().setLockedScoringPosition(lockedScoringPosition);
   }
 
   private void setState(SuperStructureState state) {

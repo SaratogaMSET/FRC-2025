@@ -18,7 +18,6 @@ import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.RobotBase;
 import frc.robot.subsystems.Coral.Arm.Arm;
-import frc.robot.subsystems.Coral.Strafe.Strafe;
 
 /**
  * This class defines the runtime mode used by AdvantageKit. The mode is always "real" when running
@@ -99,12 +98,11 @@ public final class Constants {
     // Center of arm end effector projected down to the plane of the arm base at IDLE position for
     // strafe, elevator fully down.
     // transform relative to robot center
+
+    // TODO: Change
     public static Transform3d LATERATOR_TO_CENTER_OF_ROBOT =
         new Transform3d(
-            Units.inchesToMeters(4.75),
-            Units.inchesToMeters(6.75),
-            Units.inchesToMeters(30.5),
-            new Rotation3d());
+            0.105, Units.inchesToMeters(6.75), Units.inchesToMeters(30.5), new Rotation3d());
 
     public static class CoralArmConstants {
       // Mass = 7 pounds, 20 inches -> Units.inchesToMeters(), 1/3. I(MOI) =
@@ -157,10 +155,10 @@ public final class Constants {
 
       public static final double CARRIAGE_MASS_KG = Units.lbsToKilograms(9);
 
-      public static final double MIN_HEIGHT = Strafe.IDLE;
+      public static final double MIN_HEIGHT = 0;
       // Not height but rather horizontal strafe distances
-      public static final double MAX_HEIGHT = 0.2921; // TODO: Get actual max height
-      public static final double DRUM_RADIUS_METERS = Units.inchesToMeters(0.77);
+      public static final double MAX_HEIGHT = 0.2048; // TODO: Get actual max height
+      public static final double DRUM_RADIUS_METERS = Units.inchesToMeters(0.64);
       // simulation
 
       public class Sim {

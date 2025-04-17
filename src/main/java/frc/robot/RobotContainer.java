@@ -332,13 +332,19 @@ public class RobotContainer {
     AutoChooser out = new AutoChooser();
 
     CoralCycle rightE = new CoralCycle(BranchLocation.E, ScoringLevel.L4, IntakeLocation.PRELOAD);
+    CoralCycle rightF = new CoralCycle(BranchLocation.F, ScoringLevel.L4, IntakeLocation.PRELOAD);
+
     CoralCycle EDescore =
         new CoralCycle(BranchLocation.E, ScoringLevel.DESCORE_ALGAE, IntakeLocation.NONE);
     CoralCycle IDescore =
         new CoralCycle(BranchLocation.I, ScoringLevel.DESCORE_ALGAE, IntakeLocation.NONE);
+
     CoralCycle leftI = new CoralCycle(BranchLocation.I, ScoringLevel.L4, IntakeLocation.PRELOAD);
     CoralCycle leftJ = new CoralCycle(BranchLocation.J, ScoringLevel.L4, IntakeLocation.PRELOAD);
+
+    CoralCycle middleG = new CoralCycle(BranchLocation.G, ScoringLevel.L4, IntakeLocation.PRELOAD);
     CoralCycle middleH = new CoralCycle(BranchLocation.H, ScoringLevel.L4, IntakeLocation.PRELOAD);
+
     CoralCycle rightC =
         new CoralCycle(BranchLocation.C, ScoringLevel.L4, IntakeLocation.ICE_CREAM_RIGHT);
     CoralCycle rightCStation =
@@ -378,6 +384,7 @@ public class RobotContainer {
     //     "Drive SysId (Dynamic Reverse)", () ->
     // drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
     out.addCmd("Leave 1 Coral", () -> AutoPathHelper.choreoCommand(drive, "Leave 1 Coral"));
+
     out.addCmd(
         "Right 1 Coral",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, rightE)));
@@ -387,9 +394,14 @@ public class RobotContainer {
     out.addCmd(
         "Left 1 Coral + Descore",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, leftI, IDescore)));
+
     out.addCmd(
         "Right 2 Coral IceCream",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, rightE, rightC)));
+
+    out.addCmd(
+        "Alternate Right 2 Coral IceCream",
+        () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, rightF, rightC)));
 
     out.addCmd(
         "Right 2 Coral Station",
@@ -407,8 +419,9 @@ public class RobotContainer {
     out.addCmd(
         "Left 2 Coral IceCream",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, leftI, leftL)));
+
     out.addCmd(
-        "Left 2 Coral Alternate IceCream",
+        "Alternate Left 2 Coral IceCream",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, leftJ, leftL)));
 
     out.addCmd(
@@ -424,6 +437,10 @@ public class RobotContainer {
     out.addCmd(
         "Middle 1 Coral",
         () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, middleH)));
+
+    out.addCmd(
+        "Alternate Middle 1 Coral",
+        () -> waitUntilHomed().andThen(AutoPathHelper.repulsorAuto(drive, middleG)));
 
     out.addRoutine(
         "Test Choreo Autos",

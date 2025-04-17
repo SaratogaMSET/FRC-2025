@@ -7,7 +7,6 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.util.Color;
@@ -16,11 +15,11 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
-import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Robot;
 import frc.robot.RobotState;
 import frc.robot.RobotState.ArmStrafeState;
 import frc.robot.SuperStructure.BranchSelection;
+import frc.robot.SuperStructure.ScoringPosition;
 import frc.robot.subsystems.Coral.StrafeVisualizer;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.LoggedTunableNumber;
@@ -32,28 +31,30 @@ public class Strafe extends SubsystemBase {
   private final StrafeIO io;
   private final StrafeIOInputsAutoLogged inputs = new StrafeIOInputsAutoLogged();
 
-  public boolean atGoal;
-
   // these 3 are the same
-  public static final double TRANSFER = 0.03506 + Units.inchesToMeters(1.0 / 4.0);
+  // TODO: change
+  public static final double TRANSFER = 0.014188;
   public static final double IDLE = TRANSFER;
   public static final double AVOIDING_COLLISIONS = TRANSFER;
   public static final double HANG = CoralStrafeConstants.MAX_HEIGHT;
 
-  public static final double PREPL4 = TRANSFER; // TODO change
-  public static final double PREPL3 = PREPL4; // TODO change
-  public static final double PREPL2 = PREPL4; // TODO change
+  public static final double PREPL4 = TRANSFER;
+  public static final double PREPL3 = PREPL4;
+  public static final double PREPL2 = PREPL4;
 
-  public static final double HOME = IDLE;
+  public static final double L2_VS_L4_POSITION_DRIFT = 0.02833;
+
+  // TODO: Change
+  public static final double HOME = 0;
 
   public static double strafeSetpoint;
   /* These should not be run this competition, only for post vision robot */
   public static final double SCOREL4 = PREPL4;
-  // TODO these shouldn't ever be run this comp.
-  public static final double SCOREL3 = PREPL4; // TODO change
-  public static final double SCOREL2 = PREPL4; // TODO change
+  public static final double SCOREL3 = PREPL4;
+  public static final double SCOREL2 = PREPL4;
 
-  private static final double MAX_HEIGHT_L2 = 0.229; // Still hits igus sometimes
+  // TODO: Change
+  private static final double MAX_HEIGHT_L2 = 0.1419; // Still hits igus sometimes
 
   private static final LoggedTunableNumber STRAFE_KP_SIM =
       new LoggedTunableNumber("Strafe/strafeKP", CoralStrafeConstants.Sim.kP);
@@ -102,7 +103,7 @@ public class Strafe extends SubsystemBase {
     if (this.getCurrentCommand() != null)
       Logger.recordOutput("CurrentCommands/StrafeCommand", this.getCurrentCommand().getName());
 
-    RobotState.getInstance().setStrafeSetpointMeters(strafeSetpoint);
+    RobotState.getInstance().setStrafeSetpointMeters(strafeSetpoint); // this stinks
     Pose2d currentPose = RobotState.getInstance().getEstimatedPose();
     Logger.recordOutput(
         "Strafe/StrafeCurrentFieldRelative",
@@ -137,8 +138,6 @@ public class Strafe extends SubsystemBase {
     } else {
       strafePIDF(strafeDistance);
     }
-
-    atGoal = atPosition(strafeDistance);
     Logger.recordOutput("SubsystemGoals/Strafe Setpoint Meters", strafeDistance);
 
     strafeSetpoint = strafeDistance;
@@ -162,9 +161,11 @@ public class Strafe extends SubsystemBase {
   }
 
   public boolean atPosition(double strafeDistance) {
-    strafeDistance =
-        MathUtil.clamp(
-            strafeDistance, CoralStrafeConstants.MIN_HEIGHT, CoralStrafeConstants.MAX_HEIGHT);
+    double strafeMax = CoralStrafeConstants.MAX_HEIGHT;
+    if (RobotState.getInstance().getArmAngleRads() < 0) {
+      strafeMax = MAX_HEIGHT_L2;
+    }
+    strafeDistance = MathUtil.clamp(strafeDistance, CoralStrafeConstants.MIN_HEIGHT, strafeMax);
     boolean strafeAtGoal = EqualsUtil.epsilonEquals(getPosMeters(), strafeDistance, 0.02);
 
     Logger.recordOutput("SubsystemGoals/StrafeAtGoal?", strafeAtGoal);
@@ -183,8 +184,7 @@ public class Strafe extends SubsystemBase {
   }
 
   public void resetEncoder() {
-    io.setEncoder(
-        RobotState.metersToRotationsElevator(TRANSFER, ElevatorConstants.drumRadiusMeters));
+    io.resetEncoder();
   }
 
   public Command home() {
@@ -194,9 +194,7 @@ public class Strafe extends SubsystemBase {
             (interrupted) -> {
               io.setVoltage(0.0);
               if (!interrupted) {
-                io.setEncoder(
-                    RobotState.metersToRotationsElevator(
-                        TRANSFER, CoralStrafeConstants.DRUM_RADIUS_METERS));
+                io.resetEncoder();
                 setHomed(true);
               }
             });
@@ -246,15 +244,19 @@ public class Strafe extends SubsystemBase {
               "Strafe/StrafeTargetFieldRelative",
               currentPose.transformBy(
                   new Transform2d(strafeTargetRobotRelative, 0, new Rotation2d(Math.PI / 2))));
-          Logger.recordOutput(
-              "Strafe/StrafeSetpointBranch",
-              RobotState.strafeMetersToRobotRelative(strafeTargetRobotRelative));
-          clampedPID(RobotState.strafeMetersToRobotRelative(strafeTargetRobotRelative));
+          Logger.recordOutput("Strafe/StrafeSetpointBranch", strafeAlignGoal(branch));
+          // RobotState.strafeMetersToRobotRelative(strafeTargetRobotRelative));
+          clampedPID(
+              strafeAlignGoal(
+                  branch)); // RobotState.strafeMetersToRobotRelative(strafeTargetRobotRelative));
         },
         this);
   }
 
   public double strafeAlignGoal(Supplier<BranchSelection> branch) {
+    if (RobotState.getInstance().getLockedScoringPosition() == ScoringPosition.L2)
+      return RobotState.strafeMetersToRobotRelative(strafeAlignTargetRobotRelative(branch))
+          + L2_VS_L4_POSITION_DRIFT;
     return RobotState.strafeMetersToRobotRelative(strafeAlignTargetRobotRelative(branch));
   }
 

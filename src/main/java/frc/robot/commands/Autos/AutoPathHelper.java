@@ -220,7 +220,7 @@ public class AutoPathHelper {
     return scoringLevel.getValue();
   }
 
-  public static Command choreoCommand(Drive swerve, String trajName) { //
+  public static Command choreoCommand(Drive swerve, String trajName) {
     return new InstantCommand(() -> swerve.setPose(initialPose(trajName)))
         .andThen(autoFactory.trajectoryCmd(trajName));
   }

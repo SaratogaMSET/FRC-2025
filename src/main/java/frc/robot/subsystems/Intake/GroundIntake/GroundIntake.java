@@ -50,7 +50,7 @@ public class GroundIntake extends SubsystemBase {
   private static final LoggedTunableNumber GROUND_INTAKE_KV_REAL =
       new LoggedTunableNumber("GroundIntake/groundIntakeKVREAL", GroundIntakeConstants.Real.kV);
 
-  public static final double STOW = 1.4;
+  public static final double STOW = 1.54;
   public static final double INTAKING = 0.25;
   public static final double HALF_POSITION = 0.835;
   public static final double HANG = GroundIntakeConstants.MAX_ANGLE;
@@ -163,7 +163,6 @@ public class GroundIntake extends SubsystemBase {
     runPID(angleRads);
 
     Logger.recordOutput("SubsystemGoals/GroundIntake Setpoint", angleRads);
-    atGoal = atPosition(angleRads);
 
     groundIntakeSetpointGoal = setpointRads;
   }
@@ -189,9 +188,7 @@ public class GroundIntake extends SubsystemBase {
   }
 
   public Command setGroundIntakeState(double angleRads) {
-    return this.run(() -> clampedPID(angleRads))
-        // .beforeStarting(resetController())
-        .withName("Set Ground Intake State");
+    return this.run(() -> clampedPID(angleRads)).withName("Set Ground Intake State");
   }
 
   public Command setStateUntilAtPosition(double angleRads) {
