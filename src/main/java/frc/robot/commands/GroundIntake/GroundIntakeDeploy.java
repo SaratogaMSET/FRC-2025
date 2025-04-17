@@ -5,8 +5,6 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 
-// SteppableCommand (List of commands to run that run in order) but they are still bound in steps.
-
 public class GroundIntakeDeploy extends Command {
 
   private GroundIntake groundIntake;

@@ -43,8 +43,8 @@ public class Arm extends SubsystemBase {
 
   public static final double IDLE = -0.5205; // Units.degreesToRadians(90);
   public static final double INTAKE = -0.8;
-  public static final double TRANSFER = -1.2087768608;
-  public static final double HAND_OFF_CLAW = -1.371378;
+  public static final double TRANSFER = -1.212;
+  public static final double HAND_OFF_CLAW = -1.371378 - Units.degreesToRadians(3);
   public static final double INTAKE_CLAW_GRAB = -1.043;
   public static final double SLAM_CORAL = -1.2517 - Units.degreesToRadians(8);
 
@@ -62,7 +62,7 @@ public class Arm extends SubsystemBase {
   public static final double INTERMEDIATE_ALGAE_REMOVAL_LOW = CoralArmConstants.MAX_ANGLE;
   public static final double INTERMEDIATE_ALGAE_REMOVAL_HIGH = CoralArmConstants.MAX_ANGLE;
 
-  public static final double HOME = 1.3222914;
+  public static final double HOME = PREPL4;
 
   public static final double AVOIDING_REEF = PREPL4;
   public static final double AVOIDING_CLIMB = 0;
@@ -223,6 +223,10 @@ public class Arm extends SubsystemBase {
 
   public boolean abovePosition(double armAngle) {
     return getPosRads() >= armAngle - Units.degreesToRadians(3);
+  }
+
+  public boolean belowPosition(double armAngle) {
+    return getPosRads() <= armAngle;
   }
 
   public boolean atPosition(ArmStrafeState state) {

@@ -33,6 +33,7 @@ import frc.robot.util.EqualsUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import lombok.Getter;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
@@ -47,6 +48,9 @@ public class AutoPathHelper {
   private static ScoringLevel scoringLevel = ScoringLevel.L4;
 
   public record CoralCycle(BranchLocation branch, ScoringLevel level, IntakeLocation intakeLoc) {}
+
+  @Getter private static Pose2d rightStart = initialPose(StartLocation.RIGHT_START.toString());
+  @Getter private static Pose2d leftStart = initialPose(StartLocation.LEFT_START.toString());
 
   public static enum ScoringLevel {
     L1(1),
@@ -138,6 +142,9 @@ public class AutoPathHelper {
   }
 
   public static void createFactory(Drive swerve, SuperStructure ss) {
+    Logger.recordOutput("Debug/Starting Right", rightStart);
+    Logger.recordOutput("Debug/Starting Left", leftStart);
+
     if (autoFactory == null) {
       autoFactory =
           new AutoFactory(swerve::getPose, swerve::setPose, swerve::choreoController, true, swerve);
@@ -327,6 +334,7 @@ public class AutoPathHelper {
     int currentCyclePointer = cycles.length - 1;
     for (int i = trajectories.length - 1; i >= 0; i--) { // Loop through splits backwards
       AutoTrajectory trajectory = trajectories[i];
+      // If it ends in a single alphabetical letter(it's a scoring location)
       if (locationList.get(i + 1).length() == 1) { // CoralLocation
         Command scoreAndNextTraj =
             setScoringLevel(cycles[currentCyclePointer].level)
@@ -339,6 +347,7 @@ public class AutoPathHelper {
         currentCyclePointer--;
       } else {
         if (i != trajectories.length - 1) {
+          trajectory.active().onTrue(intake());
           trajectory.done().onTrue(new WaitCommand(0).andThen(trajectories[i + 1].cmd()));
         }
       }

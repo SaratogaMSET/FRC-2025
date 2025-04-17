@@ -43,9 +43,8 @@ public class Elevator extends SubsystemBase {
   public static final double NO_COLLISION_FEEDER = TRANSFER;
   public static final double NO_COLLISION_MICKY = 0.486;
 
-  // Arm is angled wrong in svr.
   public static final double PREPL4 = 0.656547992;
-  public static final double PREPL3 = 0.0018994517; // 0.0
+  public static final double PREPL3 = 0.0018994517;
   public static final double PREPL2 = ElevatorConstants.HARD_LIMIT_HEIGHT;
 
   public static final double PREP_ALGAE_REMOVAL_HIGH = 0.4345;

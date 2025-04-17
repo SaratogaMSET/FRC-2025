@@ -34,8 +34,8 @@ public class SuperStructure {
   public SuperStructureState previousState = SuperStructureState.IDLE;
   public ScoringPosition currentScoringPosition = ScoringPosition.L4;
   public ScoringPosition prevLoopScoringPosition = ScoringPosition.L4;
-  private ScoringPosition lockedScoringPosition =
-      ScoringPosition.L4; // When Ishir gets trigger happy :P
+  private ScoringPosition lockedScoringPosition = ScoringPosition.L4;
+  // score runs the scoring position from the time when prep is called.
 
   private RobotContainer robot;
 
@@ -286,7 +286,9 @@ public class SuperStructure {
           .onTrue(setStateCommand(SuperStructureState.IDLE));
     }
 
-    new Trigger(() -> DriverStation.isEnabled()).onTrue(setStateCommand(SuperStructureState.IDLE));
+    new Trigger(() -> DriverStation.isEnabled())
+        .onTrue(groundIntake.resetController())
+        .onTrue(setStateCommand(SuperStructureState.IDLE));
 
     stateTriggers
         .get(SuperStructureState.HOME_EVERYTHING)
@@ -294,7 +296,7 @@ public class SuperStructure {
         .onTrue(
             Commands.sequence(
                 CoralCommands.setArmAndStrafeStateAvoidingCollision(
-                        strafe, arm, () -> Arm.PREPL4, () -> Strafe.IDLE)
+                        strafe, arm, CoralPositions.HOME)
                     .alongWith(elevator.setElevatorState(() -> Elevator.IDLE))
                     .until(
                         () ->
@@ -305,8 +307,9 @@ public class SuperStructure {
                     .andThen(
                         Commands.waitUntil(homeRequest.negate()),
                         this.setStateCommand(SuperStructureState.IDLE))))
+        .onTrue(groundIntake.setGroundIntakeState(GroundIntake.STOW))
         .and(() -> elevator.isHomed() && strafe.isHomed() && !homeRequest.getAsBoolean())
-        .whileTrue(setStateCommand(previousState));
+        .onTrue(setStateCommand(previousState));
 
     // IDLE
     stateTriggers
@@ -448,12 +451,13 @@ public class SuperStructure {
         // State Transition
         .and(
             () ->
-                CoralCommands.atPosition(strafe, arm, CoralPositions.TRANSFER)
-                        && elevator.atPosition(Elevator.TRANSFER)
+                // CoralCommands.atPosition(strafe, arm, CoralPositions.TRANSFER)
+                (strafe.atPosition(Strafe.TRANSFER)
+                        && arm.belowPosition(Arm.TRANSFER)
+                        && elevator.atPosition(Elevator.TRANSFER))
                     || stepOverride
                     || stateTimer.hasElapsed(2))
         .onTrue(arm.setVoltageState(0))
-        .onTrue(Commands.runOnce(arm::stopArm, arm))
         .onTrue(setStateCommand(SuperStructureState.INTAKE_SPIN_BACKWARDS));
 
     // INTAKE_SPIN_BACKWARDS
@@ -560,8 +564,6 @@ public class SuperStructure {
                     || finishDescoreRequest.getAsBoolean())
         .onTrue(setStateCommand(SuperStructureState.SCORE_CORAL));
 
-    Command scoreFollowCommand =
-        CoralCommands.setScoreFollowCommand(arm, elevator, () -> currentScoringPosition, true);
     // SCORE_CORAL
     stateTriggers
         .get(SuperStructureState.SCORE_CORAL)
@@ -665,7 +667,8 @@ public class SuperStructure {
         .and(() -> hangRequest.getAsBoolean() && stateTimer.hasElapsed(1))
         .onTrue(setStateCommand(SuperStructureState.HANG_FINAL));
 
-    stateTriggers.get(SuperStructureState.HANG_FINAL).onTrue(hang.setVoltage(Hang.HANG_VOLTAGE));
+    stateTriggers.get(SuperStructureState.HANG_FINAL).onTrue(hang.hang());
+    // .onTrue(hang.setVoltageState(Hang.HANG_VOLTAGE));
   }
 
   public void periodic() {

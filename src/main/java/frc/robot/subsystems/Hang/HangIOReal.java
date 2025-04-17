@@ -17,7 +17,6 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.Timer;
-import frc.robot.Constants;
 import frc.robot.Constants.HangConstants;
 import org.littletonrobotics.junction.Logger;
 
@@ -31,7 +30,7 @@ public class HangIOReal implements HangIO {
   private final StatusSignal<AngularVelocity> angVelocity;
   private final StatusSignal<Angle> positionRotations;
 
-  TalonFX hang = new TalonFX(HangConstants.K_MOTOR_PORT, Constants.CAN_BUS);
+  TalonFX hang = new TalonFX(HangConstants.K_MOTOR_PORT);
 
   TalonFXConfiguration hangConfig = new TalonFXConfiguration();
 
@@ -43,6 +42,8 @@ public class HangIOReal implements HangIO {
   public HangIOReal() {
     hangConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
     hangConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+    hangConfig.Feedback.RotorToSensorRatio = 1.0;
+    hangConfig.Feedback.SensorToMechanismRatio = 25.0;
     hangConfig.CurrentLimits.StatorCurrentLimitEnable = false;
     hangConfig.CurrentLimits.SupplyCurrentLimitEnable = false;
 

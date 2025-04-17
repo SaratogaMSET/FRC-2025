@@ -187,9 +187,9 @@ public class RobotContainer {
     autoChooser = buildAutoChooser();
     SmartDashboard.putData("AutoChooser", autoChooser);
 
-    SmartDashboard.putData("TestingCommands/Hang Subsystem Test 2V", hang.setVoltage(2));
+    SmartDashboard.putData("TestingCommands/Hang Subsystem Test 2V", hang.setVoltageState(2));
     SmartDashboard.putData("TestingCommands/Hang Subsystem Test Stop", hang.stop());
-    SmartDashboard.putData("TestingCommands/Hang Subsystem Test -1V", hang.setVoltage(-1));
+    SmartDashboard.putData("TestingCommands/Hang Subsystem Test -1V", hang.setVoltageState(-1));
 
     SmartDashboard.putData(
         groundIntake.setGroundIntakeState(GroundIntake.INTAKING).withName("Ground Intake Down"));
@@ -254,6 +254,7 @@ public class RobotContainer {
             () -> -controller.getLeftX(),
             () -> -controller.getRightX()));
 
+    // Gunner drives robot relative
     gunner
         .axisGreaterThan(1, 0.1)
         .or(gunner.axisLessThan(1, -0.1))
@@ -262,15 +263,6 @@ public class RobotContainer {
         .whileTrue(
             DriveCommands.robotRelativeDrive(
                 drive, () -> -gunner.getLeftY() / 3, () -> -gunner.getLeftX() / 2, () -> 0));
-
-    groundIntake.setDefaultCommand(groundIntake.setGroundIntakeState(GroundIntake.STOW));
-
-    // groundIntake
-    //     .setGroundIntakeState(Units.degreesToRadians(90)) // Idle position
-    //     .withName("Ground Intake Default"));
-
-    // elevator.setDefaultCommand(
-    //     elevator.setElevatorState(() -> Elevator.IDLE).withName("Elevator Default"));
 
     roller.setDefaultCommand(roller.setVoltage(0));
 
@@ -281,6 +273,7 @@ public class RobotContainer {
     elevator.setDefaultCommand(elevator.holdPosition());
     strafe.setDefaultCommand(strafe.holdCommand());
     hang.setDefaultCommand(hang.stop());
+    groundIntake.setDefaultCommand(groundIntake.setGroundIntakeState(GroundIntake.STOW));
 
     // Lock to 0° when A button is held
     // controller

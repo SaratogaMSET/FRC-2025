@@ -22,7 +22,6 @@ import org.littletonrobotics.junction.Logger;
 public class LEDs extends SubsystemBase {
 
   private CANdle led1 = new CANdle(CandlesConstants.led1);
-  private CANdle led2 = new CANdle(CandlesConstants.led2);
 
   private Debouncer visionDebounce = new Debouncer(0.2, Debouncer.DebounceType.kFalling);
 
@@ -65,7 +64,13 @@ public class LEDs extends SubsystemBase {
         animate(greenAnimation);
         break;
       default:
-        if (visionDebounce.calculate(RobotState.getInstance().isVisionTargetSeen())) {
+        boolean visionTargetSeen =
+            visionDebounce.calculate(RobotState.getInstance().isVisionTargetSeen());
+        if (visionTargetSeen
+            && RobotState.getInstance().isAlignedForAutonomous()
+            && DriverStation.isDisabled()) {
+          animate(rainbowAnimation);
+        } else if (visionTargetSeen) {
           if (Timer.getFPGATimestamp() % 0.2 < 0.05) {
             clearAnimation();
           } else {
@@ -83,12 +88,10 @@ public class LEDs extends SubsystemBase {
 
   public void clearAnimation() {
     led1.clearAnimation(0);
-    led2.clearAnimation(0);
   }
 
   public void animate(Animation animation) {
     led1.animate(animation, 0);
-    led2.animate(animation, 0);
   }
 
   public LarsonAnimation createLarsonAnimation(int r, int g, int b, int w) {

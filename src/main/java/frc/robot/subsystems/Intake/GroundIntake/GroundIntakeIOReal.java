@@ -14,7 +14,6 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -38,6 +37,7 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
   private final StatusSignal<Current> torqueCurrent;
   private final StatusSignal<Current> supplyCurrent;
   private final StatusSignal<Temperature> temp;
+  private boolean encoderConnected = false;
   private final Debouncer motorConnectedDebouncer = new Debouncer(0.5);
   private final Debouncer encoderConnectedDebouncer = new Debouncer(0.5);
 
@@ -49,7 +49,7 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
     TalonFXConfiguration talonConfig = new TalonFXConfiguration();
     talon = new TalonFX(GroundIntakeConstants.K_MOTOR_PORT, "rio");
     encoder = new RevThroughBoreEncoder(GroundIntakeConstants.K_ENCODER_DIO);
-    encoder.setOffset(Rotation2d.fromRadians(1.60));
+    encoder.setOffset(Rotation2d.fromRadians(2));
 
     talonConfig.Slot0 =
         new Slot0Configs()
@@ -99,7 +99,10 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
     inputs.groundIntakeTemp = temp.getValueAsDouble();
 
     inputs.motorConnected = motorConnectedDebouncer.calculate(motorStatus.isOK());
-    inputs.encoderConnected = encoderConnectedDebouncer.calculate(encoder.isConnected());
+    encoderConnected = encoderConnectedDebouncer.calculate(encoder.isConnected());
+    inputs.encoderConnected = encoderConnected;
+
+    // inputs.encoderConnected = encoderConnectedDebouncer.calculate(encoder.isConnected());
     double exitTime = Timer.getFPGATimestamp();
 
     previousRad = inputs.groundIntakeRad;
@@ -110,31 +113,32 @@ public class GroundIntakeIOReal implements GroundIntakeIO {
 
   @Override
   public void setVoltage(double voltage) {
-    talon.setControl(voltageOut.withOutput(voltage));
+    if (encoderConnected) talon.setControl(voltageOut.withOutput(voltage));
+    else talon.setControl(voltageOut.withOutput(0));
   }
 
-  @Override
-  public void setPositionVoltage(double target, double additionalVoltage) {
-    target = Units.rotationsToRadians(target);
-    talon.setControl(positionVoltage.withPosition(target).withFeedForward(additionalVoltage));
-  }
+  // @Override
+  // public void setPositionVoltage(double target, double additionalVoltage) {
+  //   target = Units.rotationsToRadians(target);
+  //   talon.setControl(positionVoltage.withPosition(target).withFeedForward(additionalVoltage));
+  // }
 
-  @Override
-  public void setPositionVoltage(double target) {
-    setPositionVoltage(target, 0);
-  }
+  // @Override
+  // public void setPositionVoltage(double target) {
+  //   setPositionVoltage(target, 0);
+  // }
 
-  @Override
-  public void setProfiledMotionMagic(double target, double additionalVoltage) {
-    target = Units.radiansToRotations(target);
-    Logger.recordOutput("Ground Intake/Target", target);
-    talon.setControl(motionMagicVoltage.withPosition(target).withFeedForward(additionalVoltage));
-  }
+  // @Override
+  // public void setProfiledMotionMagic(double target, double additionalVoltage) {
+  //   target = Units.radiansToRotations(target);
+  //   Logger.recordOutput("Ground Intake/Target", target);
+  //   talon.setControl(motionMagicVoltage.withPosition(target).withFeedForward(additionalVoltage));
+  // }
 
-  @Override
-  public void setProfiledMotionMagic(double target) {
-    setProfiledMotionMagic(target, 0);
-  }
+  // @Override
+  // public void setProfiledMotionMagic(double target) {
+  //   setProfiledMotionMagic(target, 0);
+  // }
 
   @Override
   public void setBrakeMode(boolean enabled) {
