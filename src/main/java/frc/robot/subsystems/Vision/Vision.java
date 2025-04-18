@@ -108,8 +108,11 @@ public class Vision extends SubsystemBase {
                     > maxZError // Must have realistic Z coordinate
 
                 // Trig Solve Deteriorates at Longer Distances
-                || (Math.abs(observation.averageTagDistance()) > 4
+                || (Math.abs(observation.averageTagDistance()) > 2.5
                     && observation.type() == PoseObservationType.TRIG_SOLVE)
+                || (Math.abs(observation.averageTagDistance()) > 3.75
+                    && observation.type() == PoseObservationType.MEGATAG_2
+                    && observation.tagCount() == 1)
 
                 // Temporarily remove trig solve until limelight position is measured out
                 // || observation.type() == PoseObservationType.TRIG_SOLVE

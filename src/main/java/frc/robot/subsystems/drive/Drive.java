@@ -316,7 +316,7 @@ public class Drive extends SubsystemBase {
             ? gyroInputs.yawVelocityRadPerSec
             : robotRelativeVelocity.omegaRadiansPerSecond;
 
-    RobotState.getInstance().setRobotVelocity(robotRelativeVelocity.toTwist2d(0.02));
+    RobotState.getInstance().setRobotVelocity(robotRelativeVelocity.toTwist2d(1));
     field.setRobotPose(getPose());
     SmartDashboard.putData("Debug/Field", field);
 

@@ -318,7 +318,7 @@ public class CoralCommands {
                         Elevator.PREPL3,
                         Arm.SCOREL3,
                         Elevator.SCOREL3,
-                        0.2),
+                        0.35),
                     slow);
               if (state.get() == ScoringPosition.L4)
                 return new FollowCommand(

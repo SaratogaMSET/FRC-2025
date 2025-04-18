@@ -57,7 +57,7 @@ public class VisionConstants {
 
   // Basic filtering thresholds
   public static double maxAmbiguity = 0.3;
-  public static double maxZError = 0.225;
+  public static double maxZError = 0.175;
 
   // For reference, odom baselines are 0.1 meters and 0.1 radians.
   // Standard deviation baselines for vision, for 1 meter distance and 1 tag(before being scaled for

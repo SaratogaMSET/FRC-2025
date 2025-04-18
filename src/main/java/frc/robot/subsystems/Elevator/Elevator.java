@@ -52,7 +52,7 @@ public class Elevator extends SubsystemBase {
   public static final double INTERMEDIATE_ALGAE_REMOVAL_LOW = 0;
 
   public static final double SCOREL4 = ElevatorConstants.HARD_LIMIT_HEIGHT;
-  public static final double SCOREL3 = 0.23100255;
+  public static final double SCOREL3 = 0.26100255;
   public static final double SCOREL2 = 0.420129496;
 
   public static final double HANG = 0.0;

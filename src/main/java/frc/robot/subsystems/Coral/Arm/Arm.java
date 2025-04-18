@@ -69,7 +69,7 @@ public class Arm extends SubsystemBase {
   public static final double AVOIDING_CLIMB = 0;
 
   public static final double SCOREL4 = 1.89996 + Units.degreesToRadians(6);
-  public static final double SCOREL3 = 1.9450876;
+  public static final double SCOREL3 = INTERMEDIATE_SCOREL3;
   public static final double SCOREL2 = -1.935883754;
 
   public static final double ARM_COLLISION_FEEDER_UPPER = -0.34;

@@ -10,6 +10,7 @@ import com.ctre.phoenix.led.FireAnimation;
 import com.ctre.phoenix.led.LarsonAnimation;
 import com.ctre.phoenix.led.RainbowAnimation;
 import com.ctre.phoenix.led.SingleFadeAnimation;
+import com.ctre.phoenix.led.StrobeAnimation;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -40,7 +41,7 @@ public class LEDs extends SubsystemBase {
 
   private final SingleFadeAnimation redAnimation = createSingleFadeAnimation(255, 0, 0, 0);
 
-  private final LarsonAnimation blueAllianceAnimation = createLarsonAnimation(4, 2, 155, 0);
+  private final LarsonAnimation blueAllianceAnimation = createLarsonAnimation(0, 255, 255, 0);
 
   private final LarsonAnimation redAllianceAnimation = createLarsonAnimation(199, 21, 133, 0);
 
@@ -75,6 +76,7 @@ public class LEDs extends SubsystemBase {
             clearAnimation();
           } else {
             allianceAnimFade();
+            new StrobeAnimation(0, 0, 0);
           }
         } else {
           allianceAnim();
@@ -136,9 +138,9 @@ public class LEDs extends SubsystemBase {
   private void allianceAnimFade() {
     if (DriverStation.getAlliance().isPresent()
         && DriverStation.getAlliance().get() == Alliance.Red) {
-      animate(createSingleFadeAnimation(255, 0, 0, 0));
+      animate(new StrobeAnimation(255, 0, 0));
     } else {
-      animate(createSingleFadeAnimation(0, 0, 255, 0));
+      animate(new StrobeAnimation(0, 0, 255));
     }
   }
 }
