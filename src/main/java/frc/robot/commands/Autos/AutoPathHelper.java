@@ -47,6 +47,8 @@ public class AutoPathHelper {
   private static boolean finishAlgaeDescoreRequest;
   private static ScoringLevel scoringLevel = ScoringLevel.L4;
 
+  private static double intakeDriveSpeed = 1.0;
+
   public record CoralCycle(BranchLocation branch, ScoringLevel level, IntakeLocation intakeLoc) {}
 
   @Getter private static Pose2d rightStart = initialPose(StartLocation.RIGHT_START.toString());
@@ -437,8 +439,21 @@ public class AutoPathHelper {
                         getIntakingPosition(cycle.intakeLoc()),
                         2.5,
                         Units.degreesToRadians(90)))
-            .andThen(intake()),
-        new DriveToPose(drive, () -> getIntakingPosition(cycle.intakeLoc()), () -> true));
+            .andThen(intake())
+            ,
+        Commands.runOnce(() -> intakeDriveSpeed = 1.0),
+        Commands.waitUntil(
+                () ->
+                    EqualsUtil.GeomExtensions.epsilonEquals(
+                        drive.getPose(),
+                        getIntakingPosition(cycle.intakeLoc()),
+                        0.8,
+                        Units.degreesToRadians(90))).andThen(Commands.runOnce(() -> intakeDriveSpeed = 0.1)),
+        new DriveToPose(
+            drive,
+            () -> getIntakingPosition(cycle.intakeLoc()),
+            () -> true,
+            () -> intakeDriveSpeed));
   }
 
   private static Command driveAndScore(Drive drive, CoralCycle cycle) {

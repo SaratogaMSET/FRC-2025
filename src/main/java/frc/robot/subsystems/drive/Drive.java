@@ -367,11 +367,15 @@ public class Drive extends SubsystemBase {
   }
 
   public void runVelocityNoGenerator(ChassisSpeeds speeds) {
+    runVelocityNoGenerator(speeds, TunerConstants.kSpeedAt12Volts.in(MetersPerSecond));
+  }
+
+  public void runVelocityNoGenerator(ChassisSpeeds speeds, double maxVelocity) {
     // Calculate module setpoints
     ChassisSpeeds discreteSpeeds = ChassisSpeeds.discretize(speeds, 0.02);
 
     SwerveModuleState[] setpointStates = kinematics.toSwerveModuleStates(discreteSpeeds);
-    SwerveDriveKinematics.desaturateWheelSpeeds(setpointStates, TunerConstants.kSpeedAt12Volts);
+    SwerveDriveKinematics.desaturateWheelSpeeds(setpointStates, maxVelocity);
 
     // Log unoptimized setpoints and setpoint speeds
     Logger.recordOutput("SwerveStates/Setpoints", setpointStates);
@@ -389,6 +393,11 @@ public class Drive extends SubsystemBase {
   /** AUTO ONLY */
   public void runFieldRelativeVelocityAuto(ChassisSpeeds speeds) {
     runVelocityNoGenerator(ChassisSpeeds.fromFieldRelativeSpeeds(speeds, getPose().getRotation()));
+  }
+
+  public void runFieldRelativeVelocityAuto(ChassisSpeeds speeds, double maxSpeed) {
+    runVelocityNoGenerator(
+        ChassisSpeeds.fromFieldRelativeSpeeds(speeds, getPose().getRotation()), maxSpeed);
   }
 
   public void runFieldRelativeVelocityWithAccel(ChassisSpeeds speeds) {
@@ -420,6 +429,30 @@ public class Drive extends SubsystemBase {
                 + autoThetaController.calculate(pose.getRotation().getRadians(), sample.heading));
     // Apply the generated speeds
     runFieldRelativeVelocityAuto(speeds);
+  }
+
+  public void choreoControllerWithSpeed(SwerveSample sample, double maxSpeedPercent) {
+    // Get the current pose of the robot
+    if (maxSpeedPercent != 1.0) {
+      int x = 2;
+    }
+    Pose2d pose = getPose();
+    Logger.recordOutput("Choreo/CurrentPose", sample.getPose());
+    Logger.recordOutput(
+        "Choreo/FlipPaths",
+        DriverStation.getAlliance().isPresent()
+            && DriverStation.getAlliance().get() == Alliance.Red);
+
+    // Generate the next speeds for the robot
+    ChassisSpeeds speeds =
+        new ChassisSpeeds(
+            sample.vx + autoXController.calculate(pose.getX(), sample.x),
+            sample.vy + autoYController.calculate(pose.getY(), sample.y),
+            sample.omega
+                + autoThetaController.calculate(pose.getRotation().getRadians(), sample.heading));
+    // Apply the generated speeds
+    runFieldRelativeVelocityAuto(
+        speeds, TunerConstants.kSpeedAt12Volts.in(MetersPerSecond) * maxSpeedPercent);
   }
 
   public void choreoControllerWithAccel(SwerveSample sample) {

@@ -125,7 +125,7 @@ public class DriveToPose extends Command {
       Supplier<Pose2d> target,
       Supplier<Boolean> useObstacles,
       Supplier<Double> maxSpeedPercent) {
-    this(drive, target);
+    this(drive, target, useObstacles);
     this.maxSpeedPercent = maxSpeedPercent;
   }
 
@@ -281,9 +281,10 @@ public class DriveToPose extends Command {
     // obstacles.setGoal(targetPose.getTranslation());
     Logger.recordOutput("DriveToPose/UseObstacles", useObstacles.get());
     if (useObstacles.get()) {
-      drive.choreoController(
+      drive.choreoControllerWithSpeed(
           obstacles.getCmd(
-              drive.getPose(), drive.getChassisSpeeds(), 3, true, targetPose.getRotation()));
+              drive.getPose(), drive.getChassisSpeeds(), 3, true, targetPose.getRotation()),
+          maxSpeedPercent.get());
     } else {
       drive.runVelocity(
           ChassisSpeeds.fromFieldRelativeSpeeds(
