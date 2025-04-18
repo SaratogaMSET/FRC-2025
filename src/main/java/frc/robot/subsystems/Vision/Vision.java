@@ -22,11 +22,13 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.FieldConstants;
 import frc.robot.subsystems.Vision.VisionIO.PoseObservationType;
+import frc.robot.util.EqualsUtil;
 import java.util.LinkedList;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
@@ -113,6 +115,12 @@ public class Vision extends SubsystemBase {
                 || (Math.abs(observation.averageTagDistance()) > 3.75
                     && observation.type() == PoseObservationType.MEGATAG_2
                     && observation.tagCount() == 1)
+                || (observation.tagCount() == 1
+                    && !EqualsUtil.epsilonEquals(
+                        observation.pose().getRotation().getX(), 0, Units.degreesToRadians(7.5)))
+                || (observation.tagCount() == 1
+                    && !EqualsUtil.epsilonEquals(
+                        observation.pose().getRotation().getY(), 0, Units.degreesToRadians(7.5)))
 
                 // Temporarily remove trig solve until limelight position is measured out
                 // || observation.type() == PoseObservationType.TRIG_SOLVE

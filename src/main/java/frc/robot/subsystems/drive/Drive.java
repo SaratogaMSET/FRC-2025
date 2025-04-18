@@ -433,9 +433,6 @@ public class Drive extends SubsystemBase {
 
   public void choreoControllerWithSpeed(SwerveSample sample, double maxSpeedPercent) {
     // Get the current pose of the robot
-    if (maxSpeedPercent != 1.0) {
-      int x = 2;
-    }
     Pose2d pose = getPose();
     Logger.recordOutput("Choreo/CurrentPose", sample.getPose());
     Logger.recordOutput(

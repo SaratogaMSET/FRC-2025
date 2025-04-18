@@ -439,8 +439,7 @@ public class AutoPathHelper {
                         getIntakingPosition(cycle.intakeLoc()),
                         2.5,
                         Units.degreesToRadians(90)))
-            .andThen(intake())
-            ,
+            .andThen(intake()),
         Commands.runOnce(() -> intakeDriveSpeed = 1.0),
         Commands.waitUntil(
                 () ->
@@ -448,7 +447,8 @@ public class AutoPathHelper {
                         drive.getPose(),
                         getIntakingPosition(cycle.intakeLoc()),
                         0.8,
-                        Units.degreesToRadians(90))).andThen(Commands.runOnce(() -> intakeDriveSpeed = 0.1)),
+                        Units.degreesToRadians(90)))
+            .andThen(Commands.runOnce(() -> intakeDriveSpeed = 0.1)),
         new DriveToPose(
             drive,
             () -> getIntakingPosition(cycle.intakeLoc()),
