@@ -32,6 +32,7 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 import frc.robot.RobotState;
 import frc.robot.SuperStructure.BranchSelection;
+import frc.robot.SuperStructure.ScoringPosition;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.util.EqualsUtil;
 import frc.robot.util.RepulsorFieldPlanner;
@@ -199,11 +200,15 @@ public class DriveCommands {
   }
 
   public static Pose2d currentAlignPose(Supplier<BranchSelection> branch) {
-    // if ()
+    Transform2d transform = new Transform2d();
+    //Move back if L2 (more consistent)
+    if (RobotState.getInstance().getLockedScoringPosition() == ScoringPosition.L2) { 
+      transform = new Transform2d(0, -Units.inchesToMeters(1.5), new Rotation2d());
+    }
     return switch (branch.get()) {
-      case LEFT -> RobotState.getInstance().getLeftBranchPose();
-      case RIGHT -> RobotState.getInstance().getRightBranchPose();
-      default -> RobotState.getInstance().getFacePose();
+      case LEFT -> RobotState.getInstance().getLeftBranchPose().transformBy(transform);
+      case RIGHT -> RobotState.getInstance().getRightBranchPose().transformBy(transform);
+      default -> RobotState.getInstance().getFacePose().transformBy(transform);
     };
   }
 
