@@ -123,7 +123,7 @@ public class Vision extends SubsystemBase {
                         observation.pose().getRotation().getY(), 0, Units.degreesToRadians(7.5)))
 
                 // Temporarily remove trig solve until limelight position is measured out
-                // || observation.type() == PoseObservationType.TRIG_SOLVE
+                || observation.type() == PoseObservationType.TRIG_SOLVE
 
                 // Must be within the field boundaries
                 || observation.pose().getX() < 0.0

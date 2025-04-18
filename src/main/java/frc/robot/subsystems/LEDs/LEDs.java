@@ -60,6 +60,10 @@ public class LEDs extends SubsystemBase {
     double startTime = Timer.getFPGATimestamp();
 
     switch (RobotState.getInstance().getSuperStructureState()) {
+      case HANG_TEST:
+      case HANG_FINAL:
+        animate(rainbowAnimation);
+        break;
       case INTAKE_CORAL_STOP:
       case INTAKE_SPIN_BACKWARDS:
         animate(greenAnimation);

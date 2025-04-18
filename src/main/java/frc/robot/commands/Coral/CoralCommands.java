@@ -310,16 +310,8 @@ public class CoralCommands {
                         0.2),
                     slow);
               if (state.get() == ScoringPosition.L3)
-                return new FollowCommand(
-                    arm,
-                    elevator,
-                    RobotState.coralScorePoses(
-                        Arm.INTERMEDIATE_SCOREL3,
-                        Elevator.PREPL3,
-                        Arm.SCOREL3,
-                        Elevator.SCOREL3,
-                        0.35),
-                    slow);
+                return arm.setStateNaive(() -> Arm.SCOREL3)
+                    .alongWith(elevator.setElevatorState(() -> Elevator.SCOREL3));
               if (state.get() == ScoringPosition.L4)
                 return new FollowCommand(
                     arm,

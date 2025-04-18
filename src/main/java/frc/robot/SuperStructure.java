@@ -244,7 +244,7 @@ public class SuperStructure {
     leftBranchRequest = robot.gunner.povLeft();
     rightBranchRequest = robot.gunner.povRight();
     algaeDescoreHighRequest = robot.gunner.povUp();
-    algaeDescoreLowRequest = robot.gunner.povDown();
+    algaeDescoreLowRequest = new Trigger(() -> false);
 
     robot.gunner.leftTrigger().onTrue(new InstantCommand(() -> stepOverride = true));
 
@@ -255,7 +255,7 @@ public class SuperStructure {
     setL4ScoringPosition = robot.gunner.y();
     homeRequest = robot.gunner.b();
 
-    hangRequest = robot.controller.povUp();
+    hangRequest = robot.controller.povUp().or(robot.gunner.povDown());
 
     branch = BranchSelection.LEFT;
   }

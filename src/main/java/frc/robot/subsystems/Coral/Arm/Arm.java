@@ -54,7 +54,7 @@ public class Arm extends SubsystemBase {
 
   public static final double INTERMEDIATE_SCOREL4 =
       1.6659; // 1.89906821 + Units.degreesToRadians(6);
-  public static final double INTERMEDIATE_SCOREL3 = 1.996;
+  public static final double INTERMEDIATE_SCOREL3 = 2.07 - Units.degreesToRadians(5);
   public static final double INTERMEDIATE_SCOREL2 = -1.935883754;
 
   public static final double PREP_ALGAE_REMOVAL_LOW = PREPL3;
