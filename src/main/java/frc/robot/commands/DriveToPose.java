@@ -330,7 +330,10 @@ public class DriveToPose extends Command {
   @Override
   public boolean isFinished() {
     if (DriverStation.isAutonomous()) return withinTolerance(0.04, Rotation2d.fromDegrees(1.25));
-    return withinTolerance(0.0254, Rotation2d.fromDegrees(1.25));
+    // return false;
+    return withinTolerance(
+        0.0254 / 2,
+        Rotation2d.fromDegrees(1.25)); // TODO: @ Arvin, you should find a way to decrease this
   }
 
   /** Checks if the robot pose is within the allowed drive and theta tolerances. */

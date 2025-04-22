@@ -337,8 +337,21 @@ public class CoralCommands {
     return Commands.defer(
             () -> {
               if (state.get() == ScoringPosition.L2)
-                return arm.setStateNaive(() -> Arm.INTERMEDIATE_SCOREL2, slow)
-                    .alongWith(elevator.setElevatorState(() -> Elevator.PREPL2));
+                return arm.naiveUntilPosition(() -> Arm.PRE_INTERMEDIATE_L2, slow)
+                    .deadlineFor(elevator.holdPosition())
+                    .andThen(
+                        new FollowCommand(
+                            arm,
+                            elevator,
+                            RobotState.coralScorePoses(
+                                Arm.PRE_INTERMEDIATE_L2,
+                                Elevator.PREPL2,
+                                Arm.INTERMEDIATE_SCOREL2,
+                                Elevator.INTERMEDIATE_SCOREL2,
+                                0.5),
+                            slow));
+              // return arm.setStateNaive(() -> Arm.INTERMEDIATE_SCOREL2, slow)
+              //     .alongWith(elevator.setElevatorState(() -> Elevator.PREPL2));
               if (state.get() == ScoringPosition.L3)
                 return arm.setStateNaive(() -> Arm.INTERMEDIATE_SCOREL3, slow)
                     .alongWith(elevator.setElevatorState(() -> Elevator.PREPL3));

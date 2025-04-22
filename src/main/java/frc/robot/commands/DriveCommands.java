@@ -203,7 +203,7 @@ public class DriveCommands {
     Transform2d transform = new Transform2d();
     // Move back if L2 (more consistent)
     if (RobotState.getInstance().getLockedScoringPosition() == ScoringPosition.L2) {
-      transform = new Transform2d(0, -Units.inchesToMeters(2), new Rotation2d());
+      transform = new Transform2d(0, -Units.inchesToMeters(3.5), new Rotation2d());
     }
     return switch (branch.get()) {
       case LEFT -> RobotState.getInstance().getLeftBranchPose().transformBy(transform);

@@ -50,12 +50,14 @@ public class Arm extends SubsystemBase {
 
   public static final double PREPL4 = 1.4419419; // TODO
   public static final double PREPL3 = 1.3867186;
+  public static final double PRE_INTERMEDIATE_L2 = -1.884;
   public static final double PREPL2 = -1.4695536;
 
   public static final double INTERMEDIATE_SCOREL4 =
       1.6659; // 1.89906821 + Units.degreesToRadians(6);
   public static final double INTERMEDIATE_SCOREL3 = 2.07 - Units.degreesToRadians(5);
-  public static final double INTERMEDIATE_SCOREL2 = -1.935883754;
+  public static final double INTERMEDIATE_SCOREL2 =
+      -2.2 - Units.degreesToRadians(2); // -1.935883754;
 
   public static final double PREP_ALGAE_REMOVAL_LOW = PREPL3;
   public static final double PREP_ALGAE_REMOVAL_HIGH = PREPL3;
@@ -70,7 +72,7 @@ public class Arm extends SubsystemBase {
 
   public static final double SCOREL4 = 1.89996 + Units.degreesToRadians(6);
   public static final double SCOREL3 = INTERMEDIATE_SCOREL3;
-  public static final double SCOREL2 = -1.935883754;
+  public static final double SCOREL2 = INTERMEDIATE_SCOREL2; // -1.935883754;
 
   public static final double ARM_COLLISION_FEEDER_UPPER = -0.34;
   public static final double ARM_COLLISION_FEEDER_LOWER =

@@ -557,7 +557,7 @@ public class SuperStructure {
             () ->
                 (CoralCommands.atScorePosition(arm, lockedScoringPosition)
                         & elevator.atScorePosition(lockedScoringPosition))
-                    || stateTimer.hasElapsed(2)) // at goal + score request
+                    || stateTimer.hasElapsed(1)) // at goal + score request
         .onTrue(
             Commands.either(
                     arm.setStateNaive(() -> Arm.AVOIDING_REEF)
@@ -568,6 +568,14 @@ public class SuperStructure {
                             || lockedScoringPosition == ScoringPosition.ALGAE_REMOVAL_HIGH
                             || lockedScoringPosition == ScoringPosition.ALGAE_REMOVAL_LOW))
                 .withTimeout(0.5)
+                .andThen(
+                    Commands.either(
+                            arm.naiveUntilPosition(() -> Arm.ARM_COLLISION_MICKY, true)
+                                .deadlineFor(
+                                    elevator.setElevatorState(() -> Elevator.INTERMEDIATE_SCOREL2)),
+                            Commands.none(),
+                            () -> lockedScoringPosition == ScoringPosition.L2)
+                        .withTimeout(0.5))
                 .andThen(setStateCommand(SuperStructureState.IDLE)))
         .onTrue(Commands.run(() -> CoralVisualizer.dropCoral()));
 

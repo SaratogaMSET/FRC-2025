@@ -17,7 +17,6 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.RobotBase;
-import frc.robot.subsystems.Coral.Arm.Arm;
 
 /**
  * This class defines the runtime mode used by AdvantageKit. The mode is always "real" when running
@@ -119,7 +118,7 @@ public final class Constants {
       public static final double JKG_METERS_SQUARED =
           ARM_LENGTH * ARM_LENGTH * Units.lbsToKilograms(5) * 1 / 3;
 
-      public static final double MIN_ANGLE = Arm.INTERMEDIATE_SCOREL2 - 0.01;
+      public static final double MIN_ANGLE = -2.25;
       public static final double MAX_ANGLE = 2.22;
 
       public static final double TIME_TO_GOAL = 0.511;
