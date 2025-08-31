@@ -91,7 +91,7 @@ public class Drive extends SubsystemBase {
   private Field2d field = new Field2d();
 
   private static final double WHEEL_COF = 1.542; // Black nitrile
-  private static final RobotConfig PP_CONFIG =
+  private static final RobotConfig PP_CONFIG = //give pathplanner mass, wheel radius, max module speed, motor model
       new RobotConfig(
           ROBOT_MASS_KG,
           ROBOT_MOI,
@@ -105,12 +105,12 @@ public class Drive extends SubsystemBase {
               1),
           getModuleTranslations());
 
-  static final Lock odometryLock = new ReentrantLock();
+  static final Lock odometryLock = new ReentrantLock(); // ensure consistent reads while updating odometry
   private final GyroIO gyroIO;
   private final GyroIOInputsAutoLogged gyroInputs = new GyroIOInputsAutoLogged();
   private final Module[] modules = new Module[4]; // FL, FR, BL, BR
   private final SysIdRoutine sysId;
-  private final Alert gyroDisconnectedAlert =
+  private final Alert gyroDisconnectedAlert = //alert when gyro disconnects
       new Alert("Disconnected gyro, using kinematics as fallback.", AlertType.kError);
 
   private final SwerveSetpointGenerator setpointGenerator;
@@ -132,7 +132,7 @@ public class Drive extends SubsystemBase {
   private SwerveDriveOdometry odometryBlind =
       new SwerveDriveOdometry(kinematics, rawGyroRotation, lastModulePositions);
 
-  private PIDController autoXController = new PIDController(1.2, 0, 0);
+  private PIDController autoXController = new PIDController(1.2, 0, 0); //closed loop correction when following samples/paths
   private PIDController autoYController = new PIDController(1.2, 0, 0);
   private PIDController autoThetaController = new PIDController(1.2, 0, 0);
 
@@ -173,7 +173,7 @@ public class Drive extends SubsystemBase {
               new Transform2d(
                   (DRIVE_BASE_RADIUS * 1.25) - Units.inchesToMeters(0.25),
                   0,
-                  new Rotation2d(Math.PI / 2))));
+                  new Rotation2d(Math.PI / 2)))); //Shift forward by 1.25 times radius -0.25 in and rotate to face 90 for safe and consistent offset
 
       repulsorIntermediateLocations.set(
           i,
