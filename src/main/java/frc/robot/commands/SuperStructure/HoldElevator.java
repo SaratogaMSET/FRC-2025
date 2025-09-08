@@ -14,7 +14,7 @@ public class HoldElevator extends Command {
 
   @Override
   public void initialize() {
-    elevatorHeight = elevator.getElevatorHeight();
+    elevatorHeight = elevator.getAverageExtension();
   }
 
   @Override
