@@ -59,30 +59,30 @@ public class Elevator extends SubsystemBase {
 
   public static final double HANG = 0.0;
 
-  private static final LoggedTunableNumber ELEVATOR_KP_SIM =
-      new LoggedTunableNumber("Elevator/ElevatorKP", ElevatorConstants.Sim.kP);
-  private static final LoggedTunableNumber ELEVATOR_KD_SIM =
-      new LoggedTunableNumber("Elevator/ElevatorKD", ElevatorConstants.Sim.kD);
-  private static final LoggedTunableNumber ELEVATOR_KG_SIM =
-      new LoggedTunableNumber("Elevator/ElevatorKG", ElevatorConstants.Sim.kG);
-  private static final LoggedTunableNumber ELEVATOR_KV_SIM =
-      new LoggedTunableNumber("Elevator/ElevatorKV", ElevatorConstants.Sim.kV);
-  private static final LoggedTunableNumber ELEVATOR_KA_SIM =
-      new LoggedTunableNumber("Elevator/ElevatorKA", ElevatorConstants.Sim.kA);
-  private static final LoggedTunableNumber ELEVATOR_KS_SIM =
-      new LoggedTunableNumber("Elevator/ElevatorKS", ElevatorConstants.Sim.kS);
-  private static final LoggedTunableNumber ELEVATOR_MAXV_SIM =
-      new LoggedTunableNumber("Elevator/ElevatorMAXV", ElevatorConstants.maxV);
+  private static final LoggedTunableNumber ELEVATOR_KP_SIM = new LoggedTunableNumber("Elevator/ElevatorKP",
+      ElevatorConstants.Sim.kP);
+  private static final LoggedTunableNumber ELEVATOR_KD_SIM = new LoggedTunableNumber("Elevator/ElevatorKD",
+      ElevatorConstants.Sim.kD);
+  private static final LoggedTunableNumber ELEVATOR_KG_SIM = new LoggedTunableNumber("Elevator/ElevatorKG",
+      ElevatorConstants.Sim.kG);
+  private static final LoggedTunableNumber ELEVATOR_KV_SIM = new LoggedTunableNumber("Elevator/ElevatorKV",
+      ElevatorConstants.Sim.kV);
+  private static final LoggedTunableNumber ELEVATOR_KA_SIM = new LoggedTunableNumber("Elevator/ElevatorKA",
+      ElevatorConstants.Sim.kA);
+  private static final LoggedTunableNumber ELEVATOR_KS_SIM = new LoggedTunableNumber("Elevator/ElevatorKS",
+      ElevatorConstants.Sim.kS);
+  private static final LoggedTunableNumber ELEVATOR_MAXV_SIM = new LoggedTunableNumber("Elevator/ElevatorMAXV",
+      ElevatorConstants.maxV);
 
-  private static final LoggedTunableNumber ELEVATOR_CURRENT_TEST =
-      new LoggedTunableNumber("Elevator/Current Amps to Test", 0);
+  private static final LoggedTunableNumber ELEVATOR_CURRENT_TEST = new LoggedTunableNumber(
+      "Elevator/Current Amps to Test", 0);
 
-  private static final LoggedTunableNumber ELEVATOR_SETPOINT_METERS =
-      new LoggedTunableNumber("Elevator/Meters to Test", 0.54545);
+  private static final LoggedTunableNumber ELEVATOR_SETPOINT_METERS = new LoggedTunableNumber("Elevator/Meters to Test",
+      0.54545);
 
   private ElevatorVisualizer visualizer = new ElevatorVisualizer("ElevatorReal", null);
-  private ElevatorVisualizer setpointVisualizer =
-      new ElevatorVisualizer("ElevatorSetpoint", new Color8Bit(Color.kTeal));
+  private ElevatorVisualizer setpointVisualizer = new ElevatorVisualizer("ElevatorSetpoint",
+      new Color8Bit(Color.kTeal));
 
   private ElevatorFeedforward feedforward;
   public static double step = 0.0;
@@ -97,33 +97,26 @@ public class Elevator extends SubsystemBase {
 
   /**
    * Constructor for the Elevator subsystem.
+   *
    * @param io
    */
-
   public Elevator(ElevatorIO io) {
     this.io = io;
 
-    feedforward =
-        new ElevatorFeedforward(
-            ELEVATOR_KS_SIM.get(),
-            ELEVATOR_KG_SIM.get(),
-            ELEVATOR_KV_SIM.get(),
-            ELEVATOR_KA_SIM.get());
-    profile =
-        new ExponentialProfile(
-            ExponentialProfile.Constraints.fromCharacteristics(
-                ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
+    feedforward = new ElevatorFeedforward(
+        ELEVATOR_KS_SIM.get(),
+        ELEVATOR_KG_SIM.get(),
+        ELEVATOR_KV_SIM.get(),
+        ELEVATOR_KA_SIM.get());
+    profile = new ExponentialProfile(
+        ExponentialProfile.Constraints.fromCharacteristics(
+            ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
     pid = new PIDController(ELEVATOR_KP_SIM.get(), 0.0, ELEVATOR_KD_SIM.get());
     resetEncoders();
-    masterDisconnectedAlert =
-        new Alert("Disconnected master motor on elevator.", Alert.AlertType.kError);
+    masterDisconnectedAlert = new Alert("Disconnected master motor on elevator.", Alert.AlertType.kError);
   }
 
-  /**
-   * Will be called periodically in the main robot loop
-   * Runs every 20 ms
-   */
-
+  /** Will be called periodically in the main robot loop Runs every 20 ms */
   @Override
   public void periodic() {
     io.updateInputs(inputs);
@@ -136,7 +129,9 @@ public class Elevator extends SubsystemBase {
         .setCenterGravityHeightMeters(
             Units.inchesToMeters(
                 MathUtil.interpolate(
-                    MIN_CG_HEIGHT_INCHES, MAX_CG_HEIGHT_INCHES, getAverageExtension() / ElevatorConstants.HARD_LIMIT_HEIGHT)));
+                    MIN_CG_HEIGHT_INCHES,
+                    MAX_CG_HEIGHT_INCHES,
+                    getAverageExtension() / ElevatorConstants.HARD_LIMIT_HEIGHT)));
 
     updateControllers();
     visualizer.update(getAverageExtension());
@@ -150,27 +145,28 @@ public class Elevator extends SubsystemBase {
 
   /**
    * Gets the average extension of the elevator in meters.
+   *
    * @return The average extension in meters.
    */
-
   public double getAverageExtension() {
     return inputs.positionMeters;
   }
 
   /**
    * Gets the average velocity of the elevator in meters per second.
+   *
    * @return The average velocity in meters per second.
    */
-
   public double getAverageVelocity() {
     return inputs.velocityMetersPerSec;
   }
 
   /**
-   * Sets the voltage of the elevator to the KG value (constant value to stay up against gravity).
+   * Sets the voltage of the elevator to the KG value (constant value to stay up
+   * against gravity).
+   *
    * @deprecated Use setVoltage(double voltage) instead.
    */
-
   @Deprecated(forRemoval = true)
   public void setVoltageKG() {
     setVoltage(ELEVATOR_KG_SIM.get());
@@ -178,32 +174,29 @@ public class Elevator extends SubsystemBase {
 
   /**
    * Commands sets the voltage state of the elevator using setVoltage().
+   *
    * @param voltage1
    * @return The command to set the voltage state.
    */
-
   public Command setVoltageState(double voltage1) {
     return this.run(() -> setVoltage(voltage1));
   }
- 
+
   /**
    * Sets the voltage of the elevator (io object).
+   *
    * @param voltage1
    */
   public void setVoltage(double voltage1) {
     io.setVoltage(voltage1);
   }
 
-  /**
-   * Resets the encoders of the elevator (io object).
-   */
+  /** Resets the encoders of the elevator (io object). */
   public void resetEncoders() {
     io.resetEncoder();
   }
 
-  /**
-   * Stops the elevator (io object). Using stop defined in IOReal.
-   */
+  /** Stops the elevator (io object). Using stop defined in IOReal. */
   public void stopElevator() {
     io.stop();
   }
@@ -217,9 +210,10 @@ public class Elevator extends SubsystemBase {
 
   /**
    * Runs a PID loop to the goal position with bounds checking.
-   * @param goal The goal position in meters, clamped between 0.0 and HARD_LIMIT_HEIGHT.
+   *
+   * @param goal The goal position in meters, clamped between 0.0 and
+   *             HARD_LIMIT_HEIGHT.
    */
-
   public void clampedPID(double goal) {
     goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.HARD_LIMIT_HEIGHT);
     Logger.recordOutput("SubsystemGoals/Elevator Goal Meters", goal);
@@ -245,16 +239,14 @@ public class Elevator extends SubsystemBase {
     elevatorSetpointGoal = goal;
   }
 
-  /**
-   * Resets the PID controller.
-   */
-
+  /** Resets the PID controller. */
   public void resetController() {
     pid.reset();
   }
 
   /**
    * Sets the elevator state to the given position in meters using clampedPID().
+   *
    * @param meters
    * @return The command to set the elevator state. VERY IMPORTANT
    */
@@ -263,7 +255,10 @@ public class Elevator extends SubsystemBase {
   }
 
   /**
-   * Sets the elevator to a prep position based on the scoring position. Aligns elevator with superstructure.
+   * Sets the elevator to a prep position based on the scoring position. Aligns
+   * elevator with
+   * superstructure.
+   *
    * @param state
    * @return The command to set the elevator to the prep position.
    */
@@ -329,8 +324,10 @@ public class Elevator extends SubsystemBase {
         },
         Set.of(this));
   }
+
   /**
    * Homes the elevator by running it down until a current spike is detected.
+   *
    * @return The command to home the elevator.
    */
   public Command elevatorHomeCommand() {
@@ -348,8 +345,9 @@ public class Elevator extends SubsystemBase {
   }
 
   /**
-   * THIS SHOULD BE THE ONLY BOUNDS CHECKING CODE RUN FROM THIS SUBSYSTEM. IT HAS TUNED UNITS Checks using epsilonEquals
-   * if the elevator is at the setpoint
+   * THIS SHOULD BE THE ONLY BOUNDS CHECKING CODE RUN FROM THIS SUBSYSTEM. IT HAS
+   * TUNED UNITS Checks
+   * using epsilonEquals if the elevator is at the setpoint
    *
    * @param goal Position Meters
    * @return True if at position, false if not
@@ -382,27 +380,29 @@ public class Elevator extends SubsystemBase {
         ELEVATOR_KD_SIM);
     LoggedTunableNumber.ifChanged(
         hashCode(),
-        () ->
-            feedforward =
-                new ElevatorFeedforward(
-                    ELEVATOR_KS_SIM.get(),
-                    ELEVATOR_KG_SIM.get(),
-                    ELEVATOR_KV_SIM.get(),
-                    ELEVATOR_KA_SIM.get()),
+        () -> feedforward = new ElevatorFeedforward(
+            ELEVATOR_KS_SIM.get(),
+            ELEVATOR_KG_SIM.get(),
+            ELEVATOR_KV_SIM.get(),
+            ELEVATOR_KA_SIM.get()),
         ELEVATOR_KS_SIM,
         ELEVATOR_KG_SIM,
         ELEVATOR_KV_SIM,
         ELEVATOR_KA_SIM);
   }
+
   /**
    * Runs the servo to angle 0.
+   *
    * @return Instantcommand to run the servo.
    */
   public Command runServo() {
     return Commands.runOnce(() -> servo.setAngle(0));
   }
+
   /**
    * Runs a current test on the elevator.
+   *
    * @return The command to run the current test.
    */
   public Command runTestCurrent() {
@@ -410,16 +410,18 @@ public class Elevator extends SubsystemBase {
         .until(() -> atPosition(0))
         .andThen(Commands.run(() -> io.setTorqueAmps(-45))); // HOLD AMPS IS 45
   }
+
   /**
    * Runs a position test on the elevator.
+   *
    * @return The command to run the position test.
    */
-
   public Command runTestPosition() {
     return Commands.defer(
         () -> setElevatorState(() -> ELEVATOR_SETPOINT_METERS.get()), Set.of(this));
   }
-  // Below are getters and setters for homing and position checks for superstructure.
+  // Below are getters and setters for homing and position checks for
+  // superstructure.
 
   public boolean isHomed() {
     return RobotState.getInstance().isElevatorHasHomed();
