@@ -19,6 +19,7 @@ import org.littletonrobotics.junction.AutoLog;
 
 public interface VisionIO {
   @AutoLog
+  // data container for storing camera data
   public static class VisionIOInputs {
     public boolean connected = false;
     public TargetObservation latestTargetObservation =
@@ -39,6 +40,7 @@ public interface VisionIO {
       double averageTagDistance,
       PoseObservationType type) {}
 
+  // different types of calculation methods to determine robot pose
   public static enum PoseObservationType {
     MEGATAG_1,
     MEGATAG_2,

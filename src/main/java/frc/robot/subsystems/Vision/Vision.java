@@ -39,11 +39,11 @@ public class Vision extends SubsystemBase {
   private final VisionIOInputsAutoLogged[] inputs;
   private final Alert[] disconnectedAlerts;
 
-  public Vision(VisionConsumer consumer, VisionIO... io) {
+  public Vision(VisionConsumer consumer, VisionIO... io) { // ... means one or more cameras
     this.consumer = consumer;
-    this.io = io;
+    this.io = io; // camera objects, gets data from the camera
 
-    // Initialize inputs
+    // Initialize inputs, holds latest camera data and is updated by io camera objects
     this.inputs = new VisionIOInputsAutoLogged[io.length];
     for (int i = 0; i < inputs.length; i++) {
       inputs[i] = new VisionIOInputsAutoLogged();
@@ -67,6 +67,7 @@ public class Vision extends SubsystemBase {
     return inputs[cameraIndex].latestTargetObservation.tx();
   }
 
+  // called periodically to update cameras and log camera data
   @Override
   public void periodic() {
     for (int i = 0; i < io.length; i++) {
@@ -186,7 +187,7 @@ public class Vision extends SubsystemBase {
       allRobotPosesAccepted.addAll(robotPosesAccepted);
       allRobotPosesRejected.addAll(robotPosesRejected);
     }
-
+    // if the calculations with tag give an acceptable robot pose, record that the tag was seen
     if (allRobotPosesAccepted.size() > 0)
       frc.robot.RobotState.getInstance().setVisionTargetSeen(true);
     else frc.robot.RobotState.getInstance().setVisionTargetSeen(false);
@@ -207,6 +208,7 @@ public class Vision extends SubsystemBase {
         allRobotPosesRejected.toArray(new Pose3d[allRobotPosesRejected.size()]));
   }
 
+  // gives data to pose estimator
   @FunctionalInterface
   public static interface VisionConsumer {
     public void accept(

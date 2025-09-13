@@ -83,6 +83,7 @@ public class VisionConstants {
   public static SimCameraProperties CHUM_CAMERA_SIM_CONSTANTS;
   public static SimCameraProperties CHUM_CAMERA_2_SIM_CONSTANTS;
 
+  // camera callibrations for the chum cameras
   static {
     try {
       CHUM_CAMERA_SIM_CONSTANTS =
