@@ -59,30 +59,30 @@ public class Elevator extends SubsystemBase {
 
   public static final double HANG = 0.0;
 
-  private static final LoggedTunableNumber ELEVATOR_KP_SIM = new LoggedTunableNumber("Elevator/ElevatorKP",
-      ElevatorConstants.Sim.kP);
-  private static final LoggedTunableNumber ELEVATOR_KD_SIM = new LoggedTunableNumber("Elevator/ElevatorKD",
-      ElevatorConstants.Sim.kD);
-  private static final LoggedTunableNumber ELEVATOR_KG_SIM = new LoggedTunableNumber("Elevator/ElevatorKG",
-      ElevatorConstants.Sim.kG);
-  private static final LoggedTunableNumber ELEVATOR_KV_SIM = new LoggedTunableNumber("Elevator/ElevatorKV",
-      ElevatorConstants.Sim.kV);
-  private static final LoggedTunableNumber ELEVATOR_KA_SIM = new LoggedTunableNumber("Elevator/ElevatorKA",
-      ElevatorConstants.Sim.kA);
-  private static final LoggedTunableNumber ELEVATOR_KS_SIM = new LoggedTunableNumber("Elevator/ElevatorKS",
-      ElevatorConstants.Sim.kS);
-  private static final LoggedTunableNumber ELEVATOR_MAXV_SIM = new LoggedTunableNumber("Elevator/ElevatorMAXV",
-      ElevatorConstants.maxV);
+  private static final LoggedTunableNumber ELEVATOR_KP_SIM =
+      new LoggedTunableNumber("Elevator/ElevatorKP", ElevatorConstants.Sim.kP);
+  private static final LoggedTunableNumber ELEVATOR_KD_SIM =
+      new LoggedTunableNumber("Elevator/ElevatorKD", ElevatorConstants.Sim.kD);
+  private static final LoggedTunableNumber ELEVATOR_KG_SIM =
+      new LoggedTunableNumber("Elevator/ElevatorKG", ElevatorConstants.Sim.kG);
+  private static final LoggedTunableNumber ELEVATOR_KV_SIM =
+      new LoggedTunableNumber("Elevator/ElevatorKV", ElevatorConstants.Sim.kV);
+  private static final LoggedTunableNumber ELEVATOR_KA_SIM =
+      new LoggedTunableNumber("Elevator/ElevatorKA", ElevatorConstants.Sim.kA);
+  private static final LoggedTunableNumber ELEVATOR_KS_SIM =
+      new LoggedTunableNumber("Elevator/ElevatorKS", ElevatorConstants.Sim.kS);
+  private static final LoggedTunableNumber ELEVATOR_MAXV_SIM =
+      new LoggedTunableNumber("Elevator/ElevatorMAXV", ElevatorConstants.maxV);
 
-  private static final LoggedTunableNumber ELEVATOR_CURRENT_TEST = new LoggedTunableNumber(
-      "Elevator/Current Amps to Test", 0);
+  private static final LoggedTunableNumber ELEVATOR_CURRENT_TEST =
+      new LoggedTunableNumber("Elevator/Current Amps to Test", 0);
 
-  private static final LoggedTunableNumber ELEVATOR_SETPOINT_METERS = new LoggedTunableNumber("Elevator/Meters to Test",
-      0.54545);
+  private static final LoggedTunableNumber ELEVATOR_SETPOINT_METERS =
+      new LoggedTunableNumber("Elevator/Meters to Test", 0.54545);
 
   private ElevatorVisualizer visualizer = new ElevatorVisualizer("ElevatorReal", null);
-  private ElevatorVisualizer setpointVisualizer = new ElevatorVisualizer("ElevatorSetpoint",
-      new Color8Bit(Color.kTeal));
+  private ElevatorVisualizer setpointVisualizer =
+      new ElevatorVisualizer("ElevatorSetpoint", new Color8Bit(Color.kTeal));
 
   private ElevatorFeedforward feedforward;
   public static double step = 0.0;
@@ -103,17 +103,20 @@ public class Elevator extends SubsystemBase {
   public Elevator(ElevatorIO io) {
     this.io = io;
 
-    feedforward = new ElevatorFeedforward(
-        ELEVATOR_KS_SIM.get(),
-        ELEVATOR_KG_SIM.get(),
-        ELEVATOR_KV_SIM.get(),
-        ELEVATOR_KA_SIM.get());
-    profile = new ExponentialProfile(
-        ExponentialProfile.Constraints.fromCharacteristics(
-            ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
+    feedforward =
+        new ElevatorFeedforward(
+            ELEVATOR_KS_SIM.get(),
+            ELEVATOR_KG_SIM.get(),
+            ELEVATOR_KV_SIM.get(),
+            ELEVATOR_KA_SIM.get());
+    profile =
+        new ExponentialProfile(
+            ExponentialProfile.Constraints.fromCharacteristics(
+                ELEVATOR_MAXV_SIM.get(), ELEVATOR_KV_SIM.get(), ELEVATOR_KA_SIM.get()));
     pid = new PIDController(ELEVATOR_KP_SIM.get(), 0.0, ELEVATOR_KD_SIM.get());
     resetEncoders();
-    masterDisconnectedAlert = new Alert("Disconnected master motor on elevator.", Alert.AlertType.kError);
+    masterDisconnectedAlert =
+        new Alert("Disconnected master motor on elevator.", Alert.AlertType.kError);
   }
 
   /** Will be called periodically in the main robot loop Runs every 20 ms */
@@ -162,8 +165,7 @@ public class Elevator extends SubsystemBase {
   }
 
   /**
-   * Sets the voltage of the elevator to the KG value (constant value to stay up
-   * against gravity).
+   * Sets the voltage of the elevator to the KG value (constant value to stay up against gravity).
    *
    * @deprecated Use setVoltage(double voltage) instead.
    */
@@ -211,8 +213,7 @@ public class Elevator extends SubsystemBase {
   /**
    * Runs a PID loop to the goal position with bounds checking.
    *
-   * @param goal The goal position in meters, clamped between 0.0 and
-   *             HARD_LIMIT_HEIGHT.
+   * @param goal The goal position in meters, clamped between 0.0 and HARD_LIMIT_HEIGHT.
    */
   public void clampedPID(double goal) {
     goal = MathUtil.clamp(goal, 0.0, ElevatorConstants.HARD_LIMIT_HEIGHT);
@@ -255,8 +256,7 @@ public class Elevator extends SubsystemBase {
   }
 
   /**
-   * Sets the elevator to a prep position based on the scoring position. Aligns
-   * elevator with
+   * Sets the elevator to a prep position based on the scoring position. Aligns elevator with
    * superstructure.
    *
    * @param state
@@ -345,8 +345,7 @@ public class Elevator extends SubsystemBase {
   }
 
   /**
-   * THIS SHOULD BE THE ONLY BOUNDS CHECKING CODE RUN FROM THIS SUBSYSTEM. IT HAS
-   * TUNED UNITS Checks
+   * THIS SHOULD BE THE ONLY BOUNDS CHECKING CODE RUN FROM THIS SUBSYSTEM. IT HAS TUNED UNITS Checks
    * using epsilonEquals if the elevator is at the setpoint
    *
    * @param goal Position Meters
@@ -380,11 +379,13 @@ public class Elevator extends SubsystemBase {
         ELEVATOR_KD_SIM);
     LoggedTunableNumber.ifChanged(
         hashCode(),
-        () -> feedforward = new ElevatorFeedforward(
-            ELEVATOR_KS_SIM.get(),
-            ELEVATOR_KG_SIM.get(),
-            ELEVATOR_KV_SIM.get(),
-            ELEVATOR_KA_SIM.get()),
+        () ->
+            feedforward =
+                new ElevatorFeedforward(
+                    ELEVATOR_KS_SIM.get(),
+                    ELEVATOR_KG_SIM.get(),
+                    ELEVATOR_KV_SIM.get(),
+                    ELEVATOR_KA_SIM.get()),
         ELEVATOR_KS_SIM,
         ELEVATOR_KG_SIM,
         ELEVATOR_KV_SIM,
