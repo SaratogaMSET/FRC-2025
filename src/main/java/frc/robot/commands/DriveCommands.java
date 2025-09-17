@@ -31,11 +31,8 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 import frc.robot.RobotState;
-import frc.robot.SuperStructure.BranchSelection;
-import frc.robot.SuperStructure.ScoringPosition;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.util.EqualsUtil;
-import frc.robot.util.RepulsorFieldPlanner;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.LinkedList;
@@ -151,34 +148,6 @@ public class DriveCommands {
   }
 
   // supplier branch true = left, supplier branch false = right
-  public static Command goToBranchWithObstaclesRepulsor(
-      Drive drive, Supplier<BranchSelection> branchSelection) {
-    RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
-    return Commands.run(
-        () -> {
-          Pose2d targetPose = currentAlignPose(branchSelection);
-          obstacles.setGoal(targetPose.getTranslation());
-          drive.choreoController(
-              obstacles.getCmd(
-                  drive.getPose(), drive.getChassisSpeeds(), 2, true, targetPose.getRotation()));
-        },
-        drive);
-  }
-
-  public static Command goToBranch(Drive drive, Supplier<BranchSelection> branchSelection) {
-    return new DriveToPose(drive, () -> currentAlignPose(branchSelection), () -> false, () -> 1.0)
-        .beforeStarting(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true)));
-
-    // Disable auto scoring. 3-26-2025
-    // After finishing the drive command
-    // .andThen(
-    //     new InstantCommand(
-    //         () -> {
-    //           RobotState.getInstance()
-    //               .setReadyToAutoScore(RobotState.getInstance().isAtBranchPose());
-    //           RobotState.getInstance().setAtBranchPose(false);
-    //         })); // set the branch selected
-  }
 
   public static Command scoreAtArbitraryPose(
       Drive drive, Supplier<Pose2d> targetPose, double prepTolerance, boolean repulsor) {
@@ -197,19 +166,6 @@ public class DriveCommands {
                     EqualsUtil.GeomExtensions.epsilonEquals(
                         drive.getPose(), targetPose.get(), prepTolerance, 0.1))
             .andThen(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true))));
-  }
-
-  public static Pose2d currentAlignPose(Supplier<BranchSelection> branch) {
-    Transform2d transform = new Transform2d();
-    // Move back if L2 (more consistent)
-    if (RobotState.getInstance().getLockedScoringPosition() == ScoringPosition.L2) {
-      transform = new Transform2d(0, -Units.inchesToMeters(3.5), new Rotation2d());
-    }
-    return switch (branch.get()) {
-      case LEFT -> RobotState.getInstance().getLeftBranchPose().transformBy(transform);
-      case RIGHT -> RobotState.getInstance().getRightBranchPose().transformBy(transform);
-      default -> RobotState.getInstance().getFacePose().transformBy(transform);
-    };
   }
 
   /**

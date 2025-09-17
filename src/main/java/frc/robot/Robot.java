@@ -25,7 +25,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.generated.TunerConstants;
-import frc.robot.subsystems.Coral.CoralVisualizer;
 import frc.robot.util.AllianceFlipUtil;
 import frc.robot.util.EqualsUtil;
 import org.littletonrobotics.junction.LogFileUtil;
@@ -139,8 +138,6 @@ public class Robot extends LoggedRobot {
     } else if (RobotController.getBatteryVoltage() >= 12) {
       battery.set(false);
     }
-
-    robotContainer.superstructure.periodic();
   }
 
   /** This function is called once when the robot is disabled. */
@@ -212,15 +209,12 @@ public class Robot extends LoggedRobot {
 
   /** This function is called once when the robot is first started up. */
   @Override
-  public void simulationInit() {
-    CoralVisualizer.resetAutoCoral();
-  }
+  public void simulationInit() {}
 
   /** This function is called periodically whilst in simulation. */
   @Override
   public void simulationPeriodic() {
-    CoralVisualizer.showAutoCoral();
-    CoralVisualizer.showHeldCoral();
+
     Logger.recordOutput(
         "Debug/alignedForAutonomous", RobotState.getInstance().isAlignedForAutonomous());
     if (EqualsUtil.GeomExtensions.epsilonEquals(
