@@ -39,8 +39,6 @@ public class VisionIOPhotonVision implements VisionIO {
   protected final Transform3d robotToCamera;
   protected final Supplier<Pose2d> robotPoseSupplier;
   protected final PhotonPoseEstimator photonPoseEstimator;
-  private List<PoseObservation> poseObservations;
-  private Set<Short> tagIds;
 
   /**
    * Creates a new VisionIOPhotonVision.
@@ -59,13 +57,13 @@ public class VisionIOPhotonVision implements VisionIO {
         new PhotonPoseEstimator(
             FieldConstants.aprilTags, PoseStrategy.MULTI_TAG_PNP_ON_COPROCESSOR, robotToCamera);
     this.photonPoseEstimator.setMultiTagFallbackStrategy(PoseStrategy.PNP_DISTANCE_TRIG_SOLVE);
-
-    tagIds = new HashSet<>();
-    poseObservations = new LinkedList<>();
   }
 
   @Override
   public void updateInputs(VisionIOInputs inputs) {
+    List<PoseObservation> poseObservations = new LinkedList<>();
+    ;
+    Set<Short> tagIds = new HashSet<>();
     inputs.connected = camera.isConnected();
 
     // Read new camera observations
@@ -82,10 +80,10 @@ public class VisionIOPhotonVision implements VisionIO {
 
       // Add pose observation
       if (result.multitagResult.isPresent()) { // Multitag result
-        multitagPoseObservation(result);
+        multitagPoseObservation(result, poseObservations, tagIds);
 
       } else if (!result.targets.isEmpty()) { // Single tag result (use trig solve)
-        singletagPoseObservation(result);
+        singletagPoseObservation(result, poseObservations, tagIds);
       }
     }
 
@@ -103,7 +101,8 @@ public class VisionIOPhotonVision implements VisionIO {
     }
   }
 
-  public void multitagPoseObservation(PhotonPipelineResult result) {
+  public void multitagPoseObservation(
+      PhotonPipelineResult result, List<PoseObservation> poseObservations, Set<Short> tagIds) {
     var multitagResult = result.multitagResult.get();
     tagIds.addAll(multitagResult.fiducialIDsUsed);
     // Calculate robot pose
@@ -127,7 +126,8 @@ public class VisionIOPhotonVision implements VisionIO {
             PoseObservationType.PHOTONVISION)); // Observation type
   }
 
-  public void singletagPoseObservation(PhotonPipelineResult result) {
+  public void singletagPoseObservation(
+      PhotonPipelineResult result, List<PoseObservation> poseObservations, Set<Short> tagIds) {
     var target = result.targets.get(0);
     tagIds.add((short) target.fiducialId);
     // Calculate robot pose
