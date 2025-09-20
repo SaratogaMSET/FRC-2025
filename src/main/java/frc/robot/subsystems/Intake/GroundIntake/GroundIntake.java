@@ -188,13 +188,11 @@ public class GroundIntake extends SubsystemBase {
   }
 
   public Command setGroundIntakeState(double angleRads) {
-    return this.run(() -> clampedPID(angleRads)).withName("Set Ground Intake State");
+    return null; //this would be too easy :P
   }
 
   public Command setStateUntilAtPosition(double angleRads) {
-    return setGroundIntakeState(angleRads)
-        .until(() -> atPosition(angleRads))
-        .withName("Set Ground Intake State Until At Position");
+    return null; //this would be too easy :P
   }
 
   public Command setVoltageState(DoubleSupplier voltage) {
