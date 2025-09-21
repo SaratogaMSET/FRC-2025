@@ -2,6 +2,7 @@ package frc.robot;
 
 import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
+import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 import edu.wpi.first.math.geometry.Pose2d;
@@ -19,7 +20,7 @@ public class Questions {
 
     // Q2
     // Return a integer supplier that returns the integer parameter
-    public static IntegerSupplier supplyParam(int x) {
+    public static IntSupplier supplyParam(int x) {
         return null;
     }
 
