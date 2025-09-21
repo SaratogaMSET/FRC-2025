@@ -19,7 +19,7 @@ public class Questions {
 
     // Q2
     // Return a integer supplier that returns the integer parameter
-    public static DoubleSupplier supplyParam(int x) {
+    public static IntegerSupplier supplyParam(int x) {
         return null;
     }
 
@@ -42,14 +42,14 @@ public class Questions {
     }
 
     // Q6
-    // Return a consumer that takes in a voltage and runs both intake and feeder motors at that voltage
+    // Return a consumer that takes in a voltage and runs the feeder motor at that voltage
     // See if you can use :: method reference for this problem
-    public static Consumer<Double> runIntakeFeeder(Roller intake) {
+    public static Consumer<Double> runFeeder(Roller intake) {
         return null;
     }
     // Q7
-    // Return a consumer that runs both intake and feeder motors at 8V
-    public static Runnable runIntakeFeederAt8V(Roller intake) {
+    // Return a consumer that runs intake motor at 8V
+    public static Runnable runIntakeAt8V(Roller intake) {
         return null;
     } 
     // Q8
