@@ -15,7 +15,7 @@ public class Questions {
     // Q1
     // Return a double supplier that always return 5
     public static DoubleSupplier returnFive() {
-        return null;
+        return 5;
     }
 
     // Q2
