@@ -15,32 +15,32 @@ public class Questions {
     // Q1
     // Return a double supplier that always return 5
     public static DoubleSupplier returnFive() {
-        return null;
+        return ()-> 5;
     }
 
     // Q2
     // Return a integer supplier that returns the integer parameter
     public static IntSupplier supplyParam(int x) {
-        return null;
+        return ()-> x;
     }
 
     // Q3
     // Return a double supplier that returns the sum of two other double suppliers
-    public static DoubleSupplier sum(/*Add parameters here*/) {
-        return null;
+    public static DoubleSupplier sum(DoubleSupplier a, DoubleSupplier b ) {
+        return () -> a.getAsDouble() + b.getAsDouble();
     }
 
     // Q4
     // Return a double supplier that returns the magnitude of a Translation2d supplier
     public static DoubleSupplier magnitude(Supplier<Translation2d> pose) {
-        return null;
+        return () -> magnitude(pose).getAsDouble(); 
     }
 
     // Q5
     // Return a Runnable that prints the result of a DoubleSupplier
-    public static Runnable printDouble(DoubleSupplier supplier) {
-        return null;
-    }
+    Runnable printDouble = () -> System.out.println("result");
+
+printDouble.run();
 
     // Q6
     // Return a consumer that takes in a voltage and runs the feeder motor at that voltage
