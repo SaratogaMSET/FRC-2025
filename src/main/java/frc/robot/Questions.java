@@ -3,6 +3,7 @@ package frc.robot;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
+import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 import edu.wpi.first.math.geometry.Pose2d;
@@ -48,14 +49,14 @@ public class Questions {
     }
 
     // Q6
-    // Return a consumer that takes in a voltage and runs both intake and feeder motors at that voltage
+    // Return a consumer that takes in a voltage and runs the feeder motor at that voltage
     // See if you can use :: method reference for this problem
-    public static Consumer<Double> runIntakeFeeder(Roller intake) {
+    public static Consumer<Double> runFeeder(Roller intake) {
         return null;
     }
     // Q7
-    // Return a consumer that runs both intake and feeder motors at 8V
-    public static Runnable runIntakeFeederAt8V(Roller intake) {
+    // Return a consumer that runs intake motor at 8V
+    public static Runnable runIntakeAt8V(Roller intake) {
         return null;
     } 
     // Q8
