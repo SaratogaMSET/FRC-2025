@@ -106,4 +106,10 @@ public class Questions {
     public static Command wiggleGroundIntakeWithWait(GroundIntake groundIntake, DoubleSupplier x) {
         return moveGroundIntakeToAngle(groundIntake, GroundIntakeConstants.MIN_ANGLE).andThen(new WaitCommand(x.getAsDouble())).andThen(moveGroundIntakeToAngle(groundIntake, GroundIntakeConstants.MAX_ANGLE));
     }
+
+    // Q14
+    // Use SmartDashboard.putData(...) to log the commands created in Q9-13.
+    // Use good names!!! And also put them in the same folder
+    // Ex. runIntakeAndFeeder name --> "QuestionCommands/Run Intake and Feeder"
+    public static void logAllCommands() {}
 }
