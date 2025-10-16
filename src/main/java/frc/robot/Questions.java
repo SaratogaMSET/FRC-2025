@@ -90,4 +90,10 @@ public class Questions {
     public static Command wiggleGroundIntakeWithWait(/*What goes here? Remember to use double supplier... */) {
         return null;
     }
+
+    // Q14
+    // Use SmartDashboard.putData(...) to log the commands created in Q9-13.
+    // Use good names!!! And also put them in the same folder
+    // Ex. runIntakeAndFeeder name --> "QuestionCommands/Run Intake and Feeder"
+    public static void logAllCommands() {}
 }
