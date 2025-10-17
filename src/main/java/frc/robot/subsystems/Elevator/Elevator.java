@@ -255,6 +255,13 @@ public class Elevator extends SubsystemBase {
     return this.run(() -> this.clampedPID(meters.get()));
   }
 
+  // Q7 from QuestionsTriggers.java
+  // Returns a command that moves elevator to a position, ending once reached
+
+  public Command stateUntilPosition(Supplier<Double> meters) {
+    return new InstantCommand();
+  }
+
   /**
    * Sets the elevator to a prep position based on the scoring position. Aligns elevator with
    * superstructure.
@@ -430,10 +437,6 @@ public class Elevator extends SubsystemBase {
 
   public void setHomed(boolean b) {
     RobotState.getInstance().setElevatorHasHomed(b);
-  }
-
-  public Command stateUntilPosition(Supplier<Double> meters) {
-    return setElevatorState(meters).until(() -> atPosition(meters.get()));
   }
 
   public Command holdPosition() {
