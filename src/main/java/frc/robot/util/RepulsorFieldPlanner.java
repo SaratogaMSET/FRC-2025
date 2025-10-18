@@ -12,6 +12,7 @@ import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.NetworkTableListener;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.RobotBase;
+import frc.robot.FieldConstants.StagingPositions;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -135,13 +136,23 @@ public class RepulsorFieldPlanner {
   }
 
   public static final double GOAL_STRENGTH = 0.65;
+//TODO: THIS IS AN EXAMPLE OF REPULSOR USE TO AVOID BEACHING ON ICECREAM. WORK WITH VISION TO FIND CORAL GAME PIECE AND DO STRONG REPULSOR ATTRACTION TO IT.
+  //Icecreams to avoid. 
+  static Translation2d L_icecream = new Translation2d(StagingPositions.leftIceCream.getX(), StagingPositions.leftIceCream.getY());
+  static Translation2d M_icecream = new Translation2d(StagingPositions.middleIceCream.getX(), StagingPositions.middleIceCream.getY());
+  static Translation2d R_icecream = new Translation2d(StagingPositions.rightIceCream.getX(), StagingPositions.rightIceCream.getY());
 
   public static final List<Obstacle> FIELD_OBSTACLES =
       List.of(
           new SnowmanObstacle(
               new Translation2d(4.49, 4), 0.6, Units.inchesToMeters(65.5 / 2.0), true),
           new SnowmanObstacle(
-              new Translation2d(13.08, 4), 0.6, Units.inchesToMeters(65.5 / 2.0), true));
+              new Translation2d(13.08, 4), 0.6, Units.inchesToMeters(65.5 / 2.0), true),
+              //Icecream obstacles, 9in is approx algae radius
+              new SnowmanObstacle(L_icecream, 0.2, Units.inchesToMeters(9), true),
+              new SnowmanObstacle(M_icecream, 0.2, Units.inchesToMeters(9), true),
+              new SnowmanObstacle(R_icecream, 0.2, Units.inchesToMeters(9), true));
+
   static final double FIELD_LENGTH = 16.42;
   static final double FIELD_WIDTH = 8.16;
   public static final List<Obstacle> WALLS =
