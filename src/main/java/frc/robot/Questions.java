@@ -41,7 +41,7 @@ public class Questions {
     // Q5
     // Return a Runnable that prints the result of a DoubleSupplier
     public static Runnable printDouble(DoubleSupplier supplier) {
-        return () -> System.out.println (supplier.getAsDouble());
+        return () -> System.out.println(supplier.getAsDouble());
     }
 
     // Q6
@@ -94,14 +94,14 @@ public class Questions {
     // then runs the ground intake pivot to the minimum angle
     // .andthen() seems useful...
     public static Command wiggleGroundIntake(GroundIntake groundIntake) {
-        return setGroundIntakeUntilPosition (groundIntake, () -> GroundIntakeConstants.MAX_ANGLE)
-        .andThen (setGroundIntakeUntilPosition (groundIntake, () -> GroundIntakeConstants.MIN_ANGLE));
+        return setGroundIntakeUntilPosition(groundIntake, () -> GroundIntakeConstants.MAX_ANGLE)
+        .andThen(setGroundIntakeUntilPosition(groundIntake, () -> GroundIntakeConstants.MIN_ANGLE));
     }
     // Q13
     // Return a command that runs ground intake pivot to its minimmum angle, waits x seconds, then runs to max angle
     public static Command wiggleGroundIntakeWithWait(GroundIntake groundIntake, DoubleSupplier supplier) {
         return setGroundIntakeUntilPosition (groundIntake, () -> GroundIntakeConstants.MIN_ANGLE)
-        .andThen(new WaitCommand(supplier.getAsDouble())
-        .andThen(setGroundIntakeUntilPosition (groundIntake, () -> GroundIntakeConstants.MAX_ANGLE)));
+            .andThen(new WaitCommand(supplier.getAsDouble())
+            .andThen(setGroundIntakeUntilPosition (groundIntake, () -> GroundIntakeConstants.MAX_ANGLE)));
     }
 }
