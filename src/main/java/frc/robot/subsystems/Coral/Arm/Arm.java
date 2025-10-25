@@ -159,7 +159,7 @@ public class Arm extends SubsystemBase {
   public void clampedPID(double armAngle) {
     clampedPID(armAngle, false);
   }
-/**********check here?**/
+  /**********check here?**/
   public void clampedPID(double armAngle, boolean slow) {
     armAngle = MathUtil.clamp(armAngle, CoralArmConstants.MIN_ANGLE, CoralArmConstants.MAX_ANGLE);
 
@@ -167,7 +167,7 @@ public class Arm extends SubsystemBase {
       if (slow) {
         armIO.setMotionMagicVoltageSlow(armAngle);
       } else {
-        armIO.setMotionMagicVoltage(armAngle) ;
+        armIO.setMotionMagicVoltage(armAngle);
       }
     } else {
       armPIDF(armAngle);
