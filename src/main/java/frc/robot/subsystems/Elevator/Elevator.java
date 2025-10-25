@@ -257,7 +257,7 @@ public class Elevator extends SubsystemBase {
 
   // Q9 from QuestionsTriggers.java
   // Returns a command that moves elevator to a position, ending once reached
-  
+
   public Command stateUntilPosition(Supplier<Double> meters) {
     return setElevatorState(meters)
     .until(()-> atPosition(meters.get()));
@@ -439,8 +439,6 @@ public class Elevator extends SubsystemBase {
   public void setHomed(boolean b) {
     RobotState.getInstance().setElevatorHasHomed(b);
   }
-
-
 
   public Command holdPosition() {
     return new HoldElevator(this);
