@@ -108,4 +108,10 @@ public class Questions {
          .andThen(new WaitCommand(x.get()))
          .andThen(setGroundIntakeUntilPosition(groundIntake, Constants.GroundIntakeConstants.MAX_ANGLE));
     }
+
+    // Q14
+    // Use SmartDashboard.putData(...) to log the commands created in Q9-13.
+    // Use good names!!! And also put them in the same folder
+    // Ex. runIntakeAndFeeder name --> "QuestionCommands/Run Intake and Feeder"
+    public static void logAllCommands() {}
 }
