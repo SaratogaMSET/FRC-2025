@@ -95,5 +95,5 @@ public class Questions {
     // Use SmartDashboard.putData(...) to log the commands created in Q9-13.
     // Use good names!!! And also put them in the same folder
     // Ex. runIntakeAndFeeder name --> "QuestionCommands/Run Intake and Feeder"
-    public static void logAllCommands() {}
+    public static void logAllCommands(Roller roler, GroundIntake intake) {}
 }
