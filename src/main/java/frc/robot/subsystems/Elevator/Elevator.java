@@ -40,7 +40,7 @@ public class Elevator extends SubsystemBase {
   public static final double STICK_OUT = HAND_OFF_CLAW + Units.inchesToMeters(0.125);
 
   public static final double NO_COLLISION_FEEDER = TRANSFER;
-  public static final double NO_COLLISION_MICKY = 0.486;
+  public static final double NO_COLLISION_MICKEY = 0.486;
 
   public static final double PREPL4 = 0.656547992;
   public static final double PREPL3 = 0.0018994517;
@@ -255,13 +255,22 @@ public class Elevator extends SubsystemBase {
     return this.run(() -> this.clampedPID(meters.get()));
   }
 
-  // Q7 from QuestionsTriggers.java
+  // Q9 from QuestionsTriggers.java
   // Returns a command that moves elevator to a position, ending once reached
+
   
   public Command stateUntilPosition(Supplier<Double> meters) {
-    return null;
+    
+    return setElevatorState(meters).until(() -> atPosition(meters.get()));
+  
+  
   }
-
+  
+  /*public void stopElevator() {
+    io.stop();
+     public Command setElevatorState(Supplier<Double> meters) {
+    return this.run(() -> this.clampedPID(meters.get()));*/
+    
   /**
    * Sets the elevator to a prep position based on the scoring position. Aligns elevator with
    * superstructure.
