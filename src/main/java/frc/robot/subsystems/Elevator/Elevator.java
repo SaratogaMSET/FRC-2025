@@ -263,11 +263,6 @@ public class Elevator extends SubsystemBase {
     return setElevatorState(meters).until(() -> atPosition(meters.get()));
   }
 
-  /*public void stopElevator() {
-  io.stop();
-   public Command setElevatorState(Supplier<Double> meters) {
-  return this.run(() -> this.clampedPID(meters.get()));*/
-
   /**
    * Sets the elevator to a prep position based on the scoring position. Aligns elevator with
    * superstructure.
