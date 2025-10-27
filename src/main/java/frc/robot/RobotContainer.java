@@ -261,6 +261,8 @@ public class RobotContainer {
     // drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
     out.addCmd("Leave 1 Coral", () -> AutoPathHelper.choreoCommand(drive, "Leave 1 Coral"));
 
+    out.addCmd("Madtown Pookie", () -> AutoPathHelper.choreoCommand(drive, "Mihir_Path"));
+
     out.addRoutine(
         "Test Choreo Autos",
         () -> AutoPathHelper.fullChoreoAuto(drive, StartLocation.LEFT_START, leftI, leftAStation));
