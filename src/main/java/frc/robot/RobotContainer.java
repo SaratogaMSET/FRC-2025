@@ -446,6 +446,9 @@ public class RobotContainer {
         "Test Choreo Autos",
         () -> AutoPathHelper.fullChoreoAuto(drive, StartLocation.LEFT_START, leftI, leftAStation));
 
+    out.addCmd("Madtown Pookie", () -> AutoPathHelper.choreoCommand(drive, "Mihir_Path"));
+
+
     // out.addRoutine(
     //     "Test Choreo Autos",
     //     () -> AutoPathHelper.fullChoreoAuto(drive, StartLocation.LEFT_START, leftI, leftL));
