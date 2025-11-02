@@ -248,7 +248,7 @@ public class SuperStructure {
 
     robot.gunner.leftTrigger().onTrue(new InstantCommand(() -> stepOverride = true));
 
-    overrideIdleRequest = robot.controller.povDown().or(robot.gunner.rightTrigger());
+    overrideIdleRequest = robot.controller.povDown();
 
     setL2ScoringPosition = robot.gunner.a();
     setL3ScoringPosition = robot.gunner.x();

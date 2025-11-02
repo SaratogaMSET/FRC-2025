@@ -4,6 +4,9 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.subsystems.Coral.Arm.Arm;
+import frc.robot.subsystems.Elevator.Elevator;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
 import frc.robot.subsystems.Intake.Roller.Roller;
 import java.util.function.Consumer;
@@ -119,19 +122,20 @@ public class Questions {
     SmartDashboard.putData("0.7Commands/" + name, Cmd);
   }
 
-  public static void logAllCommands1(Roller roller, GroundIntake groundIntake) {
+  public static void logAllCommands1(
+      Roller roller,
+      GroundIntake groundIntake,
+      Elevator elevator,
+      CommandXboxController gunner,
+      Arm arm) {
     SmartDashboard.putData("0.7Commands/Q9", runIntakeAndFeeder(roller, () -> 10.0));
-    SmartDashboard.putData("0.7Commands/Q10", moveGroundIntakeToAngle(groundIntake, 10.0));
-    SmartDashboard.putData("0.7Commands/Q11", setGroundIntakeUntilPosition(groundIntake, 10.0));
-    SmartDashboard.putData("0.7Commands/Q12", wiggleGroundIntake(groundIntake));
-    SmartDashboard.putData("0.7Commands/Q13", wiggleGroundIntakeWithWait(groundIntake, () -> 10.0));
-  }
-
-  public static void logAllCommands2(Roller roller, GroundIntake groundIntake) {
-    log("Q9", runIntakeAndFeeder(roller, () -> 10.0));
-    log("Q10", moveGroundIntakeToAngle(groundIntake, 10.0));
-    log("Q11", setGroundIntakeUntilPosition(groundIntake, 10.0));
-    log("Q12", wiggleGroundIntake(groundIntake));
-    log("Q13", wiggleGroundIntakeWithWait(groundIntake, () -> 10.0));
+    QuestionsTriggers.bindElevatorToRightBumper(elevator, gunner);
+    QuestionsTriggers.bindPrintToXButton(gunner);
+    // SmartDashboard.putData("0.7Commands/Q12", wiggleGroundIntake(groundIntake));
+    // SmartDashboard.putData("0.7Commands/Q13", wiggleGroundIntakeWithWait(groundIntake, () ->
+    // 1.0));
+    SmartDashboard.putData(
+        "0.7Commands/Q14,",
+        QuestionsTriggers.safeMoveElevatorAndArm(elevator, arm, () -> 2.0, () -> 0.0));
   }
 }

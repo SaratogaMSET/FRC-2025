@@ -77,18 +77,18 @@ public class QuestionsTriggers {
   // Binds a command that runs the elevator to half of its maximmum height when the right bumper on
   // the
   // gunner controller is pressed and moves back to the bottom when the button is released
-  public void bindElevatorToRightBumper(Elevator elevator, CommandXboxController gunner) {
+  public static void bindElevatorToRightBumper(Elevator elevator, CommandXboxController gunner) {
     gunner
         .rightBumper()
         .whileTrue(
-            elevator.stateUntilPosition(() -> (Constants.ElevatorConstants.HARD_LIMIT_HEIGHT / 2)))
+            elevator.stateUntilPosition(() -> (Constants.ElevatorConstants.HARD_LIMIT_HEIGHT)))
         .onFalse(elevator.stateUntilPosition(() -> 0.0));
   }
 
   // Q11
   // Binds a command that prints "Hello World" to the console when the X button on the gunner
   // controller is pressed
-  public void bindPrintToXButton(CommandXboxController gunner) {
+  public static void bindPrintToXButton(CommandXboxController gunner) {
     gunner.x().onTrue(Commands.runOnce(() -> System.out.println("Hello World")));
   }
 
@@ -119,12 +119,12 @@ public class QuestionsTriggers {
    * then don't need to move. move arm to specified angle and the elevator is held in place. then,
    * move elevator to its specified height.
    */
-  public Command safeMoveElevatorAndArm(
+  public static Command safeMoveElevatorAndArm(
       Elevator elevator, Arm arm, DoubleSupplier armAngle, Supplier<Double> elevatorHeight) {
     return (elevator
             .stateUntilPosition(() -> Elevator.NO_COLLISION_MICKY)
             .alongWith(arm.holdPosition()))
-        .unless(() -> elevator.abovePosition(Elevator.NO_COLLISION_MICKY))
+        .until(() -> elevator.abovePosition(Elevator.NO_COLLISION_MICKY))
         .andThen(arm.naiveUntilPosition(armAngle).raceWith(elevator.holdPosition()))
         .andThen(elevator.setElevatorState(elevatorHeight).alongWith(arm.holdPosition()));
   }
