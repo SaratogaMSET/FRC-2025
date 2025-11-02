@@ -154,6 +154,7 @@ public class AutoPathHelper {
       autoFactory.bind("PrepCoral", prepCoral());
       autoFactory.bind("ScoreCoral", scoreCoral());
     }
+
     AutoPathHelper.ss = ss;
     Logger.recordOutput(
         "AutoPathHelper/IntakeLocations",
@@ -326,6 +327,30 @@ public class AutoPathHelper {
     // Start first trajectory
     loop.active().onTrue(trajectories[0].cmd());
     return loop;
+  }
+
+  public static AutoRoutine choreoRoutine(Drive swerve, String trajName) {
+    AutoRoutine routine = autoFactory.newRoutine("offseasonAuto");
+
+    AutoTrajectory traj = routine.trajectory(trajName);
+
+    routine
+        .active()
+        .onTrue(Commands.sequence(prepCoral(), AutoPathHelper.choreoCommand(swerve, trajName)));
+
+    traj.atTime("Intake1").onTrue(intake());
+    traj.atTime("ScoreCoral1").onTrue(scoreCoral());
+    traj.atTime("PrepCoral1").onTrue(prepCoral());
+    traj.atTime("Intake2").onTrue(intake());
+    traj.atTime("ScoreCoral2").onTrue(scoreCoral());
+    traj.atTime("PrepCoral2").onTrue(prepCoral());
+    traj.atTime("Intake3").onTrue(intake());
+    traj.atTime("ScoreCoral3").onTrue(scoreCoral());
+    traj.atTime("PrepCoral3").onTrue(prepCoral());
+    traj.atTime("ScoreCoral4").onTrue(scoreCoral());
+    traj.atTime("PrepCoral4").onTrue(prepCoral());
+
+    return routine;
   }
 
   public static AutoRoutine fullChoreoAuto(
