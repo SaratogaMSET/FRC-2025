@@ -172,7 +172,7 @@ public class AutoPathHelper {
     return new SequentialCommandGroup(
         new InstantCommand(() -> intakeRequest = true),
         Commands.waitUntil(() -> ss.getState() == SuperStructureState.INTAKE_CORAL_STOP)
-            .withTimeout(5),
+            .withTimeout(2),
         new InstantCommand(() -> intakeRequest = false));
   }
 
@@ -180,7 +180,7 @@ public class AutoPathHelper {
     return new SequentialCommandGroup(
         new RepeatCommand(new InstantCommand(() -> prepCoralRequest = true))
             .until(() -> ss.getState() == SuperStructureState.PREP_SCORE_CORAL)
-            .withTimeout(3),
+            .withTimeout(1.5),
         new InstantCommand(() -> prepCoralRequest = false));
   }
 
@@ -188,7 +188,7 @@ public class AutoPathHelper {
     return new SequentialCommandGroup(
         new RepeatCommand(new InstantCommand(() -> scoreCoralRequest = true))
             .until(() -> ss.getState() == SuperStructureState.SCORE_CORAL)
-            .withTimeout(3),
+            .withTimeout(1.5),
         new InstantCommand(() -> scoreCoralRequest = false));
   }
 
@@ -353,13 +353,13 @@ public class AutoPathHelper {
 
       if (lt.getLabel().equals("intake")) {
         lt.getTrajectory().atTime("Intake").onTrue(intake());
-        lt.getTrajectory().recentlyDone().onTrue(new WaitCommand(1.5));
+        // lt.getTrajectory().recentlyDone().onTrue(new WaitCommand(1.5));
 
       } else if (lt.getLabel().equals("score")) {
-        lt.getTrajectory().recentlyDone().onTrue(prepCoral().andThen(scoreCoral()));
+        lt.getTrajectory().atTimeBeforeEnd(0.5).onTrue(prepCoral().andThen(scoreCoral()));
       }
       if (i + 1 < trajectories.size()) {
-        lt.getTrajectory().doneDelayed(2.1).onTrue((trajectories.get(i + 1).getTrajectory().cmd()));
+        lt.getTrajectory().doneDelayed(.9).onTrue((trajectories.get(i + 1).getTrajectory().cmd()));
       }
     }
     return routine;
