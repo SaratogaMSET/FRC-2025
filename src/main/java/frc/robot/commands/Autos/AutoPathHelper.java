@@ -356,9 +356,7 @@ public class AutoPathHelper {
         lt.getTrajectory().recentlyDone().onTrue(new WaitCommand(1.5));
 
       } else if (lt.getLabel().equals("score")) {
-        lt.getTrajectory()
-            .recentlyDone()
-            .onTrue(prepCoral().andThen(scoreCoral())); 
+        lt.getTrajectory().recentlyDone().onTrue(prepCoral().andThen(scoreCoral()));
       }
       if (i + 1 < trajectories.size()) {
         lt.getTrajectory().doneDelayed(2.1).onTrue((trajectories.get(i + 1).getTrajectory().cmd()));
