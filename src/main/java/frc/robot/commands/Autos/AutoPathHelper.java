@@ -30,6 +30,7 @@ import frc.robot.commands.DriveToPose;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.util.AllianceFlipUtil;
 import frc.robot.util.EqualsUtil;
+import frc.robot.util.LabeledTrajectory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -329,27 +330,40 @@ public class AutoPathHelper {
     return loop;
   }
 
-  public static AutoRoutine choreoRoutine(Drive swerve, String trajName) {
+  public static AutoRoutine choreoRoutine(Drive swerve, String... trajNames) {
     AutoRoutine routine = autoFactory.newRoutine("offseasonAuto");
 
-    AutoTrajectory traj = routine.trajectory(trajName);
+    List<LabeledTrajectory> trajectories = new ArrayList<>();
 
+    for (String trajName : trajNames) {
+      AutoTrajectory traj = routine.trajectory(trajName);
+      String label = trajName.contains("INTAKE") ? "intake" : "score";
+      trajectories.add(new LabeledTrajectory(label, traj));
+    }
     routine
         .active()
-        .onTrue(Commands.sequence(prepCoral(), AutoPathHelper.choreoCommand(swerve, trajName)));
+        .onTrue(
+            new InstantCommand(
+                    () ->
+                        swerve.setPose(trajectories.get(0).getTrajectory().getInitialPose().get()))
+                .andThen(trajectories.get(0).getTrajectory().cmd()));
 
-    traj.atTime("Intake1").onTrue(intake());
-    traj.atTime("ScoreCoral1").onTrue(scoreCoral());
-    traj.atTime("PrepCoral1").onTrue(prepCoral());
-    traj.atTime("Intake2").onTrue(intake());
-    traj.atTime("ScoreCoral2").onTrue(scoreCoral());
-    traj.atTime("PrepCoral2").onTrue(prepCoral());
-    traj.atTime("Intake3").onTrue(intake());
-    traj.atTime("ScoreCoral3").onTrue(scoreCoral());
-    traj.atTime("PrepCoral3").onTrue(prepCoral());
-    traj.atTime("ScoreCoral4").onTrue(scoreCoral());
-    traj.atTime("PrepCoral4").onTrue(prepCoral());
+    for (int i = 0; i < trajectories.size(); i++) {
+      LabeledTrajectory lt = trajectories.get(i);
 
+      if (lt.getLabel().equals("intake")) {
+        lt.getTrajectory().atTime("Intake").onTrue(intake());
+        lt.getTrajectory().recentlyDone().onTrue(new WaitCommand(1.5));
+
+      } else if (lt.getLabel().equals("score")) {
+        lt.getTrajectory()
+            .recentlyDone()
+            .onTrue(prepCoral().andThen(scoreCoral())); 
+      }
+      if (i + 1 < trajectories.size()) {
+        lt.getTrajectory().doneDelayed(2.1).onTrue((trajectories.get(i + 1).getTrajectory().cmd()));
+      }
+    }
     return routine;
   }
 
