@@ -39,6 +39,8 @@ public class Vision extends SubsystemBase {
   private final VisionIOInputsAutoLogged[] inputs;
   private final Alert[] disconnectedAlerts;
 
+  public static Pose2d coralPose;
+  
   public Vision(VisionConsumer consumer, VisionIO... io) { // ... means one or more cameras
     this.consumer = consumer;
     this.io = io; // camera objects, gets data from the camera

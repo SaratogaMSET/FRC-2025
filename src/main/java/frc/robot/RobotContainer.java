@@ -35,6 +35,7 @@ import frc.robot.commands.Autos.AutoPathHelper.ScoringLevel;
 import frc.robot.commands.Autos.AutoPathHelper.StartLocation;
 import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.DriveCommands;
+import frc.robot.commands.DriveToPose;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Coral.Arm.Arm;
 import frc.robot.subsystems.Coral.Arm.ArmIOReal;
@@ -227,6 +228,9 @@ public class RobotContainer {
     SmartDashboard.putData(CoralCommands.homeStrafe(arm, strafe).withName("Home Arm"));
 
     SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
+
+    //TODO: UPDATE
+    SmartDashboard.putData(new DriveToPose(drive, ()-> Vision.coralPose,()->true).withName("Drive to Coral Pose"));
 
     // Configure the button bindings
     configureButtonBindings();
