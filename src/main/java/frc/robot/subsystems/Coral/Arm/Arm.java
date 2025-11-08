@@ -272,6 +272,12 @@ public class Arm extends SubsystemBase {
         .withName("More Naive Arm Set State");
   }
 
+  public Command naiveUntilPosition(DoubleSupplier armAngle) {
+    return setStateNaive(armAngle)
+        .until(() -> atPosition(armAngle.getAsDouble()))
+        .withName("More Naive Arm Set State");
+  }
+
   public Command setNaiveToPrep(Supplier<ScoringPosition> state, boolean slow) {
     return Commands.defer(
             () ->

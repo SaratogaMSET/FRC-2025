@@ -45,8 +45,9 @@ public class Roller extends SubsystemBase {
     feederDisconnectedAlert.set(!inputs.feederConnected);
   }
 
-  public void setIntakeVoltage(double voltage) {
+  public Runnable setIntakeVoltage(double voltage) {
     io.setIntakeVoltage(voltage);
+    return null;
   }
 
   public void setFeederVoltage(double voltage) {
@@ -92,4 +93,6 @@ public class Roller extends SubsystemBase {
             })
         .withName("Set Voltage Until Interrupt Command");
   }
+
+
 }

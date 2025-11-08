@@ -201,4 +201,9 @@ public class GroundIntake extends SubsystemBase {
     return this.run(() -> groundIntakeIO.setVoltage(voltage.getAsDouble()))
         .withName("Ground Intake Voltage");
   }
+
+  public Object run(double angleRads) {
+    // TODO Auto-generated method stub
+    throw new UnsupportedOperationException("Unimplemented method 'run'");
+  }
 }

@@ -187,6 +187,7 @@ public class RobotContainer {
     // Q16
     // Call the "logAllCommands" method from the Questions class here
     // Remember that the method is static, so you have to use ClassName.method() to call it
+    Questions.logAllCommands(roller, groundIntake, 0, groundIntake);
 
     // Configure the button bindings
     configureButtonBindings();
