@@ -16,14 +16,14 @@ public class ElevatorIOSim implements ElevatorIO {
           true,
           0);
 
-  double voltage = 0.0;
+  double voltage1 = 0.0;
 
   @Override
   public void updateInputs(ElevatorIOInputs inputs) {
     inputs.positionMeters = sim.getPositionMeters();
     inputs.velocityMetersPerSec = sim.getVelocityMetersPerSecond();
 
-    inputs.appliedVolts = voltage;
+    inputs.appliedVolts = voltage1;
     inputs.torqueCurrentAmps = sim.getCurrentDrawAmps();
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
     inputs.tempCelsius = 0;
@@ -33,7 +33,7 @@ public class ElevatorIOSim implements ElevatorIO {
 
   @Override
   public void setVoltage(double voltage1) {
-    this.voltage = voltage1;
+    this.voltage1 = voltage1;
     sim.setInputVoltage(voltage1);
   }
 

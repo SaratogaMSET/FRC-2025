@@ -196,10 +196,10 @@ public final class Constants {
     // simulation
     public class Sim {
       // new
-      public static final double kP = 0;
-      public static final double kD = 0;
-      public static final double kV = 0;
-      public static final double kG = 0;
+      public static final double kP = 3.5;
+      public static final double kD = 0.125;
+      public static final double kV = 0.18;
+      public static final double kG = 0.65;
     }
 
     // real
