@@ -8,6 +8,7 @@ import edu.wpi.first.math.trajectory.TrapezoidProfile.State;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.GroundIntakeConstants;
@@ -49,6 +50,11 @@ public class GroundIntake extends SubsystemBase {
       new LoggedTunableNumber("GroundIntake/groundIntakeKGREAL", GroundIntakeConstants.Real.kG);
   private static final LoggedTunableNumber GROUND_INTAKE_KV_REAL =
       new LoggedTunableNumber("GroundIntake/groundIntakeKVREAL", GroundIntakeConstants.Real.kV);
+
+  /*#TODO
+   * Add another LoggedTunableNumber for a moveableSetpoint!
+   * The idea is that you will be able to update this number through the dashboard to change the setpoint of the ground intake
+   */
 
   public static final double STOW = 1.5;
   public static final double INTAKING = 0.25;
@@ -99,6 +105,10 @@ public class GroundIntake extends SubsystemBase {
   public void periodic() {
     groundIntakeIO.updateInputs(groundIntakeInputs);
     Logger.processInputs("Ground Intake", groundIntakeInputs);
+    
+    /* #TODO 
+     * Log a command that moves the groundIntake to whatever angle the LoggedTunableNumber moveableSetpoint is at
+     */
 
     RobotState.getInstance().setGroundIntakeRads(getAngleRads());
     visualizer.update(
@@ -201,6 +211,5 @@ public class GroundIntake extends SubsystemBase {
     return this.run(() -> groundIntakeIO.setVoltage(voltage.getAsDouble()))
         .withName("Ground Intake Voltage");
   }
-
 
 }
