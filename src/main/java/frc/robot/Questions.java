@@ -59,7 +59,7 @@ public class Questions {
   // Return a consumer that takes in a voltage and runs the feeder motor at that voltage
   // See if you can use :: method reference for this problem
   public static Consumer<Double> runFeeder(Roller intake) {
-    return intake::setFeederVoltage;
+    return intake::setIntakeFeederVoltage;
   }
   // Q7
   // Return a consumer that runs intake motor at 8V
@@ -73,7 +73,7 @@ public class Questions {
     return new RunCommand(
         () -> {
           intake.setIntakeVoltage(8);
-          intake.setFeederVoltage(8);
+          intake.setIntakeFeederVoltage(8);
         });
   }
   // Q9

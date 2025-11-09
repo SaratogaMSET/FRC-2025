@@ -59,7 +59,7 @@ public class QuestionsTriggers {
   public Command moveIntakeAndRunIntake(GroundIntake groundIntake, Roller intake) {
     return groundIntake
         .setStateUntilAtPosition(GroundIntake.INTAKING)
-        .alongWith(intake.run(intake.setIntakeVoltage(5)));
+        .alongWith(intake.run(() -> intake.setIntakeVoltage(5)));
   }
 
   // *Q8
