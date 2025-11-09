@@ -10,6 +10,7 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.Constants.ElevatorConstants;
 import frc.robot.subsystems.Coral.Arm.Arm;
 import frc.robot.subsystems.Elevator.Elevator;
 import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
@@ -20,36 +21,36 @@ public class QuestionsTriggers {
     // Q1
     // Returns a trigger that is always true
     public Trigger alwaysTrue() {
-        return null;
+        return new Trigger(()->true);
     }
     // Q2
     // Returns a trigger that is true when an integer supplier is equal to a given integer
     public Trigger intEqualTo(IntSupplier supplier, int x) {
-        return null;
+        return new Trigger(()->supplier.getAsInt()==x);
     }
     // Q3
     // Returns a trigger that is true when the ground intake angle is greater than 1 radian
     // Look at RobotState.java
     public Trigger groundIntakeGreaterThanOne() {
-        return null;
+        return new Trigger(()->RobotState.getInstance().getArmAngleRads()>1);
     }
 
     // Q4
     // Returns a trigger that s true when the elevator is at its top limit
     public Trigger elevatorAtTopLimit() {
-        return null;
+        return new Trigger(()->Elevator.atPosition(ElevatorConstants.HARD_LIMIT_HEIGHT));
     }
 
     // Q5
     // Returns a trigger that is true when the robot state is "SuperStructureState.IDLE"
     public Trigger robotStateIdle() {
-        return null;
+        return new Trigger(()->RobotState.getInstance().getSuperStructureState()==SuperStructureState.IDLE);
     }
 
     // Q7
     // Returns a command that moves groundIntake to "intaking" position and runs the intake mootor at 5V continously
     public Command moveIntakeAndRunIntake(GroundIntake groundIntake, Roller intake) {
-        return null;
+        return groundIntake.setStateUntilAtPosition(GroundIntake.INTAKING).andThen(()->intake.setIntakeVoltage(5));
     }
 
     // Q8
@@ -95,7 +96,7 @@ public class QuestionsTriggers {
     // Essentially
     // Move elevator to above NO_COLLISION_MICKEY if needed -> move arm -> move elevator
     public Command safeMoveElevatorAndArm(Elevator elevator, Arm arm, DoubleSupplier armAngle, DoubleSupplier elevatorHeight) {
-        return null;
+        return elevator.stateUntilPosition(() -> Elevator.NO_COLLISION_MICKY).deadlineWith(arm.holdPosition()).andThen(arm.clampedPID(armAngle.getAsDouble()).andThen(elevator.stateUntilPosition(()-> elevatorHeight.getAsDouble())));
     }
 
     // Q15
