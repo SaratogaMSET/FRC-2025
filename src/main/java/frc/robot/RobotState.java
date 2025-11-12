@@ -53,6 +53,7 @@ public class RobotState {
   @Getter @Setter private double groundIntakeRads = 0;
   @Getter @Setter private double groundIntakeRollerRadsPerSec = 0;
   @Getter @Setter private double coralFeederRollerRadsPerSec = 0;
+  @Getter @Setter private double coralIntakeRollerRadsPerSec = 0;
   @Getter @Setter private boolean mickeyLimitSwitch = false;
 
   @Getter @Setter private boolean elevatorHasHomed = false;
