@@ -7,6 +7,7 @@ import edu.wpi.first.math.trajectory.ExponentialProfile;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Servo;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -76,7 +77,8 @@ public class Elevator extends SubsystemBase {
 
   private static final LoggedTunableNumber ELEVATOR_CURRENT_TEST =
       new LoggedTunableNumber("Elevator/Current Amps to Test", 0);
-
+  private static final LoggedTunableNumber MOVEABLE_SETPOINT =
+      new LoggedTunableNumber("GroundIntake/moveablesetpoint", 0);
   private static final LoggedTunableNumber ELEVATOR_SETPOINT_METERS =
       new LoggedTunableNumber("Elevator/Meters to Test", 0.54545);
 
@@ -117,6 +119,8 @@ public class Elevator extends SubsystemBase {
     resetEncoders();
     masterDisconnectedAlert =
         new Alert("Disconnected master motor on elevator.", Alert.AlertType.kError);
+
+    SmartDashboard.putData("Elevator/moveToMoveableSetpoint", moveToMoveableSetpoint());
   }
 
   /** Will be called periodically in the main robot loop Runs every 20 ms */
@@ -251,6 +255,10 @@ public class Elevator extends SubsystemBase {
    * @param meters
    * @return The command to set the elevator state. VERY IMPORTANT
    */
+  public Command moveToMoveableSetpoint() {
+    return setElevatorState(() -> MOVEABLE_SETPOINT.get());
+  }
+
   public Command setElevatorState(Supplier<Double> meters) {
     return this.run(() -> this.clampedPID(meters.get()));
   }

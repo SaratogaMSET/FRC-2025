@@ -84,7 +84,7 @@ public final class Constants {
     public static final double HARD_LIMIT_HEIGHT = 0.699319675;
 
     public static class Sim {
-      public static final double kP = 160;
+      public static final double kP = 160; //
       public static final double kD = 0.01;
       public static final double kV = 2; // 6.89
       public static final double kA = 0.01;
@@ -196,10 +196,10 @@ public final class Constants {
     // simulation
     public class Sim {
       // new
-      public static final double kP = 0.0;
-      public static final double kD = 0.0;
+      public static final double kP = 45.0;
+      public static final double kD = 0.1;
       public static final double kV = 0.0;
-      public static final double kG = 0.0;
+      public static final double kG = 0.52499;
     }
 
     // real
