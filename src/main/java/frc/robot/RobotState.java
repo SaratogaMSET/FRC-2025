@@ -53,6 +53,7 @@ public class RobotState {
   @Getter @Setter private double groundIntakeRads = 0;
   @Getter @Setter private double groundIntakeRollerRadsPerSec = 0;
   @Getter @Setter private double coralFeederRollerRadsPerSec = 0;
+  @Getter @Setter private double coralIntakeRollerRadsPerSec = 0;
   @Getter @Setter private boolean mickeyLimitSwitch = false;
 
   @Getter @Setter private boolean elevatorHasHomed = false;
@@ -165,6 +166,7 @@ public class RobotState {
         || angle > CoralArmConstants.MAX_ANGLE
         || elevatorZ < 0
         || elevatorZ > ElevatorConstants.SOFT_LIMIT_HEIGHT) {
+      @SuppressWarnings("resource")
       Alert alert = new Alert("Coral Inverse Kinematics out of bounds", AlertType.kWarning);
       alert.set(true);
 
