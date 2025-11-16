@@ -1,14 +1,5 @@
 package frc.robot.subsystems.Vision;
 
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Supplier;
-
-import org.littletonrobotics.junction.Logger;
-
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -25,6 +16,13 @@ import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.Timer;
 import frc.robot.FieldConstants;
+import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Supplier;
+import org.littletonrobotics.junction.Logger;
 
 public class Vision2IOLimelight implements VisionIO {
   private final Transform3d robotToCamera;
@@ -50,15 +48,15 @@ public class Vision2IOLimelight implements VisionIO {
    * Remaining 7 (raw fiducials)
    */
 
-  //line of best fit, making discrete continuous
-  private final TimeInterpolatableBuffer<Rotation2d> headingBuffer = TimeInterpolatableBuffer.createBuffer(1.0);
+  // line of best fit, making discrete continuous
+  private final TimeInterpolatableBuffer<Rotation2d> headingBuffer =
+      TimeInterpolatableBuffer.createBuffer(1.0);
 
   /**
    * Creates a new VisionIOLimelight.
    *
-   * @param name             The configured name of the Limelight.
-   * @param rotationSupplier Supplier for the current estimated rotation, used for
-   *                         MegaTag 2.
+   * @param name The configured name of the Limelight.
+   * @param rotationSupplier Supplier for the current estimated rotation, used for MegaTag 2.
    */
   public Vision2IOLimelight(
       String name, Transform3d robotToCamera, Supplier<Rotation2d> rotationSupplier) {
@@ -71,28 +69,30 @@ public class Vision2IOLimelight implements VisionIO {
     tySubscriber = table.getDoubleTopic("ty").subscribe(0.0);
     tidSubscriber = table.getDoubleTopic("tid").subscribe(0.0);
     megatag1Subscriber = table.getDoubleArrayTopic("botpose_wpiblue").subscribe(new double[] {});
-    megatag2Subscriber = table.getDoubleArrayTopic("botpose_orb_wpiblue").subscribe(new double[] {});
+    megatag2Subscriber =
+        table.getDoubleArrayTopic("botpose_orb_wpiblue").subscribe(new double[] {});
   }
 
   @Override
   public void updateInputs(VisionIOInputs inputs) {
     double entryTime = Timer.getFPGATimestamp();
     inputs.connected = (RobotController.getFPGATime() - latencySubscriber.get()) / 1000.0 < 250;
-    inputs.latestTargetObservation = new TargetObservation(
-        Rotation2d.fromDegrees(txSubscriber.get()), Rotation2d.fromDegrees(tySubscriber.get()));
+    inputs.latestTargetObservation =
+        new TargetObservation(
+            Rotation2d.fromDegrees(txSubscriber.get()), Rotation2d.fromDegrees(tySubscriber.get()));
     List<PoseObservation> poseObservations = new LinkedList<>();
     Set<Integer> tagIds = new HashSet<>();
 
     for (var rawSample : megatag1Subscriber.readQueue()) {
-      if (rawSample.value.length == 0)
-        continue;
+      if (rawSample.value.length == 0) continue;
       for (int i = 11; i < rawSample.value.length; i += 7) {
         tagIds.add((int) rawSample.value[i]);
       }
       double timestamp = rawSample.timestamp * 1.0e-6 - rawSample.value[6] * 1.0e-3;
-      double ambiguity = rawSample.value.length >= 18 ? rawSample.value[17] : 0.0; // >= 18 means more than 2 tags
-                                                                                   // detected, if only 1 tag, ambiguity
-                                                                                   // = 0
+      double ambiguity =
+          rawSample.value.length >= 18 ? rawSample.value[17] : 0.0; // >= 18 means more than 2 tags
+      // detected, if only 1 tag, ambiguity
+      // = 0
       int tagCount = (int) rawSample.value[7];
       double averageTagDistance = rawSample.value[9];
       PoseObservationType type;
@@ -101,19 +101,22 @@ public class Vision2IOLimelight implements VisionIO {
         pose = parsePose(rawSample.value);
         type = PoseObservationType.MEGATAG_1;
       } else {
-        pose = new Pose3d(pnpTrigSolve(
-            timestamp,
-            averageTagDistance,
-            (int) tidSubscriber.get(),
-            inputs.latestTargetObservation).get());
+        pose =
+            new Pose3d(
+                pnpTrigSolve(
+                        timestamp,
+                        averageTagDistance,
+                        (int) tidSubscriber.get(),
+                        inputs.latestTargetObservation)
+                    .get());
         type = PoseObservationType.TRIG_SOLVE;
       }
-      poseObservations.add(new PoseObservation(timestamp, pose, ambiguity, tagCount, averageTagDistance, type));
+      poseObservations.add(
+          new PoseObservation(timestamp, pose, ambiguity, tagCount, averageTagDistance, type));
     }
 
     for (var rawSample : megatag2Subscriber.readQueue()) {
-      if (rawSample.value.length == 0)
-        continue;
+      if (rawSample.value.length == 0) continue;
       for (int i = 11; i < rawSample.value.length; i += 7) {
         tagIds.add((int) rawSample.value[i]);
       }
@@ -174,7 +177,12 @@ public class Vision2IOLimelight implements VisionIO {
     if (headingSampleOpt.isEmpty()) {
       return Optional.empty();
     }
-    Translation2d camToTag = new Translation3d(distanceToTarget, new Rotation3d(0, -targetObservation.tx().getRadians(), -targetObservation.ty().getRadians())).toTranslation2d();
+    Translation2d camToTag =
+        new Translation3d(
+                distanceToTarget,
+                new Rotation3d(
+                    0, -targetObservation.tx().getRadians(), -targetObservation.ty().getRadians()))
+            .toTranslation2d();
     Rotation2d headingSample = headingSampleOpt.get();
     var tagPoseOpt = FieldConstants.aprilTags.getTagPose(fiducialID);
     if (tagPoseOpt.isEmpty()) {
@@ -182,8 +190,7 @@ public class Vision2IOLimelight implements VisionIO {
     }
     var tagPose2d = tagPoseOpt.get().toPose2d();
 
-    Translation2d fieldToCameraTranslation =
-        tagPose2d.getTranslation().plus(camToTag.unaryMinus());
+    Translation2d fieldToCameraTranslation = tagPose2d.getTranslation().plus(camToTag.unaryMinus());
 
     Translation2d camToRobotTranslation =
         robotToCamera.getTranslation().toTranslation2d().unaryMinus().rotateBy(headingSample);
