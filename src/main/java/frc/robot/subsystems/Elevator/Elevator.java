@@ -259,8 +259,7 @@ public class Elevator extends SubsystemBase {
   // Returns a command that moves elevator to a position, ending once reached
 
   public Command stateUntilPosition(Supplier<Double> meters) {
-    return setElevatorState(meters)
-    .until(()-> atPosition(meters.get()));
+    return setElevatorState(meters).until(() -> atPosition(meters.get()));
   }
 
   /**
