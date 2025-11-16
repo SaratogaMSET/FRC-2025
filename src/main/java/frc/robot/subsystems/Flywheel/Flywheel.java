@@ -1,13 +1,19 @@
 package frc.robot.subsystems.Flywheel;
 
-import org.littletonrobotics.junction.Logger;
-
+import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.littletonrobotics.junction.Logger;
 
 public class Flywheel extends SubsystemBase {
   private final FlywheelIO flywheelIO;
   private final FlywheelIOInputsAutoLogged flywheelInputs = new FlywheelIOInputsAutoLogged();
+
+  private final PIDController pidController =
+      new PIDController(0, 0, 0); // add gains, preferably make them constants
+  private final SimpleMotorFeedforward feedforward =
+      new SimpleMotorFeedforward(0, 0, 0); // add gains, preferably make them constants
 
   public Flywheel(FlywheelIO io) {
     this.flywheelIO = io;
@@ -16,35 +22,36 @@ public class Flywheel extends SubsystemBase {
   @Override
   public void periodic() {
     flywheelIO.updateInputs(flywheelInputs);
+    Logger.processInputs(getName(), flywheelInputs);
+
     updateControllers();
     updateRobotState();
-    if (this.getCurrentCommand() != null)
-      Logger.recordOutput(
-          "CurrentCommands/FlyWheelCommand", this.getCurrentCommand().getName());
 
+    if (this.getCurrentCommand() != null)
+      Logger.recordOutput("CurrentCommands/FlyWheelCommand", this.getCurrentCommand().getName());
   }
 
   private void updateControllers() {
     // refer to GroundIntake.java for example of implementation
   }
 
-  public void clampedPID(double radVelocity) {
-    
+  private void runPID(double RPM) {
+
   }
 
-  private void runPID(double radVelocity) {
-    
+  public void setVoltage(double voltage) {
+
   }
 
-  public double getAngularVelocity() {
+  public double getAngularVelocityRPM() { // need to convert from radians per second to RPM
     return 0;
   }
 
   private void updateRobotState() {
-    //add new properties to RobotState.java as needed (prob current and goal velocities)
+    // add new properties to RobotState.java as needed (prob current and goal velocities)
   }
 
-  public boolean atPosition(double radVelocity) {
+  public boolean atPosition(double RPM) {
     return true;
   }
 
@@ -52,12 +59,11 @@ public class Flywheel extends SubsystemBase {
     return null;
   }
 
-  public Command setVelocity(double radVelocity) {
-    return null;
-  }
-  
-  public Command stopSpin() {
+  public Command setVelocity(double RPM) {
     return null;
   }
 
+  public Command stopSpin() {
+    return null;
+  }
 }
