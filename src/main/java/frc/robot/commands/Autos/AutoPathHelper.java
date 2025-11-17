@@ -387,7 +387,7 @@ public class AutoPathHelper {
         .onTrue(
             new InstantCommand(() -> swerve.setPose(trajectories.get(0).getInitialPose().get()))
                 .andThen(trajectories.get(0).cmd()));
-    Pose2d[] corals = new Pose2d[trajectories.size()];
+    Pose2d[] corals = new Pose2d[trajectories.size() - 1];
 
     for (int i = 0; i < trajectories.size(); i++) {
       final int j = i;
@@ -403,13 +403,14 @@ public class AutoPathHelper {
               Math.min(coral.getY(), FieldConstants.fieldWidth - 0.8),
               coral.getRotation());
 
-      corals[j] = (coral);
+      Command[] coralDrives = new Command[trajectories.size() - 1];
 
-      Logger.recordOutput("Coral Position" + j , coral);
+      if (j + 1 < trajectories.size()) {
+        corals[j] = (coral);
+        Logger.recordOutput("Coral Position" + j, coral);
 
-      Command[] coralDrives = new Command[trajectories.size()];
-
-      coralDrives[j] = new DriveToPose(swerve, () -> corals[j], () -> true).alongWith(intake());
+        coralDrives[j] = new DriveToPose(swerve, () -> corals[j], () -> true).alongWith(intake());
+      }
 
       trajectories.get(j).atTimeBeforeEnd(0.5).onTrue(prepCoral().andThen(scoreCoral()));
 
