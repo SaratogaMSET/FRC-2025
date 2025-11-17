@@ -387,8 +387,10 @@ public class AutoPathHelper {
         .onTrue(
             new InstantCommand(() -> swerve.setPose(trajectories.get(0).getInitialPose().get()))
                 .andThen(trajectories.get(0).cmd()));
+    Pose2d[] corals = new Pose2d[trajectories.size()];
 
     for (int i = 0; i < trajectories.size(); i++) {
+      final int j = i;
       Transform2d random =
           new Transform2d(
               Math.random(), Math.random(), new Rotation2d(Math.random() * 2 * Math.PI));
@@ -401,21 +403,24 @@ public class AutoPathHelper {
               Math.min(coral.getY(), FieldConstants.fieldWidth - 0.8),
               coral.getRotation());
 
-      Logger.recordOutput("Coral Position ", coral);
+      corals[j] = (coral);
 
-      Command coralDrive = new DriveToPose(swerve, () -> coral, () -> true).alongWith(intake());
+      Logger.recordOutput("Coral Position" + j , coral);
 
-      trajectories.get(i).atTimeBeforeEnd(0.5).onTrue(prepCoral().andThen(scoreCoral()));
+      Command[] coralDrives = new Command[trajectories.size()];
 
+      coralDrives[j] = new DriveToPose(swerve, () -> corals[j], () -> true).alongWith(intake());
 
-      if (i + 1 < trajectories.size()) {
-        trajectories.get(i).doneDelayed(.5).onTrue(coralDrive);
-        Pose2d nextPose = trajectories.get(i + 1).getInitialPose().get();
+      trajectories.get(j).atTimeBeforeEnd(0.5).onTrue(prepCoral().andThen(scoreCoral()));
+
+      if (j + 1 < trajectories.size()) {
+        trajectories.get(j).doneDelayed(1.5).onTrue(coralDrives[j]);
+        Pose2d nextPose = trajectories.get(j + 1).getInitialPose().get();
         Command nextPoseDrive = new DriveToPose(swerve, () -> nextPose, () -> true);
 
-        trajectories.get(i).doneDelayed(2).onTrue(nextPoseDrive);
+        trajectories.get(j).doneDelayed(4).onTrue(nextPoseDrive);
 
-        trajectories.get(i).doneDelayed(4).onTrue((trajectories.get(i + 1).cmd()));
+        trajectories.get(j).doneDelayed(6.4).onTrue((trajectories.get(j + 1).cmd()));
       }
     }
 
