@@ -465,6 +465,12 @@ public class RobotContainer {
             AutoPathHelper.choreo_repulsorRoutine(
                 drive, "Mihir_Path1", "Mihir_Path3", "Mihir_Path5", "Mihir_Path7"));
 
+    out.addRoutine(
+        "Madtown Pookie3",
+        () ->
+            AutoPathHelper.choreo_repulsorRoutine(
+                drive, "LEFT_START to I", "I to CORAL_STATION_LEFT", "CORAL_STATION_LEFT to A","Mihir_Path3"));
+
     // out.addRoutine(
     //     "Test Choreo Autos",
     //     () -> AutoPathHelper.fullChoreoAuto(drive, StartLocation.LEFT_START, leftI, leftL));
