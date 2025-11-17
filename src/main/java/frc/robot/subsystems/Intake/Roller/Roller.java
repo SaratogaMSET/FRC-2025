@@ -131,7 +131,7 @@ public class Roller extends SubsystemBase {
   }
 
   public boolean getMickeyLimitSwitch() {
-    return (getMickeyLimitSwitch());
+    return inputs.mickyMouseLimitSwitch;
   }
 
   public Command setIntakeMode(boolean brake) {

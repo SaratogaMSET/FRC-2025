@@ -259,4 +259,9 @@ public class RobotState {
       Translation3d start, Translation3d end) {
     return coralScorePoses(start, end, 0.7);
   }
+
+  public static boolean getInstance(Object object) {
+    // TODO Auto-generated method stub
+    throw new UnsupportedOperationException("Unimplemented method 'getInstance'");
+  }
 }
