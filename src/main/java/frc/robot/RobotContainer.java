@@ -463,6 +463,12 @@ public class RobotContainer {
                 "Mihir_Path6INTAKE",
                 "Mihir_Path7"));
 
+    out.addRoutine(
+        "Madtown Pookie2",
+        () ->
+            AutoPathHelper.choreo_repulsorRoutine(
+                drive, "Mihir_Path1", "Mihir_Path3", "Mihir_Path5", "Mihir_Path7"));
+
     // out.addRoutine(
     //     "Test Choreo Autos",
     //     () -> AutoPathHelper.fullChoreoAuto(drive, StartLocation.LEFT_START, leftI, leftL));

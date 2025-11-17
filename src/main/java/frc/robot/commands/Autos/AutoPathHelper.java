@@ -19,6 +19,7 @@ import edu.wpi.first.wpilibj2.command.ParallelDeadlineGroup;
 import edu.wpi.first.wpilibj2.command.RepeatCommand;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
+import frc.robot.FieldConstants;
 import frc.robot.FieldConstants.CoralStation;
 import frc.robot.FieldConstants.StagingPositions;
 import frc.robot.RobotState;
@@ -54,6 +55,14 @@ public class AutoPathHelper {
 
   @Getter private static Pose2d rightStart = initialPose(StartLocation.RIGHT_START.toString());
   @Getter private static Pose2d leftStart = initialPose(StartLocation.LEFT_START.toString());
+
+  @Getter
+  private static Pose2d coral =
+      new Pose2d(
+          FieldConstants.fieldLength
+              - FieldConstants.CoralStation.leftStationScoringPosition.getX(),
+          FieldConstants.CoralStation.leftStationScoringPosition.getY(),
+          new Rotation2d(Math.random() * 360.0));
 
   public static enum ScoringLevel {
     L1(1),
@@ -147,6 +156,7 @@ public class AutoPathHelper {
   public static void createFactory(Drive swerve, SuperStructure ss) {
     Logger.recordOutput("Debug/Starting Right", rightStart);
     Logger.recordOutput("Debug/Starting Left", leftStart);
+    Logger.recordOutput("Choreo_Repulsor/Coral Position ", coral);
 
     if (autoFactory == null) {
       autoFactory =
@@ -353,7 +363,6 @@ public class AutoPathHelper {
 
       if (lt.getLabel().equals("intake")) {
         lt.getTrajectory().atTime("Intake").onTrue(intake());
-        // lt.getTrajectory().recentlyDone().onTrue(new WaitCommand(1.5));
 
       } else if (lt.getLabel().equals("score")) {
         lt.getTrajectory().atTimeBeforeEnd(0.5).onTrue(prepCoral().andThen(scoreCoral()));
@@ -362,6 +371,58 @@ public class AutoPathHelper {
         lt.getTrajectory().doneDelayed(.9).onTrue((trajectories.get(i + 1).getTrajectory().cmd()));
       }
     }
+    return routine;
+  }
+
+  public static AutoRoutine choreo_repulsorRoutine(Drive swerve, String... trajNames) {
+    AutoRoutine routine = autoFactory.newRoutine("choreo_repulsorAuto");
+
+    List<AutoTrajectory> trajectories = new ArrayList<>();
+
+    for (String trajName : trajNames) {
+      AutoTrajectory traj = routine.trajectory(trajName);
+      trajectories.add(traj);
+    }
+
+    routine
+        .active()
+        .onTrue(
+            new InstantCommand(() -> swerve.setPose(trajectories.get(0).getInitialPose().get()))
+                .andThen(trajectories.get(0).cmd()));
+
+    for (int i = 0; i < trajectories.size(); i++) {
+
+      routine
+          .active()
+          .onTrue(
+              new InstantCommand(
+                  () -> {
+                    Transform2d random =
+                        new Transform2d(
+                            (Math.random()),
+                            (Math.random()),
+                            new Rotation2d(Math.random() * 360.0));
+                    coral = coral.plus(random);
+                  }));
+
+      Command coralDrive =
+          new DriveToPose(swerve, () -> coral, () -> true)
+              
+              .andThen(intake())
+              .andThen(new InstantCommand(() -> swerve.setPose(coral)));
+
+      trajectories
+          .get(i)
+          .atTimeBeforeEnd(0.5)
+          .onTrue(prepCoral().andThen(scoreCoral()).andThen(coralDrive));
+
+      Logger.recordOutput("Choreo_Repulsor/Coral Position ", coral);
+
+      if (i + 1 < trajectories.size()) {
+        trajectories.get(i).doneDelayed(7).onTrue((trajectories.get(i + 1).cmd()));
+      }
+    }
+
     return routine;
   }
 
