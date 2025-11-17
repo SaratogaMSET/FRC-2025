@@ -56,13 +56,12 @@ public class AutoPathHelper {
   @Getter private static Pose2d rightStart = initialPose(StartLocation.RIGHT_START.toString());
   @Getter private static Pose2d leftStart = initialPose(StartLocation.LEFT_START.toString());
 
-  @Getter
-  private static Pose2d coral =
+  public static Pose2d coral =
       new Pose2d(
           FieldConstants.fieldLength
               - FieldConstants.CoralStation.leftStationScoringPosition.getX(),
           FieldConstants.CoralStation.leftStationScoringPosition.getY(),
-          new Rotation2d(Math.random() * 360.0));
+          new Rotation2d(Math.random() * 2 * Math.PI));
 
   public static enum ScoringLevel {
     L1(1),
@@ -392,34 +391,21 @@ public class AutoPathHelper {
 
     for (int i = 0; i < trajectories.size(); i++) {
 
-      routine
-          .active()
-          .onTrue(
-              new InstantCommand(
-                  () -> {
-                    Transform2d random =
-                        new Transform2d(
-                            (Math.random()),
-                            (Math.random()),
-                            new Rotation2d(Math.random() * 360.0));
-                    coral = coral.plus(random);
-                  }));
-
-      Command coralDrive =
-          new DriveToPose(swerve, () -> coral, () -> true)
-              
-              .andThen(intake())
-              .andThen(new InstantCommand(() -> swerve.setPose(coral)));
-
-      trajectories
-          .get(i)
-          .atTimeBeforeEnd(0.5)
-          .onTrue(prepCoral().andThen(scoreCoral()).andThen(coralDrive));
+      Transform2d random =
+          new Transform2d(
+              (Math.random()), (Math.random()), new Rotation2d(Math.random() * 2 * Math.PI));
+      coral = coral.plus(random);
 
       Logger.recordOutput("Choreo_Repulsor/Coral Position ", coral);
 
+      Command coralDrive = new DriveToPose(swerve, () -> coral, () -> true).andThen(intake());
+      // .andThen(new InstantCommand(() -> swerve.setPose(coral)));
+
+      trajectories.get(i).atTimeBeforeEnd(0.5).onTrue(prepCoral().andThen(scoreCoral()));
+
       if (i + 1 < trajectories.size()) {
-        trajectories.get(i).doneDelayed(7).onTrue((trajectories.get(i + 1).cmd()));
+        trajectories.get(i).doneDelayed(1).onTrue(coralDrive);
+        trajectories.get(i).doneDelayed(4).onTrue((trajectories.get(i + 1).cmd()));
       }
     }
 

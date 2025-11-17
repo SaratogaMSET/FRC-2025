@@ -229,9 +229,6 @@ public class RobotContainer {
 
     SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
 
-    //TODO: UPDATE
-    SmartDashboard.putData(new DriveToPose(drive, ()-> Vision.coralPose,()->true).withName("Drive to Coral Pose"));
-
     // Configure the button bindings
     configureButtonBindings();
 
