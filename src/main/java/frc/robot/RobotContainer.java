@@ -35,7 +35,6 @@ import frc.robot.commands.Autos.AutoPathHelper.ScoringLevel;
 import frc.robot.commands.Autos.AutoPathHelper.StartLocation;
 import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.DriveCommands;
-import frc.robot.commands.DriveToPose;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Coral.Arm.Arm;
 import frc.robot.subsystems.Coral.Arm.ArmIOReal;
