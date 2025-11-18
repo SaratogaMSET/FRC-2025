@@ -7,6 +7,7 @@ import choreo.auto.AutoTrajectory;
 import choreo.trajectory.SwerveSample;
 import choreo.trajectory.Trajectory;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.util.Units;
@@ -62,7 +63,7 @@ public class AutoPathHelper {
               - FieldConstants.CoralStation.leftStationScoringPosition.getX(),
           FieldConstants.CoralStation.leftStationScoringPosition.getY(),
           new Rotation2d(Math.random() * 2 * Math.PI));
-
+  
   public static enum ScoringLevel {
     L1(1),
     L2(2),
@@ -410,7 +411,7 @@ public class AutoPathHelper {
                         Math.min(coral.getX(), FieldConstants.fieldLength - 0.8),
                         Math.min(coral.getY(), FieldConstants.fieldWidth - 0.8),
                         coral.getRotation());
-                Logger.recordOutput("Coral Positions", coral);
+                Logger.recordOutput("Coral Positions", new Pose3d(coral));
      } });
 
       trajectories
