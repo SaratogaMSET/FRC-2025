@@ -387,50 +387,56 @@ public class AutoPathHelper {
         .onTrue(
             new InstantCommand(() -> swerve.setPose(trajectories.get(0).getInitialPose().get()))
                 .andThen(trajectories.get(0).cmd()));
-    Pose2d[] corals = new Pose2d[trajectories.size() - 1];
-
-    for (int i = 0; i < corals.length; i++) {
-      if (corals[i] == null) {
-        corals[i] = new Pose2d(); // (0,0,0)
-      }
-    }
 
     for (int i = 0; i < trajectories.size(); i++) {
+
       final int j = i;
-      Transform2d random =
-          new Transform2d(
-              2 * Math.random(), 2 * Math.random(), new Rotation2d(Math.random() * 2 * Math.PI));
 
-      coral = coral.plus(random);
+      Command randomGen =
+          new InstantCommand(
+              () -> {
+                if (j + 1 < trajectories.size()) {
 
-      coral =
-          new Pose2d(
-              Math.min(coral.getX(), FieldConstants.fieldLength - 0.8),
-              Math.min(coral.getY(), FieldConstants.fieldWidth - 0.8),
-              coral.getRotation());
+                Transform2d random =
+                    new Transform2d(
+                        2 * Math.random(),
+                        2 * Math.random(),
+                        new Rotation2d(Math.random() * 2 * Math.PI));
 
-      Command[] coralDrives = new Command[trajectories.size() - 1];
+                coral = coral.plus(random);
 
-      if (j + 1 < trajectories.size()) {
-        corals[j] = (coral);
-        Logger.recordOutput("Coral Positions", corals);
+                coral =
+                    new Pose2d(
+                        Math.min(coral.getX(), FieldConstants.fieldLength - 0.8),
+                        Math.min(coral.getY(), FieldConstants.fieldWidth - 0.8),
+                        coral.getRotation());
+                Logger.recordOutput("Coral Positions", coral);
+     } });
 
-        coralDrives[j] = new DriveToPose(swerve, () -> corals[j], () -> true).alongWith(intake());
-      }
-
-      trajectories.get(j).atTimeBeforeEnd(0.5).onTrue(prepCoral().andThen(scoreCoral()));
+      trajectories
+          .get(j)
+          .atTimeBeforeEnd(0.5)
+          .onTrue(prepCoral().andThen(scoreCoral()).andThen(randomGen));
 
       if (j + 1 < trajectories.size()) {
         trajectories
             .get(j)
             .doneDelayed(1.5)
             .onTrue(
-                coralDrives[j].andThen(
-                    new DriveToPose(
-                            swerve,
-                            () -> trajectories.get(j + 1).getInitialPose().get(),
-                            () -> true)
-                        .andThen(trajectories.get(j + 1).cmd())));
+                new DriveToPose(swerve, () -> coral, () -> true)
+                    .alongWith(intake())
+                    .andThen(
+                        new DriveToPose(
+                                swerve,
+                                () -> trajectories.get(j + 1).getInitialPose().get(),
+                                () -> true)
+                            .andThen(trajectories.get(j + 1).cmd())));
+                            coral =
+                            new Pose2d(
+                                FieldConstants.fieldLength
+                                    - FieldConstants.CoralStation.leftStationScoringPosition.getX(),
+                                FieldConstants.CoralStation.leftStationScoringPosition.getY(),
+                                new Rotation2d(Math.random() * 2 * Math.PI));
       }
     }
 

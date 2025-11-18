@@ -471,9 +471,10 @@ public class RobotContainer {
             AutoPathHelper.choreo_repulsorRoutine(
                 drive,
                 "LEFT_START to I",
-                "I to CORAL_STATION_LEFT",
+                "Mihir_Path3",
                 "CORAL_STATION_LEFT to A",
-                "Mihir_Path3"));
+                "CORAL_STATION_RIGHT to C",
+                "RIGHT_START to E"));
 
     // out.addRoutine(
     //     "Test Choreo Autos",
