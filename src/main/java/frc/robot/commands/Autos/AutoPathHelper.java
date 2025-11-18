@@ -182,7 +182,7 @@ public class AutoPathHelper {
     return new SequentialCommandGroup(
         new InstantCommand(() -> intakeRequest = true),
         Commands.waitUntil(() -> ss.getState() == SuperStructureState.INTAKE_CORAL_STOP)
-            .withTimeout(2),
+            .withTimeout(1.5),
         new InstantCommand(() -> intakeRequest = false));
   }
 
@@ -398,11 +398,11 @@ public class AutoPathHelper {
           new InstantCommand(
               () -> {
                 coral =
-            new Pose2d(
-                FieldConstants.fieldLength
-                    - FieldConstants.CoralStation.leftStationScoringPosition.getX(),
-                FieldConstants.CoralStation.leftStationScoringPosition.getY(),
-                new Rotation2d(Math.random() * 2 * Math.PI));
+                    new Pose2d(
+                        FieldConstants.fieldLength
+                            - FieldConstants.CoralStation.leftStationScoringPosition.getX(),
+                        FieldConstants.CoralStation.leftStationScoringPosition.getY(),
+                        new Rotation2d(Math.random() * 2 * Math.PI));
                 if (j + 1 < trajectories.size()) {
 
                   Transform2d random =
@@ -418,27 +418,37 @@ public class AutoPathHelper {
                           Math.min(coral.getX(), FieldConstants.fieldLength - 1.1),
                           Math.min(coral.getY(), FieldConstants.fieldWidth - 1.1),
                           coral.getRotation());
-                  Logger.recordOutput("Coral Positions", new Pose3d(coral.getX(), coral.getY(),0.058, new Rotation3d(coral.getRotation())));
+                  Logger.recordOutput(
+                      "Coral Positions",
+                      new Pose3d(
+                          coral.getX(), coral.getY(), 0.058, new Rotation3d(coral.getRotation())));
                 }
               });
 
       trajectories
           .get(j)
-          .atTimeBeforeEnd(0.5)
-          .onTrue(prepCoral().andThen(scoreCoral()).andThen(randomGen));
+          .done()
+          .onTrue(
+              new SequentialCommandGroup(
+                      DriveCommands.goToBranchWithObstaclesRepulsor(
+                              swerve, () -> BranchSelection.LEFT)
+                          .withTimeout(.4))
+                  .andThen(prepCoral())
+                  .andThen(scoreCoral().withTimeout(0.4))
+                  .andThen(randomGen));
 
       if (j + 1 < trajectories.size()) {
         trajectories
             .get(j)
-            .doneDelayed(1.5)
+            .doneDelayed(1.6)
             .onTrue(
                 new DriveToPose(swerve, () -> coral, () -> true)
-                    .alongWith(intake())
+                    .raceWith(intake())
                     .andThen(
                         new InstantCommand(
                             () -> Logger.recordOutput("Coral Positions", new Pose3d())))
                     .andThen(
-                        new DriveToPose(
+                        new DriveToPoseTolerant(
                                 swerve,
                                 () -> trajectories.get(j + 1).getInitialPose().get(),
                                 () -> true)

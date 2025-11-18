@@ -474,7 +474,10 @@ public class RobotContainer {
                 "Mihir_Path3",
                 "CORAL_STATION_LEFT to A",
                 "CORAL_STATION_RIGHT to C",
-                "RIGHT_START to E"));
+                "RIGHT_START to E",
+                "Mihir_Path1",
+                "Mihir_Path5",
+                "Mihir_Path7"));
 
     // out.addRoutine(
     //     "Test Choreo Autos",
