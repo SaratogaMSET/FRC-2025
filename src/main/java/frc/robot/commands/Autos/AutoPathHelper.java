@@ -9,6 +9,7 @@ import choreo.trajectory.Trajectory;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -63,7 +64,7 @@ public class AutoPathHelper {
               - FieldConstants.CoralStation.leftStationScoringPosition.getX(),
           FieldConstants.CoralStation.leftStationScoringPosition.getY(),
           new Rotation2d(Math.random() * 2 * Math.PI));
-  
+
   public static enum ScoringLevel {
     L1(1),
     L2(2),
@@ -396,23 +397,30 @@ public class AutoPathHelper {
       Command randomGen =
           new InstantCommand(
               () -> {
+                coral =
+            new Pose2d(
+                FieldConstants.fieldLength
+                    - FieldConstants.CoralStation.leftStationScoringPosition.getX(),
+                FieldConstants.CoralStation.leftStationScoringPosition.getY(),
+                new Rotation2d(Math.random() * 2 * Math.PI));
                 if (j + 1 < trajectories.size()) {
 
-                Transform2d random =
-                    new Transform2d(
-                        2 * Math.random(),
-                        2 * Math.random(),
-                        new Rotation2d(Math.random() * 2 * Math.PI));
+                  Transform2d random =
+                      new Transform2d(
+                          2 * Math.random(),
+                          2 * Math.random(),
+                          new Rotation2d(Math.random() * 2 * Math.PI));
 
-                coral = coral.plus(random);
+                  coral = coral.plus(random);
 
-                coral =
-                    new Pose2d(
-                        Math.min(coral.getX(), FieldConstants.fieldLength - 0.8),
-                        Math.min(coral.getY(), FieldConstants.fieldWidth - 0.8),
-                        coral.getRotation());
-                Logger.recordOutput("Coral Positions", new Pose3d(coral));
-     } });
+                  coral =
+                      new Pose2d(
+                          Math.min(coral.getX(), FieldConstants.fieldLength - 1.1),
+                          Math.min(coral.getY(), FieldConstants.fieldWidth - 1.1),
+                          coral.getRotation());
+                  Logger.recordOutput("Coral Positions", new Pose3d(coral.getX(), coral.getY(),0.058, new Rotation3d(coral.getRotation())));
+                }
+              });
 
       trajectories
           .get(j)
@@ -427,17 +435,21 @@ public class AutoPathHelper {
                 new DriveToPose(swerve, () -> coral, () -> true)
                     .alongWith(intake())
                     .andThen(
+                        new InstantCommand(
+                            () -> Logger.recordOutput("Coral Positions", new Pose3d())))
+                    .andThen(
                         new DriveToPose(
                                 swerve,
                                 () -> trajectories.get(j + 1).getInitialPose().get(),
                                 () -> true)
                             .andThen(trajectories.get(j + 1).cmd())));
-                            coral =
-                            new Pose2d(
-                                FieldConstants.fieldLength
-                                    - FieldConstants.CoralStation.leftStationScoringPosition.getX(),
-                                FieldConstants.CoralStation.leftStationScoringPosition.getY(),
-                                new Rotation2d(Math.random() * 2 * Math.PI));
+
+        coral =
+            new Pose2d(
+                FieldConstants.fieldLength
+                    - FieldConstants.CoralStation.leftStationScoringPosition.getX(),
+                FieldConstants.CoralStation.leftStationScoringPosition.getY(),
+                new Rotation2d(Math.random() * 2 * Math.PI));
       }
     }
 
