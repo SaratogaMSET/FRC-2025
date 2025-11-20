@@ -241,5 +241,17 @@ public final class Constants {
         SIM_LENGTH * SIM_LENGTH * Units.lbsToKilograms(7) / 3;
     public static final double MIN_ANGLE = 0;
     public static final double MAX_ANGLE = Units.degreesToRadians(120);
+  
   }
+  public static class FlywheelConstants {
+      public static final double JKG_METERS_SQUARED = 0.16; //kgm^2
+      public static final double GEARING = 18/10 ;
+      
+     
+  
+    
+
+  }
+  
 }
+
