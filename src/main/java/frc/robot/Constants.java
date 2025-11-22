@@ -64,6 +64,24 @@ public final class Constants {
     public static final double MAX_ANGULAR_ACCELERATION = 40;
   }
 
+  public static class AlgaeConstants{
+    // TODO: get real constants
+    public static class AlgaePivot{
+      public static final double GEAR_RATIO = 1.0;
+      public static final double LENGTH = 1.0;
+      public static final double MASS = 1.0;
+      public static final double MIN_ANGLE_RADIANS = 1.0;
+      public static final double MAX_ANGLE_RADIANS = 1.0;
+    }
+
+    public static class AlgaeClaw{
+      public static final double CLAW_MOI = 0.0;
+      public static final double CLAW_GEARING = 1.0;
+    }
+    
+
+  }
+
   public static class ElevatorConstants {
     public static final int CLIMB_RIGHT_MOTOR = 56;
     public static final int CLIMB_LEFT_MOTOR = 55;
