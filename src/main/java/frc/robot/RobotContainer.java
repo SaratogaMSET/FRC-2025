@@ -22,10 +22,7 @@ import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import frc.robot.Constants.CoralConstants.CoralArmConstants;
-import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.SuperStructure.SuperStructureState;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.Autos.AutoPathHelper.BranchLocation;
@@ -33,30 +30,29 @@ import frc.robot.commands.Autos.AutoPathHelper.CoralCycle;
 import frc.robot.commands.Autos.AutoPathHelper.IntakeLocation;
 import frc.robot.commands.Autos.AutoPathHelper.ScoringLevel;
 import frc.robot.commands.Autos.AutoPathHelper.StartLocation;
-import frc.robot.commands.Coral.CoralCommands;
+// import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.DriveCommands;
-import frc.robot.commands.DriveToPose;
 import frc.robot.generated.TunerConstants;
-import frc.robot.subsystems.Coral.Arm.Arm;
-import frc.robot.subsystems.Coral.Arm.ArmIOReal;
-import frc.robot.subsystems.Coral.Arm.ArmIOSim;
-import frc.robot.subsystems.Coral.CoralVisualizer;
-import frc.robot.subsystems.Coral.Strafe.Strafe;
-import frc.robot.subsystems.Coral.Strafe.StrafeIOReal;
-import frc.robot.subsystems.Coral.Strafe.StrafeIOSim;
-import frc.robot.subsystems.Elevator.Elevator;
-import frc.robot.subsystems.Elevator.ElevatorIOReal;
-import frc.robot.subsystems.Elevator.ElevatorIOSim;
-import frc.robot.subsystems.Hang.Hang;
-import frc.robot.subsystems.Hang.HangIOReal;
-import frc.robot.subsystems.Hang.HangIOSim;
-import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
-import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOReal;
-import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
-import frc.robot.subsystems.Intake.Roller.Roller;
-import frc.robot.subsystems.Intake.Roller.RollerIOReal;
-import frc.robot.subsystems.Intake.Roller.RollerIOSim;
-import frc.robot.subsystems.LEDs.LEDs;
+// import frc.robot.subsystems.Coral.Arm.Arm;
+// import frc.robot.subsystems.Coral.Arm.ArmIOReal;
+// import frc.robot.subsystems.Coral.Arm.ArmIOSim;
+// import frc.robot.subsystems.Coral.CoralVisualizer;
+// import frc.robot.subsystems.Coral.Strafe.Strafe;
+// import frc.robot.subsystems.Coral.Strafe.StrafeIOReal;
+// import frc.robot.subsystems.Coral.Strafe.StrafeIOSim;
+// import frc.robot.subsystems.Elevator.Elevator;
+// import frc.robot.subsystems.Elevator.ElevatorIOReal;
+// import frc.robot.subsystems.Elevator.ElevatorIOSim;
+// import frc.robot.subsystems.Hang.Hang;
+// import frc.robot.subsystems.Hang.HangIOReal;
+// import frc.robot.subsystems.Hang.HangIOSim;
+// import frc.robot.subsystems.Intake.GroundIntake.GroundIntake;
+// import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOReal;
+// import frc.robot.subsystems.Intake.GroundIntake.GroundIntakeIOSim;
+// import frc.robot.subsystems.Intake.Roller.Roller;
+// import frc.robot.subsystems.Intake.Roller.RollerIOReal;
+// import frc.robot.subsystems.Intake.Roller.RollerIOSim;
+// import frc.robot.subsystems.LEDs.LEDs;
 import frc.robot.subsystems.Vision.Vision;
 import frc.robot.subsystems.Vision.VisionConstants;
 import frc.robot.subsystems.Vision.VisionIOLimelight;
@@ -81,14 +77,14 @@ public class RobotContainer {
   public final CommandXboxController controller = new CommandXboxController(0);
   public final CommandXboxController gunner = new CommandXboxController(1);
 
-  public final Arm arm;
-  public final Strafe strafe;
-  public final GroundIntake groundIntake;
-  public final Roller roller;
-  public final Elevator elevator;
+  //   public final Arm arm;
+  //   public final Strafe strafe;
+  //   public final GroundIntake groundIntake;
+  //   public final Roller roller;
+  //   public final Elevator elevator;
   public final Vision vision;
-  public final Hang hang;
-  public final LEDs led;
+  //   public final Hang hang;
+  //   public final LEDs led;
 
   // Dashboard inputs
   private final AutoChooser autoChooser;
@@ -99,13 +95,13 @@ public class RobotContainer {
 
     switch (Constants.currentMode) {
       case REAL:
-        arm = new Arm(new ArmIOReal());
-        strafe = new Strafe(new StrafeIOReal());
-        groundIntake = new GroundIntake(new GroundIntakeIOReal());
-        roller = new Roller(new RollerIOReal());
-        elevator = new Elevator(new ElevatorIOReal());
-        hang = new Hang(new HangIOReal());
-        led = new LEDs();
+        // arm = new Arm(new ArmIOReal());
+        // strafe = new Strafe(new StrafeIOReal());
+        // groundIntake = new GroundIntake(new GroundIntakeIOReal());
+        // roller = new Roller(new RollerIOReal());
+        // elevator = new Elevator(new ElevatorIOReal());
+        // hang = new Hang(new HangIOReal());
+        // led = new LEDs();
         drive =
             new Drive(
                 new GyroIOPigeon2(),
@@ -129,13 +125,13 @@ public class RobotContainer {
 
       case SIM:
         // Sim robot, instantiate physics sim IO implementations
-        arm = new Arm(new ArmIOSim());
-        strafe = new Strafe(new StrafeIOSim());
-        groundIntake = new GroundIntake(new GroundIntakeIOSim());
-        roller = new Roller(new RollerIOSim());
-        elevator = new Elevator(new ElevatorIOSim());
-        hang = new Hang(new HangIOSim());
-        led = new LEDs();
+        // arm = new Arm(new ArmIOSim());
+        // strafe = new Strafe(new StrafeIOSim());
+        // groundIntake = new GroundIntake(new GroundIntakeIOSim());
+        // roller = new Roller(new RollerIOSim());
+        // elevator = new Elevator(new ElevatorIOSim());
+        // hang = new Hang(new HangIOSim());
+        // led = new LEDs();
         drive =
             new Drive(
                 new GyroIO() {},
@@ -158,13 +154,13 @@ public class RobotContainer {
 
       default:
         // Replayed robot, disable IO implementations
-        arm = null;
-        strafe = null;
-        groundIntake = null;
-        roller = null;
-        elevator = null;
-        hang = null;
-        led = null;
+        // arm = null;
+        // strafe = null;
+        // groundIntake = null;
+        // roller = null;
+        // elevator = null;
+        // hang = null;
+        // led = null;
         drive =
             new Drive(
                 new GyroIO() {},
@@ -176,10 +172,10 @@ public class RobotContainer {
         break;
     }
 
-    CoralVisualizer.setRobotPoseSupplier(() -> drive.getPose());
-    CoralVisualizer.setArmAngleSupplier(() -> new Rotation2d(arm.getPosRads()));
-    CoralVisualizer.setStrafePositionSupplier(() -> strafe.getPosMeters());
-    CoralVisualizer.setElevatorHeightSupplier(() -> elevator.getAverageExtension());
+    // CoralVisualizer.setRobotPoseSupplier(() -> drive.getPose());
+    // CoralVisualizer.setArmAngleSupplier(() -> new Rotation2d(arm.getPosRads()));
+    // CoralVisualizer.setStrafePositionSupplier(() -> strafe.getPosMeters());
+    // CoralVisualizer.setElevatorHeightSupplier(() -> elevator.getAverageExtension());
 
     System.out.println("Superstructure Init");
     // Set up auto routines
@@ -188,57 +184,59 @@ public class RobotContainer {
     autoChooser = buildAutoChooser();
     SmartDashboard.putData("AutoChooser", autoChooser);
 
-    SmartDashboard.putData("TestingCommands/Hang Subsystem Test 2V", hang.setVoltageState(2));
-    SmartDashboard.putData("TestingCommands/Hang Subsystem Test Stop", hang.stop());
-    SmartDashboard.putData("TestingCommands/Hang Subsystem Test -1V", hang.setVoltageState(-1));
+    // SmartDashboard.putData("TestingCommands/Hang Subsystem Test 2V", hang.setVoltageState(2));
+    // SmartDashboard.putData("TestingCommands/Hang Subsystem Test Stop", hang.stop());
+    // SmartDashboard.putData("TestingCommands/Hang Subsystem Test -1V", hang.setVoltageState(-1));
 
-    SmartDashboard.putData(
-        groundIntake.setGroundIntakeState(GroundIntake.INTAKING).withName("Ground Intake Down"));
+    // SmartDashboard.putData(
+    // groundIntake.setGroundIntakeState(GroundIntake.INTAKING).withName("Ground Intake Down"));
 
-    SmartDashboard.putData(
-        groundIntake.setGroundIntakeState(GroundIntake.STOW).withName("Ground Intake Up"));
+    // SmartDashboard.putData(
+    // groundIntake.setGroundIntakeState(GroundIntake.STOW).withName("Ground Intake Up"));
 
-    SmartDashboard.putData(
-        Commands.runOnce(() -> elevator.resetEncoders(), elevator)
-            .withName("Reset Elevator")
-            .ignoringDisable(true));
+    // SmartDashboard.putData(
+    //     Commands.runOnce(() -> elevator.resetEncoders(), elevator)
+    //         .withName("Reset Elevator")
+    //         .ignoringDisable(true));
 
-    SmartDashboard.putData(
-        Commands.runOnce(() -> strafe.resetEncoder(), arm)
-            .withName("Reset Strafe")
-            .ignoringDisable(true));
+    // SmartDashboard.putData(
+    //     Commands.runOnce(() -> strafe.resetEncoder(), arm)
+    //         .withName("Reset Strafe")
+    //         .ignoringDisable(true));
 
-    SmartDashboard.putData(
-        Commands.runOnce(() -> elevator.setBrakeMode(false), elevator)
-            .withName("Elevator Coast")
-            .ignoringDisable(true));
+    // SmartDashboard.putData(
+    //     Commands.runOnce(() -> elevator.setBrakeMode(false), elevator)
+    //         .withName("Elevator Coast")
+    //         .ignoringDisable(true));
 
-    SmartDashboard.putData(
-        "Hang Test",
-        CoralCommands.moveAllWithoutCollision(
-                elevator,
-                strafe,
-                arm,
-                () -> CoralArmConstants.MAX_ANGLE,
-                () -> CoralStrafeConstants.MAX_HEIGHT,
-                0,
-                isRobotHomed())
-            .alongWith(groundIntake.setGroundIntakeState(GroundIntake.HANG)));
+    // SmartDashboard.putData(
+    //     "Hang Test",
+    //     CoralCommands.moveAllWithoutCollision(
+    //             elevator,
+    //             strafe,
+    //             arm,
+    //             () -> CoralArmConstants.MAX_ANGLE,
+    //             () -> CoralStrafeConstants.MAX_HEIGHT,
+    //             0,
+    //             isRobotHomed())
+    //         .alongWith(groundIntake.setGroundIntakeState(GroundIntake.HANG)));
 
-    SmartDashboard.putData(CoralCommands.homeStrafe(arm, strafe).withName("Home Arm"));
+    // SmartDashboard.putData(CoralCommands.homeStrafe(arm, strafe).withName("Home Arm"));
 
-    SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
+    // SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
 
-    //TODO: UPDATE
-    SmartDashboard.putData(new DriveToPose(drive, ()-> Vision.coralPose,()->true).withName("Drive to Coral Pose"));
+    // TODO: UPDATE
+    // SmartDashboard.putData(
+    //     new DriveToPose(drive, () -> Vision.coralPose, () -> true).withName("Drive to Coral
+    // Pose"));
 
     // Configure the button bindings
     configureButtonBindings();
 
     // Testing only
-    arm.setBrakeMode(true);
-    strafe.setBrakeMode(false);
-    elevator.setBrakeMode(false);
+    // arm.setBrakeMode(true);
+    // strafe.setBrakeMode(false);
+    // elevator.setBrakeMode(false);
   }
 
   /**
@@ -249,8 +247,10 @@ public class RobotContainer {
    */
   private void configureButtonBindings() {
     // Default command, normal field-relative drive
-    SmartDashboard.putData("Diag/Elevator move 0.5 meters", elevator.setElevatorState(() -> 0.5));
-    SmartDashboard.putData("Diag/Elevator move 0.1 meters", elevator.setElevatorState(() -> 0.1));
+    // SmartDashboard.putData("Diag/Elevator move 0.5 meters", elevator.setElevatorState(() ->
+    // 0.5));
+    // SmartDashboard.putData("Diag/Elevator move 0.1 meters", elevator.setElevatorState(() ->
+    // 0.1));
     drive.setDefaultCommand(
         DriveCommands.joystickDrive(
             drive,
@@ -268,16 +268,16 @@ public class RobotContainer {
             DriveCommands.robotRelativeDrive(
                 drive, () -> -gunner.getLeftY() / 3, () -> -gunner.getLeftX() / 2, () -> 0));
 
-    roller.setDefaultCommand(roller.setVoltage(0));
+    // roller.setDefaultCommand(roller.setVoltage(0));
 
     // TODO: put this inside the state machine please.
-    gunner.leftTrigger().whileTrue(unJam());
+    // gunner.leftTrigger().whileTrue(unJam());
 
-    arm.setDefaultCommand(arm.holdPosition());
-    elevator.setDefaultCommand(elevator.holdPosition());
-    strafe.setDefaultCommand(strafe.holdCommand());
-    hang.setDefaultCommand(hang.stop());
-    groundIntake.setDefaultCommand(groundIntake.setGroundIntakeState(GroundIntake.STOW));
+    // arm.setDefaultCommand(arm.holdPosition());
+    // elevator.setDefaultCommand(elevator.holdPosition());
+    // strafe.setDefaultCommand(strafe.holdCommand());
+    // hang.setDefaultCommand(hang.stop());
+    // groundIntake.setDefaultCommand(groundIntake.setGroundIntakeState(GroundIntake.STOW));
 
     // Lock to 0° when A button is held
     // controller
@@ -317,13 +317,14 @@ public class RobotContainer {
                     drive)
                 .ignoringDisable(true));
 
-    controller.x().whileTrue(DriveCommands.goToBranch(drive, () -> superstructure.branch));
+    // controller.x().whileTrue(DriveCommands.goToBranch(drive, () -> superstructure.branch));
   }
 
   public boolean isRobotHomed() {
     return (superstructure.getState() == SuperStructureState.IDLE
-            && elevator.isHomed()
-            && strafe.isHomed())
+        // && elevator.isHomed()
+        // && strafe.isHomed())
+        )
         || Robot.isSimulation();
   }
 
@@ -525,12 +526,13 @@ public class RobotContainer {
     return Commands.runOnce(this::rumbleOff);
   }
 
-  public Command unJam() {
-    return new SequentialCommandGroup(
-            groundIntake.setStateUntilAtPosition(GroundIntake.STOW),
-            roller.setVoltageUntilInterrupt(0, -Roller.INTAKE_FEEDER_VOLTAGE).withTimeout(0.5),
-            groundIntake.setStateUntilAtPosition(GroundIntake.INTAKING),
-            roller.setVoltageUntilInterrupt(0, Roller.INTAKE_FEEDER_VOLTAGE).withTimeout(0.5))
-        .repeatedly();
-  }
+  // public Command unJam() {
+  // return new SequentialCommandGroup(
+  //         // groundIntake.setStateUntilAtPosition(GroundIntake.STOW),
+  //         // roller.setVoltageUntilInterrupt(0,
+  // -Roller.INTAKE_FEEDER_VOLTAGE).withTimeout(0.5),
+  //         // groundIntake.setStateUntilAtPosition(GroundIntake.INTAKING),
+  //         // roller.setVoltageUntilInterrupt(0, Roller.INTAKE_FEEDER_VOLTAGE).withTimeout(0.5))
+  //     .repeatedly();
+  // }
 }

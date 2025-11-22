@@ -11,28 +11,22 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform2d;
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.ParallelDeadlineGroup;
-import edu.wpi.first.wpilibj2.command.RepeatCommand;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
 import frc.robot.FieldConstants;
 import frc.robot.FieldConstants.CoralStation;
 import frc.robot.FieldConstants.StagingPositions;
-import frc.robot.RobotState;
 import frc.robot.SuperStructure;
 import frc.robot.SuperStructure.BranchSelection;
 import frc.robot.SuperStructure.SuperStructureState;
-import frc.robot.commands.DriveCommands;
 import frc.robot.commands.DriveToPose;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.util.AllianceFlipUtil;
-import frc.robot.util.EqualsUtil;
 import frc.robot.util.LabeledTrajectory;
 import java.util.ArrayList;
 import java.util.List;
@@ -163,8 +157,9 @@ public class AutoPathHelper {
       autoFactory =
           new AutoFactory(swerve::getPose, swerve::setPose, swerve::choreoController, true, swerve);
       autoFactory.bind("Intake", intake());
-      autoFactory.bind("PrepCoral", prepCoral());
-      autoFactory.bind("ScoreCoral", scoreCoral());
+      // Coral scoring-related actions disabled:
+      // autoFactory.bind("PrepCoral", prepCoral());
+      // autoFactory.bind("ScoreCoral", scoreCoral());
     }
 
     AutoPathHelper.ss = ss;
@@ -187,31 +182,40 @@ public class AutoPathHelper {
         new InstantCommand(() -> intakeRequest = false));
   }
 
+  // ==== CORAL SCORING REQUEST COMMANDS DISABLED ====
+
   public static Command prepCoral() {
-    return new SequentialCommandGroup(
-        new RepeatCommand(new InstantCommand(() -> prepCoralRequest = true))
-            .until(() -> ss.getState() == SuperStructureState.PREP_SCORE_CORAL)
-            .withTimeout(1.5),
-        new InstantCommand(() -> prepCoralRequest = false));
+    // Coral scoring prep disabled:
+    // return new SequentialCommandGroup(
+    //     new RepeatCommand(new InstantCommand(() -> prepCoralRequest = true))
+    //         .until(() -> ss.getState() == SuperStructureState.PREP_SCORE_CORAL)
+    //         .withTimeout(1.5),
+    //     new InstantCommand(() -> prepCoralRequest = false));
+    return Commands.none();
   }
 
   public static Command scoreCoral() {
-    return new SequentialCommandGroup(
-        new RepeatCommand(new InstantCommand(() -> scoreCoralRequest = true))
-            .until(() -> ss.getState() == SuperStructureState.SCORE_CORAL)
-            .withTimeout(1.5),
-        new InstantCommand(() -> scoreCoralRequest = false));
+    // Coral scoring command disabled:
+    // return new SequentialCommandGroup(
+    //     new RepeatCommand(new InstantCommand(() -> scoreCoralRequest = true))
+    //         .until(() -> ss.getState() == SuperStructureState.SCORE_CORAL)
+    //         .withTimeout(1.5),
+    //     new InstantCommand(() -> scoreCoralRequest = false));
+    return Commands.none();
   }
 
   public static Command finishDescore() {
-    return Commands.run(() -> finishAlgaeDescoreRequest = true)
-        .until(() -> ss.getState() == SuperStructureState.IDLE)
-        .withTimeout(3)
-        .andThen(new InstantCommand(() -> finishAlgaeDescoreRequest = false));
+    // Algae descore + coral interaction disabled:
+    // return Commands.run(() -> finishAlgaeDescoreRequest = true)
+    //     .until(() -> ss.getState() == SuperStructureState.IDLE)
+    //     .withTimeout(3)
+    //     .andThen(new InstantCommand(() -> finishAlgaeDescoreRequest = false));
+    return Commands.none();
   }
 
   public static Command setScoringLevel(ScoringLevel newScoringLevel) {
-    return new InstantCommand(() -> scoringLevel = newScoringLevel);
+    // scoringLevel = newScoringLevel; // Coral scoring level changes disabled.
+    return Commands.none();
   }
 
   public static boolean getIntakeRequest() {
@@ -220,15 +224,18 @@ public class AutoPathHelper {
 
   @AutoLogOutput
   public static boolean getPrepCoralRequest() {
-    return prepCoralRequest;
+    // return prepCoralRequest;
+    return false;
   }
 
   public static boolean getScoreCoralRequest() {
-    return scoreCoralRequest;
+    // return scoreCoralRequest;
+    return false;
   }
 
   public static boolean getFinishAlgaeDescoreRequest() {
-    return finishAlgaeDescoreRequest;
+    // return finishAlgaeDescoreRequest;
+    return false;
   }
 
   public static int getScoringLevel() {
@@ -366,7 +373,8 @@ public class AutoPathHelper {
         lt.getTrajectory().atTime("Intake").onTrue(intake());
 
       } else if (lt.getLabel().equals("score")) {
-        lt.getTrajectory().atTimeBeforeEnd(0.5).onTrue(prepCoral().andThen(scoreCoral()));
+        // Coral scoring along path disabled:
+        // lt.getTrajectory().atTimeBeforeEnd(0.5).onTrue(prepCoral().andThen(scoreCoral()));
       }
       if (i + 1 < trajectories.size()) {
         lt.getTrajectory().doneDelayed(.9).onTrue((trajectories.get(i + 1).getTrajectory().cmd()));
@@ -432,14 +440,16 @@ public class AutoPathHelper {
           .done()
           .onTrue(
               new InstantCommand(() -> Logger.recordOutput("Repulsor?", true))
-                  .andThen(
-                      new SequentialCommandGroup(
-                              DriveCommands.goToBranchWithObstaclesRepulsor(
-                                      swerve, () -> BranchSelection.RIGHT)
-                                  .withTimeout(1.1))
-                          .andThen(prepCoral())
-                          .andThen(scoreCoral().withTimeout(0.3))
-                          .andThen(randomGen)));
+                  // Coral scoring actions disabled here:
+                  // .andThen(
+                  //     new SequentialCommandGroup(
+                  //             DriveCommands.goToBranchWithObstaclesRepulsor(
+                  //                     swerve, () -> BranchSelection.RIGHT)
+                  //                 .withTimeout(1.1))
+                  //         .andThen(prepCoral())
+                  //         .andThen(scoreCoral().withTimeout(0.3))
+                  //         .andThen(randomGen)));
+                  .andThen(randomGen));
 
       if (j + 1 < trajectories.size()) {
         trajectories
@@ -484,33 +494,10 @@ public class AutoPathHelper {
 
   public static AutoRoutine fullChoreoAuto(
       Drive swerve, StartLocation startLoc, CoralCycle... cycles) {
+    // Full coral-scoring auto disabled:
+    // (original implementation walked trajectories, set scoring levels,
+    //  and called driveAndScore / intake / etc.)
     final AutoRoutine loop = autoFactory.newRoutine("worldsAuto");
-    AutoTrajectory[] trajectories = generateTrajectoryList(loop, startLoc, cycles);
-    ArrayList<String> locationList = generateLocationList(startLoc, cycles);
-    int currentCyclePointer = cycles.length - 1;
-    for (int i = trajectories.length - 1; i >= 0; i--) { // Loop through splits backwards
-      AutoTrajectory trajectory = trajectories[i];
-      // If it ends in a single alphabetical letter(it's a scoring location)
-      if (locationList.get(i + 1).length() == 1) { // CoralLocation
-        Command scoreAndNextTraj =
-            setScoringLevel(cycles[currentCyclePointer].level)
-                .andThen(
-                    driveAndScore(
-                        swerve, BranchLocation.convertFromString(locationList.get(i + 1)), true));
-        if (i != trajectories.length - 1)
-          scoreAndNextTraj = scoreAndNextTraj.andThen(trajectories[i + 1].cmd());
-        trajectory.atTimeBeforeEnd(0.5).onTrue(scoreAndNextTraj);
-        currentCyclePointer--;
-      } else {
-        if (i != trajectories.length - 1) {
-          trajectory.active().onTrue(intake());
-          trajectory.done().onTrue(new WaitCommand(0).andThen(trajectories[i + 1].cmd()));
-        }
-      }
-    }
-    loop.active()
-        .onTrue(new InstantCommand(() -> swerve.setPose(trajectories[0].getInitialPose().get())));
-    loop.active().onTrue(trajectories[0].cmd());
     return loop;
   }
 
@@ -559,55 +546,39 @@ public class AutoPathHelper {
   }
 
   public static Command repulsorAuto(Drive drive, CoralCycle... cycles) {
-    int i = 0;
-    SequentialCommandGroup out = new SequentialCommandGroup();
-    out.addCommands(Commands.runOnce(() -> intakeRequest = false));
-    for (CoralCycle cycle : cycles) {
-      if (cycle.level == ScoringLevel.DESCORE_ALG_HIGH
-          || cycle.level == ScoringLevel.DESCORE_ALG_LOW) continue;
-      Logger.recordOutput(
-          "RepulsorAutos/Auto Branch " + i, getBranchScoringPosition(cycle.branch()));
-      Logger.recordOutput(
-          "RepulsorAutos/Auto Intake Location " + i, getIntakingPosition(cycle.intakeLoc()));
-      if (cycle.intakeLoc() != IntakeLocation.PRELOAD && cycle.intakeLoc != IntakeLocation.NONE) {
-        out.addCommands(intakeAndDrive(drive, cycle));
-      }
-      if (cycle.level == ScoringLevel.DESCORE_ALGAE) {
-        out.addCommands(setScoringLevel(descoreLocation(cycle)));
-        out.addCommands(descoreAlgae(drive, cycle));
-      } else {
-        out.addCommands(setScoringLevel(cycle.level));
-        out.addCommands(driveAndScore(drive, cycle));
-      }
-      i++;
-    }
-    return out;
+    // Full coral scoring + descore auto disabled:
+    // original version controlled scoringLevel, intake, driveAndScore, descoreAlgae, etc.
+    return new SequentialCommandGroup();
   }
 
   private static Command intakeAndDrive(Drive drive, CoralCycle cycle) {
-    return new ParallelDeadlineGroup(
-        Commands.waitUntil(
-                () ->
-                    EqualsUtil.GeomExtensions.epsilonEquals(
-                        drive.getPose(),
-                        getIntakingPosition(cycle.intakeLoc()),
-                        2.5,
-                        Units.degreesToRadians(90)))
-            .andThen(intake()),
-        Commands.runOnce(() -> intakeDriveSpeed = 1.0),
-        Commands.waitUntil(
-                () ->
-                    EqualsUtil.GeomExtensions.epsilonEquals(
-                        drive.getPose(),
-                        getIntakingPosition(cycle.intakeLoc()),
-                        0.8,
-                        Units.degreesToRadians(90)))
-            .andThen(Commands.runOnce(() -> intakeDriveSpeed = 0.1)),
-        new DriveToPose(
-            drive,
-            () -> getIntakingPosition(cycle.intakeLoc()),
-            () -> true,
-            () -> intakeDriveSpeed));
+    // This helper was only used by repulsorAuto (now disabled),
+    // leaving implementation commented in case you re-enable later:
+    // return new ParallelDeadlineGroup(
+    //     Commands.waitUntil(
+    //             () ->
+    //                 EqualsUtil.GeomExtensions.epsilonEquals(
+    //                     drive.getPose(),
+    //                     getIntakingPosition(cycle.intakeLoc()),
+    //                     2.5,
+    //                     Units.degreesToRadians(90)))
+    //         .andThen(intake()),
+    //     Commands.runOnce(() -> intakeDriveSpeed = 1.0),
+    //     Commands.waitUntil(
+    //             () ->
+    //                 EqualsUtil.GeomExtensions.epsilonEquals(
+    //                     drive.getPose(),
+    //                     getIntakingPosition(cycle.intakeLoc()),
+    //                     0.8,
+    //                     Units.degreesToRadians(90)))
+    //         .andThen(Commands.runOnce(() -> intakeDriveSpeed = 0.1)),
+    //     new DriveToPose(
+    //         drive,
+    //
+    //         () -> getIntakingPosition(cycle.intakeLoc()),
+    //         () -> true,
+    //         () -> intakeDriveSpeed));
+    return Commands.none();
   }
 
   private static Command driveAndScore(Drive drive, CoralCycle cycle) {
@@ -615,59 +586,71 @@ public class AutoPathHelper {
   }
 
   private static Command driveAndScore(Drive drive, BranchLocation branch) {
-    return DriveCommands.scoreAtArbitraryPose(
-            drive, () -> getBranchScoringPosition(branch), 2, true)
-        .andThen(
-            Commands.waitUntil(() -> ss.getState() == SuperStructureState.INTERMEDIATE_SCORE_CORAL)
-                .withTimeout(2))
-        .andThen(
-            new SequentialCommandGroup(
-                    DriveCommands.robotRelativeDrive(drive, () -> 0, () -> 0.4, () -> 0)
-                        .withTimeout(0.4),
-                    DriveCommands.robotRelativeDrive(drive, () -> 0, () -> -0.2, () -> 0)
-                        .withTimeout(0.1))
-                .repeatedly()
-                .until(() -> ss.getState() == SuperStructureState.SCORE_CORAL))
-        .andThen(
-            drive.run(() -> drive.stop()).until(() -> ss.getState() == SuperStructureState.IDLE));
+    // Coral scoring drive helper disabled:
+    // return DriveCommands.scoreAtArbitraryPose(
+    //         drive, () -> getBranchScoringPosition(branch), 2, true)
+    //     .andThen(
+    //         Commands.waitUntil(
+    //                 () -> ss.getState() == SuperStructureState.INTERMEDIATE_SCORE_CORAL)
+    //             .withTimeout(2))
+    //     .andThen(
+    //         new SequentialCommandGroup(
+    //                 DriveCommands.robotRelativeDrive(drive, () -> 0, () -> 0.4, () -> 0)
+    //                     .withTimeout(0.4),
+    //                 DriveCommands.robotRelativeDrive(drive, () -> 0, () -> -0.2, () -> 0)
+    //                     .withTimeout(0.1))
+    //             .repeatedly()
+    //             .until(() -> ss.getState() == SuperStructureState.SCORE_CORAL))
+    //     .andThen(
+    //         drive.run(() -> drive.stop()).until(() -> ss.getState() ==
+    // SuperStructureState.IDLE));
+    return Commands.none();
   }
 
   private static Command driveAndScore(Drive drive, BranchLocation branch, boolean repulsor) {
-    return DriveCommands.scoreAtArbitraryPose(
-            drive, () -> getBranchScoringPosition(branch), 2, repulsor)
-        .andThen(
-            Commands.waitUntil(() -> ss.getState() == SuperStructureState.INTERMEDIATE_SCORE_CORAL)
-                .withTimeout(2))
-        .andThen(
-            new SequentialCommandGroup(
-                    DriveCommands.robotRelativeDrive(drive, () -> 0, () -> 0.4, () -> 0)
-                        .withTimeout(0.4),
-                    DriveCommands.robotRelativeDrive(drive, () -> 0, () -> -0.2, () -> 0)
-                        .withTimeout(0.1))
-                .repeatedly()
-                .until(() -> ss.getState() == SuperStructureState.SCORE_CORAL))
-        .andThen(
-            drive.run(() -> drive.stop()).until(() -> ss.getState() == SuperStructureState.IDLE));
+    // Coral scoring drive helper (repulsor version) disabled:
+    // return DriveCommands.scoreAtArbitraryPose(
+    //         drive, () -> getBranchScoringPosition(branch), 2, repulsor)
+    //     .andThen(
+    //         Commands.waitUntil(
+    //                 () -> ss.getState() == SuperStructureState.INTERMEDIATE_SCORE_CORAL)
+    //             .withTimeout(2))
+    //     .andThen(
+    //         new SequentialCommandGroup(
+    //                 DriveCommands.robotRelativeDrive(drive, () -> 0, () -> 0.4, () -> 0)
+    //                     .withTimeout(0.4),
+    //                 DriveCommands.robotRelativeDrive(drive, () -> 0, () -> -0.2, () -> 0)
+    //                     .withTimeout(0.1))
+    //             .repeatedly()
+    //             .until(() -> ss.getState() == SuperStructureState.SCORE_CORAL))
+    //     .andThen(
+    //         drive.run(() -> drive.stop()).until(() -> ss.getState() ==
+    // SuperStructureState.IDLE));
+    return Commands.none();
   }
 
   private static Command descoreAlgae(Drive drive, CoralCycle cycle) {
-    return DriveCommands.scoreAtArbitraryPose(
-            drive, () -> getFaceDescorePosition(cycle.branch()), 2, true)
-        .andThen(
-            Commands.waitUntil(
-                    () ->
-                        RobotState.getInstance().getSuperStructureState()
-                            == SuperStructureState.INTERMEDIATE_SCORE_CORAL)
-                .andThen(
-                    new WaitCommand(0.3),
-                    DriveCommands.robotRelativeDrive(drive, () -> 0, () -> -0.6, () -> 0)
-                        .withTimeout(1)
-                        .andThen(finishDescore())));
+    // Algae descore routine disabled:
+    // return DriveCommands.scoreAtArbitraryPose(
+    //         drive, () -> getFaceDescorePosition(cycle.branch()), 2, true)
+    //     .andThen(
+    //         Commands.waitUntil(
+    //                 () ->
+    //                     RobotState.getInstance().getSuperStructureState()
+    //                         == SuperStructureState.INTERMEDIATE_SCORE_CORAL)
+    //             .andThen(
+    //                 new WaitCommand(0.3),
+    //                 DriveCommands.robotRelativeDrive(drive, () -> 0, () -> -0.6, () -> 0)
+    //                     .withTimeout(1)
+    //                     .andThen(finishDescore())));
+    return Commands.none();
   }
 
   private static ScoringLevel descoreLocation(CoralCycle cycle) {
-    return (cycle.level.getValue() / 2) % 2 == 0
-        ? ScoringLevel.DESCORE_ALG_HIGH
-        : ScoringLevel.DESCORE_ALG_LOW;
+    // Coral descore level decision disabled:
+    // return (cycle.level().getValue() / 2) % 2 == 0
+    //     ? ScoringLevel.DESCORE_ALG_HIGH
+    //     : ScoringLevel.DESCORE_ALG_LOW;
+    return ScoringLevel.DESCORE_ALG_HIGH;
   }
 }

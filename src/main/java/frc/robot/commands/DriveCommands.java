@@ -28,11 +28,8 @@ import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
-import frc.robot.RobotState;
+// import frc.robot.RobotState;
 import frc.robot.subsystems.drive.Drive;
-import frc.robot.util.EqualsUtil;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.LinkedList;
@@ -147,54 +144,63 @@ public class DriveCommands {
         drive);
   }
 
-  // supplier branch true = left, supplier branch false = right
-  public static Command goToBranchWithObstaclesRepulsor(
-      Drive drive, Supplier<BranchSelection> branchSelection) {
-    RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
-    return Commands.run(
-        () -> {
-          Pose2d targetPose = currentAlignPose(branchSelection);
-          obstacles.setGoal(targetPose.getTranslation());
-          drive.choreoController(
-              obstacles.getCmd(
-                  drive.getPose(), drive.getChassisSpeeds(), 10, true, targetPose.getRotation()));
-        },
-        drive);
-  }
+  // ==== CORAL / BRANCH / AUTOSCORE RELATED METHODS DISABLED ====
 
-  public static Command goToBranch(Drive drive, Supplier<BranchSelection> branchSelection) {
-    return new DriveToPose(drive, () -> currentAlignPose(branchSelection), () -> false, () -> 1.0)
-        .beforeStarting(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true)));
+  // // supplier branch true = left, supplier branch false = right
+  // public static Command goToBranchWithObstaclesRepulsor(
+  //     Drive drive, Supplier<BranchSelection> branchSelection) {
+  //   RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
+  //   return Commands.run(
+  //       () -> {
+  //         Pose2d targetPose = currentAlignPose(branchSelection);
+  //         obstacles.setGoal(targetPose.getTranslation());
+  //         drive.choreoController(
+  //             obstacles.getCmd(
+  //                 drive.getPose(),
+  //                 drive.getChassisSpeeds(),
+  //                 10,
+  //                 true,
+  //                 targetPose.getRotation()));
+  //       },
+  //       drive);
+  // }
 
-    // Disable auto scoring. 3-26-2025
-    // After finishing the drive command
-    // .andThen(
-    //     new InstantCommand(
-    //         () -> {
-    //           RobotState.getInstance()
-    //               .setReadyToAutoScore(RobotState.getInstance().isAtBranchPose());
-    //           RobotState.getInstance().setAtBranchPose(false);
-    //         })); // set the branch selected
-  }
+  // public static Command goToBranch(Drive drive, Supplier<BranchSelection> branchSelection) {
+  //   return new DriveToPose(drive, () -> currentAlignPose(branchSelection), () -> false, () ->
+  // 1.0)
+  //       .beforeStarting(
+  //           new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true)))
+  //
+  //       // Disable auto scoring. 3-26-2025
+  //       // After finishing the drive command
+  //       // .andThen(
+  //       //     new InstantCommand(
+  //       //         () -> {
+  //       //           RobotState.getInstance()
+  //       //               .setReadyToAutoScore(RobotState.getInstance().isAtBranchPose());
+  //       //           RobotState.getInstance().setAtBranchPose(false);
+  //       //         })); // set the branch selected
+  //       ;
+  // }
 
-  public static Command scoreAtArbitraryPose(
-      Drive drive, Supplier<Pose2d> targetPose, double prepTolerance, boolean repulsor) {
-    return new ParallelCommandGroup(
-        new DriveToPose(drive, targetPose, () -> repulsor)
-            .withName("DriveToPose")
-            .andThen(
-                new InstantCommand(
-                    () -> {
-                      RobotState.getInstance()
-                          .setReadyToAutoScore(RobotState.getInstance().isAtBranchPose());
-                      RobotState.getInstance().setAtBranchPose(false);
-                    })),
-        Commands.waitUntil(
-                () ->
-                    EqualsUtil.GeomExtensions.epsilonEquals(
-                        drive.getPose(), targetPose.get(), prepTolerance, 0.1))
-            .andThen(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true))));
-  }
+  // public static Command scoreAtArbitraryPose(
+  //     Drive drive, Supplier<Pose2d> targetPose, double prepTolerance, boolean repulsor) {
+  //   return new ParallelCommandGroup(
+  //       new DriveToPose(drive, targetPose, () -> repulsor)
+  //           .withName("DriveToPose")
+  //           .andThen(
+  //               new InstantCommand(
+  //                   () -> {
+  //                     RobotState.getInstance()
+  //                         .setReadyToAutoScore(RobotState.getInstance().isAtBranchPose());
+  //                     RobotState.getInstance().setAtBranchPose(false);
+  //                   })),
+  //       Commands.waitUntil(
+  //               () ->
+  //                   EqualsUtil.GeomExtensions.epsilonEquals(
+  //                       drive.getPose(), targetPose.get(), prepTolerance, 0.1))
+  //           .andThen(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true))));
+  // }
 
   /**
    * Field relative drive command using joystick for linear control and PID for angular control.
