@@ -182,7 +182,7 @@ public class AutoPathHelper {
     return new SequentialCommandGroup(
         new InstantCommand(() -> intakeRequest = true),
         Commands.waitUntil(() -> ss.getState() == SuperStructureState.INTAKE_CORAL_STOP)
-            .withTimeout(3.5),
+            .withTimeout(2.5),
         new InstantCommand(() -> intakeRequest = false));
   }
 
@@ -435,15 +435,15 @@ public class AutoPathHelper {
                       new SequentialCommandGroup(
                               DriveCommands.goToBranchWithObstaclesRepulsor(
                                       swerve, () -> BranchSelection.RIGHT)
-                                  .withTimeout(.9))
+                                  .withTimeout(1.1))
                           .andThen(prepCoral())
-                          .andThen(scoreCoral().withTimeout(0.4))
+                          .andThen(scoreCoral().withTimeout(0.3))
                           .andThen(randomGen)));
 
       if (j + 1 < trajectories.size()) {
         trajectories
             .get(j)
-            .doneDelayed(2.3)
+            .doneDelayed(2.8)
             .onTrue(
                 new InstantCommand(
                         () -> {
