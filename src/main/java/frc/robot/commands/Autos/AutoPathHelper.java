@@ -182,7 +182,7 @@ public class AutoPathHelper {
     return new SequentialCommandGroup(
         new InstantCommand(() -> intakeRequest = true),
         Commands.waitUntil(() -> ss.getState() == SuperStructureState.INTAKE_CORAL_STOP)
-            .withTimeout(1.5),
+            .withTimeout(3.5),
         new InstantCommand(() -> intakeRequest = false));
   }
 
@@ -375,6 +375,8 @@ public class AutoPathHelper {
   }
 
   public static AutoRoutine choreo_repulsorRoutine(Drive swerve, String... trajNames) {
+    Logger.recordOutput("Repulsor?", false);
+
     AutoRoutine routine = autoFactory.newRoutine("choreo_repulsorAuto");
 
     List<AutoTrajectory> trajectories = new ArrayList<>();
@@ -424,35 +426,48 @@ public class AutoPathHelper {
                           coral.getX(), coral.getY(), 0.058, new Rotation3d(coral.getRotation())));
                 }
               });
-
       trajectories
           .get(j)
           .done()
           .onTrue(
-              new SequentialCommandGroup(
-                      DriveCommands.goToBranchWithObstaclesRepulsor(
-                              swerve, () -> BranchSelection.LEFT)
-                          .withTimeout(.4))
-                  .andThen(prepCoral())
-                  .andThen(scoreCoral().withTimeout(0.4))
-                  .andThen(randomGen));
+              new InstantCommand(() -> Logger.recordOutput("Repulsor?", true))
+                  .andThen(
+                      new SequentialCommandGroup(
+                              DriveCommands.goToBranchWithObstaclesRepulsor(
+                                      swerve, () -> BranchSelection.RIGHT)
+                                  .withTimeout(.9))
+                          .andThen(prepCoral())
+                          .andThen(scoreCoral().withTimeout(0.4))
+                          .andThen(randomGen)));
 
       if (j + 1 < trajectories.size()) {
         trajectories
             .get(j)
-            .doneDelayed(1.6)
+            .doneDelayed(2.3)
             .onTrue(
-                new DriveToPose(swerve, () -> coral, () -> true)
-                    .raceWith(intake())
+                new InstantCommand(
+                        () -> {
+                          Logger.recordOutput("Repulsor?", true);
+                        })
+                    .andThen(
+                        new DriveToPose(swerve, () -> coral, () -> true, 0.02, 1.0)
+                            .deadlineFor(intake()))
                     .andThen(
                         new InstantCommand(
                             () -> Logger.recordOutput("Coral Positions", new Pose3d())))
                     .andThen(
-                        new DriveToPoseTolerant(
+                        new DriveToPose(
                                 swerve,
                                 () -> trajectories.get(j + 1).getInitialPose().get(),
-                                () -> true)
-                            .andThen(trajectories.get(j + 1).cmd())));
+                                () -> true,
+                                3.8,
+                                62.25)
+                            .andThen(
+                                new InstantCommand(
+                                        () -> {
+                                          Logger.recordOutput("Repulsor?", false);
+                                        })
+                                    .andThen(trajectories.get(j + 1).cmd()))));
 
         coral =
             new Pose2d(

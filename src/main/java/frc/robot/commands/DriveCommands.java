@@ -160,7 +160,7 @@ public class DriveCommands {
           obstacles.setGoal(targetPose.getTranslation());
           drive.choreoController(
               obstacles.getCmd(
-                  drive.getPose(), drive.getChassisSpeeds(), 2, true, targetPose.getRotation()));
+                  drive.getPose(), drive.getChassisSpeeds(), 10, true, targetPose.getRotation()));
         },
         drive);
   }
