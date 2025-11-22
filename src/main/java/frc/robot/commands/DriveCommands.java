@@ -148,6 +148,34 @@ public class DriveCommands {
   }
 
   // supplier branch true = left, supplier branch false = right
+  public static Command goToBranchWithObstaclesRepulsor(
+      Drive drive, Supplier<BranchSelection> branchSelection) {
+    RepulsorFieldPlanner obstacles = new RepulsorFieldPlanner();
+    return Commands.run(
+        () -> {
+          Pose2d targetPose = currentAlignPose(branchSelection);
+          obstacles.setGoal(targetPose.getTranslation());
+          drive.choreoController(
+              obstacles.getCmd(
+                  drive.getPose(), drive.getChassisSpeeds(), 10, true, targetPose.getRotation()));
+        },
+        drive);
+  }
+
+  public static Command goToBranch(Drive drive, Supplier<BranchSelection> branchSelection) {
+    return new DriveToPose(drive, () -> currentAlignPose(branchSelection), () -> false, () -> 1.0)
+        .beforeStarting(new InstantCommand(() -> RobotState.getInstance().setReadyToPrep(true)));
+
+    // Disable auto scoring. 3-26-2025
+    // After finishing the drive command
+    // .andThen(
+    //     new InstantCommand(
+    //         () -> {
+    //           RobotState.getInstance()
+    //               .setReadyToAutoScore(RobotState.getInstance().isAtBranchPose());
+    //           RobotState.getInstance().setAtBranchPose(false);
+    //         })); // set the branch selected
+  }
 
   public static Command scoreAtArbitraryPose(
       Drive drive, Supplier<Pose2d> targetPose, double prepTolerance, boolean repulsor) {
