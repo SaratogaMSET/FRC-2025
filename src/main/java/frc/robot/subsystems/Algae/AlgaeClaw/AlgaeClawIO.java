@@ -10,7 +10,8 @@ public interface AlgaeClawIO {
         public double currentAmps = 0.0;
 
         public boolean hasAlgae;
-        public boolean isIntaking;
+        public boolean clawIR = false;
+    
     }
 
     /** Updates the set of loggable inputs */
@@ -18,4 +19,6 @@ public interface AlgaeClawIO {
     
     /** Run the flywheels at the specified voltage */
     public default void setVoltage (double volts) {}
+
+    public boolean getBeamBreakState();
 }

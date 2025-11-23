@@ -72,6 +72,8 @@ public final class Constants {
       public static final double MASS = 1.0;
       public static final double MIN_ANGLE_RADIANS = 1.0;
       public static final double MAX_ANGLE_RADIANS = 1.0;
+      public static final double ROOT_X_INCHES = 0.0;
+      public static final double ROOT_Y_INCHES = 0.0;
     }
 
     public static class AlgaeClaw{
