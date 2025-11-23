@@ -1,12 +1,17 @@
 package frc.robot.subsystems.Vision;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.wpilibj.Timer;
+import frc.robot.FieldConstants;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
-
 import org.photonvision.EstimatedRobotPose;
 import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
@@ -15,13 +20,6 @@ import org.photonvision.simulation.PhotonCameraSim;
 import org.photonvision.simulation.SimCameraProperties;
 import org.photonvision.simulation.VisionSystemSim;
 import org.photonvision.targeting.PhotonPipelineResult;
-
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.wpilibj.Timer;
-import frc.robot.FieldConstants;
 
 public class Vision2IOSim implements VisionIO {
   private static VisionSystemSim visionSim;
@@ -41,8 +39,9 @@ public class Vision2IOSim implements VisionIO {
     cameraSim = new PhotonCameraSim(camera, new SimCameraProperties(), FieldConstants.aprilTags);
     visionSim = new VisionSystemSim("main");
     visionSim.addAprilTags(FieldConstants.aprilTags);
-    this.photonPoseEstimator = new PhotonPoseEstimator(
-        FieldConstants.aprilTags, PoseStrategy.MULTI_TAG_PNP_ON_COPROCESSOR, robotToCamera);
+    this.photonPoseEstimator =
+        new PhotonPoseEstimator(
+            FieldConstants.aprilTags, PoseStrategy.MULTI_TAG_PNP_ON_COPROCESSOR, robotToCamera);
     this.photonPoseEstimator.setMultiTagFallbackStrategy(PoseStrategy.PNP_DISTANCE_TRIG_SOLVE);
 
     tagIds = new HashSet<>();
@@ -56,9 +55,10 @@ public class Vision2IOSim implements VisionIO {
     inputs.connected = camera.isConnected();
     for (var result : camera.getAllUnreadResults()) {
       if (result.hasTargets()) {
-        inputs.latestTargetObservation = new TargetObservation(
-            Rotation2d.fromDegrees(result.getBestTarget().getYaw()),
-            Rotation2d.fromDegrees(result.getBestTarget().getPitch()));
+        inputs.latestTargetObservation =
+            new TargetObservation(
+                Rotation2d.fromDegrees(result.getBestTarget().getYaw()),
+                Rotation2d.fromDegrees(result.getBestTarget().getPitch()));
       } else {
         inputs.latestTargetObservation = new TargetObservation(new Rotation2d(), new Rotation2d());
       }
@@ -101,7 +101,8 @@ public class Vision2IOSim implements VisionIO {
     // Calculate robot pose
     var tagPose = FieldConstants.aprilTags.getTagPose(target.fiducialId);
     if (tagPose.isPresent()) {
-      Transform3d fieldToTarget = new Transform3d(tagPose.get().getTranslation(), tagPose.get().getRotation());
+      Transform3d fieldToTarget =
+          new Transform3d(tagPose.get().getTranslation(), tagPose.get().getRotation());
       Transform3d cameraToTarget = target.bestCameraToTarget;
       Transform3d fieldToCamera = fieldToTarget.plus(cameraToTarget.inverse());
       Transform3d fieldToRobot = fieldToCamera.plus(robotToCamera.inverse());
