@@ -1,5 +1,6 @@
 package frc.robot.subsystems.Algae.AlgaePivot;
 
+import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.mechanism.LoggedMechanism2d;
 import org.littletonrobotics.junction.mechanism.LoggedMechanismLigament2d;
 import org.littletonrobotics.junction.mechanism.LoggedMechanismRoot2d;
@@ -36,7 +37,12 @@ public class AlgaePivotVisualizer {
 
             @Override
             public void periodic(){
-                thisalgaePivot.setVoltage(1.0);
+                double algaePivotCurrentAngleDegrees = algaePivotSubsystem.inputs().currentAngleDegrees();
+
+                this.algaePivot.setAngle(algaePivotCurrentAngleDegrees);
+                Logger.recordOutput("algaePivotAngleDegrees", algaePivotCurrentAngleDegrees);
+
+                Logger.recordOutput("AlgaePivot Simulation", panel);
                 
             }
     }
