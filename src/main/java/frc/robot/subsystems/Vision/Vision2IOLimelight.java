@@ -16,6 +16,8 @@ import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.Timer;
 import frc.robot.FieldConstants;
+import frc.robot.LimelightHelpers;
+
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
@@ -60,6 +62,9 @@ public class Vision2IOLimelight implements VisionIO {
    */
   public Vision2IOLimelight(
       String name, Transform3d robotToCamera, Supplier<Rotation2d> rotationSupplier) {
+    if (name == "limelight-b") {
+      LimelightHelpers.setPipelineIndex(name, 1);
+    }
     var table = NetworkTableInstance.getDefault().getTable(name);
     this.robotToCamera = robotToCamera;
     this.rotationSupplier = rotationSupplier;

@@ -36,6 +36,7 @@ public class Vision2IOSim implements VisionIO {
     camera = new PhotonCamera(name);
     this.poseSupplier = poseSupplier;
     this.robotToCamera = robotToCamera;
+    
     cameraSim = new PhotonCameraSim(camera, new SimCameraProperties(), FieldConstants.aprilTags);
     visionSim = new VisionSystemSim("main");
     visionSim.addAprilTags(FieldConstants.aprilTags);
