@@ -7,6 +7,7 @@ import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.math.util.Units;
@@ -43,6 +44,29 @@ public class Vision2 extends SubsystemBase {
 
   public Rotation2d getTargetX(int cameraId) {
     return inputs[cameraId].latestTargetObservation.tx();
+  }
+
+  public Rotation2d getTargetY(int cameraId) {
+    return inputs[cameraId].latestTargetObservation.ty();
+  }
+
+  //cameraId is 1 for us
+  public Translation2d robotToCoral(int cameraId) {
+    double tx = getTargetX(cameraId).getRadians();
+    double ty = getTargetY(cameraId).getRadians();
+    double camera_height = 0;
+    double coral_width = 0;
+    double coral_height = 0;
+    double height;
+    if (ty > 0){ //coral is vertical (standing upright)
+      height = coral_height/2 - camera_height;
+
+    } else{ //coral is horinzontal (lying down)
+      height = camera_height - coral_width/2;
+    }
+    double distance = height/Math.tan(ty);
+    Translation2d camToCoral =  new Translation2d(distance*Math.sin(tx), distance*Math.cos(tx));
+    return robotToCameraChum.getTranslation().toTranslation2d().plus(camToCoral);
   }
 
   @FunctionalInterface

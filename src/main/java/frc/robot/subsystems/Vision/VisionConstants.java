@@ -13,6 +13,10 @@
 
 package frc.robot.subsystems.Vision;
 
+import java.io.IOException;
+
+import org.photonvision.simulation.SimCameraProperties;
+
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
@@ -21,8 +25,6 @@ import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Filesystem;
 import frc.robot.FieldConstants;
-import java.io.IOException;
-import org.photonvision.simulation.SimCameraProperties;
 
 public class VisionConstants {
   // AprilTag layout
@@ -54,6 +56,13 @@ public class VisionConstants {
           0.35,
           0.203,
           new Rotation3d(Math.PI, -Units.degreesToRadians(7.5), Units.degreesToRadians(52)));
+  
+  public static Transform3d robotToCameraChum = 
+      new Transform3d(
+          0.10795, 
+          0.37465, 
+          0.117475, 
+          new Rotation3d());
 
   // Basic filtering thresholds
   public static double maxAmbiguity = 0.3;
