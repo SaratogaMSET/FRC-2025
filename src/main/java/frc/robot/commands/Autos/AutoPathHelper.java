@@ -169,7 +169,7 @@ public class AutoPathHelper {
   }
 
   public static AutoRoutine choreo_repulsorRoutine(Drive swerve, String... trajNames) {
-    Logger.recordOutput("Repulsor?", false);
+    Logger.recordOutput("AutoPathHelper/Repulsor?", false);
 
     AutoRoutine routine = autoFactory.newRoutine("choreo_repulsorAuto");
 
@@ -215,7 +215,7 @@ public class AutoPathHelper {
                           Math.min(coral.getY(), FieldConstants.fieldWidth - 1.1),
                           coral.getRotation());
                   Logger.recordOutput(
-                      "Coral Positions",
+                      "AutoPathHelper/Coral Positions",
                       new Pose3d(
                           coral.getX(), coral.getY(), 0.058, new Rotation3d(coral.getRotation())));
                 }
@@ -224,7 +224,7 @@ public class AutoPathHelper {
           .get(j)
           .done()
           .onTrue(
-              new InstantCommand(() -> Logger.recordOutput("Repulsor?", true)).andThen(randomGen));
+              new InstantCommand(() -> Logger.recordOutput("AutoPathHelper/Repulsor?", true)).andThen(randomGen));
 
       if (j + 1 < trajectories.size()) {
         trajectories
@@ -233,12 +233,12 @@ public class AutoPathHelper {
             .onTrue(
                 new InstantCommand(
                         () -> {
-                          Logger.recordOutput("Repulsor?", true);
+                          Logger.recordOutput("AutoPathHelper/Repulsor?", true);
                         })
                     .andThen(new DriveToPose(swerve, () -> coral, () -> true, 0.02, 1.0))
                     .andThen(
                         new InstantCommand(
-                            () -> Logger.recordOutput("Coral Positions", new Pose3d())))
+                            () -> Logger.recordOutput("AutoPathHelper/Coral Positions", new Pose3d())))
                     .andThen(
                         new DriveToPose(
                             swerve,
@@ -249,7 +249,7 @@ public class AutoPathHelper {
                     .andThen(
                         new InstantCommand(
                                 () -> {
-                                  Logger.recordOutput("Repulsor?", false);
+                                  Logger.recordOutput("AutoPathHelper/Repulsor?", false);
                                 })
                             .andThen(trajectories.get(j + 1).cmd())));
 
