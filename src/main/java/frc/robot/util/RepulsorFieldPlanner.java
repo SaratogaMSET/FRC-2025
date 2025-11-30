@@ -138,10 +138,9 @@ public class RepulsorFieldPlanner {
 
   public static final List<Obstacle> FIELD_OBSTACLES =
       List.of(
+          new SnowmanObstacle(new Translation2d(4.49, 4), .5, Units.inchesToMeters(83 / 2.0), true),
           new SnowmanObstacle(
-              new Translation2d(4.49, 4), 2, Units.inchesToMeters(65.5 / 2.0), true),
-          new SnowmanObstacle(
-              new Translation2d(13.08, 4), 2, Units.inchesToMeters(65.5 / 2.0), true));
+              new Translation2d(13.08, 4), .5, Units.inchesToMeters(83 / 2.0), true));
 
   static final double FIELD_LENGTH = 16.42;
   static final double FIELD_WIDTH = 8.16;

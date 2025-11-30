@@ -93,7 +93,7 @@ public class DriveToPose extends Command {
   private double driveErrorAbs = 0.0;
   private double thetaErrorAbs = 0.0;
   @Getter private boolean running = false;
-  private Supplier<Boolean> useObstacles = () -> false;
+  private Supplier<Boolean> useObstacles = () -> true;
   private Supplier<Pose2d> robot = RobotState.getInstance()::getEstimatedPose;
   private Supplier<Double> maxSpeedPercent = () -> 1.0;
 

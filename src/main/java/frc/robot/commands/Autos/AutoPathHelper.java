@@ -11,6 +11,7 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -375,7 +376,11 @@ public class AutoPathHelper {
   }
 
   public static AutoRoutine choreo_repulsorRoutine(Drive swerve, String... trajNames) {
-    Logger.recordOutput("Repulsor?", false);
+    Logger.recordOutput("AutoPathHelper/Repulsor?", false);
+    Logger.recordOutput(
+        "AutoPathHelper/Mihir1", new Translation2d(4.49 + Units.inchesToMeters(83 / 2.0), 4));
+    Logger.recordOutput(
+        "AutoPathHelper/Mihir2", new Translation2d(13.08 + Units.inchesToMeters(83 / 2.0), 4));
 
     AutoRoutine routine = autoFactory.newRoutine("choreo_repulsorAuto");
 
@@ -421,7 +426,7 @@ public class AutoPathHelper {
                           Math.min(coral.getY(), FieldConstants.fieldWidth - 1.1),
                           coral.getRotation());
                   Logger.recordOutput(
-                      "Coral Positions",
+                      "AutoPathHelper/Coral Positions",
                       new Pose3d(
                           coral.getX(), coral.getY(), 0.058, new Rotation3d(coral.getRotation())));
                 }
@@ -430,7 +435,7 @@ public class AutoPathHelper {
           .get(j)
           .done()
           .onTrue(
-              new InstantCommand(() -> Logger.recordOutput("Repulsor?", true))
+              new InstantCommand(() -> Logger.recordOutput("AutoPathHelper/Repulsor?", true))
                   .andThen(
                       new SequentialCommandGroup(
                               DriveCommands.goToBranchWithObstaclesRepulsor(
@@ -447,25 +452,34 @@ public class AutoPathHelper {
             .onTrue(
                 new InstantCommand(
                         () -> {
-                          Logger.recordOutput("Repulsor?", true);
+                          Logger.recordOutput("AutoPathHelper/Repulsor?", true);
                         })
                     .andThen(
-                        new DriveToPose(swerve, () -> coral, () -> true, 0.02, 1.0)
-                            .deadlineFor(intake()))
+                        new DriveToPose(
+                                swerve,
+                                () ->
+                                    new Pose2d(
+                                        coral.getX(), coral.getY(), new Rotation2d(Math.PI - 2.33)),
+                                () -> true,
+                                0.07,
+                                5.0)
+                            .andThen(intake()))
                     .andThen(
                         new InstantCommand(
-                            () -> Logger.recordOutput("Coral Positions", new Pose3d())))
+                            () ->
+                                Logger.recordOutput(
+                                    "AutoPathHelper/Coral Positions", new Pose3d())))
                     .andThen(
                         new DriveToPose(
                                 swerve,
                                 () -> trajectories.get(j + 1).getInitialPose().get(),
                                 () -> true,
-                                3.8,
-                                62.25)
+                                1.8,
+                                32.25)
                             .andThen(
                                 new InstantCommand(
                                         () -> {
-                                          Logger.recordOutput("Repulsor?", false);
+                                          Logger.recordOutput("AutoPathHelper/Repulsor?", false);
                                         })
                                     .andThen(trajectories.get(j + 1).cmd()))));
 
