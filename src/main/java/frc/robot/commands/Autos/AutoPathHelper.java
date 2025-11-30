@@ -7,11 +7,17 @@ import choreo.auto.AutoTrajectory;
 import choreo.trajectory.SwerveSample;
 import choreo.trajectory.Trajectory;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
+import frc.robot.FieldConstants;
+import frc.robot.commands.DriveToPose;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.util.AllianceFlipUtil;
 import frc.robot.util.LabeledTrajectory;
@@ -29,6 +35,12 @@ public class AutoPathHelper {
     RIGHT_START
   }
 
+  public static Pose2d coral =
+      new Pose2d(
+          FieldConstants.fieldLength
+              - FieldConstants.CoralStation.leftStationScoringPosition.getX(),
+          FieldConstants.CoralStation.leftStationScoringPosition.getY(),
+          new Rotation2d(Math.random() * 2 * Math.PI));
   @Getter private static Pose2d rightStart = initialPose(StartLocation.RIGHT_START.toString());
   @Getter private static Pose2d leftStart = initialPose(StartLocation.LEFT_START.toString());
 
@@ -153,6 +165,103 @@ public class AutoPathHelper {
         lt.getTrajectory().doneDelayed(.9).onTrue((trajectories.get(i + 1).getTrajectory().cmd()));
       }
     }
+    return routine;
+  }
+
+  public static AutoRoutine choreo_repulsorRoutine(Drive swerve, String... trajNames) {
+    Logger.recordOutput("Repulsor?", false);
+
+    AutoRoutine routine = autoFactory.newRoutine("choreo_repulsorAuto");
+
+    List<AutoTrajectory> trajectories = new ArrayList<>();
+
+    for (String trajName : trajNames) {
+      AutoTrajectory traj = routine.trajectory(trajName);
+      trajectories.add(traj);
+    }
+
+    routine
+        .active()
+        .onTrue(
+            new InstantCommand(() -> swerve.setPose(trajectories.get(0).getInitialPose().get()))
+                .andThen(trajectories.get(0).cmd()));
+
+    for (int i = 0; i < trajectories.size(); i++) {
+
+      final int j = i;
+
+      Command randomGen =
+          new InstantCommand(
+              () -> {
+                coral =
+                    new Pose2d(
+                        FieldConstants.fieldLength
+                            - FieldConstants.CoralStation.leftStationScoringPosition.getX(),
+                        FieldConstants.CoralStation.leftStationScoringPosition.getY(),
+                        new Rotation2d(Math.random() * 2 * Math.PI));
+                if (j + 1 < trajectories.size()) {
+
+                  Transform2d random =
+                      new Transform2d(
+                          2 * Math.random(),
+                          2 * Math.random(),
+                          new Rotation2d(Math.random() * 2 * Math.PI));
+
+                  coral = coral.plus(random);
+
+                  coral =
+                      new Pose2d(
+                          Math.min(coral.getX(), FieldConstants.fieldLength - 1.1),
+                          Math.min(coral.getY(), FieldConstants.fieldWidth - 1.1),
+                          coral.getRotation());
+                  Logger.recordOutput(
+                      "Coral Positions",
+                      new Pose3d(
+                          coral.getX(), coral.getY(), 0.058, new Rotation3d(coral.getRotation())));
+                }
+              });
+      trajectories
+          .get(j)
+          .done()
+          .onTrue(
+              new InstantCommand(() -> Logger.recordOutput("Repulsor?", true)).andThen(randomGen));
+
+      if (j + 1 < trajectories.size()) {
+        trajectories
+            .get(j)
+            .doneDelayed(.8)
+            .onTrue(
+                new InstantCommand(
+                        () -> {
+                          Logger.recordOutput("Repulsor?", true);
+                        })
+                    .andThen(new DriveToPose(swerve, () -> coral, () -> true, 0.02, 1.0))
+                    .andThen(
+                        new InstantCommand(
+                            () -> Logger.recordOutput("Coral Positions", new Pose3d())))
+                    .andThen(
+                        new DriveToPose(
+                            swerve,
+                            () -> trajectories.get(j + 1).getInitialPose().get(),
+                            () -> true,
+                            3.8,
+                            62.25))
+                    .andThen(
+                        new InstantCommand(
+                                () -> {
+                                  Logger.recordOutput("Repulsor?", false);
+                                })
+                            .andThen(trajectories.get(j + 1).cmd())));
+
+        coral =
+            new Pose2d(
+                FieldConstants.fieldLength
+                    - FieldConstants.CoralStation.leftStationScoringPosition.getX(),
+                FieldConstants.CoralStation.leftStationScoringPosition.getY(),
+                new Rotation2d(Math.random() * 2 * Math.PI));
+      }
+    }
+
     return routine;
   }
 }

@@ -26,10 +26,6 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.commands.Autos.AutoPathHelper;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
-import frc.robot.subsystems.Vision.Vision;
-import frc.robot.subsystems.Vision.VisionConstants;
-import frc.robot.subsystems.Vision.VisionIOLimelight;
-import frc.robot.subsystems.Vision.VisionIOPhotonVisionSim;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
@@ -50,8 +46,6 @@ public class RobotContainer {
   public final CommandXboxController controller = new CommandXboxController(0);
   public final CommandXboxController gunner = new CommandXboxController(1);
 
-  public final Vision vision;
-
   // Dashboard inputs
   private final AutoChooser autoChooser;
 
@@ -68,17 +62,6 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
         // Real robot, instantiate hardware IO implementations
-        vision =
-            new Vision(
-                drive::addVisionMeasurement,
-                new VisionIOLimelight(
-                    VisionConstants.camera0Name,
-                    VisionConstants.robotToCamera0,
-                    drive::getRotation),
-                new VisionIOLimelight(
-                    VisionConstants.camera1Name,
-                    VisionConstants.robotToCamera1,
-                    drive::getRotation));
         break;
 
       case SIM:
@@ -89,17 +72,7 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.FrontRight),
                 new ModuleIOSim(TunerConstants.BackLeft),
                 new ModuleIOSim(TunerConstants.BackRight));
-        vision =
-            new Vision(
-                drive::addVisionMeasurement,
-                new VisionIOPhotonVisionSim(
-                    VisionConstants.camera0Name,
-                    VisionConstants.robotToCamera0,
-                    drive::getBlindPose),
-                new VisionIOPhotonVisionSim(
-                    VisionConstants.camera1Name,
-                    VisionConstants.robotToCamera1,
-                    drive::getBlindPose));
+
         break;
 
       default:
@@ -110,7 +83,6 @@ public class RobotContainer {
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {});
-        vision = null;
         break;
     }
 
@@ -163,6 +135,26 @@ public class RobotContainer {
   public AutoChooser buildAutoChooser() {
 
     AutoChooser out = new AutoChooser();
+    out.addRoutine(
+        "Madtown Pookie2",
+        () ->
+            AutoPathHelper.choreo_repulsorRoutine(
+                drive, "Mihir_Path1", "Mihir_Path3", "Mihir_Path5", "Mihir_Path7"));
+
+    out.addRoutine(
+        "Madtown Pookie3",
+        () ->
+            AutoPathHelper.choreo_repulsorRoutine(
+                drive,
+                "LEFT_START to I",
+                "Mihir_Path3",
+                "CORAL_STATION_LEFT to A",
+                "CORAL_STATION_RIGHT to C",
+                "RIGHT_START to E",
+                "Mihir_Path1",
+                "Mihir_Path5",
+                "Mihir_Path7"));
+
     return out;
   }
 

@@ -58,7 +58,6 @@ import frc.robot.Constants.Mode;
 import frc.robot.FieldConstants;
 import frc.robot.RobotState;
 import frc.robot.generated.TunerConstants;
-// import frc.robot.subsystems.Vision.VisionIOSim;
 import frc.robot.util.TippingUtil;
 import java.util.ArrayList;
 import java.util.List;
