@@ -60,6 +60,11 @@ public class FieldConstants {
     public static final double shallowHeight = Units.inchesToMeters(30.125);
   }
 
+  public static class Coral {
+    public static final double diameter = Units.inchesToMeters(4.5);
+    public static final double length = Units.inchesToMeters(11.875);
+  }
+
   public static class CoralStation {
     public static final Pose2d leftCenterFace =
         new Pose2d(
