@@ -24,6 +24,8 @@ public interface VisionIO {
     public boolean connected = false;
     public TargetObservation latestTargetObservation =
         new TargetObservation(new Rotation2d(), new Rotation2d());
+    public TargetObservation latestCoralObservation =
+        new TargetObservation(new Rotation2d(), new Rotation2d());
     public PoseObservation[] poseObservations = new PoseObservation[0];
     public int[] tagIds = new int[0];
   }
@@ -50,3 +52,4 @@ public interface VisionIO {
 
   public default void updateInputs(VisionIOInputs inputs) {}
 }
+
