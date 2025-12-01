@@ -13,10 +13,9 @@
 
 package frc.robot.subsystems.Vision;
 
-import org.littletonrobotics.junction.AutoLog;
-
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import org.littletonrobotics.junction.AutoLog;
 
 public interface VisionIO {
   @AutoLog
@@ -24,6 +23,8 @@ public interface VisionIO {
   public static class VisionIOInputs {
     public boolean connected = false;
     public TargetObservation latestTargetObservation =
+        new TargetObservation(new Rotation2d(), new Rotation2d());
+    public TargetObservation latestCoralObservation =
         new TargetObservation(new Rotation2d(), new Rotation2d());
     public PoseObservation[] poseObservations = new PoseObservation[0];
     public int[] tagIds = new int[0];
@@ -51,3 +52,4 @@ public interface VisionIO {
 
   public default void updateInputs(VisionIOInputs inputs) {}
 }
+

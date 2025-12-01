@@ -7,6 +7,9 @@ import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform2d;
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
@@ -14,10 +17,13 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.FieldConstants;
+import frc.robot.RobotState;
 import frc.robot.subsystems.Vision.VisionIO.PoseObservationType;
 import frc.robot.util.EqualsUtil;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
+
 import org.littletonrobotics.junction.Logger;
 
 public class Vision2 extends SubsystemBase {
@@ -46,27 +52,41 @@ public class Vision2 extends SubsystemBase {
     return inputs[cameraId].latestTargetObservation.tx();
   }
 
-  public Rotation2d getTargetY(int cameraId) {
-    return inputs[cameraId].latestTargetObservation.ty();
+  // CameraId is 1 for chum
+  public Optional<Translation2d> chumToCoral() {
+    double tx = inputs[1].latestCoralObservation.tx().getRadians();
+    double ty = inputs[1].latestCoralObservation.ty().getRadians();
+    double camera_height = robotToCameraChum.getZ();
+
+    double height;
+    if (ty > 0) { // Coral is vertical (standing upright)
+      height = FieldConstants.Coral.length / 2 - camera_height;
+
+    } else { // Coral is horinzontal (lying down)
+      height = camera_height - FieldConstants.Coral.diameter / 2;
+    }
+    double distance = height / Math.tan(ty);
+    Translation2d camToCoral = new Translation2d(distance * Math.sin(tx), distance * Math.cos(tx));
+    if (tx == 0 && ty == 0) {
+      return Optional.empty();
+    }
+    return Optional.ofNullable(robotToCameraChum.getTranslation().toTranslation2d().plus(camToCoral));
   }
 
-  //cameraId is 1 for us
-  public Translation2d robotToCoral(int cameraId) {
-    double tx = getTargetX(cameraId).getRadians();
-    double ty = getTargetY(cameraId).getRadians();
-    double camera_height = 0;
-    double coral_width = 0;
-    double coral_height = 0;
-    double height;
-    if (ty > 0){ //coral is vertical (standing upright)
-      height = coral_height/2 - camera_height;
+  public Optional<Pose3d> coralPose3d() {
+    double ty = inputs[1].latestCoralObservation.ty().getRadians();
+    double tx = inputs[1].latestCoralObservation.tx().getRadians();
+    double coral_height;
+    if (ty > 0) { 
+      coral_height = FieldConstants.Coral.length / 2;
 
-    } else{ //coral is horinzontal (lying down)
-      height = camera_height - coral_width/2;
+    } else { 
+      coral_height = FieldConstants.Coral.diameter / 2;
     }
-    double distance = height/Math.tan(ty);
-    Translation2d camToCoral =  new Translation2d(distance*Math.sin(tx), distance*Math.cos(tx));
-    return robotToCameraChum.getTranslation().toTranslation2d().plus(camToCoral);
+    if (tx == 0 && ty == 0) {
+      return Optional.empty();
+    }
+    return Optional.ofNullable(new Pose3d(RobotState.getInstance().getEstimatedPose().plus(new Transform2d(chumToCoral().get(), new Rotation2d()))).plus(new Transform3d(0, 0, coral_height, new Rotation3d())));
   }
 
   @FunctionalInterface
