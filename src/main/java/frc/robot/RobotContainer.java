@@ -56,9 +56,9 @@ import frc.robot.subsystems.Intake.Roller.Roller;
 import frc.robot.subsystems.Intake.Roller.RollerIOReal;
 import frc.robot.subsystems.Intake.Roller.RollerIOSim;
 import frc.robot.subsystems.LEDs.LEDs;
-import frc.robot.subsystems.Vision.Vision;
+import frc.robot.subsystems.Vision.Vision2;
+import frc.robot.subsystems.Vision.Vision2IOLimelight;
 import frc.robot.subsystems.Vision.VisionConstants;
-import frc.robot.subsystems.Vision.VisionIOLimelight;
 import frc.robot.subsystems.Vision.VisionIOPhotonVisionSim;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
@@ -85,7 +85,7 @@ public class RobotContainer {
   public final GroundIntake groundIntake;
   public final Roller roller;
   public final Elevator elevator;
-  public final Vision vision;
+  public final Vision2 vision;
   public final Hang hang;
   public final LEDs led;
 
@@ -114,13 +114,13 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.BackRight));
         // Real robot, instantiate hardware IO implementations
         vision =
-            new Vision(
+            new Vision2(
                 drive::addVisionMeasurement,
-                new VisionIOLimelight(
+                new Vision2IOLimelight(
                     VisionConstants.camera0Name,
                     VisionConstants.robotToCamera0,
                     drive::getRotation),
-                new VisionIOLimelight(
+                new Vision2IOLimelight(
                     VisionConstants.camera1Name,
                     VisionConstants.robotToCamera1,
                     drive::getRotation));
@@ -143,7 +143,7 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.BackLeft),
                 new ModuleIOSim(TunerConstants.BackRight));
         vision =
-            new Vision(
+            new Vision2(
                 drive::addVisionMeasurement,
                 new VisionIOPhotonVisionSim(
                     VisionConstants.camera0Name,
