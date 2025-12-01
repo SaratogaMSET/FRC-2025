@@ -94,7 +94,7 @@ public class Questions {
   // Return a command that runs ground intake pivot to a specified angle in radians continuously
   // You probably want to check the GroundIntake class for this one...
   public static Command moveGroundIntakeToAngle(GroundIntake groundIntake, double angleRads) {
-    return new RunCommand(() -> groundIntake.run(angleRads), groundIntake);
+    return new RunCommand(() -> groundIntake.clampedPID(angleRads), groundIntake);
   }
   // Q11
   // Return a command that runs ground intake pivot to a specified angle in radians until it reaches

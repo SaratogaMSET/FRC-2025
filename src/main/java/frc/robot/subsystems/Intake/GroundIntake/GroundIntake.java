@@ -54,7 +54,10 @@ public class GroundIntake extends SubsystemBase {
   /*#TODO
    * Add another LoggedTunableNumber for a moveableSetpoint!
    * The idea is that you will be able to update this number through the dashboard to change the setpoint of the ground intake
+   *Logger.recordOutput(Stringkey, x data);
    */
+  private static final LoggedTunableNumber GROUND_INTAKE_MOVEABLE_SETPOINT =
+      new LoggedTunableNumber("GroundIntake/movableSetpoint", 1);
 
   public static final double STOW = 1.5;
   public static final double INTAKING = 0.25;
@@ -99,15 +102,20 @@ public class GroundIntake extends SubsystemBase {
     visualizer = new GroundIntakeVisualizer("GroundIntake", null);
     motorDisconnectedAlert = new Alert("Ground Intake Motor Disconnected", AlertType.kError);
     encoderDisconnectedAlert = new Alert("Ground Intake Encoder Disconnected", AlertType.kError);
+    SmartDashboard.putData(
+        "GroundIntake/SmartDashboard/movableSetpoint/moveToGroundIntakeAngle",
+        setGroundIntakeState(() -> GROUND_INTAKE_MOVEABLE_SETPOINT.get()));
   }
 
   @Override
   public void periodic() {
     groundIntakeIO.updateInputs(groundIntakeInputs);
     Logger.processInputs("Ground Intake", groundIntakeInputs);
-    
-    /* #TODO 
-     * Log a command that moves the groundIntake to whatever angle the LoggedTunableNumber moveableSetpoint is at
+
+    /* #TODO
+     * Log a new command that moves the groundIntake to whatever angle the LoggedTunableNumber moveableSetpoint is at
+     *
+     * Logger.recordOutput("GroundIntake/movableSetpoint/Command", GROUND_INTAKE_MOVEABLE_SETPOINT);
      */
 
     RobotState.getInstance().setGroundIntakeRads(getAngleRads());
@@ -201,6 +209,11 @@ public class GroundIntake extends SubsystemBase {
     return this.run(() -> clampedPID(angleRads)).withName("Set Ground Intake State");
   }
 
+  public Command setGroundIntakeState(DoubleSupplier angleSupplier) {
+    return this.run(() -> clampedPID(angleSupplier.getAsDouble()))
+        .withName("Set Ground Intake State");
+  }
+
   public Command setStateUntilAtPosition(double angleRads) {
     return setGroundIntakeState(angleRads)
         .until(() -> atPosition(angleRads))
@@ -211,5 +224,4 @@ public class GroundIntake extends SubsystemBase {
     return this.run(() -> groundIntakeIO.setVoltage(voltage.getAsDouble()))
         .withName("Ground Intake Voltage");
   }
-
 }
