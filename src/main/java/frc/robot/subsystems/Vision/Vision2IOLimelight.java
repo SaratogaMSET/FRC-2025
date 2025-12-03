@@ -86,13 +86,16 @@ public class Vision2IOLimelight implements VisionIO {
     List<PoseObservation> poseObservations = new LinkedList<>();
     Set<Integer> tagIds = new HashSet<>();
     if (name.equals("limelight-b") && LimelightHelpers.getCurrentPipelineIndex(name) == 0) {
-      inputs.latestCoralObservation = new TargetObservation(
-        Rotation2d.fromDegrees(txSubscriber.get()), Rotation2d.fromDegrees(tySubscriber.get()));
+      inputs.latestCoralObservation =
+          new TargetObservation(
+              Rotation2d.fromDegrees(txSubscriber.get()),
+              Rotation2d.fromDegrees(tySubscriber.get()));
       inputs.latestTargetObservation = new TargetObservation(new Rotation2d(), new Rotation2d());
     } else {
       inputs.latestTargetObservation =
-        new TargetObservation(
-            Rotation2d.fromDegrees(txSubscriber.get()), Rotation2d.fromDegrees(tySubscriber.get()));
+          new TargetObservation(
+              Rotation2d.fromDegrees(txSubscriber.get()),
+              Rotation2d.fromDegrees(tySubscriber.get()));
       inputs.latestCoralObservation = new TargetObservation(new Rotation2d(), new Rotation2d());
       // MegaTag pipelines
       for (var rawSample : megatag1Subscriber.readQueue()) {
@@ -102,7 +105,9 @@ public class Vision2IOLimelight implements VisionIO {
         }
         double timestamp = rawSample.timestamp * 1.0e-6 - rawSample.value[6] * 1.0e-3;
         double ambiguity =
-            rawSample.value.length >= 18 ? rawSample.value[17] : 0.0; // >= 18 means more than 2 tags
+            rawSample.value.length >= 18
+                ? rawSample.value[17]
+                : 0.0; // >= 18 means more than 2 tags
         // detected, if only 1 tag, ambiguity
         // = 0
         int tagCount = (int) rawSample.value[7];

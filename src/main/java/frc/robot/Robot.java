@@ -112,6 +112,7 @@ public class Robot extends LoggedRobot {
   }
 
   // Battery alerts
+
   Alert battery =
       new Alert(
           String.format("Battery is at %s volts, too low!", RobotController.getBatteryVoltage()),

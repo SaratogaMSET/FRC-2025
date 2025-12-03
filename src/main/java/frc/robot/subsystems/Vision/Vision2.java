@@ -23,7 +23,6 @@ import frc.robot.util.EqualsUtil;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
-
 import org.littletonrobotics.junction.Logger;
 
 public class Vision2 extends SubsystemBase {
@@ -70,23 +69,29 @@ public class Vision2 extends SubsystemBase {
     if (tx == 0 && ty == 0) {
       return Optional.empty();
     }
-    return Optional.ofNullable(robotToCameraChum.getTranslation().toTranslation2d().plus(camToCoral));
+    return Optional.ofNullable(
+        robotToCameraChum.getTranslation().toTranslation2d().plus(camToCoral));
   }
 
   public Optional<Pose3d> coralPose3d() {
     double ty = inputs[1].latestCoralObservation.ty().getRadians();
     double tx = inputs[1].latestCoralObservation.tx().getRadians();
     double coral_height;
-    if (ty > 0) { 
+    if (ty > 0) {
       coral_height = FieldConstants.Coral.length / 2;
 
-    } else { 
+    } else {
       coral_height = FieldConstants.Coral.diameter / 2;
     }
     if (tx == 0 && ty == 0) {
       return Optional.empty();
     }
-    return Optional.ofNullable(new Pose3d(RobotState.getInstance().getEstimatedPose().plus(new Transform2d(chumToCoral().get(), new Rotation2d()))).plus(new Transform3d(0, 0, coral_height, new Rotation3d())));
+    return Optional.ofNullable(
+        new Pose3d(
+                RobotState.getInstance()
+                    .getEstimatedPose()
+                    .plus(new Transform2d(chumToCoral().get(), new Rotation2d())))
+            .plus(new Transform3d(0, 0, coral_height, new Rotation3d())));
   }
 
   @FunctionalInterface

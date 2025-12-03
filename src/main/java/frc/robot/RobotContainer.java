@@ -61,6 +61,7 @@ import frc.robot.subsystems.Vision.Vision2IOLimelight;
 import frc.robot.subsystems.Vision.VisionConstants;
 import frc.robot.subsystems.Vision.VisionIOPhotonVisionSim;
 import frc.robot.subsystems.drive.Drive;
+import frc.robot.subsystems.drive.DriveToCoral;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
@@ -227,6 +228,8 @@ public class RobotContainer {
     SmartDashboard.putData(CoralCommands.homeStrafe(arm, strafe).withName("Home Arm"));
 
     SmartDashboard.putData(elevator.elevatorHomeCommand().withName("Home Elevator"));
+
+    SmartDashboard.putData(DriveToCoral.run(vision, drive).withName("Drive to Coral"));
 
     // Configure the button bindings
     configureButtonBindings();
