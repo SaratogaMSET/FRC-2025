@@ -139,6 +139,7 @@ public class QuestionsTriggers {
 
   public static void logTriggerCommands(Elevator elevator, Arm arm) {
     SmartDashboard.putData(
-        "QuestionTriggers/Q14", safeMoveElevatorAndArm(elevator, arm, () -> Units.degreesToRadians(67), () -> 1));
+        "QuestionTriggers/Q14",
+        safeMoveElevatorAndArm(elevator, arm, () -> Units.degreesToRadians(67), () -> 1));
   }
 }
