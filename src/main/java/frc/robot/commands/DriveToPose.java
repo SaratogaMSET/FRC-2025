@@ -93,12 +93,15 @@ public class DriveToPose extends Command {
   private double driveErrorAbs = 0.0;
   private double thetaErrorAbs = 0.0;
   @Getter private boolean running = false;
-  private Supplier<Boolean> useObstacles = () -> false;
+  private Supplier<Boolean> useObstacles = () -> true;
   private Supplier<Pose2d> robot = RobotState.getInstance()::getEstimatedPose;
   private Supplier<Double> maxSpeedPercent = () -> 1.0;
 
   private Supplier<Translation2d> linearFF = () -> Translation2d.kZero;
   private DoubleSupplier omegaFF = () -> 0.0;
+
+  private Double driveTol;
+  private Double thetaTol;
 
   public DriveToPose(Drive drive, Supplier<Pose2d> target) {
     this.drive = drive;
@@ -118,6 +121,18 @@ public class DriveToPose extends Command {
   public DriveToPose(Drive drive, Supplier<Pose2d> target, Supplier<Boolean> useObstacles) {
     this(drive, target);
     this.useObstacles = useObstacles;
+  }
+
+  public DriveToPose(
+      Drive drive,
+      Supplier<Pose2d> target,
+      Supplier<Boolean> useObstacles,
+      Double driveTol,
+      Double thetaTol) {
+    this(drive, target);
+    this.useObstacles = useObstacles;
+    this.driveTol = driveTol;
+    this.thetaTol = thetaTol;
   }
 
   public DriveToPose(
@@ -329,7 +344,8 @@ public class DriveToPose extends Command {
 
   @Override
   public boolean isFinished() {
-    if (DriverStation.isAutonomous()) return withinTolerance(0.04, Rotation2d.fromDegrees(1.25));
+    if (DriverStation.isAutonomous())
+      return withinTolerance(driveTol, Rotation2d.fromDegrees(thetaTol));
     // return false;
     return withinTolerance(
         0.0254 / 2,
