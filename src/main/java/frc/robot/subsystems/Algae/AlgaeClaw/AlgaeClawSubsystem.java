@@ -21,7 +21,7 @@ import frc.robot.subsystems.Algae.AlgaeClaw.AlgaeClawIO.AlgaeClawIOInputs;
 import frc.robot.util.EqualsUtil;
 
 public class AlgaeClawSubsystem {
-    public class ClawSubsystem extends SubsystemBase {
+    public class ClawSubsystem extends SubsystemBase{
       private static final double launchSpeed = Constants.AlgaeConstants.AlgaeClaw.SHOOT_SPEED;
       private static final double intakeSpeed = -1.0;    
       private static boolean SetpointReached = false;
