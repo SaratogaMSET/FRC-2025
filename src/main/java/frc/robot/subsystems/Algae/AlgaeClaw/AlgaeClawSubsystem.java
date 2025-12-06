@@ -30,8 +30,8 @@ public class AlgaeClawSubsystem {
       private final PIDController clawController;
     
       private final AlgaeClawIO io;
-      private final AlgaeClawIOInputs inputs = new AlgaeClawIOInputs();
-    
+      private final ClawIOInputsAutoLogged inputs = new ClawIOInputsAutoLogged();
+      
       public ClawSubsystem(AlgaeClawIO io) {
         this.io = io;
     
@@ -197,14 +197,13 @@ public class AlgaeClawSubsystem {
       public Command simRunPreLoad() {
         return new InstantCommand(
             () -> {
-              shootClampPiston();
-              AlgaeVisualizer.setHasAlgae(true);
+              AlgaeClawVisualizer.setHasAlgae(true);
             });
       }
     
       public Command simPreLoad() {
         return new ConditionalCommand(
-            stopMotorsCommand(), simRunPreLoad(), () -> AlgaeVisualizer.hasAlgae());
+            stopMotorsCommand(), simRunPreLoad(), () -> AlgaeClawVisualizer.hasAlgae());
       }
     }    
 }

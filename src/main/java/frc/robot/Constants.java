@@ -74,6 +74,27 @@ public final class Constants {
       public static final double MAX_ANGLE_RADIANS = 1.0;
       public static final double ROOT_X_INCHES = 0.0;
       public static final double ROOT_Y_INCHES = 0.0;
+
+      public static class Sim{
+        public static final double kP = 0.0;
+        public static final double kI = 0.0;
+        public static final double kD = 0.0;
+        public static final double kV = 0.0; 
+        public static final double kA = 0.0; 
+        public static final double kS = 0.0;
+        public static final double kG = 0.0;
+      }
+
+      public static class Real{
+        public static final double kP = 0.0;
+        public static final double kI = 0.0;
+        public static final double kD = 0.0;
+        public static final double kV = 0.0; 
+        public static final double kA = 0.0; 
+        public static final double kS = 0.0;
+        public static final double kG = 0.0;
+      }
+
     }
 
     public static class AlgaeClaw{

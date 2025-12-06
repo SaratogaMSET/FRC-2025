@@ -34,17 +34,17 @@ public class AlgaePivotVisualizer {
                 new Color8Bit(Color.kAliceBlue)
                 
             );
+    }
 
-            @Override
-            public void periodic(){
-                double algaePivotCurrentAngleDegrees = algaePivotSubsystem.inputs().currentAngleDegrees();
-
-                this.algaePivot.setAngle(algaePivotCurrentAngleDegrees);
-                Logger.recordOutput("algaePivotAngleDegrees", algaePivotCurrentAngleDegrees);
-
-                Logger.recordOutput("AlgaePivot Simulation", panel);
-                
-            }
+        @Override
+        public void periodic() {
+            double algaePivotCurrentAngleDegrees = algaePivotSubsystem.inputs().currentAngleDegrees;
+            
+            this.algaePivot.setAngle(algaePivotCurrentAngleDegrees);
+            Logger.recordOutput("algaePivotAngleDegrees", algaePivotCurrentAngleDegrees);
+            
+            Logger.recordOutput("AlgaePivot Simulation", panel);
+        }
     }
 
 
