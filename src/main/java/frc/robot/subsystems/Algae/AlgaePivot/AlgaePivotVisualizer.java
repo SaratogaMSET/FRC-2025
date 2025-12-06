@@ -46,7 +46,3 @@ public class AlgaePivotVisualizer {
             Logger.recordOutput("AlgaePivot Simulation", panel);
         }
     }
-
-
-    
-}
