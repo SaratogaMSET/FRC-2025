@@ -15,8 +15,11 @@ package frc.robot;
 
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.RobotBase;
+import java.util.AbstractMap;
+import java.util.Map;
 
 /**
  * This class defines the runtime mode used by AdvantageKit. The mode is always "real" when running
@@ -64,9 +67,9 @@ public final class Constants {
     public static final double MAX_ANGULAR_ACCELERATION = 40;
   }
 
-  public static class AlgaeConstants{
+  public static class AlgaeConstants {
     // TODO: get real constants
-    public static class AlgaePivot{
+    public static class AlgaePivot {
       public static final double GEAR_RATIO = 1.0;
       public static final double LENGTH = 1.0;
       public static final double MASS = 1.0;
@@ -75,29 +78,28 @@ public final class Constants {
       public static final double ROOT_X_INCHES = 0.0;
       public static final double ROOT_Y_INCHES = 0.0;
 
-      public static class Sim{
+      public static class Sim {
         public static final double kP = 0.0;
         public static final double kI = 0.0;
         public static final double kD = 0.0;
-        public static final double kV = 0.0; 
-        public static final double kA = 0.0; 
+        public static final double kV = 0.0;
+        public static final double kA = 0.0;
         public static final double kS = 0.0;
         public static final double kG = 0.0;
       }
 
-      public static class Real{
+      public static class Real {
         public static final double kP = 0.0;
         public static final double kI = 0.0;
         public static final double kD = 0.0;
-        public static final double kV = 0.0; 
-        public static final double kA = 0.0; 
+        public static final double kV = 0.0;
+        public static final double kA = 0.0;
         public static final double kS = 0.0;
         public static final double kG = 0.0;
       }
-
     }
 
-    public static class AlgaeClaw{
+    public static class AlgaeClaw {
       public static final double CLAW_MOI = 0.0;
       public static final double CLAW_GEARING = 1.0;
 
@@ -105,18 +107,32 @@ public final class Constants {
 
       public static final double SHOOT_SPEED = 5;
 
-      //TODO: Updates
+      // TODO: Updates
       public static final double kP = 0.0;
       public static final double kI = 0.0;
       public static final double kD = 0.0;
-      public static final double kV = 0.0; 
-      public static final double kA = 0.0; 
+      public static final double kV = 0.0;
+      public static final double kA = 0.0;
       public static final double kS = 0.0;
 
       public static final double WHEEL_RADIUS_METERS = 0;
-    }
-    
 
+      // TODO: Adjust values
+      static Map.Entry<Double, Double> point1 =
+          new AbstractMap.SimpleEntry<Double, Double>(2.0, Units.degreesToRadians(85.0));
+      static Map.Entry<Double, Double> point2 =
+          new AbstractMap.SimpleEntry<Double, Double>(3.0, Units.degreesToRadians(80.0));
+      static Map.Entry<Double, Double> point3 =
+          new AbstractMap.SimpleEntry<Double, Double>(4.0, Units.degreesToRadians(75.0));
+      static Map.Entry<Double, Double> point4 =
+          new AbstractMap.SimpleEntry<Double, Double>(5.0, Units.degreesToRadians(70.0));
+      static Map.Entry<Double, Double> point5 =
+          new AbstractMap.SimpleEntry<Double, Double>(6.0, Units.degreesToRadians(65.0));
+      static Map.Entry<Double, Double> point6 =
+          new AbstractMap.SimpleEntry<Double, Double>(7.0, Units.degreesToRadians(60.0));
+      public static InterpolatingDoubleTreeMap mapRadians =
+          InterpolatingDoubleTreeMap.ofEntries(point1, point2, point3, point4, point5, point6);
+    }
   }
 
   public static class ElevatorConstants {

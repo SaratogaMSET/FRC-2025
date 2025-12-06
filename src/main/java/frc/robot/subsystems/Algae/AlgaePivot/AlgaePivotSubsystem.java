@@ -1,9 +1,5 @@
 package frc.robot.subsystems.Algae.AlgaePivot;
 
-import java.util.Set;
-
-import org.littletonrobotics.junction.Logger;
-
 import edu.wpi.first.math.controller.ArmFeedforward;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.trajectory.TrapezoidProfile.Constraints;
@@ -12,16 +8,19 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.ConditionalCommand;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.AlgaeConstants.AlgaePivot;
 import frc.robot.Robot;
 import frc.robot.subsystems.Algae.AlgaePivot.AlgaePivotIO.AlgaePivotIOInputs;
 import frc.robot.util.EqualsUtil;
+import java.util.Set;
+import org.littletonrobotics.junction.Logger;
 
-public class AlgaePivotSubsystem extends SubsystemBase{
-private final AlgaePivotIO algaePivotIO;
+public class AlgaePivotSubsystem extends SubsystemBase {
+  private final AlgaePivotIO algaePivotIO;
 
-  private final AlgaePivotIOInputsAutoLogged  algaePivotInputs = new AlgaePivotIOInputsAutoLogged();
+  private final AlgaePivotIOInputsAutoLogged algaePivotInputs = new AlgaePivotIOInputsAutoLogged();
 
   private final ProfiledPIDController algaePivotController;
   private final ArmFeedforward algaePivotff;
@@ -61,13 +60,14 @@ private final AlgaePivotIO algaePivotIO;
 
     Logger.recordOutput("Arm Effort", currentEffort);
 
-    Logger.recordOutput("Error", goalPositionDegrees - algaePivotInputs.currentAngleDegrees);
+    Logger.recordOutput(
+        "Error", goalPositionDegrees - Units.radiansToDegrees(algaePivotInputs.currentAngleRad));
   }
 
   private double calculateFeedForward(double goalRadians) {
     double armfeedforward =
         this.algaePivotff.calculate(
-            algaePivotInputs.currentAngleRadians, algaePivotInputs.currentVelocityRadiansPerSecond);
+            algaePivotInputs.currentAngleRad, algaePivotInputs.velocityRadPerSec);
 
     Logger.recordOutput("ArmFF", armfeedforward);
 
@@ -77,7 +77,7 @@ private final AlgaePivotIO algaePivotIO;
   private double calculateEffort(double goalRadians) {
     if (DriverStation.isEnabled()) {
       double armEffort =
-          this.algaePivotController.calculate(algaePivotInputs.currentAngleRadians, goalRadians);
+          this.algaePivotController.calculate(algaePivotInputs.currentAngleRad, goalRadians);
 
       Logger.recordOutput("ArmPID", armEffort);
 
@@ -90,14 +90,20 @@ private final AlgaePivotIO algaePivotIO;
   }
 
   public Command realSetArmPosition(double armDegrees) {
-    double target = Units.degreesToRadians(armDegrees);
-    return run(() -> algaePivotIO.setProfiledMotionMagic(target, calculateFeedForward(target)))
-        .until(() -> EqualsUtil.epsilonEquals(algaePivotInputs.currentAngleDegrees, armDegrees, 1));
+    // double target = Units.degreesToRadians(armDegrees);
+    return new InstantCommand();
+    //   return run(() -> algaePivotIO.setProfiledMotionMagic(target, calculateFeedForward(target)))
+    //       .until(() -> (boolean) EqualsUtil.epsilonEquals(algaePivotInputs.currentAngleDegrees,
+    // armDegrees, 1));
   }
 
   public Command simSetArmPosition(double armDegrees) {
     return run(() -> algaePivotIO.setVoltage(calculateEffort(Units.degreesToRadians(armDegrees))))
-        .until(() -> EqualsUtil.epsilonEquals(algaePivotInputs.currentAngleDegrees, armDegrees, 1));
+        .until(
+            () ->
+                (boolean)
+                    EqualsUtil.epsilonEquals(
+                        Units.radiansToDegrees(algaePivotInputs.currentAngleRad), armDegrees, 1));
   }
 
   public Command setArmPosition(double armDegrees) {

@@ -58,6 +58,18 @@ public class FieldConstants {
     // Measured from floor to bottom of cage
     public static final double deepHeight = Units.inchesToMeters(3.125);
     public static final double shallowHeight = Units.inchesToMeters(30.125);
+
+    // TODO: innaccurate values
+    public static final Translation3d blueBarge =
+        new Translation3d(
+            Units.inchesToMeters(321.5),
+            Units.inchesToMeters(224.4375),
+            Units.inchesToMeters(88.01));
+    public static final Translation3d redBarge =
+        new Translation3d(
+            Units.inchesToMeters(321.5),
+            Units.inchesToMeters(224.4375),
+            Units.inchesToMeters(88.01));
   }
 
   public static class CoralStation {
