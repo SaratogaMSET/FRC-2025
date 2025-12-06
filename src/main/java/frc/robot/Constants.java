@@ -79,6 +79,10 @@ public final class Constants {
     public static class AlgaeClaw{
       public static final double CLAW_MOI = 0.0;
       public static final double CLAW_GEARING = 1.0;
+
+      public static final double INTAKE_TOLERANCE = 0;
+
+      public static final double SHOOT_SPEED = 5;
     }
     
 
