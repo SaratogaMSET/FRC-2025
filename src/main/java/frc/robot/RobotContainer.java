@@ -46,6 +46,9 @@ import frc.robot.subsystems.Coral.Strafe.StrafeIOSim;
 import frc.robot.subsystems.Elevator.Elevator;
 import frc.robot.subsystems.Elevator.ElevatorIOReal;
 import frc.robot.subsystems.Elevator.ElevatorIOSim;
+import frc.robot.subsystems.Flywheel.Flywheel;
+import frc.robot.subsystems.Flywheel.FlywheelIO;
+import frc.robot.subsystems.Flywheel.FlywheelIOSim;
 import frc.robot.subsystems.Hang.Hang;
 import frc.robot.subsystems.Hang.HangIOReal;
 import frc.robot.subsystems.Hang.HangIOSim;
@@ -88,12 +91,13 @@ public class RobotContainer {
   public final Vision vision;
   public final Hang hang;
   public final LEDs led;
+  public final Flywheel flywheel;
 
   // Dashboard inputs
   private final AutoChooser autoChooser;
   public final SuperStructure superstructure;
 
-  /** The container for the robot. Contains subsystems, OI devices, and commands. */
+  /** The container for the robot. Contains subsystems, IO devices, and commands. */
   public RobotContainer() {
 
     switch (Constants.currentMode) {
@@ -113,6 +117,7 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
         // Real robot, instantiate hardware IO implementations
+        flywheel = new Flywheel(new FlywheelIO() {});
         vision =
             new Vision(
                 drive::addVisionMeasurement,
@@ -128,6 +133,7 @@ public class RobotContainer {
 
       case SIM:
         // Sim robot, instantiate physics sim IO implementations
+        flywheel = new Flywheel(new FlywheelIOSim());
         arm = new Arm(new ArmIOSim());
         strafe = new Strafe(new StrafeIOSim());
         groundIntake = new GroundIntake(new GroundIntakeIOSim());
@@ -157,6 +163,7 @@ public class RobotContainer {
 
       default:
         // Replayed robot, disable IO implementations
+        flywheel = null;
         arm = null;
         strafe = null;
         groundIntake = null;

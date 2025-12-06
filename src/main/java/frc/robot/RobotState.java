@@ -48,6 +48,9 @@ public class RobotState {
   @Getter @Setter private boolean coralAvailable = false;
 
   @Getter @Setter private boolean algaeAvailable = false;
+  // Flywheel
+  @Getter @Setter private double flywheelTargetVelocity = 0;
+  @Getter @Setter private double flywheelCurrent = 0;
 
   // Ground Intake
   @Getter @Setter private double groundIntakeRads = 0;
