@@ -10,10 +10,11 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.ConditionalCommand;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Constants.AlgaeConstants.AlgaePivot;
+import frc.robot.Constants;
 import frc.robot.Robot;
 import frc.robot.subsystems.Algae.AlgaePivot.AlgaePivotIO.AlgaePivotIOInputs;
 import frc.robot.util.EqualsUtil;
+import frc.robot.util.LoggedTunableNumber;
 import java.util.Set;
 import org.littletonrobotics.junction.Logger;
 
@@ -22,8 +23,21 @@ public class AlgaePivotSubsystem extends SubsystemBase {
 
   private final AlgaePivotIOInputsAutoLogged algaePivotInputs = new AlgaePivotIOInputsAutoLogged();
 
-  private final ProfiledPIDController algaePivotController;
-  private final ArmFeedforward algaePivotff;
+  private static final LoggedTunableNumber PIVOT_KP_SIM =
+      new LoggedTunableNumber("/clawKP", Constants.AlgaeConstants.AlgaePivot.Sim.kP);
+  private static final LoggedTunableNumber PIVOT_KI_SIM =
+      new LoggedTunableNumber("/clawKI", Constants.AlgaeConstants.AlgaePivot.Sim.kI);
+  private static final LoggedTunableNumber PIVOT_KD_SIM =
+      new LoggedTunableNumber("/clawKD", Constants.AlgaeConstants.AlgaePivot.Sim.kD);
+  private static final LoggedTunableNumber PIVOT_KS_SIM =
+      new LoggedTunableNumber("/clawKS", Constants.AlgaeConstants.AlgaePivot.Sim.kS);
+  private static final LoggedTunableNumber PIVOT_KV_SIM =
+      new LoggedTunableNumber("/clawKV", Constants.AlgaeConstants.AlgaePivot.Sim.kV);
+  private static final LoggedTunableNumber PIVOT_KG_SIM =
+      new LoggedTunableNumber("/clawKG", Constants.AlgaeConstants.AlgaePivot.Sim.kG);
+
+  private ProfiledPIDController algaePivotController;
+  private ArmFeedforward algaePivotff;
 
   private double goalPositionDegrees = 0;
   private double goalPositionRadians = 0;
@@ -34,15 +48,16 @@ public class AlgaePivotSubsystem extends SubsystemBase {
 
     this.algaePivotController =
         new ProfiledPIDController(
-            AlgaePivot.Sim.kP, AlgaePivot.Sim.kI, AlgaePivot.Sim.kD, new Constraints(100, 100));
+            PIVOT_KP_SIM.get(), PIVOT_KI_SIM.get(), PIVOT_KD_SIM.get(), new Constraints(100, 100));
     algaePivotController.enableContinuousInput(-180, 180);
 
     if (Robot.isSimulation()) {
       this.algaePivotff =
-          new ArmFeedforward(AlgaePivot.Sim.kS, AlgaePivot.Sim.kG, AlgaePivot.Sim.kV);
+          new ArmFeedforward(PIVOT_KS_SIM.get(), PIVOT_KG_SIM.get(), PIVOT_KV_SIM.get());
     } else {
+      // TODO: Add Real Sim Values
       this.algaePivotff =
-          new ArmFeedforward(AlgaePivot.Real.kS, AlgaePivot.Real.kG, AlgaePivot.Real.kV);
+          new ArmFeedforward(PIVOT_KS_SIM.get(), PIVOT_KG_SIM.get(), PIVOT_KV_SIM.get());
     }
   }
 
@@ -62,6 +77,29 @@ public class AlgaePivotSubsystem extends SubsystemBase {
 
     Logger.recordOutput(
         "Error", goalPositionDegrees - Units.radiansToDegrees(algaePivotInputs.currentAngleRad));
+
+    updateControllers();
+
+    if (this.getCurrentCommand() != null)
+      Logger.recordOutput("CurrentCommands/AlgaePivotCommand", this.getCurrentCommand().getName());
+  }
+
+  private void updateControllers() {
+    LoggedTunableNumber.ifChanged(
+        hashCode(),
+        () ->
+            algaePivotController.setPID(PIVOT_KP_SIM.get(), PIVOT_KI_SIM.get(), PIVOT_KD_SIM.get()),
+        PIVOT_KP_SIM,
+        PIVOT_KI_SIM,
+        PIVOT_KD_SIM);
+    LoggedTunableNumber.ifChanged(
+        hashCode(),
+        () ->
+            algaePivotff =
+                new ArmFeedforward(PIVOT_KS_SIM.get(), PIVOT_KG_SIM.get(), PIVOT_KV_SIM.get()),
+        PIVOT_KS_SIM,
+        PIVOT_KG_SIM,
+        PIVOT_KV_SIM);
   }
 
   private double calculateFeedForward(double goalRadians) {

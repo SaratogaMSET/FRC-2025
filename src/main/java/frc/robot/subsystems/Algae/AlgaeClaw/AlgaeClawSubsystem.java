@@ -13,6 +13,7 @@ import edu.wpi.first.wpilibj2.command.RepeatCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 import frc.robot.util.EqualsUtil;
+import frc.robot.util.LoggedTunableNumber;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 
@@ -22,25 +23,33 @@ public class AlgaeClawSubsystem {
     private static final double intakeSpeed = -1.0;
     private static boolean SetpointReached = false;
 
-    private final SimpleMotorFeedforward clawff;
-    private final PIDController clawController;
+    private SimpleMotorFeedforward clawff;
+    private PIDController clawController;
 
     private final AlgaeClawIO io;
     private final AlgaeClawIOInputsAutoLogged inputs = new AlgaeClawIOInputsAutoLogged();
+
+    private static final LoggedTunableNumber CLAW_KP_SIM =
+        new LoggedTunableNumber("/clawKP", Constants.AlgaeConstants.AlgaeClaw.kP);
+    private static final LoggedTunableNumber CLAW_KI_SIM =
+        new LoggedTunableNumber("/clawKI", Constants.AlgaeConstants.AlgaeClaw.kI);
+    private static final LoggedTunableNumber CLAW_KD_SIM =
+        new LoggedTunableNumber("/clawKD", Constants.AlgaeConstants.AlgaeClaw.kD);
+    private static final LoggedTunableNumber CLAW_KS_SIM =
+        new LoggedTunableNumber("/clawKS", Constants.AlgaeConstants.AlgaeClaw.kS);
+    private static final LoggedTunableNumber CLAW_KV_SIM =
+        new LoggedTunableNumber("/clawKV", Constants.AlgaeConstants.AlgaeClaw.kV);
+    private static final LoggedTunableNumber CLAW_KA_SIM =
+        new LoggedTunableNumber("/clawKA", Constants.AlgaeConstants.AlgaeClaw.kA);
 
     public ClawSubsystem(AlgaeClawIO io) {
       this.io = io;
 
       this.clawController =
-          new PIDController(
-              Constants.AlgaeConstants.AlgaeClaw.kP,
-              Constants.AlgaeConstants.AlgaeClaw.kI,
-              Constants.AlgaeConstants.AlgaeClaw.kD);
+          new PIDController(CLAW_KP_SIM.get(), CLAW_KI_SIM.get(), CLAW_KD_SIM.get());
+
       this.clawff =
-          new SimpleMotorFeedforward(
-              Constants.AlgaeConstants.AlgaeClaw.kS,
-              Constants.AlgaeConstants.AlgaeClaw.kV,
-              Constants.AlgaeConstants.AlgaeClaw.kA);
+          new SimpleMotorFeedforward(CLAW_KS_SIM.get(), CLAW_KV_SIM.get(), CLAW_KA_SIM.get());
     }
 
     public double calculateLinearVelocityMPS(double velocityRadPerSec) {
@@ -66,8 +75,28 @@ public class AlgaeClawSubsystem {
       Logger.recordOutput("Setpoint Reached", SetpointReached);
       Logger.recordOutput("MOI", Constants.AlgaeConstants.AlgaeClaw.CLAW_MOI);
 
+      updateControllers();
+
       if (this.getCurrentCommand() != null)
         Logger.recordOutput("CurrentCommands/AlgaeClawCommand", this.getCurrentCommand().getName());
+    }
+
+    private void updateControllers() {
+      LoggedTunableNumber.ifChanged(
+          hashCode(),
+          () -> clawController.setPID(CLAW_KP_SIM.get(), 0, CLAW_KD_SIM.get()),
+          CLAW_KP_SIM,
+          CLAW_KI_SIM,
+          CLAW_KD_SIM);
+      LoggedTunableNumber.ifChanged(
+          hashCode(),
+          () ->
+              clawff =
+                  new SimpleMotorFeedforward(
+                      CLAW_KS_SIM.get(), CLAW_KV_SIM.get(), CLAW_KA_SIM.get()),
+          CLAW_KS_SIM,
+          CLAW_KV_SIM,
+          CLAW_KA_SIM);
     }
 
     public void setVoltage(double voltage) {
