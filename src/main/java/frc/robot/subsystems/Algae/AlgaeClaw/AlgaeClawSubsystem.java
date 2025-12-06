@@ -1,52 +1,53 @@
 package frc.robot.subsystems.Algae.AlgaeClaw;
 
+import static edu.wpi.first.units.Units.Second;
+import static edu.wpi.first.units.Units.Value;
+
+import java.util.function.Supplier;
+
+import org.littletonrobotics.junction.Logger;
+
+import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.controller.SimpleMotorFeedforward;
+import edu.wpi.first.units.measure.Time;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.ConditionalCommand;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.RepeatCommand;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants;
+import frc.robot.subsystems.Algae.AlgaeClaw.AlgaeClawIO.AlgaeClawIOInputs;
+import frc.robot.util.EqualsUtil;
+
 public class AlgaeClawSubsystem {
     public class ClawSubsystem extends SubsystemBase {
-      private static final double launchSpeedRight = Constants.Claw.SHOOT_SPEED;
-      private static final double launchSpeedLeft = Constants.Claw.SHOOT_SPEED;
-      private static final double intakeSpeedRight = -1.0;
-      private static final double intakeSpeedLeft = -1.0;
+      private static final double launchSpeed = Constants.AlgaeConstants.AlgaeClaw.SHOOT_SPEED;
+      private static final double intakeSpeed = -1.0;    
+      private static boolean SetpointReached = false;
+
+      private final SimpleMotorFeedforward clawff;
+      private final PIDController clawController;
     
-      private static boolean rightSetpointReached = false;
-      private static boolean leftSetpointReached = false;
+      private final AlgaeClawIO io;
+      private final AlgaeClawIOInputs inputs = new AlgaeClawIOInputs();
     
-      // private static final double launchDelay = 1.0;
-    
-      private final SimpleMotorFeedforward leftClawff;
-      private final PIDController leftClawController;
-      private final SimpleMotorFeedforward rightClawff;
-      private final PIDController rightClawController;
-    
-      private final ClawIO io;
-      private final ClawIOInputsAutoLogged inputs = new ClawIOInputsAutoLogged();
-    
-      public ClawSubsystem(ClawIO io) {
+      public ClawSubsystem(AlgaeClawIO io) {
         this.io = io;
     
-        this.leftClawController = new PIDController(Claw.kP, Claw.kI, Claw.kD);
-        this.leftClawff = new SimpleMotorFeedforward(Claw.kS, Claw.kV, Claw.kA);
-        this.rightClawController = new PIDController(Claw.kP, Claw.kI, Claw.kD);
-        this.rightClawff = new SimpleMotorFeedforward(Claw.kS, Claw.kV, Claw.kA);
+        this.clawController = new PIDController(Constants.AlgaeConstants.AlgaeClaw.kP, Constants.AlgaeConstants.AlgaeClaw.kI, Constants.AlgaeConstants.AlgaeClaw.kD);
+        this.clawff = new SimpleMotorFeedforward(Constants.AlgaeConstants.AlgaeClaw.kS, Constants.AlgaeConstants.AlgaeClaw.kV, Constants.AlgaeConstants.AlgaeClaw.kA);
       }
     
       public double calculateLinearVelocityMPS(double velocityRadPerSec) {
-        return velocityRadPerSec * Claw.WHEEL_RADIUS_METERS;
+        return velocityRadPerSec * Constants.AlgaeConstants.AlgaeClaw.WHEEL_RADIUS_METERS;
       }
-    
-      public double leftCalculateEffort(double currentVelocity, double velocitySetpoint) {
-        double clawEffort = this.leftClawController.calculate(currentVelocity, velocitySetpoint);
+
+
+      public double calculateEffort(double currentVelocity, double velocitySetpoint) {
+        double clawEffort = this.clawController.calculate(currentVelocity, velocitySetpoint);
         double clawfeedforward =
-            this.leftClawff.calculateWithVelocities(currentVelocity, velocitySetpoint);
-    
-        clawEffort += clawfeedforward;
-    
-        return clawEffort;
-      }
-    
-      public double rightCalculateEffort(double currentVelocity, double velocitySetpoint) {
-        double clawEffort = this.rightClawController.calculate(currentVelocity, velocitySetpoint);
-        double clawfeedforward =
-            this.rightClawff.calculateWithVelocities(currentVelocity, velocitySetpoint);
+            this.clawff.calculateWithVelocities(currentVelocity, velocitySetpoint);
     
         clawEffort += clawfeedforward;
     
@@ -57,36 +58,28 @@ public class AlgaeClawSubsystem {
       public void periodic() {
         io.updateInputs(inputs);
         Logger.recordOutput(
-            "Current VelocityMPS Right", calculateLinearVelocityMPS(inputs.rightVelocityRadPerSec));
-        Logger.recordOutput(
-            "Current VelocityMPS Left", calculateLinearVelocityMPS(inputs.leftVelocityRadPerSec));
+            "Current VelocityMPS", calculateLinearVelocityMPS(inputs.velocityRadPerSec));
         Logger.processInputs("AlgaeClaw", inputs);
-        Logger.recordOutput("Right Setpoint Reached", rightSetpointReached);
-        Logger.recordOutput("Left Setpoint Reached", leftSetpointReached);
-        Logger.recordOutput("MOI", Constants.Claw.CLAW_MOI);
+        Logger.recordOutput("Setpoint Reached", SetpointReached);
+        Logger.recordOutput("MOI", Constants.AlgaeConstants.AlgaeClaw.CLAW_MOI);
     
         if (this.getCurrentCommand() != null)
           Logger.recordOutput("CurrentCommands/AlgaeClawCommand", this.getCurrentCommand().getName());
       }
     
-      public void setVoltages(double voltageLeft, double voltageRight) {
-        io.setLeftVoltage(voltageLeft);
-        io.setRightVoltage(voltageRight);
+      public void setVoltage(double voltage) {
+        io.setVoltage(voltage);
       }
     
-      public Command setVoltageState(Supplier<Double> voltageLeft, Supplier<Double> voltageRight) {
-        return this.run(() -> setVoltages(voltageLeft.get(), voltageRight.get()));
+      public Command setVoltageState(Supplier<Double> voltage) {
+        return this.run(() -> setVoltage(voltage.get()));
       }
     
       public boolean atSetpointVelocity(
-          double leftCurrentVelocity,
-          double leftSetpoint,
-          double rightCurrentVelocity,
-          double rightSetpoint) {
-        if (EqualsUtil.epsilonEquals(rightCurrentVelocity, rightSetpoint, 0.01)
-            && EqualsUtil.epsilonEquals(leftCurrentVelocity, leftSetpoint, 0.01)) {
-          rightSetpointReached = true;
-          leftSetpointReached = true;
+          double currentVelocity,
+          double setpoint) {
+        if (EqualsUtil.epsilonEquals(currentVelocity, setpoint, 0.01)) {
+          SetpointReached = true;
           return true;
         } else {
           return false;
@@ -96,131 +89,80 @@ public class AlgaeClawSubsystem {
       public Command stopMotorsCommand() {
         return new InstantCommand(
             () -> {
-              rightSetpointReached = false;
-              leftSetpointReached = false;
-              setVoltages(0, 0);
+              SetpointReached = false;
+              setVoltage(0);
             });
-      }
-    
-      public void shootClampPiston() {
-        io.setClampPistonState(Value.kForward);
-      }
-    
-      public void resetClampPiston() {
-        io.setClampPistonState(Value.kReverse);
-      }
-    
-      public void shootLaunchPiston() {
-        io.setClampPistonState(Value.kForward);
-      }
-    
-      public void resetLaunchPiston() {
-        io.setLaunchPistonState(Value.kReverse);
       }
     
       public Command simRunIntakeCommand() {
         return Commands.sequence(
-                setVoltageState(() -> intakeSpeedLeft, () -> intakeSpeedRight)
+                setVoltageState(() -> intakeSpeed)
                     .withTimeout(Time.ofBaseUnits(0.3, Second)),
-                AlgaeVisualizer.takeAlgae(),
-                runOnce(
-                    () -> {
-                      shootClampPiston();
-                    }))
+                AlgaeClawVisualizer.takeAlgae())
             .andThen(stopMotorsCommand());
       }
     
       public Command runIntakeCommand() {
         return Commands.sequence(
-                setVoltageState(() -> intakeSpeedLeft, () -> intakeSpeedRight)
+                setVoltageState(() -> intakeSpeed)
                     .withTimeout(Time.ofBaseUnits(0.3, Second)),
-                new RepeatCommand(new InstantCommand()).until(() -> io.getBeamBreakState() == (false)),
-                runOnce(
-                    () -> {
-                      shootClampPiston();
-                    }))
-            .andThen(stopMotorsCommand());
+                new RepeatCommand(new InstantCommand()).until(() -> io.getBeamBreakState() == (false))
+        ).andThen(stopMotorsCommand());
       }
     
       /** Returns a command that intakes a algae. */
       public Command simIntakeCommand() {
         return new ConditionalCommand(
-            stopMotorsCommand(), simRunIntakeCommand(), () -> AlgaeVisualizer.hasAlgae());
+            stopMotorsCommand(), simRunIntakeCommand(), () -> AlgaeClawVisualizer.hasAlgae());
       }
     
       public Command intakeCommand() {
         return new ConditionalCommand(
             stopMotorsCommand(), runIntakeCommand(), () -> !io.getBeamBreakState());
       }
-    
+      
       public Command simRunLauncherCommand(double gravity, double elevatorHeight) {
         return Commands.sequence(
                 setVoltageState(
                         () ->
-                            leftCalculateEffort(
-                                calculateLinearVelocityMPS(inputs.leftVelocityRadPerSec),
-                                launchSpeedLeft),
-                        () ->
-                            rightCalculateEffort(
-                                calculateLinearVelocityMPS(inputs.rightVelocityRadPerSec),
-                                launchSpeedRight))
+                            calculateEffort(
+                                calculateLinearVelocityMPS(inputs.velocityRadPerSec),
+                                launchSpeed))
                     .until(
                         () ->
                             atSetpointVelocity(
-                                calculateLinearVelocityMPS(inputs.leftVelocityRadPerSec),
-                                    launchSpeedLeft,
-                                calculateLinearVelocityMPS(inputs.rightVelocityRadPerSec),
-                                    launchSpeedRight)),
-                runOnce(
-                    () -> {
-                      resetClampPiston();
-                      shootLaunchPiston();
-                    }),
-                AlgaeVisualizer.shoot(gravity, elevatorHeight))
-            .finallyDo(
-                () -> {
-                  resetLaunchPiston();
-                })
-            .andThen(stopMotorsCommand());
+                                calculateLinearVelocityMPS(inputs.velocityRadPerSec),
+                                    launchSpeed)),
+                AlgaeClawVisualizer.shoot(gravity, elevatorHeight),
+                stopMotorsCommand()
+        );
       }
     
+
       public Command runLauncherCommand(double gravity) {
         return Commands.sequence(
                 setVoltageState(
                         () ->
-                            leftCalculateEffort(
-                                calculateLinearVelocityMPS(inputs.leftVelocityRadPerSec),
-                                launchSpeedLeft),
-                        () ->
-                            rightCalculateEffort(
-                                calculateLinearVelocityMPS(inputs.rightVelocityRadPerSec),
-                                launchSpeedRight))
+                            calculateEffort(
+                                calculateLinearVelocityMPS(inputs.velocityRadPerSec),
+                                launchSpeed))
                     .until(
                         () ->
                             atSetpointVelocity(
-                                calculateLinearVelocityMPS(inputs.leftVelocityRadPerSec),
-                                    launchSpeedLeft,
-                                calculateLinearVelocityMPS(inputs.rightVelocityRadPerSec),
-                                    launchSpeedRight)),
-                runOnce(
-                    () -> {
-                      resetClampPiston();
-                      shootLaunchPiston();
-                    }),
-                new RepeatCommand(new InstantCommand()).until(() -> io.getBeamBreakState() == (true)))
-            .finallyDo(
-                () -> {
-                  resetLaunchPiston();
-                })
-            .andThen(stopMotorsCommand());
+                                calculateLinearVelocityMPS(inputs.velocityRadPerSec),
+                                    launchSpeed)),
+                new RepeatCommand(new InstantCommand()).until(() -> io.getBeamBreakState() == (true)),
+                stopMotorsCommand()
+                );
       }
     
+
       /** Returns a command that launches a algae. */
       public Command simLaunchCommand(double gravity, double elevatorHeight) {
         return new ConditionalCommand(
             simRunLauncherCommand(gravity, elevatorHeight),
             stopMotorsCommand(),
-            () -> AlgaeVisualizer.hasAlgae());
+            () -> AlgaeClawVisualizer.hasAlgae());
       }
     
       public Command launchCommand(double gravity) {
@@ -232,31 +174,16 @@ public class AlgaeClawSubsystem {
         return Commands.sequence(
                 setVoltageState(
                         () ->
-                            leftCalculateEffort(
-                                calculateLinearVelocityMPS(inputs.leftVelocityRadPerSec),
-                                launchSpeedLeft),
-                        () ->
-                            rightCalculateEffort(
-                                calculateLinearVelocityMPS(inputs.rightVelocityRadPerSec),
-                                launchSpeedRight))
+                            calculateEffort(
+                                calculateLinearVelocityMPS(inputs.velocityRadPerSec),
+                                launchSpeed))
                     .until(
                         () ->
                             atSetpointVelocity(
-                                calculateLinearVelocityMPS(inputs.leftVelocityRadPerSec),
-                                    launchSpeedLeft,
-                                calculateLinearVelocityMPS(inputs.rightVelocityRadPerSec),
-                                    launchSpeedRight)),
-                runOnce(
-                    () -> {
-                      resetClampPiston();
-                      shootLaunchPiston();
-                    }),
-                AlgaeVisualizer.linearShoot(elevatorHeight))
-            .finallyDo(
-                () -> {
-                  resetLaunchPiston();
-                })
-            .andThen(stopMotorsCommand());
+                                calculateLinearVelocityMPS(inputs.velocityRadPerSec),
+                                    launchSpeed)),
+                AlgaeClawVisualizer.linearShoot(elevatorHeight),
+                stopMotorsCommand());
       }
     
       /** Returns a command that launches a algae. */
@@ -264,7 +191,7 @@ public class AlgaeClawSubsystem {
         return new ConditionalCommand(
             simRunLinearLauncherCommand(elevatorHeight),
             stopMotorsCommand(),
-            () -> AlgaeVisualizer.hasAlgae());
+            () -> AlgaeClawVisualizer.hasAlgae());
       }
     
       public Command simRunPreLoad() {
