@@ -183,7 +183,7 @@ public class AutoPathHelper {
     return new SequentialCommandGroup(
         new InstantCommand(() -> intakeRequest = true),
         Commands.waitUntil(() -> ss.getState() == SuperStructureState.INTAKE_CORAL_STOP)
-            .withTimeout(2.5),
+            .withTimeout(2),
         new InstantCommand(() -> intakeRequest = false));
   }
 
@@ -461,8 +461,8 @@ public class AutoPathHelper {
                                     new Pose2d(
                                         coral.getX(), coral.getY(), new Rotation2d(Math.PI - 2.33)),
                                 () -> true,
-                                0.07,
-                                5.0)
+                                0.3,
+                                7.0)
                             .andThen(intake()))
                     .andThen(
                         new InstantCommand(
