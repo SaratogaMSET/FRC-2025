@@ -34,7 +34,6 @@ import frc.robot.commands.DriveToPose;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.util.AllianceFlipUtil;
 import frc.robot.util.EqualsUtil;
-import frc.robot.util.LabeledTrajectory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -51,6 +50,11 @@ public class AutoPathHelper {
   private static boolean scoreCoralRequest;
   private static boolean finishAlgaeDescoreRequest;
   private static ScoringLevel scoringLevel = ScoringLevel.L4;
+
+  private static double highDrivetoPoseDistTolerance = 1.8;
+  private static double highDrivetoPoseThetaTolerance = 32.25;
+  private static double lowDrivetoPoseDistTolerance = 0.3;
+  private static double lowDrivetoPoseThetaTolerance = 7.0;
 
   private static double intakeDriveSpeed = 1.0;
 
@@ -343,7 +347,7 @@ public class AutoPathHelper {
 
   public static AutoRoutine choreoRoutine(Drive swerve, String... trajNames) {
     AutoRoutine routine = autoFactory.newRoutine("offseasonAuto");
-
+    record LabeledTrajectory(String label, AutoTrajectory trajectory) {}
     List<LabeledTrajectory> trajectories = new ArrayList<>();
 
     for (String trajName : trajNames) {
@@ -356,26 +360,56 @@ public class AutoPathHelper {
         .onTrue(
             new InstantCommand(
                     () ->
-                        swerve.setPose(trajectories.get(0).getTrajectory().getInitialPose().get()))
-                .andThen(trajectories.get(0).getTrajectory().cmd()));
+                        swerve.setPose(trajectories.get(0).trajectory().getInitialPose().get()))
+                .andThen(trajectories.get(0).trajectory().cmd()));
 
     for (int i = 0; i < trajectories.size(); i++) {
       LabeledTrajectory lt = trajectories.get(i);
 
-      if (lt.getLabel().equals("intake")) {
-        lt.getTrajectory().atTime("Intake").onTrue(intake());
+      if (lt.label().equals("intake")) {
+        lt.trajectory().atTime("Intake").onTrue(intake());
 
-      } else if (lt.getLabel().equals("score")) {
-        lt.getTrajectory().atTimeBeforeEnd(0.5).onTrue(prepCoral().andThen(scoreCoral()));
+      } else if (lt.label().equals("score")) {
+        lt.trajectory().atTimeBeforeEnd(0.5).onTrue(prepCoral().andThen(scoreCoral()));
       }
       if (i + 1 < trajectories.size()) {
-        lt.getTrajectory().doneDelayed(.9).onTrue((trajectories.get(i + 1).getTrajectory().cmd()));
+        lt.trajectory().doneDelayed(.9).onTrue((trajectories.get(i + 1).trajectory().cmd()));
       }
     }
     return routine;
   }
 
-  public static AutoRoutine choreo_repulsorRoutine(Drive swerve, String... trajNames) {
+  public static Command randomGen() {
+    return new InstantCommand(
+        () -> {
+          coral =
+              new Pose2d(
+                  FieldConstants.fieldLength
+                      - FieldConstants.CoralStation.leftStationScoringPosition.getX(),
+                  FieldConstants.CoralStation.leftStationScoringPosition.getY(),
+                  new Rotation2d(Math.random() * 2 * Math.PI));
+
+          Transform2d random =
+              new Transform2d(
+                  2 * Math.random(),
+                  2 * Math.random(),
+                  new Rotation2d(Math.random() * 2 * Math.PI));
+
+          coral = coral.plus(random);
+
+          coral =
+              new Pose2d(
+                  Math.min(coral.getX(), FieldConstants.fieldLength - 1.1),
+                  Math.min(coral.getY(), FieldConstants.fieldWidth - 1.1),
+                  coral.getRotation());
+          Logger.recordOutput(
+              "AutoPathHelper/Coral Positions",
+              new Pose3d(
+                  coral.getX(), coral.getY(), 0.058, new Rotation3d(coral.getRotation())));
+        });
+  }
+
+  public static AutoRoutine choreoRepulsorRoutine(Drive swerve, String... trajNames) {
     Logger.recordOutput("AutoPathHelper/Repulsor?", false);
     Logger.recordOutput(
         "AutoPathHelper/Mihir1", new Translation2d(4.49 + Units.inchesToMeters(83 / 2.0), 4));
@@ -397,40 +431,10 @@ public class AutoPathHelper {
             new InstantCommand(() -> swerve.setPose(trajectories.get(0).getInitialPose().get()))
                 .andThen(trajectories.get(0).cmd()));
 
-    for (int i = 0; i < trajectories.size(); i++) {
+    for (int trajCycler = 0; trajCycler < trajectories.size(); trajCycler++) {
 
-      final int j = i;
+      final int j = trajCycler;
 
-      Command randomGen =
-          new InstantCommand(
-              () -> {
-                coral =
-                    new Pose2d(
-                        FieldConstants.fieldLength
-                            - FieldConstants.CoralStation.leftStationScoringPosition.getX(),
-                        FieldConstants.CoralStation.leftStationScoringPosition.getY(),
-                        new Rotation2d(Math.random() * 2 * Math.PI));
-                if (j + 1 < trajectories.size()) {
-
-                  Transform2d random =
-                      new Transform2d(
-                          2 * Math.random(),
-                          2 * Math.random(),
-                          new Rotation2d(Math.random() * 2 * Math.PI));
-
-                  coral = coral.plus(random);
-
-                  coral =
-                      new Pose2d(
-                          Math.min(coral.getX(), FieldConstants.fieldLength - 1.1),
-                          Math.min(coral.getY(), FieldConstants.fieldWidth - 1.1),
-                          coral.getRotation());
-                  Logger.recordOutput(
-                      "AutoPathHelper/Coral Positions",
-                      new Pose3d(
-                          coral.getX(), coral.getY(), 0.058, new Rotation3d(coral.getRotation())));
-                }
-              });
       trajectories
           .get(j)
           .done()
@@ -443,7 +447,7 @@ public class AutoPathHelper {
                                   .withTimeout(1.1))
                           .andThen(prepCoral())
                           .andThen(scoreCoral().withTimeout(0.3))
-                          .andThen(randomGen)));
+                          .andThen(randomGen())));
 
       if (j + 1 < trajectories.size()) {
         trajectories
@@ -461,8 +465,8 @@ public class AutoPathHelper {
                                     new Pose2d(
                                         coral.getX(), coral.getY(), new Rotation2d(Math.PI - 2.33)),
                                 () -> true,
-                                0.3,
-                                7.0)
+                                lowDrivetoPoseDistTolerance,
+                                lowDrivetoPoseThetaTolerance)
                             .andThen(intake()))
                     .andThen(
                         new InstantCommand(
@@ -474,8 +478,8 @@ public class AutoPathHelper {
                                 swerve,
                                 () -> trajectories.get(j + 1).getInitialPose().get(),
                                 () -> true,
-                                1.8,
-                                32.25)
+                                highDrivetoPoseDistTolerance,
+                                highDrivetoPoseThetaTolerance)
                             .andThen(
                                 new InstantCommand(
                                         () -> {
