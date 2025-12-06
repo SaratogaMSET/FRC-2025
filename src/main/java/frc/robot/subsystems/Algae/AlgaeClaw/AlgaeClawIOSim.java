@@ -19,7 +19,7 @@ public class AlgaeClawIOSim implements AlgaeClawIO {
     public void updateInputs(AlgaeClawIOInputs inputs) {
         sim.update(0.02);
 
-        inputs.hasAlgae = AlgaeClawisualizer.hasAlgae();
+        inputs.hasAlgae = AlgaeClawVisualizer.hasAlgae();
         inputs.clawIR = !AlgaeClawVisualizer.hasAlgae();
 
         inputs.velocityRadPerSec = sim.getAngularVelocityRadPerSec();
