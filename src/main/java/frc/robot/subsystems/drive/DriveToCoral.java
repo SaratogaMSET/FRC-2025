@@ -10,7 +10,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import static frc.robot.LimelightHelpers.setPipelineIndex;
-import static frc.robot.commands.Autos.AutoPathHelper.intake;
 import frc.robot.commands.DriveToPose;
 import frc.robot.subsystems.Vision.Vision2;
 
@@ -24,7 +23,7 @@ public class DriveToCoral {
         Commands.waitUntil(hasCoral).withTimeout(1),
         Commands.either(
             new DriveToPose(swerve, () -> getCurrentCoralPose(vision), () -> true, 0.07, 5.0)
-                .andThen(intake())
+               //.andThen(intake())
                 .andThen(new InstantCommand(() -> setPipelineIndex("limelight-b", 1)))
                 .andThen(new InstantCommand(() -> currentCoralPose = null)),
             new InstantCommand(() -> setPipelineIndex("limelight-b", 1)),
