@@ -78,6 +78,16 @@ public final class Constants {
       public static final double ROOT_X_INCHES = 0.0;
       public static final double ROOT_Y_INCHES = 0.0;
 
+      public static final int MOTOR_PORT = 0;
+      public static final int ENCODER_PORT = 0;
+      public static final double CRUISE_VELOCITY = 0.0;
+      public static final double ACCELERATION = 0.0;
+      public static final double JERK = 0.0;
+      public static final double K_SENSOR_TO_MECHANISM = 0.0;
+      public static final double K_ROTOR_TO_SENSOR = 0.0;
+      public static final double OFFSET = 0.0;
+      public static final double kEncoderOffset = 0.0;
+
       public static class Sim {
         public static final double kP = 0.0;
         public static final double kI = 0.0;
@@ -106,6 +116,11 @@ public final class Constants {
       public static final double INTAKE_TOLERANCE = 0;
 
       public static final double SHOOT_SPEED = 5;
+
+      //TODO: Update values
+      public static final double STATOR_CURRENT_LIMIT = 0;
+      public static final int MOTOR_PORT = 0;
+      public static final int IR_GATE = 0;
 
       // TODO: Updates
       public static final double kP = 0.0;

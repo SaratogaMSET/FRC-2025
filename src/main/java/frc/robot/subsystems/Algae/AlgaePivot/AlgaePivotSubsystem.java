@@ -128,11 +128,10 @@ public class AlgaePivotSubsystem extends SubsystemBase {
   }
 
   public Command realSetArmPosition(double armDegrees) {
-    // double target = Units.degreesToRadians(armDegrees);
-    return new InstantCommand();
-    //   return run(() -> algaePivotIO.setProfiledMotionMagic(target, calculateFeedForward(target)))
-    //       .until(() -> (boolean) EqualsUtil.epsilonEquals(algaePivotInputs.currentAngleDegrees,
-    // armDegrees, 1));
+    double target = Units.degreesToRadians(armDegrees);
+       return run(() -> algaePivotIO.setProfiledMotionMagic(target, calculateFeedForward(target)))
+           .until(() -> (boolean) EqualsUtil.epsilonEquals(Units.radiansToDegrees(algaePivotInputs.currentAngleRad),
+     armDegrees, 1));
   }
 
   public Command simSetArmPosition(double armDegrees) {

@@ -18,4 +18,8 @@ public interface AlgaePivotIO {
 
   /*sets the voltage of the pivot motor */
   public default void setVoltage(double volts) {}
+
+  public default void setProfiledMotionMagic(double target, double additionalVoltage) {}
+
+  public default void setProfiledMotionMagic(double target) {}
 }
