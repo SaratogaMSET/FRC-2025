@@ -246,9 +246,8 @@ public final class Constants {
   public static class FlywheelConstants {
     public static final double JKG_METERS_SQUARED = 0.16; // kgm^2
     public static final double GEARING = 18 / 10;
-    public static final double FLYWHEEL_KP_SIM = 0;
+    public static final double FLYWHEEL_KP_SIM = 9.868;
     public static final double FLYWHEEL_KD_SIM = 0;
-    public static final double FLYWHEEL_KG_SIM = 9.868;
     public static final double FLYWHEEL_KV_SIM = 0.0189999;
   }
 }

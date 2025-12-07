@@ -18,22 +18,20 @@ public class Flywheel extends SubsystemBase {
   private final FlywheelIO flywheelIO;
   private final FlywheelIOInputsAutoLogged flywheelInputs = new FlywheelIOInputsAutoLogged();
 
-  private final PIDController pidController =
-      new PIDController(0, 0, 0); // add gains, preferably make them constants
-  private SimpleMotorFeedforward feedforward =
-      new SimpleMotorFeedforward(0, 0, 0); // add gains, preferably make them constants
+
   // Logged Tunable Numbers
   private static final LoggedTunableNumber FLYWHEEL_KP_SIM =
       new LoggedTunableNumber("Flywheel/FlywheelKP", FlywheelConstants.FLYWHEEL_KP_SIM);
   private static final LoggedTunableNumber FLYWHEEL_KD_SIM =
       new LoggedTunableNumber("Flywheel/FlywheelKD", FlywheelConstants.FLYWHEEL_KD_SIM);
-  private static final LoggedTunableNumber FLYWHEEL_KG_SIM =
-      new LoggedTunableNumber("Flywheel/FlywheelKG", FlywheelConstants.FLYWHEEL_KG_SIM);
   private static final LoggedTunableNumber FLYWHEEL_KV_SIM =
       new LoggedTunableNumber("Flywheel/FlywheelV", FlywheelConstants.FLYWHEEL_KV_SIM);
   private static final LoggedTunableNumber MOVEABLE_SETPOINT =
       new LoggedTunableNumber("Flywheel/Moveable Setpoint", 5);
-
+      private final PIDController pidController =
+      new PIDController(FlywheelConstants.FLYWHEEL_KP_SIM, 0, 0); // add gains, preferably make them constants
+  private SimpleMotorFeedforward feedforward =
+      new SimpleMotorFeedforward(0, FlywheelConstants.FLYWHEEL_KV_SIM, 0); // add gains, preferably make them constants
   private double setpoint = 0.0;
 
   public Flywheel(FlywheelIO io) {
@@ -67,7 +65,6 @@ public class Flywheel extends SubsystemBase {
       LoggedTunableNumber.ifChanged(
           hashCode(),
           () -> feedforward = new SimpleMotorFeedforward(0, FLYWHEEL_KV_SIM.get(), 0),
-          FLYWHEEL_KG_SIM,
           FLYWHEEL_KV_SIM);
     }
   }
