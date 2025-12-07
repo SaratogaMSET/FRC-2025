@@ -1,5 +1,14 @@
 package frc.robot.subsystems.Vision;
 
+import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Supplier;
+
+import org.littletonrobotics.junction.Logger;
+
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -17,13 +26,6 @@ import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.Timer;
 import frc.robot.FieldConstants;
 import frc.robot.LimelightHelpers;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Supplier;
-import org.littletonrobotics.junction.Logger;
 
 public class Vision2IOLimelight implements VisionIO {
   private final Transform3d robotToCamera;
@@ -114,10 +116,18 @@ public class Vision2IOLimelight implements VisionIO {
         double averageTagDistance = rawSample.value[9];
         PoseObservationType type;
         Pose3d pose;
+        var pnpTrigSolve =
+          pnpTrigSolve(
+            timestamp,
+            averageTagDistance,
+            (int) tidSubscriber.get(),
+            inputs.latestTargetObservation);
         if (tagCount == 1) {
           pose = parsePose(rawSample.value);
           type = PoseObservationType.MEGATAG_1;
-        } else {
+          poseObservations.add(
+            new PoseObservation(timestamp, pose, ambiguity, tagCount, averageTagDistance, type));
+        } else if (pnpTrigSolve.isPresent()) {
           pose =
               new Pose3d(
                   pnpTrigSolve(
@@ -127,9 +137,9 @@ public class Vision2IOLimelight implements VisionIO {
                           inputs.latestTargetObservation)
                       .get());
           type = PoseObservationType.TRIG_SOLVE;
-        }
-        poseObservations.add(
+          poseObservations.add(
             new PoseObservation(timestamp, pose, ambiguity, tagCount, averageTagDistance, type));
+        }
       }
       for (var rawSample : megatag2Subscriber.readQueue()) {
         if (rawSample.value.length == 0) continue;
