@@ -1,6 +1,13 @@
 package frc.robot.subsystems.Vision;
 
-import static frc.robot.subsystems.Vision.VisionConstants.*;
+import static frc.robot.subsystems.Vision.VisionConstants.angularStdDevBaseline;
+import static frc.robot.subsystems.Vision.VisionConstants.angularStdDevMegatag2Factor;
+import static frc.robot.subsystems.Vision.VisionConstants.cameraStdDevFactors;
+import static frc.robot.subsystems.Vision.VisionConstants.linearStdDevBaseline;
+import static frc.robot.subsystems.Vision.VisionConstants.linearStdDevMegatag2Factor;
+import static frc.robot.subsystems.Vision.VisionConstants.maxAmbiguity;
+import static frc.robot.subsystems.Vision.VisionConstants.maxZError;
+import static frc.robot.subsystems.Vision.VisionConstants.robotToCameraChum;
 
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.VecBuilder;
@@ -32,6 +39,7 @@ public class Vision2 extends SubsystemBase {
   private final Alert[] disconnectedAlerts;
 
   public Vision2(VisionConsumer consumer, VisionIO... io) {
+    Logger.recordOutput("Vision2/summary/coralPose", new Pose3d());
     this.io = io;
     this.consumer = consumer;
     this.inputs = new VisionIOInputsAutoLogged[io.length];
@@ -58,14 +66,15 @@ public class Vision2 extends SubsystemBase {
     double camera_height = robotToCameraChum.getZ();
 
     double height;
-    if (ty > 0) { // Coral is vertical (standing upright)
+    if (ty < 0) { // Coral is vertical (standing upright)
       height = FieldConstants.Coral.length / 2 - camera_height;
 
     } else { // Coral is horinzontal (lying down)
       height = camera_height - FieldConstants.Coral.diameter / 2;
     }
-    double distance = height / Math.tan(ty);
-    Translation2d camToCoral = new Translation2d(distance * Math.sin(tx), distance * Math.cos(tx));
+    double distance = height / Math.tan(-ty);
+    Translation2d camToCoral = new Translation2d(distance * Math.cos(tx), distance * Math.sin(tx));
+    Logger.recordOutput("Vision2/CamToCoral", camToCoral);
     if (tx == 0 && ty == 0) {
       return Optional.empty();
     }
@@ -204,6 +213,8 @@ public class Vision2 extends SubsystemBase {
         "Vision2/TargetSeen", frc.robot.RobotState.getInstance().isVisionTargetSeen());
 
     // Log summary data
+    if (coralPose3d().isPresent())
+      Logger.recordOutput("Vision2/summary/coralPose", coralPose3d().get());
     Logger.recordOutput(
         "Vision2/Summary/TagPoses", allTagPoses.toArray(new Pose3d[allTagPoses.size()]));
     Logger.recordOutput(
