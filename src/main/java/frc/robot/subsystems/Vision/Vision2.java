@@ -73,7 +73,7 @@ public class Vision2 extends SubsystemBase {
       height = camera_height - FieldConstants.Coral.diameter / 2;
     }
     double distance = height / Math.tan(-ty);
-    Translation2d camToCoral = new Translation2d(distance * Math.cos(tx), distance * Math.sin(tx));
+    Translation2d camToCoral = new Translation2d(distance * Math.cos(-tx), distance * Math.sin(-tx));
     Logger.recordOutput("Vision2/CamToCoral", camToCoral);
     if (tx == 0 && ty == 0) {
       return Optional.empty();
