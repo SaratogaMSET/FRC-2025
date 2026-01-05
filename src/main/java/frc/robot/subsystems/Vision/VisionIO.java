@@ -24,6 +24,7 @@ public interface VisionIO {
     public boolean connected = false;
     public TargetObservation latestTargetObservation =
         new TargetObservation(new Rotation2d(), new Rotation2d());
+    public double tA = 0.0;
     public TargetObservation latestCoralObservation =
         new TargetObservation(new Rotation2d(), new Rotation2d());
     public PoseObservation[] poseObservations = new PoseObservation[0];

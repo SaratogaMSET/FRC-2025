@@ -122,8 +122,8 @@ public class RobotContainer {
                     VisionConstants.robotToCamera0,
                     drive::getRotation),
                 new Vision2IOLimelight(
-                    VisionConstants.camera1Name,
-                    VisionConstants.robotToCamera1,
+                    "limelight-chum",
+                    VisionConstants.robotToCameraChum,
                     drive::getRotation));
         break;
 
