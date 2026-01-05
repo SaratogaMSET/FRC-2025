@@ -19,6 +19,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.FieldConstants;
 import frc.robot.RobotState;
 import frc.robot.subsystems.Vision.VisionIO.PoseObservationType;
+import frc.robot.subsystems.Vision.VisionUtils.InterpLUT;
 import frc.robot.util.EqualsUtil;
 import java.util.LinkedList;
 import java.util.List;
@@ -31,6 +32,7 @@ public class Vision2 extends SubsystemBase {
   private final VisionIO[] io;
   private final VisionIOInputsAutoLogged[] inputs;
   private final Alert[] disconnectedAlerts;
+  InterpLUT coralLut;
 
   public Vision2(VisionConsumer consumer, VisionIO... io) {
     this.io = io;
@@ -48,6 +50,11 @@ public class Vision2 extends SubsystemBase {
     }
   }
 
+  public void createLUT() {
+    coralLut.add(1, 1); // TODO: Fill in with actual data
+    coralLut.createLUT();
+  }
+
   public Rotation2d getTargetX(int cameraId) {
     return inputs[cameraId].latestTargetObservation.tx();
   }
@@ -56,17 +63,11 @@ public class Vision2 extends SubsystemBase {
   public Optional<Translation2d> chumToCoral() {
     double tx = inputs[1].latestCoralObservation.tx().getRadians();
     double ty = inputs[1].latestCoralObservation.ty().getRadians();
-    double camera_height = robotToCameraChum.getZ();
-
-    double height;
-    if (ty > 0) { // Coral is vertical (standing upright)
-      height = FieldConstants.Coral.length / 2 - camera_height;
-
-    } else { // Coral is horinzontal (lying down)
-      height = camera_height - FieldConstants.Coral.diameter / 2;
-    }
-    double distance = height / Math.tan(ty);
-    Translation2d camToCoral = new Translation2d(distance * Math.sin(tx), distance * Math.cos(tx));
+    double ta = inputs[1].tA;
+    double distance = 109.20656/ta + 9.51402;
+    Translation2d camToCoral =
+        new Translation2d(distance, distance * Math.tan(-tx));
+    Logger.recordOutput("Vision2/CamToCoral", camToCoral);
     if (tx == 0 && ty == 0) {
       return Optional.empty();
     }
@@ -77,7 +78,7 @@ public class Vision2 extends SubsystemBase {
     double ty = inputs[1].latestCoralObservation.ty().getRadians();
     double tx = inputs[1].latestCoralObservation.tx().getRadians();
     double coral_height;
-    if (ty > 0) { 
+    if (ty < 0) {
       coral_height = FieldConstants.Coral.length / 2;
 
     } else { 

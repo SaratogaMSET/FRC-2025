@@ -35,6 +35,7 @@ public class Vision2IOLimelight implements VisionIO {
   private final DoubleSubscriber latencySubscriber;
   private final DoubleSubscriber txSubscriber;
   private final DoubleSubscriber tySubscriber;
+  private final DoubleSubscriber taSubscriber;
   private final DoubleSubscriber tidSubscriber;
   private final DoubleArraySubscriber megatag1Subscriber;
   private final DoubleArraySubscriber megatag2Subscriber;
@@ -73,6 +74,7 @@ public class Vision2IOLimelight implements VisionIO {
     latencySubscriber = table.getDoubleTopic("tl").subscribe(0.0);
     txSubscriber = table.getDoubleTopic("tx").subscribe(0.0);
     tySubscriber = table.getDoubleTopic("ty").subscribe(0.0);
+    taSubscriber = table.getDoubleTopic("ta").subscribe(0.0);
     tidSubscriber = table.getDoubleTopic("tid").subscribe(0.0);
     megatag1Subscriber = table.getDoubleArrayTopic("botpose_wpiblue").subscribe(new double[] {});
     megatag2Subscriber =
@@ -81,6 +83,7 @@ public class Vision2IOLimelight implements VisionIO {
 
   @Override
   public void updateInputs(VisionIOInputs inputs) {
+    inputs.tA = taSubscriber.get();
     double entryTime = Timer.getFPGATimestamp();
     inputs.connected = (RobotController.getFPGATime() - latencySubscriber.get()) / 1000.0 < 250;
     List<PoseObservation> poseObservations = new LinkedList<>();
