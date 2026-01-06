@@ -70,26 +70,29 @@ public final class Constants {
   public static class AlgaeConstants {
     // TODO: get real constants
     public static class AlgaePivot {
-      public static final double GEAR_RATIO = 1.0;
-      public static final double LENGTH = 1.0;
+      public static final double GEAR_RATIO = 18.75;
+      public static final double LENGTH = 7;
       public static final double MASS = 1.0;
       public static final double MIN_ANGLE_RADIANS = 1.0;
       public static final double MAX_ANGLE_RADIANS = 1.0;
-      public static final double ROOT_X_INCHES = 0.0;
-      public static final double ROOT_Y_INCHES = 0.0;
+      public static final double ROOT_X_INCHES = 72;
+      public static final double ROOT_Y_INCHES = 10;
 
       public static final int MOTOR_PORT = 0;
       public static final int ENCODER_PORT = 0;
-      public static final double CRUISE_VELOCITY = 0.0;
-      public static final double ACCELERATION = 0.0;
+      public static final double CRUISE_VELOCITY = 0.2;
+      public static final double ACCELERATION = 0.4;
       public static final double JERK = 0.0;
       public static final double K_SENSOR_TO_MECHANISM = 0.0;
       public static final double K_ROTOR_TO_SENSOR = 0.0;
-      public static final double OFFSET = 0.0;
+      public static final double OFFSET = 0.4;
       public static final double kEncoderOffset = 0.0;
 
+      public static final double INTAKE_ANGLE_DEGREES = 30;
+      public static final double DEFAULT_LAUNCH_ANGLE_DEGREES = 45;
+
       public static class Sim {
-        public static final double kP = 0.0;
+        public static final double kP = 2.5;
         public static final double kI = 0.0;
         public static final double kD = 0.0;
         public static final double kV = 0.0;
@@ -99,7 +102,7 @@ public final class Constants {
       }
 
       public static class Real {
-        public static final double kP = 0.0;
+        public static final double kP = 2.5;
         public static final double kI = 0.0;
         public static final double kD = 0.0;
         public static final double kV = 0.0;
@@ -110,15 +113,15 @@ public final class Constants {
     }
 
     public static class AlgaeClaw {
-      public static final double CLAW_MOI = 0.0;
+      public static final double CLAW_MOI = 0.05;
       public static final double CLAW_GEARING = 1.0;
 
-      public static final double INTAKE_TOLERANCE = 0;
+      public static final double INTAKE_TOLERANCE = 0.4;
 
       public static final double SHOOT_SPEED = 5;
 
-      //TODO: Update values
-      public static final double STATOR_CURRENT_LIMIT = 0;
+      // TODO: Update values
+      public static final double STATOR_CURRENT_LIMIT = 40;
       public static final int MOTOR_PORT = 0;
       public static final int IR_GATE = 0;
 
@@ -130,7 +133,7 @@ public final class Constants {
       public static final double kA = 0.0;
       public static final double kS = 0.0;
 
-      public static final double WHEEL_RADIUS_METERS = 0;
+      public static final double WHEEL_RADIUS_METERS = Units.inchesToMeters(3);
 
       // TODO: Adjust values
       static Map.Entry<Double, Double> point1 =

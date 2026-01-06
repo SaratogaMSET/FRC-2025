@@ -51,7 +51,8 @@ public class AlgaePivotRealIO implements AlgaePivotIO {
     currentLimitConfig.withStatorCurrentLimitEnable(true);
 
     MotionMagicConfigs motionMagicConfigs = generalConfig.MotionMagic;
-    motionMagicConfigs.MotionMagicCruiseVelocity = Constants.AlgaeConstants.AlgaePivot.CRUISE_VELOCITY;
+    motionMagicConfigs.MotionMagicCruiseVelocity =
+        Constants.AlgaeConstants.AlgaePivot.CRUISE_VELOCITY;
     motionMagicConfigs.MotionMagicAcceleration = Constants.AlgaeConstants.AlgaePivot.ACCELERATION;
     motionMagicConfigs.MotionMagicJerk = Constants.AlgaeConstants.AlgaePivot.JERK;
 
@@ -105,14 +106,12 @@ public class AlgaePivotRealIO implements AlgaePivotIO {
                 * Math.PI
                 / Constants.AlgaeConstants.AlgaePivot.GEAR_RATIO);
 
-
     inputs.currentAngleRad = currentAngleRadians;
     inputs.velocityRadPerSec = currentVelocityRadiansPerSecond;
 
     inputs.volts = armMotor.getSupplyVoltage().getValueAsDouble();
     inputs.currentAmps = armMotor.getStatorCurrent().getValueAsDouble();
   }
-
 
   public void setProfiled(double target, double additionalVoltage) {
     target = Units.radiansToRotations(target);
@@ -127,6 +126,7 @@ public class AlgaePivotRealIO implements AlgaePivotIO {
         pivotMotionMagicTorqueCurrentFOC.withPosition(target).withFeedForward(additionalVoltage));
   }
 
+  // Not Used in Subsystem
   @Override
   public void setProfiledMotionMagic(double target) {
     setProfiled(target, 0);

@@ -24,6 +24,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.Constants.AlgaeConstants.AlgaePivot;
 import frc.robot.Constants.CoralConstants.CoralArmConstants;
 import frc.robot.Constants.CoralConstants.CoralStrafeConstants;
 import frc.robot.SuperStructure.SuperStructureState;
@@ -36,6 +37,12 @@ import frc.robot.commands.Autos.AutoPathHelper.StartLocation;
 import frc.robot.commands.Coral.CoralCommands;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
+import frc.robot.subsystems.Algae.AlgaeClaw.AlgaeClawIOSim;
+import frc.robot.subsystems.Algae.AlgaeClaw.AlgaeClawSubsystem;
+import frc.robot.subsystems.Algae.AlgaeClaw.AlgaeClawVisualizer;
+import frc.robot.subsystems.Algae.AlgaePivot.AlgaePivotIOSim;
+import frc.robot.subsystems.Algae.AlgaePivot.AlgaePivotSubsystem;
+import frc.robot.subsystems.Algae.AlgaePivot.AlgaePivotVisualizer;
 import frc.robot.subsystems.Coral.Arm.Arm;
 import frc.robot.subsystems.Coral.Arm.ArmIOReal;
 import frc.robot.subsystems.Coral.Arm.ArmIOSim;
@@ -88,6 +95,9 @@ public class RobotContainer {
   public final Vision vision;
   public final Hang hang;
   public final LEDs led;
+  public final AlgaeClawSubsystem claw;
+  public final AlgaePivotSubsystem pivot;
+  public final AlgaePivotVisualizer sim;
 
   // Dashboard inputs
   private final AutoChooser autoChooser;
@@ -98,6 +108,8 @@ public class RobotContainer {
 
     switch (Constants.currentMode) {
       case REAL:
+        claw = new AlgaeClawSubsystem(null);
+        pivot = new AlgaePivotSubsystem(null);
         arm = new Arm(new ArmIOReal());
         strafe = new Strafe(new StrafeIOReal());
         groundIntake = new GroundIntake(new GroundIntakeIOReal());
@@ -128,6 +140,8 @@ public class RobotContainer {
 
       case SIM:
         // Sim robot, instantiate physics sim IO implementations
+        claw = new AlgaeClawSubsystem(new AlgaeClawIOSim());
+        pivot = new AlgaePivotSubsystem(new AlgaePivotIOSim());
         arm = new Arm(new ArmIOSim());
         strafe = new Strafe(new StrafeIOSim());
         groundIntake = new GroundIntake(new GroundIntakeIOSim());
@@ -157,6 +171,8 @@ public class RobotContainer {
 
       default:
         // Replayed robot, disable IO implementations
+        claw = null;
+        pivot = null;
         arm = null;
         strafe = null;
         groundIntake = null;
@@ -174,6 +190,44 @@ public class RobotContainer {
         vision = null;
         break;
     }
+
+    sim = new AlgaePivotVisualizer(pivot);
+    pivot.setDefaultCommand(pivot.holdArmPosition());
+
+    SmartDashboard.putData(
+        "Pre-Load",
+        Commands.sequence(pivot.setArmPosition(AlgaePivot.INTAKE_ANGLE_DEGREES), claw.simPreLoad())
+            .withName("Pre-Load"));
+    SmartDashboard.putData("Arm 0", pivot.setArmPosition(0).withName("Arm 0"));
+    SmartDashboard.putData("Arm 90", pivot.setArmPosition(90).withName("Arm 90"));
+    SmartDashboard.putData("Arm 180", pivot.setArmPosition(180).withName("Arm 180"));
+    SmartDashboard.putData("Arm 135", pivot.setArmPosition(135).withName("Arm 135"));
+    SmartDashboard.putData(
+        "Algae Linear Launcher",
+        Commands.sequence(
+                pivot.setArmPosition(AlgaePivot.DEFAULT_LAUNCH_ANGLE_DEGREES),
+                claw.simLinearLaunchCommand(0))
+            .withName("Sim Algae Linear Launcher"));
+    SmartDashboard.putData(
+        "Algae Launcher",
+        Commands.sequence(
+                pivot.setArmPosition(AlgaeClawVisualizer.calculateLauncherAngle()),
+                claw.simLaunchCommand(Constants.Gravity.SARATOGA, 0))
+            .withName("Sim Algae Launcher"));
+    SmartDashboard.putData(
+        "Algae Intake",
+        Commands.sequence(
+                pivot.setArmPosition(AlgaePivot.INTAKE_ANGLE_DEGREES), claw.simIntakeCommand())
+            .withName(" Algae Intake"));
+    SmartDashboard.putData(
+        "Reset Algae",
+        Commands.runOnce(() -> AlgaeClawVisualizer.resetAlgae()).withName("Sim Reset Algae"));
+    SmartDashboard.putData(
+        "Clear Algae",
+        Commands.runOnce(() -> AlgaeClawVisualizer.clearAlgae()).withName("Sim Clear Algae"));
+    SmartDashboard.putData(
+        "Add Algae",
+        Commands.runOnce(() -> AlgaeClawVisualizer.addAlgae()).withName("Sim Add Algae"));
 
     CoralVisualizer.setRobotPoseSupplier(() -> drive.getPose());
     CoralVisualizer.setArmAngleSupplier(() -> new Rotation2d(arm.getPosRads()));
