@@ -116,7 +116,7 @@ public final class Constants {
       public static final double CLAW_MOI = 0.05;
       public static final double CLAW_GEARING = 1.0;
 
-      public static final double INTAKE_TOLERANCE = 0.4;
+      public static final double INTAKE_TOLERANCE = 1;
 
       public static final double SHOOT_SPEED = 5;
 

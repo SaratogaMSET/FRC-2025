@@ -1,10 +1,7 @@
 package frc.robot.subsystems.Algae.AlgaeClaw;
 
-import static edu.wpi.first.units.Units.Second;
-
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.controller.SimpleMotorFeedforward;
-import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.ConditionalCommand;
@@ -19,7 +16,7 @@ import org.littletonrobotics.junction.Logger;
 
 public class AlgaeClawSubsystem extends SubsystemBase {
   private static final double launchSpeed = Constants.AlgaeConstants.AlgaeClaw.SHOOT_SPEED;
-  private static final double intakeSpeed = -1.0;
+  // private static final double intakeSpeed = -1.0;
   private static boolean SetpointReached = false;
 
   private SimpleMotorFeedforward clawff;
@@ -124,29 +121,12 @@ public class AlgaeClawSubsystem extends SubsystemBase {
         });
   }
 
-  public Command simRunIntakeCommand() {
-    return Commands.sequence(
-            setVoltageState(() -> intakeSpeed).withTimeout(Time.ofBaseUnits(0.3, Second)),
-            AlgaeClawVisualizer.takeAlgae())
-        .andThen(stopMotorsCommand());
+  public Command simPreLoad() {
+    return this.runOnce(() -> AlgaeClawVisualizer.setHasAlgae(true));
   }
 
-  public Command runIntakeCommand() {
-    return Commands.sequence(
-            setVoltageState(() -> intakeSpeed).withTimeout(Time.ofBaseUnits(0.3, Second)),
-            new RepeatCommand(new InstantCommand()).until(() -> io.getBeamBreakState() == (false)))
-        .andThen(stopMotorsCommand());
-  }
-
-  /** Returns a command that intakes a algae. */
   public Command simIntakeCommand() {
-    return new ConditionalCommand(
-        stopMotorsCommand(), simRunIntakeCommand(), () -> AlgaeClawVisualizer.hasAlgae());
-  }
-
-  public Command intakeCommand() {
-    return new ConditionalCommand(
-        stopMotorsCommand(), runIntakeCommand(), () -> !io.getBeamBreakState());
+    return this.runOnce(() -> AlgaeClawVisualizer.takeAlgae());
   }
 
   public Command simRunLauncherCommand(double gravity, double elevatorHeight) {
@@ -216,21 +196,5 @@ public class AlgaeClawSubsystem extends SubsystemBase {
         simRunLinearLauncherCommand(elevatorHeight),
         stopMotorsCommand(),
         () -> AlgaeClawVisualizer.hasAlgae());
-  }
-
-  public Command simRunPreLoad() {
-    return new InstantCommand(
-        () -> {
-          AlgaeClawVisualizer.setHasAlgae(true);
-        });
-  }
-
-  // public Command simPreLoad() {
-  //   return new ConditionalCommand(
-  //       stopMotorsCommand(), simRunPreLoad(), () -> AlgaeClawVisualizer.hasAlgae());
-  // }
-
-  public Command simPreLoad() {
-    return simRunPreLoad();
   }
 }

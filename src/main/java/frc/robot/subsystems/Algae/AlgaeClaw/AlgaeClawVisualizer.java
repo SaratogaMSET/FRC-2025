@@ -157,9 +157,9 @@ public class AlgaeClawVisualizer {
           for (int i = 0; i < algae.size(); i++) {
             if (algae.get(i) != null
                 && algae.get(i).getDistance(robotPoseSupplier.get().getTranslation())
-                    < Constants.AlgaeConstants.AlgaeClaw.INTAKE_TOLERANCE) {
+                    <= Constants.AlgaeConstants.AlgaeClaw.INTAKE_TOLERANCE) {
               takeAlgae(i);
-              hasAlgae = true;
+              setHasAlgae(true);
               break;
             }
           }
