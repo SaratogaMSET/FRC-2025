@@ -16,6 +16,7 @@ package frc.robot;
 import choreo.auto.AutoChooser;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.GenericHID.RumbleType;
 import edu.wpi.first.wpilibj.XboxController;
@@ -193,31 +194,42 @@ public class RobotContainer {
 
     sim = new AlgaePivotVisualizer(pivot);
     pivot.setDefaultCommand(pivot.holdArmPosition());
+    AlgaeClawVisualizer.setRobotPoseSupplier(() -> drive.getPose());
 
     SmartDashboard.putData(
         "Pre-Load",
-        Commands.sequence(pivot.setArmPosition(AlgaePivot.INTAKE_ANGLE_DEGREES), claw.simPreLoad())
+        Commands.sequence(
+                pivot
+                    .setArmPosition(() -> AlgaePivot.INTAKE_ANGLE_DEGREES)
+                    .until(
+                        () -> {
+                          double current = Units.radiansToDegrees(pivot.inputs().currentAngleRad);
+                          double goal = AlgaePivot.INTAKE_ANGLE_DEGREES;
+                          return Math.abs(current - goal) < 1.0;
+                        }),
+                claw.simPreLoad())
             .withName("Pre-Load"));
-    SmartDashboard.putData("Arm 0", pivot.setArmPosition(0).withName("Arm 0"));
-    SmartDashboard.putData("Arm 90", pivot.setArmPosition(90).withName("Arm 90"));
-    SmartDashboard.putData("Arm 180", pivot.setArmPosition(180).withName("Arm 180"));
-    SmartDashboard.putData("Arm 135", pivot.setArmPosition(135).withName("Arm 135"));
+    SmartDashboard.putData("Arm 0", pivot.setArmPosition(() -> 0).withName("Arm 0"));
+    SmartDashboard.putData("Arm 90", pivot.setArmPosition(() -> 90).withName("Arm 90"));
+    SmartDashboard.putData("Arm 180", pivot.setArmPosition(() -> 180).withName("Arm 180"));
+    SmartDashboard.putData("Arm 135", pivot.setArmPosition(() -> 135).withName("Arm 135"));
     SmartDashboard.putData(
         "Algae Linear Launcher",
         Commands.sequence(
-                pivot.setArmPosition(AlgaePivot.DEFAULT_LAUNCH_ANGLE_DEGREES),
+                pivot.setArmPosition(() -> AlgaePivot.DEFAULT_LAUNCH_ANGLE_DEGREES),
                 claw.simLinearLaunchCommand(0))
             .withName("Sim Algae Linear Launcher"));
     SmartDashboard.putData(
         "Algae Launcher",
         Commands.sequence(
-                pivot.setArmPosition(AlgaeClawVisualizer.calculateLauncherAngle()),
+                pivot.setArmPosition(() -> AlgaeClawVisualizer.calculateLauncherAngle()),
                 claw.simLaunchCommand(Constants.Gravity.SARATOGA, 0))
             .withName("Sim Algae Launcher"));
     SmartDashboard.putData(
         "Algae Intake",
         Commands.sequence(
-                pivot.setArmPosition(AlgaePivot.INTAKE_ANGLE_DEGREES), claw.simIntakeCommand())
+                pivot.setArmPosition(() -> AlgaePivot.INTAKE_ANGLE_DEGREES),
+                claw.simIntakeCommand())
             .withName(" Algae Intake"));
     SmartDashboard.putData(
         "Reset Algae",

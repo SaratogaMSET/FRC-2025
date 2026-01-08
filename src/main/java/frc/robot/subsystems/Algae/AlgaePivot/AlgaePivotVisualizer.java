@@ -29,7 +29,7 @@ public class AlgaePivotVisualizer {
 
   public void periodic() {
     double algaePivotCurrentAngleDegrees =
-        Units.degreesToRadians(algaePivotSubsystem.inputs().currentAngleRad);
+        Units.radiansToDegrees(algaePivotSubsystem.inputs().currentAngleRad);
 
     this.algaePivot.setAngle(algaePivotCurrentAngleDegrees);
     Logger.recordOutput("algaePivotAngleDegrees", algaePivotCurrentAngleDegrees);

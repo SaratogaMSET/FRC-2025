@@ -14,7 +14,6 @@ import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.ScheduleCommand;
 import frc.robot.Constants;
 import frc.robot.FieldConstants;
 import java.util.ArrayList;
@@ -85,7 +84,7 @@ public class AlgaeClawVisualizer {
   // TODO: Check Calculations
   public static double calculateAlgaePositionZ(
       double timePassed, double gravity, double launchAngle) {
-    return Math.sin(launchAngle) * shotSpeed * timePassed + gravity * 0.5 * timePassed * timePassed;
+    return Math.sin(launchAngle) * shotSpeed * timePassed - gravity * 0.5 * timePassed * timePassed;
   }
 
   // Set Drivtrain Pose
@@ -133,17 +132,12 @@ public class AlgaeClawVisualizer {
     addAlgae();
   }
 
-  static Translation2d temp;
-
-  // Adds more algae to the field
   public static void addAlgae() {
     for (int i = 0; i < 5; i++) {
-      while (algae.contains(temp)) {
-        temp =
-            new Pose3d(Math.random() * 6, Math.random() * 6, 0, new Rotation3d())
-                .getTranslation()
-                .toTranslation2d();
-      }
+      Translation2d temp;
+      do {
+        temp = new Translation2d(Math.random() * 6, Math.random() * 6);
+      } while (algae.contains(temp));
       algae.add(temp);
     }
     showAlgae();
@@ -181,99 +175,99 @@ public class AlgaeClawVisualizer {
       new Transform3d(0.35, 0, 0.8, new Rotation3d(0.0, Units.degreesToRadians(-55.0), 0.0));
 
   public static Command linearShoot(double elevatorHeight) {
-    return new ScheduleCommand( // Branch off and exit immediately
-        Commands.defer(
-                () -> {
-                  isShooting = true;
-                  // Simulates algae in intake (start pose)
-                  final Pose3d startPose =
-                      new Pose3d(robotPoseSupplier.get())
-                          .transformBy(launcherTransform)
-                          .transformBy(new Transform3d(0, 0, elevatorHeight, new Rotation3d()));
-                  final boolean isRed =
-                      DriverStation.getAlliance().isPresent()
-                          && DriverStation.getAlliance().get().equals(Alliance.Red);
-                  // Sets target (Barge)
-                  final Pose3d endPose =
-                      new Pose3d(isRed ? redBarge : blueBarge, startPose.getRotation());
+    // return new ScheduleCommand( // Branch off and exit immediately
+    return Commands.defer(
+            () -> {
+              isShooting = true;
+              // Simulates algae in intake (start pose)
+              final Pose3d startPose =
+                  new Pose3d(robotPoseSupplier.get())
+                      .transformBy(launcherTransform)
+                      .transformBy(new Transform3d(0, 0, elevatorHeight, new Rotation3d()));
+              final boolean isRed =
+                  DriverStation.getAlliance().isPresent()
+                      && DriverStation.getAlliance().get().equals(Alliance.Red);
+              // Sets target (Barge)
+              final Pose3d endPose =
+                  new Pose3d(isRed ? redBarge : blueBarge, startPose.getRotation());
 
-                  final double duration =
-                      startPose.getTranslation().getDistance(endPose.getTranslation()) / shotSpeed;
-                  final Timer timer = new Timer();
-                  timer.start();
-                  // Simulates Algae being shot
-                  return Commands.run(
-                          () -> {
-                            Logger.recordOutput(
-                                "AlgaeVisualizer",
-                                new Pose3d[] {
-                                  startPose.interpolate(endPose, timer.get() / duration)
-                                });
-                          })
-                      .until(() -> timer.hasElapsed(duration))
-                      .finallyDo(
-                          () -> {
-                            Logger.recordOutput("AlgaeVisualizer", new Pose3d[] {});
-                            ejectAlgae();
-                            isShooting = false;
-                          });
-                },
-                Set.of())
-            .ignoringDisable(true));
+              final double duration =
+                  startPose.getTranslation().getDistance(endPose.getTranslation()) / shotSpeed;
+              final Timer timer = new Timer();
+              timer.start();
+              // Simulates Algae being shot
+              return Commands.run(
+                      () -> {
+                        Logger.recordOutput(
+                            "AlgaeVisualizer",
+                            new Pose3d[] {startPose.interpolate(endPose, timer.get() / duration)});
+                      })
+                  .until(() -> timer.hasElapsed(duration))
+                  .finallyDo(
+                      () -> {
+                        Logger.recordOutput("AlgaeVisualizer", new Pose3d[] {});
+                        ejectAlgae();
+                        isShooting = false;
+                      });
+            },
+            Set.of())
+        .ignoringDisable(true);
   }
 
   // TODO: FIX
   // Simulates Real-Life Conditions
   public static Command shoot(double gravity, double elevatorHeight) {
-    return new ScheduleCommand( // Branch off and exit immediately
-        Commands.defer(
-                () -> {
-                  isShooting = true;
-                  // Simulates algae in intake (start pose)
-                  final Pose3d startPose =
-                      new Pose3d(robotPoseSupplier.get())
-                          .transformBy(launcherTransform)
-                          .transformBy(new Transform3d(0, 0, elevatorHeight, new Rotation3d()));
-                  final double launchAngle = calculateLauncherAngle();
-                  Logger.recordOutput("Start Pose", startPose);
-                  final boolean isRed =
-                      DriverStation.getAlliance().isPresent()
-                          && DriverStation.getAlliance().get().equals(Alliance.Red);
-                  // Sets target (Barge)
-                  final Pose3d endPose = new Pose3d(isRed ? redBarge : blueBarge, new Rotation3d());
-                  Logger.recordOutput("End Pose", endPose);
-                  final Timer timer = new Timer();
-                  timer.start();
-                  // Simulates Algae being shot
-                  return Commands.run(
-                          () -> {
-                            // Updates delta position (Current Pose) of Algae according to gravity
-                            // calculations
-                            currentPose =
-                                new Pose3d(
-                                    calculateAlgaePositionX(timer.get(), launchAngle),
-                                    calculateAlgaePositionY(timer.get(), launchAngle),
-                                    calculateAlgaePositionZ(timer.get(), gravity, launchAngle),
-                                    new Rotation3d());
-                            Logger.recordOutput("timer", timer.get());
-                            // Simulates Algae Current Pose (offseted by inital pose)
-                            Logger.recordOutput(
-                                "AlgaeVisualizer",
-                                new Pose3d[] {
-                                  currentPose.transformBy(
-                                      new Transform3d(startPose.getTranslation(), new Rotation3d()))
-                                });
-                          })
-                      .until(() -> currentPose.equals(endPose))
-                      .finallyDo(
-                          () -> {
-                            Logger.recordOutput("AlgaeVisualizer", new Pose3d[] {});
-                            ejectAlgae();
-                            timer.stop();
-                            isShooting = false;
-                          });
-                },
-                Set.of())
-            .ignoringDisable(true));
+    // return new ScheduleCommand( // Branch off and exit immediately
+    return Commands.defer(
+            () -> {
+              isShooting = true;
+              // Simulates algae in intake (start pose)
+              final Pose3d startPose =
+                  new Pose3d(robotPoseSupplier.get())
+                      .transformBy(launcherTransform)
+                      .transformBy(new Transform3d(0, 0, elevatorHeight, new Rotation3d()));
+              final double launchAngle = calculateLauncherAngle();
+              Logger.recordOutput("Start Pose", startPose);
+              final boolean isRed =
+                  DriverStation.getAlliance().isPresent()
+                      && DriverStation.getAlliance().get().equals(Alliance.Red);
+              // Sets target (Barge)
+              final Pose3d endPose = new Pose3d(isRed ? redBarge : blueBarge, new Rotation3d());
+              Logger.recordOutput("End Pose", endPose);
+              final Timer timer = new Timer();
+              timer.start();
+              // Simulates Algae being shot
+              return Commands.run(
+                      () -> {
+                        // Updates delta position (Current Pose) of Algae according to gravity
+                        // calculations
+                        currentPose =
+                            new Pose3d(
+                                calculateAlgaePositionX(timer.get(), launchAngle),
+                                calculateAlgaePositionY(timer.get(), launchAngle),
+                                calculateAlgaePositionZ(timer.get(), gravity, launchAngle),
+                                new Rotation3d());
+                        Logger.recordOutput("timer", timer.get());
+                        // Simulates Algae Current Pose (offseted by inital pose)
+                        Logger.recordOutput(
+                            "AlgaeVisualizer",
+                            new Pose3d[] {
+                              currentPose.transformBy(
+                                  new Transform3d(startPose.getTranslation(), new Rotation3d()))
+                            });
+                      })
+                  .until(
+                      () ->
+                          currentPose.getTranslation().getDistance(endPose.getTranslation()) < 0.05)
+                  .finallyDo(
+                      () -> {
+                        Logger.recordOutput("AlgaeVisualizer", new Pose3d[] {});
+                        ejectAlgae();
+                        timer.stop();
+                        isShooting = false;
+                      });
+            },
+            Set.of())
+        .ignoringDisable(true);
   }
 }

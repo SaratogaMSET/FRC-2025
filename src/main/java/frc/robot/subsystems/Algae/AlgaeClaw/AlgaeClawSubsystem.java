@@ -67,6 +67,9 @@ public class AlgaeClawSubsystem extends SubsystemBase {
   @Override
   public void periodic() {
     io.updateInputs(inputs);
+
+    AlgaeClawVisualizer.periodic();
+
     Logger.recordOutput(
         "Current VelocityMPS", calculateLinearVelocityMPS(inputs.velocityRadPerSec));
     Logger.processInputs("AlgaeClaw", inputs);
@@ -222,8 +225,12 @@ public class AlgaeClawSubsystem extends SubsystemBase {
         });
   }
 
+  // public Command simPreLoad() {
+  //   return new ConditionalCommand(
+  //       stopMotorsCommand(), simRunPreLoad(), () -> AlgaeClawVisualizer.hasAlgae());
+  // }
+
   public Command simPreLoad() {
-    return new ConditionalCommand(
-        stopMotorsCommand(), simRunPreLoad(), () -> AlgaeClawVisualizer.hasAlgae());
+    return simRunPreLoad();
   }
 }

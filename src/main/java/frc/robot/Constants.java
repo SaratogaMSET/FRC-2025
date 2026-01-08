@@ -73,8 +73,8 @@ public final class Constants {
       public static final double GEAR_RATIO = 18.75;
       public static final double LENGTH = 7;
       public static final double MASS = 1.0;
-      public static final double MIN_ANGLE_RADIANS = 1.0;
-      public static final double MAX_ANGLE_RADIANS = 1.0;
+      public static final double MIN_ANGLE_RADIANS = Units.degreesToRadians(0);
+      public static final double MAX_ANGLE_RADIANS = Units.degreesToRadians(200);
       public static final double ROOT_X_INCHES = 72;
       public static final double ROOT_Y_INCHES = 10;
 
